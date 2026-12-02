@@ -165,6 +165,21 @@ SmartScreen may say "Windows protected your PC" (click **More info**, then
 **Run anyway**) and macOS may refuse to open the app (right-click it, choose
 **Open**, then **Open** again). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
 
+### Arch Linux and derivatives
+
+On Arch Linux, Manjaro, EndeavourOS and other Arch-based systems, SekhmetX can
+be installed from the AUR package
+[`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin), which
+repackages the official Linux release archive (checked against its SHA-256)
+and adds a desktop entry and icon:
+
+```bash
+yay -S sekhmetx-bin      # or paru -S sekhmetx-bin, or any other AUR helper
+```
+
+The package is community-maintained. Update it through your package manager
+rather than the in-app updater, so pacman keeps track of the installed files.
+
 ### Coming from Horos or IsiX
 
 SekhmetX keeps its own library and does not open the Horos or IsiX database.
