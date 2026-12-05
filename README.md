@@ -171,6 +171,23 @@ compatible system by itself (Vulkan, then Direct3D 12, then OpenGL); to choose
 yourself, set the environment variable `WGPU_BACKEND` to `vulkan`, `dx12` or
 `gl`.
 
+### Arch Linux and derivatives
+
+On Arch Linux, Manjaro, EndeavourOS and other Arch-based systems, SekhmetX can
+be installed from the AUR package
+[`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin), which
+repackages the official Linux release archive (checked against its SHA-256)
+and adds a desktop entry and icon:
+
+```bash
+yay -S sekhmetx-bin      # or paru -S sekhmetx-bin, or any other AUR helper
+```
+
+The package is community-maintained. Update it through your package manager
+rather than the in-app updater, so pacman keeps track of the installed files.
+For the fastest 3D, also install `vulkan-icd-loader` (without it SekhmetX
+uses OpenGL).
+
 ### Coming from Horos or IsiX
 
 SekhmetX keeps its own library and does not open the Horos or IsiX database.
