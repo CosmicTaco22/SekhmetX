@@ -7,6 +7,7 @@ Per `AGENTS.md`, before updating SekhmetX or fixing any bug:
 3. Port/adapt the fix, add a regression test, mark the item `[x]` here, and release.
 
 ## Resolved
+- [x] **Windows: app closes at start on Intel graphics** (`v0.9.6`, GitHub issue #1): the Intel Vulkan driver (`igvk64.dll`) crashed while the window was created. Vulkan only on NVIDIA/AMD; a start that never reaches its first frame switches the PC to Direct3D 12 for good; a visible message if graphics cannot start. Workaround for older versions: set `WGPU_BACKEND=dx12`.
 - [x] **Comparison opened at different sizes and positions** (`v0.5.30`): "= mm" zoom was matched before the turned image was redrawn at its new size, and a turned image was centred on the middle of its own scan. Zoom now matches after the redraw; the matching anatomy is centred.
 - [x] **Reconstructions filed under the wrong volume** (`v0.5.34`–`v0.5.36`): coronal spine reconstructions saved as Secondary Capture (no position or orientation) showed as "2D", and same-named lumbar ones went under the thoracic volume. Now filed by their block of neighbouring series and their acquisition time, plane inferred from the block; Canon FC kernel codes and Canon dose pages recognised.
 - [x] **Two-date alignment off by a few millimetres or degrees** (`v0.5.26`–`v0.5.27`): one rigid fit for the whole body could not match breathing, twist and pelvic tilt; body-outline alignment plus per-level refinement added.

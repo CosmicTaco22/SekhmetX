@@ -165,6 +165,11 @@ SmartScreen may say "Windows protected your PC" (click **More info**, then
 **Run anyway**) and macOS may refuse to open the app (right-click it, choose
 **Open**, then **Open** again). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
 
+On Windows, SekhmetX uses Vulkan on NVIDIA and AMD graphics and Direct3D 12
+elsewhere. If it ever fails to start with Vulkan, it switches that PC to
+Direct3D 12 by itself; to choose yourself, set the environment variable
+`WGPU_BACKEND` to `dx12` or `vulkan`.
+
 ### Coming from Horos or IsiX
 
 SekhmetX keeps its own library and does not open the Horos or IsiX database.

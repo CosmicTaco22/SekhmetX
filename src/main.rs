@@ -88,15 +88,12 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     #[cfg(target_os = "windows")]
-    if std::env::var_os("WGPU_BACKEND").is_none()
-        && windows_has_vulkan_adapter()
+    let using_vulkan = windows_choose_vulkan();
+    #[cfg(target_os = "windows")]
+    if using_vulkan
         && let eframe::egui_wgpu::WgpuSetup::CreateNew(ref mut create_new) =
             options.wgpu_options.wgpu_setup
     {
-        // Prefer Vulkan on Windows for lower staging-memory overhead on large 3D MPR
-        // volumes, but only when a Vulkan driver is present: many Intel GPUs, virtual
-        // machines and Windows-on-ARM laptops have none, and forcing Vulkan there would
-        // stop the app from starting. Without one, wgpu's default (Direct3D 12) is used.
         create_new.instance_descriptor.backends = eframe::egui_wgpu::wgpu::Backends::VULKAN;
     }
     let res = eframe::run_native(
@@ -110,11 +107,136 @@ fn main() -> eframe::Result {
     );
     if let Err(ref e) = res {
         crash_log::log_line("ERROR", &format!("eframe::run_native failed: {e}"));
+        #[cfg(target_os = "windows")]
+        {
+            if using_vulkan {
+                // Vulkan failed cleanly: use Direct3D 12 from the next start.
+                gpu_start::turn_off_vulkan("Vulkan failed to start");
+            }
+            gpu_start::show_start_failure(&e.to_string(), using_vulkan);
+        }
     }
     res
 }
 
-/// True when Windows has at least one Vulkan graphics adapter.
+/// Whether to start with Vulkan on Windows (else Direct3D 12, the Windows default).
+///
+/// Vulkan is used only on NVIDIA and AMD graphics: it holds large 3D volumes with
+/// less overhead there, but older Intel drivers advertise Vulkan and then crash
+/// inside the driver (`igvk64.dll`) when it is used (GitHub issue #1). If a start
+/// with Vulkan ever fails to reach its first frame, the next start uses Direct3D 12
+/// and keeps doing so (see `gpu_start`). `WGPU_BACKEND` overrides all of this.
+#[cfg(target_os = "windows")]
+fn windows_choose_vulkan() -> bool {
+    if std::env::var_os("WGPU_BACKEND").is_some() {
+        crash_log::log_line("INFO", "WGPU_BACKEND is set; using it");
+        return false;
+    }
+    if gpu_start::vulkan_turned_off() {
+        crash_log::log_line(
+            "INFO",
+            "Using Direct3D 12: Vulkan was turned off after a failed start (delete use-direct3d12.txt in the data folder to try Vulkan again)",
+        );
+        return false;
+    }
+    if !windows_has_vulkan_adapter() {
+        return false;
+    }
+    gpu_start::mark_vulkan_start();
+    true
+}
+
+/// Remembers a start with Vulkan until its first frame is drawn, so a crash inside
+/// the graphics driver turns Vulkan off for the next start instead of failing every
+/// time.
+mod gpu_start {
+    #[cfg(target_os = "windows")]
+    use crate::crash_log;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static FIRST_FRAME_SEEN: AtomicBool = AtomicBool::new(false);
+
+    #[cfg(target_os = "windows")]
+    fn pending_marker() -> std::path::PathBuf {
+        crash_log::app_data_dir().join("vulkan-start-pending")
+    }
+
+    #[cfg(target_os = "windows")]
+    fn turned_off_file() -> std::path::PathBuf {
+        crash_log::app_data_dir().join("use-direct3d12.txt")
+    }
+
+    /// Vulkan is off when it was turned off before, or when the last start with
+    /// Vulkan never drew its first frame (a driver crash); in that case it is turned
+    /// off now.
+    #[cfg(target_os = "windows")]
+    pub fn vulkan_turned_off() -> bool {
+        if pending_marker().exists() {
+            let _ = std::fs::remove_file(pending_marker());
+            turn_off_vulkan("the last start with Vulkan did not reach its first frame");
+        }
+        turned_off_file().exists()
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn turn_off_vulkan(reason: &str) {
+        crash_log::log_line("WARN", &format!("Turning Vulkan off: {reason}; Direct3D 12 from now on"));
+        let _ = std::fs::create_dir_all(crash_log::app_data_dir());
+        let _ = std::fs::write(
+            turned_off_file(),
+            format!(
+                "SekhmetX uses Direct3D 12 instead of Vulkan on this PC because {reason}.\r\n\
+                 Delete this file to let SekhmetX try Vulkan again.\r\n"
+            ),
+        );
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn mark_vulkan_start() {
+        let _ = std::fs::create_dir_all(crash_log::app_data_dir());
+        let _ = std::fs::write(pending_marker(), b"");
+    }
+
+    /// Called once the first frame is on screen: the graphics start worked.
+    pub fn first_frame_drawn() {
+        if !FIRST_FRAME_SEEN.swap(true, Ordering::Relaxed) {
+            #[cfg(target_os = "windows")]
+            let _ = std::fs::remove_file(pending_marker());
+        }
+    }
+
+    /// A message box instead of a silent exit when the graphics cannot start.
+    #[cfg(target_os = "windows")]
+    pub fn show_start_failure(error: &str, was_vulkan: bool) {
+        let retry = if was_vulkan {
+            "SekhmetX will use Direct3D 12 the next time it starts: please open it again.\n\
+             SekhmetX usará Direct3D 12 la próxima vez: vuelva a abrirlo.\n\n"
+        } else {
+            ""
+        };
+        let _ = rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("SekhmetX")
+            .set_description(format!(
+                "SekhmetX could not start its graphics.\n\
+                 SekhmetX no pudo iniciar los gráficos.\n\n\
+                 {retry}\
+                 Updating the graphics driver (Intel, NVIDIA or AMD website, or Windows Update) usually fixes this.\n\
+                 Actualizar el controlador de gráficos (web de Intel, NVIDIA o AMD, o Windows Update) suele resolverlo.\n\n\
+                 {error}"
+            ))
+            .show();
+    }
+}
+
+/// Vulkan is trusted on NVIDIA (0x10DE) and AMD (0x1002) graphics hardware only.
+#[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
+fn vulkan_preferred(vendor: u32, device_type: eframe::egui_wgpu::wgpu::DeviceType) -> bool {
+    use eframe::egui_wgpu::wgpu::DeviceType;
+    matches!(vendor, 0x10DE | 0x1002) && matches!(device_type, DeviceType::DiscreteGpu | DeviceType::IntegratedGpu)
+}
+
+/// True when Windows has a Vulkan adapter on NVIDIA or AMD graphics (`vulkan_preferred`).
 /// (Also built in tests, so this Windows-only path compiles and runs in CI on every system.)
 #[cfg(any(target_os = "windows", test))]
 fn windows_has_vulkan_adapter() -> bool {
@@ -129,12 +251,20 @@ fn windows_has_vulkan_adapter() -> bool {
     // treat Vulkan as unavailable and keep the safe default.
     match fut.as_mut().poll(&mut cx) {
         std::task::Poll::Ready(adapters) => {
-            let found = !adapters.is_empty();
-            crash_log::log_line(
-                "INFO",
-                if found { "Vulkan adapter found; using Vulkan" } else { "No Vulkan adapter; using Direct3D 12" },
-            );
-            found
+            let infos: Vec<_> = adapters.iter().map(|a| a.get_info()).collect();
+            let preferred = infos.iter().find(|i| vulkan_preferred(i.vendor, i.device_type));
+            match preferred {
+                Some(i) => crash_log::log_line("INFO", &format!("Vulkan on {}; using Vulkan", i.name)),
+                None if infos.is_empty() => crash_log::log_line("INFO", "No Vulkan adapter; using Direct3D 12"),
+                None => crash_log::log_line(
+                    "INFO",
+                    &format!(
+                        "Vulkan on {} not used (only NVIDIA and AMD); using Direct3D 12",
+                        infos.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ")
+                    ),
+                ),
+            }
+            preferred.is_some()
         }
         std::task::Poll::Pending => false,
     }
@@ -411,5 +541,17 @@ mod vulkan_probe_tests {
     fn vulkan_probe_answers_without_panicking() {
         // The answer depends on the machine; it must simply return.
         let _ = super::windows_has_vulkan_adapter();
+    }
+
+    /// GitHub issue #1: Intel's Vulkan driver crashed on start; Vulkan only on
+    /// NVIDIA and AMD hardware.
+    #[test]
+    fn vulkan_only_on_nvidia_and_amd_hardware() {
+        use eframe::egui_wgpu::wgpu::DeviceType;
+        assert!(super::vulkan_preferred(0x10DE, DeviceType::DiscreteGpu));
+        assert!(super::vulkan_preferred(0x1002, DeviceType::IntegratedGpu));
+        assert!(!super::vulkan_preferred(0x8086, DeviceType::IntegratedGpu), "Intel");
+        assert!(!super::vulkan_preferred(0x10DE, DeviceType::Cpu), "software Vulkan");
+        assert!(!super::vulkan_preferred(0x1414, DeviceType::VirtualGpu), "Microsoft virtual GPU");
     }
 }

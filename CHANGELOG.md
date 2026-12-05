@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.6] - 2026-12-05
+
+### Fixed
+- **Windows: no start on some Intel graphics** (GitHub issue #1). Since 0.5.13 SekhmetX used Vulkan whenever a Vulkan driver existed; older Intel drivers advertise Vulkan and then crash inside the driver (`igvk64.dll`) before the window opens, so the app closed silently. Vulkan is now used only on NVIDIA and AMD graphics; Intel and everything else get Direct3D 12, the Windows default.
+- **Self-healing graphics start.** A start with Vulkan is remembered until the first frame is on screen. If the app crashed before that, the next start turns Vulkan off for good on that PC (file `use-direct3d12.txt` in the data folder; delete it to try Vulkan again), so a driver crash cannot repeat on every start.
+- **A message instead of a silent exit** when the graphics cannot start at all, in English and Spanish, with advice to update the graphics driver. The cause is written to the log.
+- Setting `WGPU_BACKEND` (`dx12`, `vulkan`, `gl`) still overrides the choice.
+
 ## [0.9.5] - 2026-11-26
 
 ### Changed: code clean-up and speed

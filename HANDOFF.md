@@ -178,8 +178,13 @@ Earlier, at v0.5.18:
   and palette in English and Spanish, library, Settings with OLED, ROI drawing,
   handle editing, histogram.
 - Windows-only code (the Vulkan probe in `src/main.rs`) is compiled and run in
-  a test on every system; the Direct3D 12 fallback itself has not been seen on
-  a PC without Vulkan.
+  a test on every system. Since 0.9.6 Vulkan is used only on NVIDIA/AMD
+  (issue #1: Intel's Vulkan driver crashed at start); a start that never draws
+  its first frame leaves `vulkan-start-pending` in the data folder and the next
+  start writes `use-direct3d12.txt` and uses Direct3D 12 (`gpu_start` in
+  `src/main.rs`). The Windows code can be checked from Linux with
+  `cargo clippy --release --target x86_64-pc-windows-gnu --no-default-features`
+  (needs the MinGW compiler).
 
 Verified by the owner on Windows: the interface, MPR, volume rendering, compare
 by hand, version by version (the PACS portal flow, since removed, too).
