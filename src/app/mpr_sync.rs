@@ -1109,11 +1109,24 @@ impl ViewerApp {
     }
 
     pub(crate) fn set_tiling(&mut self, tiling: ViewportTiling) {
+        let prev_count = self.tiling.cell_count();
         self.tiling = tiling;
         self.maximized_viewport = None;
         let count = tiling.cell_count();
         if self.active_viewport >= count {
             self.active_viewport = 0;
+        }
+        // Unload any viewports closed by shrinking the layout (double-click maximize does not
+        // call set_tiling, so zooming a single viewport in and back out keeps memory intact).
+        for vp in self.viewports.iter_mut().skip(count) {
+            vp.reset_series_state(None);
+            vp.link_group = 0;
+        }
+        if count < prev_count {
+            if self.link_master.is_some_and(|m| m >= count) {
+                self.link_master = None;
+            }
+            self.prune_unreferenced_memory();
         }
         self.populate_unassigned_viewports();
     }

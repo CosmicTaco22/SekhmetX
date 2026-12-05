@@ -3812,20 +3812,72 @@ impl ViewerApp {
         }
     }
 
-    /// Return to the full Database Library view and unload decoded frames/volumes for the active study.
-    pub(crate) fn return_to_library(&mut self) {
-        self.show_database_view = true;
+    /// Releases all cached frames, 3D volumes, and registrations that are no longer
+    /// referenced by any currently visible viewport (0..tiling.cell_count()) or its fusion overlay.
+    pub(crate) fn prune_unreferenced_memory(&mut self) {
+        let cell_count = self.tiling.cell_count();
+        let mut keep: std::collections::HashSet<(usize, usize)> = std::collections::HashSet::new();
+        for vp in self.viewports.iter().take(cell_count) {
+            if let Some(sel) = vp.selected {
+                keep.insert(sel);
+                if let Some(idx) = &self.index
+                    && let Some(st) = idx.studies.get(sel.0)
+                {
+                    for grp in &st.mpr_groups {
+                        if grp.series_indices.contains(&sel.1) {
+                            for &ri in &grp.series_indices {
+                                keep.insert((sel.0, ri));
+                            }
+                        }
+                    }
+                }
+            }
+            if vp.fusion.enabled
+                && let Some(fsel) = vp.fusion.series
+            {
+                keep.insert(fsel);
+            }
+        }
+        self.cache.retain(|k, _| keep.contains(&(k.study, k.series)));
+        self.failed.retain(|k, _| keep.contains(&(k.study, k.series)));
+        self.volumes.retain(|k, _| keep.contains(k));
+        self.volume_errors.retain(|k, _| keep.contains(k));
+        self.registrations
+            .retain(|(a, b), _| keep.contains(a) && keep.contains(b));
+        self.registrations_in_flight
+            .retain(|(a, b)| keep.contains(a) && keep.contains(b));
+        self.locked_pairs
+            .retain(|(a, b)| keep.contains(a) && keep.contains(b));
+    }
+
+    /// Completely closes every viewport and unloads all study frames, volumes, textures,
+    /// link states, and pending background decode jobs from memory.
+    pub(crate) fn close_all_viewports_and_unload(&mut self) {
+        self.loader.reset();
+        self.scan_gen = self.scan_gen.wrapping_add(1);
+        self.tiling = ViewportTiling::default();
+        self.active_viewport = 0;
+        self.maximized_viewport = None;
         self.key_images_only = false;
         self.show_calibrate_modal = false;
         self.selected_roi = None;
         self.dragging_roi_handle = None;
         self.dragging_roi_body = None;
+        self.drawing.clear();
+        self.angle_pending = None;
         self.cobb_pending = None;
         self.arrow_edit_target = None;
         self.show_roi_histogram = false;
-        self.maximized_viewport = None;
-        self.message = None;
         self.playing = false;
+        self.cpr = None;
+        self.sculpt_mode = None;
+        self.sculpt_lasso.clear();
+        self.link_zoom = false;
+        self.link_wl = false;
+        self.link_cut = false;
+        self.link_master = None;
+        self.pending_zoom_match = None;
+        self.pending_relock = None;
         self.ortho_mpr_active = false;
         self.ortho_crosshair_lps = None;
         self.ortho_saved_tiling = None;
@@ -3834,15 +3886,11 @@ impl ViewerApp {
         self.pending_mpr_activate = None;
         self.show_metadata_inspector = false;
         self.metadata_cache = None;
+        self.show_vr_tf_editor = false;
+        self.vr_histogram_cache = None;
         for vp in &mut self.viewports {
-            vp.selected = None;
-            vp.reset_view();
-            vp.reset_clut();
-            vp.invert = false;
-            vp.mpr_enabled = false;
-            vp.mpr_plane = None;
-            vp.mpr_cached = None;
-            vp.vr_enabled = false;
+            vp.reset_series_state(None);
+            vp.link_group = 0;
         }
         self.cache.clear();
         self.volumes.clear();
@@ -3851,6 +3899,13 @@ impl ViewerApp {
         self.registrations.clear();
         self.registrations_in_flight.clear();
         self.locked_pairs.clear();
+    }
+
+    /// Return to the full Database Library view and completely close/unload the active study.
+    pub(crate) fn return_to_library(&mut self) {
+        self.show_database_view = true;
+        self.message = None;
+        self.close_all_viewports_and_unload();
     }
 }
 

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.8] - 2026-12-05
+
+### Fixed & Improved
+- **Dramatically lower 3D Volume Rendering GPU usage** (`src/gpu_view.rs`):
+  - Cached the 3D VR ray-cast into an offscreen 2D render target (capped at 1024 px max side) that only re-renders when the 3D camera, window/level, transfer function, clip box, scissors mask, or viewport size actually changes — idle/hover/UI repaints now blit the cached frame in 1 quad draw (**~0% GPU usage**, keeping GPU fans quiet).
+  - Optimized Phong shading gradients from 48 trilinear fetches down to 6 direct voxel lookups (**8× less GPU memory bandwidth** during 3D rotation) and tuned ray steps from 192 → 144.
+- **Clean study & viewport unloading (no patient bleed-over)** (`src/app/mod.rs`, `src/app/mpr_sync.rs`, `src/app/browser.rs`):
+  - Returning to the Library (`return_to_library`), opening a new study from the Library, or deleting/trashing a study now completely closes all viewports and unloads frames, volumes, GPU textures, links, and background decode jobs (deleting a study returns cleanly to the Library instead of loading another patient).
+  - Shrinking the viewport layout (e.g. `2×2 → 1×2` or `1×2 → 1×1`) completely unloads the closed viewports and prunes unreferenced frames/volumes from memory, while double-clicking to maximize/restore a viewport keeps the other viewports loaded as expected.
+- **Stable Reference / Comparison Lines on Axial + Sagittal + Coronal MPR** (`src/app/overlays.rs`): reference lines now read each MPR viewport's live `MprPlane3D` geometry directly from `Volume3D::mpr_plane_geometry` instead of falling back to stale CPU caches or native axial slices, eliminating jumping reference lines.
+
 ## [0.9.7] - 2026-12-05
 
 ### Fixed

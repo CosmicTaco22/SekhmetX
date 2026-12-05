@@ -35,7 +35,23 @@ impl ViewerApp {
                 continue;
             };
             let (other_orient, other_origin, other_rs, other_cs, other_cols, other_rows, other_is_3d) =
-                if let Some(of) = self.viewport_frame(other_idx) {
+                if self.viewports[other_idx].mpr_enabled
+                    && let (Some(vol), Some(plane)) = (
+                        self.viewport_volume(other_idx),
+                        &self.viewports[other_idx].mpr_plane,
+                    )
+                {
+                    let g = vol.mpr_plane_geometry(plane);
+                    (
+                        g.orientation.map(|v| v as f32),
+                        g.top_left_lps.map(|v| v as f32),
+                        g.out_sp_v,
+                        g.out_sp_u,
+                        g.width as isize,
+                        g.height as isize,
+                        true,
+                    )
+                } else if let Some(of) = self.viewport_frame(other_idx) {
                     let (rs, cs) = of.spacing.unwrap_or((1.0, 1.0));
                     (
                         of.orientation.map(|v| v as f32),

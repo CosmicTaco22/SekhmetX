@@ -428,17 +428,12 @@ fn intersect_box(ro: vec3<f32>, rd: vec3<f32>, bmin: vec3<f32>, bmax: vec3<f32>)
 }
 
 fn sample_gradient(uvw: vec3<f32>) -> vec3<f32> {
-    let step = vec3<f32>(
-        1.0 / max(f32(u.vol_w), 1.0),
-        1.0 / max(f32(u.vol_h), 1.0),
-        1.0 / max(f32(u.vol_d), 1.0)
-    );
-    let gx = sample_trilinear(uvw + vec3<f32>(step.x, 0.0, 0.0))
-           - sample_trilinear(uvw - vec3<f32>(step.x, 0.0, 0.0));
-    let gy = sample_trilinear(uvw + vec3<f32>(0.0, step.y, 0.0))
-           - sample_trilinear(uvw - vec3<f32>(0.0, step.y, 0.0));
-    let gz = sample_trilinear(uvw + vec3<f32>(0.0, 0.0, step.z))
-           - sample_trilinear(uvw - vec3<f32>(0.0, 0.0, step.z));
+    let x = i32(round(uvw.x * f32(u.vol_w) - 0.5));
+    let y = i32(round(uvw.y * f32(u.vol_h) - 0.5));
+    let z = i32(round(uvw.z * f32(u.vol_d) - 0.5));
+    let gx = load_voxel(x + 1, y, z) - load_voxel(x - 1, y, z);
+    let gy = load_voxel(x, y + 1, z) - load_voxel(x, y - 1, z);
+    let gz = load_voxel(x, y, z + 1) - load_voxel(x, y, z - 1);
     return vec3<f32>(gx, gy, gz) / max(u.half_ext.xyz, vec3<f32>(1e-4));
 }
 
@@ -494,7 +489,7 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
         return vec4<f32>(u.bg_color.rgb, 1.0);
     }
 
-    let steps = 192;
+    let steps = 144;
     let dt = (t_end - t_start) / f32(steps);
     let inv_two_ext = 1.0 / max(2.0 * ext, vec3<f32>(1e-5));
 
@@ -624,6 +619,48 @@ struct ViewportGpu3DSlot {
     /// The scissors map on the GPU and which version it holds (0 = none).
     mask: Option<(wgpu::Texture, wgpu::TextureView)>,
     uploaded_mask: Option<u64>,
+    /// Offscreen cached VR render target so idle/hover frames blit in 1 quad with 0 ray-marching.
+    vr_cache: Option<(wgpu::Texture, wgpu::TextureView, u32, u32)>,
+    vr_cache_key: Option<u64>,
+    vr_blit_buf: Option<wgpu::Buffer>,
+    vr_blit_bg: Option<wgpu::BindGroup>,
+}
+
+const SHADER_VR_BLIT: &str = r#"
+struct BlitUniforms {
+    rect_min: vec2<f32>,
+    rect_size: vec2<f32>,
+}
+
+@group(0) @binding(0) var t_vr: texture_2d<f32>;
+@group(0) @binding(1) var s_vr: sampler;
+@group(0) @binding(2) var<uniform> u: BlitUniforms;
+
+@vertex
+fn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {
+    var pos = array<vec2<f32>, 3>(
+        vec2<f32>(-1.0, -1.0),
+        vec2<f32>( 3.0, -1.0),
+        vec2<f32>(-1.0,  3.0),
+    );
+    return vec4<f32>(pos[idx], 0.0, 1.0);
+}
+
+@fragment
+fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
+    let uv = (frag_pos.xy - u.rect_min) / u.rect_size;
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+        discard;
+    }
+    return textureSample(t_vr, s_vr, uv);
+}
+"#;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct BlitUniforms {
+    rect_min: [f32; 2],
+    rect_size: [f32; 2],
 }
 
 fn upload_clut_if_changed(
@@ -691,6 +728,9 @@ struct Resources {
     layout_3d: wgpu::BindGroupLayout,
     layout_vr: wgpu::BindGroupLayout,
     pipeline_vr: wgpu::RenderPipeline,
+    layout_vr_blit: wgpu::BindGroupLayout,
+    pipeline_vr_blit: wgpu::RenderPipeline,
+    vr_blit_sampler: wgpu::Sampler,
     slices: Vec<UploadedSlice>,
     volumes: Vec<UploadedVolume>,
     slots: HashMap<usize, ViewportGpuSlot>,
@@ -1014,6 +1054,68 @@ pub fn install(cc: &eframe::CreationContext<'_>) -> Option<GpuInfo> {
         fragment: Some(wgpu::FragmentState {
             module: &shader_vr,
             entry_point: Some("fs_main"),
+            targets: &[Some(wgpu::TextureFormat::Rgba8Unorm.into())],
+            compilation_options: Default::default(),
+        }),
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: wgpu::MultisampleState::default(),
+        multiview_mask: None,
+        cache: None,
+    });
+
+    let shader_vr_blit = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("rdicom-vr-blit-shader"),
+        source: wgpu::ShaderSource::Wgsl(SHADER_VR_BLIT.into()),
+    });
+    let layout_vr_blit = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("rdicom-vr-blit-layout"),
+        entries: &[
+            wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                    multisampled: false,
+                },
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry {
+                binding: 1,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry {
+                binding: 2,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform,
+                    has_dynamic_offset: false,
+                    min_binding_size: None,
+                },
+                count: None,
+            },
+        ],
+    });
+    let pl_vr_blit_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("rdicom-vr-blit-pl-layout"),
+        bind_group_layouts: &[Some(&layout_vr_blit)],
+        immediate_size: 0,
+    });
+    let pipeline_vr_blit = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("rdicom-vr-blit-pipeline"),
+        layout: Some(&pl_vr_blit_layout),
+        vertex: wgpu::VertexState {
+            module: &shader_vr_blit,
+            entry_point: Some("vs_main"),
+            buffers: &[],
+            compilation_options: Default::default(),
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &shader_vr_blit,
+            entry_point: Some("fs_main"),
             targets: &[Some(rs.target_format.into())],
             compilation_options: Default::default(),
         }),
@@ -1022,6 +1124,12 @@ pub fn install(cc: &eframe::CreationContext<'_>) -> Option<GpuInfo> {
         multisample: wgpu::MultisampleState::default(),
         multiview_mask: None,
         cache: None,
+    });
+    let vr_blit_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+        label: Some("rdicom-vr-blit-sampler"),
+        mag_filter: wgpu::FilterMode::Linear,
+        min_filter: wgpu::FilterMode::Linear,
+        ..Default::default()
     });
 
     let limits = device.limits();
@@ -1038,6 +1146,9 @@ pub fn install(cc: &eframe::CreationContext<'_>) -> Option<GpuInfo> {
             layout_3d,
             layout_vr,
             pipeline_vr,
+            layout_vr_blit,
+            pipeline_vr_blit,
+            vr_blit_sampler,
             slices: Vec::with_capacity(MAX_CACHED_TEXTURES),
             volumes: Vec::with_capacity(MAX_CACHED_VOLUMES),
             slots: HashMap::new(),
@@ -1282,6 +1393,10 @@ impl egui_wgpu::CallbackTrait for VolumeMprCallback {
                 uploaded_vr_mode: None,
                 mask: None,
                 uploaded_mask: None,
+                vr_cache: None,
+                vr_cache_key: None,
+                vr_blit_buf: None,
+                vr_blit_bg: None,
             }
         });
 
@@ -1475,6 +1590,10 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
                 uploaded_vr_mode: None,
                 mask: None,
                 uploaded_mask: None,
+                vr_cache: None,
+                vr_cache_key: None,
+                vr_blit_buf: None,
+                vr_blit_bg: None,
             }
         });
 
@@ -1602,6 +1721,76 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
         let half_ext = [cam.half_ext[0], cam.half_ext[1], cam.half_ext[2], 0.0];
         let (right, up, fwd) = (cam.right, cam.up, cam.fwd);
 
+        // Offscreen VR render target capped at 1024px max side (preserves aspect ratio).
+        let raw_w = self.rect_px.width().max(1.0);
+        let raw_h = self.rect_px.height().max(1.0);
+        let max_side = 1024.0f32;
+        let scale = if raw_w > max_side || raw_h > max_side {
+            max_side / raw_w.max(raw_h)
+        } else {
+            1.0
+        };
+        let cache_w = ((raw_w * scale).round() as u32).clamp(64, 1024);
+        let cache_h = ((raw_h * scale).round() as u32).clamp(64, 1024);
+
+        let blit_buf = slot.vr_blit_buf.get_or_insert_with(|| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("rdicom-vr-blit-uniforms"),
+                size: std::mem::size_of::<BlitUniforms>() as u64,
+                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        });
+        let blit_u = BlitUniforms {
+            rect_min: [self.rect_px.min.x, self.rect_px.min.y],
+            rect_size: [raw_w, raw_h],
+        };
+        queue.write_buffer(blit_buf, 0, uniform_bytes(&blit_u));
+
+        let need_new_tex = match &slot.vr_cache {
+            Some((_, _, w, h)) => *w != cache_w || *h != cache_h,
+            None => true,
+        };
+        if need_new_tex {
+            let tex = device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("rdicom-vr-cache-2d"),
+                size: wgpu::Extent3d {
+                    width: cache_w,
+                    height: cache_h,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT
+                    | wgpu::TextureUsages::TEXTURE_BINDING,
+                view_formats: &[],
+            });
+            let view = tex.create_view(&wgpu::TextureViewDescriptor::default());
+            let blit_bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("rdicom-vr-blit-bg"),
+                layout: &res.layout_vr_blit,
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::TextureView(&view),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: wgpu::BindingResource::Sampler(&res.vr_blit_sampler),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: blit_buf.as_entire_binding(),
+                    },
+                ],
+            });
+            slot.vr_cache = Some((tex, view, cache_w, cache_h));
+            slot.vr_blit_bg = Some(blit_bg);
+            slot.vr_cache_key = None;
+        }
+
         let low = self.window.low();
         let high = self.window.high();
         let span = high - low;
@@ -1618,8 +1807,8 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
             vr_shading: u32::from(self.vr_shading),
             voxel_scale: self.volume.voxel_scale,
             voxel_offset: self.volume.voxel_offset,
-            rect_min: [self.rect_px.min.x, self.rect_px.min.y],
-            rect_size: [self.rect_px.width().max(1.0), self.rect_px.height().max(1.0)],
+            rect_min: [0.0, 0.0],
+            rect_size: [cache_w as f32, cache_h as f32],
             half_ext,
             cam_right: [right[0], right[1], right[2], 0.0],
             cam_up: [up[0], up[1], up[2], 0.0],
@@ -1632,8 +1821,55 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
             clip_max: [self.vr_clip_max[0], self.vr_clip_max[1], self.vr_clip_max[2], 0.0],
             bg_color: [self.vr_bg_color[0], self.vr_bg_color[1], self.vr_bg_color[2], 1.0],
         };
+
+        // Hash all scene parameters; if unchanged, skip ray-marching completely (0% idle GPU).
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        self.volume.gpu_id.hash(&mut hasher);
+        uniform_bytes(&u).hash(&mut hasher);
+        slot.uploaded_vr_lut_hash.hash(&mut hasher);
+        slot.uploaded_mask.hash(&mut hasher);
+        if let Some(c) = &self.clut {
+            c.red.hash(&mut hasher);
+            c.green.hash(&mut hasher);
+            c.blue.hash(&mut hasher);
+        }
+        let scene_key = hasher.finish();
+
+        if slot.vr_cache_key == Some(scene_key) {
+            return Vec::new();
+        }
+
         queue.write_buffer(&slot.uniform_buf, 0, uniform_bytes(&u));
-        Vec::new()
+        let (Some(bg), Some((_, cache_view, _, _))) = (&slot.bind_group, &slot.vr_cache) else {
+            return Vec::new();
+        };
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("rdicom-vr-offscreen-encoder"),
+        });
+        {
+            let mut rpass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("rdicom-vr-offscreen-pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: cache_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                occlusion_query_set: None,
+                timestamp_writes: None,
+                multiview_mask: None,
+            });
+            rpass.set_pipeline(&res.pipeline_vr);
+            rpass.set_bind_group(0, bg, &[]);
+            rpass.draw(0..3, 0..1);
+        }
+        slot.vr_cache_key = Some(scene_key);
+        vec![encoder.finish()]
     }
 
     fn paint(
@@ -1648,11 +1884,11 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
         let Some(slot) = res.slots_vr.get(&self.viewport_id) else {
             return;
         };
-        let Some(bg) = &slot.bind_group else {
+        let Some(blit_bg) = &slot.vr_blit_bg else {
             return;
         };
-        render_pass.set_pipeline(&res.pipeline_vr);
-        render_pass.set_bind_group(0, bg, &[]);
+        render_pass.set_pipeline(&res.pipeline_vr_blit);
+        render_pass.set_bind_group(0, blit_bg, &[]);
         render_pass.draw(0..3, 0..1);
     }
 }
