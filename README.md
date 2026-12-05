@@ -166,9 +166,10 @@ SmartScreen may say "Windows protected your PC" (click **More info**, then
 **Open**, then **Open** again). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
 
 On Windows, SekhmetX uses Vulkan on NVIDIA and AMD graphics and Direct3D 12
-elsewhere. If it ever fails to start with Vulkan, it switches that PC to
-Direct3D 12 by itself; to choose yourself, set the environment variable
-`WGPU_BACKEND` to `dx12` or `vulkan`.
+elsewhere. If a start ever fails, it switches that PC to the next, more
+compatible system by itself (Vulkan, then Direct3D 12, then OpenGL); to choose
+yourself, set the environment variable `WGPU_BACKEND` to `vulkan`, `dx12` or
+`gl`.
 
 ### Coming from Horos or IsiX
 

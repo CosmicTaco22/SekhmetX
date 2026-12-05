@@ -178,10 +178,12 @@ Earlier, at v0.5.18:
   and palette in English and Spanish, library, Settings with OLED, ROI drawing,
   handle editing, histogram.
 - Windows-only code (the Vulkan probe in `src/main.rs`) is compiled and run in
-  a test on every system. Since 0.9.6 Vulkan is used only on NVIDIA/AMD
-  (issue #1: Intel's Vulkan driver crashed at start); a start that never draws
-  its first frame leaves `vulkan-start-pending` in the data folder and the next
-  start writes `use-direct3d12.txt` and uses Direct3D 12 (`gpu_start` in
+  a test on every system. Since 0.9.7 (issue #1: Intel's Vulkan driver
+  `igvk64.dll` crashed at start, even beside Direct3D 12) the card is identified
+  through Direct3D 12, Vulkan is used only on NVIDIA/AMD, and only the chosen
+  backend is started. A start that never draws its first frame leaves
+  `graphics-start-pending` in the data folder; the next start steps down
+  Vulkan → Direct3D 12 → OpenGL and saves it in `graphics.txt` (`gpu_start` in
   `src/main.rs`). The Windows code can be checked from Linux with
   `cargo clippy --release --target x86_64-pc-windows-gnu --no-default-features`
   (needs the MinGW compiler).

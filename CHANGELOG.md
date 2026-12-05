@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.7] - 2026-12-05
+
+### Fixed
+- **Windows: still no start on Intel graphics in 0.9.6** (GitHub issue #1). 0.9.6 chose Direct3D 12 on Intel, but Intel's Vulkan driver (`igvk64.dll`) was still loaded, and crashed, because the graphics card was identified through Vulkan and wgpu's default also starts Vulkan next to Direct3D 12. The card is now identified through Direct3D 12, and only the chosen graphics system is started, so Intel's Vulkan driver is never loaded.
+- **Graphics fallback goes one step further.** A start that never draws its first frame now steps down Vulkan → Direct3D 12 → OpenGL, remembered in `graphics.txt` in the data folder (delete it to let SekhmetX choose again). The `use-direct3d12.txt` file from 0.9.6 is read and replaced. The log names the graphics cards found and the system used.
+
 ## [0.9.6] - 2026-12-05
 
 ### Fixed
