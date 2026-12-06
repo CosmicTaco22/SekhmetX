@@ -27,6 +27,9 @@ impl ViewerApp {
         self.viewports[vp_idx].mpr_enabled = false;
         self.viewports[vp_idx].mpr_plane = None;
         self.viewports[vp_idx].mpr_cached = None;
+        if self.pending_plane_switch.is_some_and(|ps| ps.vp_idx == vp_idx) {
+            self.pending_plane_switch = None;
+        }
     }
 
     pub(crate) fn link_group_color(group: u8) -> Color32 {
@@ -900,6 +903,9 @@ impl ViewerApp {
         if self.viewports[vp_idx].selected == sel {
             return;
         }
+        if self.pending_plane_switch.is_some_and(|ps| ps.vp_idx == vp_idx) {
+            self.pending_plane_switch = None;
+        }
         self.viewports[vp_idx].reset_series_state(sel);
         self.wl_drag = None;
         self.scroll_drag = None;
@@ -947,6 +953,38 @@ impl ViewerApp {
         }
     }
 
+    /// Returns `true` when `vp_idx` can switch between Axial, Coronal, and Sagittal views,
+    /// either via an assembled `Volume3D` or native sibling series in its `mpr_group`.
+    pub(crate) fn can_switch_viewport_planes(&self, vp_idx: usize) -> bool {
+        let Some(vp) = self.viewports.get(vp_idx) else {
+            return false;
+        };
+        if vp.mpr_enabled || self.viewport_volume(vp_idx).is_some() {
+            return true;
+        }
+        let Some((st_idx, se_idx)) = vp.selected else {
+            return false;
+        };
+        let Some(study) = self.study_at(st_idx) else {
+            return false;
+        };
+        let Some(se) = study.series.get(se_idx) else {
+            return false;
+        };
+        if se.is_mpr_capable() && !self.volume_errors.contains_key(&(st_idx, se_idx)) {
+            return true;
+        }
+        if let Some(gid) = se.mpr_group_id
+            && let Some(group) = study.mpr_groups.get(gid)
+        {
+            return [group.axial_series, group.coronal_series, group.sagittal_series]
+                .into_iter()
+                .flatten()
+                .any(|idx| idx != se_idx);
+        }
+        false
+    }
+
     /// Returns `(study_idx, series_idx)` for a native `plane` sibling inside `sel`'s MPR group, if present.
     pub(crate) fn mpr_group_series_for_plane(
         &self,
@@ -967,6 +1005,26 @@ impl ViewerApp {
         Some((st_idx, target_se))
     }
 
+    fn nearest_slice_for_lps(series: &crate::dicom_index::Series, lps: [f64; 3]) -> Option<usize> {
+        let n = series.normal;
+        series
+            .slices
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| {
+                let p = s.position?;
+                let d = sub3(p, lps);
+                let dist = if let Some(norm) = n {
+                    dot3(d, norm).abs()
+                } else {
+                    dot3(d, d)
+                };
+                Some((i, dist))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(i, _)| i)
+    }
+
     /// Switches `vp_idx` to `target_plane`: if the active series's MPR group already contains a
     /// native high-definition series for `target_plane`, switches to that native series at the
     /// matching anatomical position instead of reslicing a lower-resolution axis.
@@ -975,7 +1033,7 @@ impl ViewerApp {
         vp_idx: usize,
         target_plane: crate::dicom_index::DominantPlane,
     ) {
-        let Some(cur_sel) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+        let Some(mut cur_sel) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
             return;
         };
         self.viewports[vp_idx].pan = Vec2::ZERO;
@@ -1011,35 +1069,87 @@ impl ViewerApp {
                 .map(|p| add3(p.center_lps, scale3(p.normal, p.offset_mm)))
         });
 
-        if let Some(sib_sel) = self.mpr_group_series_for_plane(cur_sel, target_plane)
-            && sib_sel != cur_sel {
-                let win = self.viewports[vp_idx].window;
-                let clut = self.viewports[vp_idx].clut_name.clone();
-                let inv = self.viewports[vp_idx].invert;
-                let conv = self.viewports[vp_idx].convolution_idx;
-                let mpr_enabled = self.viewports[vp_idx].mpr_enabled;
+        let sib_opt = self.mpr_group_series_for_plane(cur_sel, target_plane);
+        if let Some(sib_sel) = sib_opt
+            && sib_sel != cur_sel
+        {
+            let win = self.viewports[vp_idx].window;
+            let clut = self.viewports[vp_idx].clut_name.clone();
+            let inv = self.viewports[vp_idx].invert;
+            let conv = self.viewports[vp_idx].convolution_idx;
+            let mpr_enabled = self.viewports[vp_idx].mpr_enabled;
 
-                self.assign_series_to_viewport(vp_idx, Some(sib_sel));
+            self.assign_series_to_viewport(vp_idx, Some(sib_sel));
+            {
+                let vp = &mut self.viewports[vp_idx];
+                vp.window = win;
+                vp.clut_name = clut;
+                vp.invert = inv;
+                vp.convolution_idx = conv;
+                vp.conv_cached = None;
+            }
+            if let Some(sib_vol) = self.volumes.get(&sib_sel).cloned() {
+                let mut p = MprPlane3D::from_volume_native(&sib_vol);
+                if let Some(lps) = current_lps {
+                    let proj = dot3(sub3(lps, p.center_lps), p.normal);
+                    let half = sib_vol.projected_half_span_mm(p.normal).max(1.0);
+                    if proj.abs() <= half + 20.0 {
+                        p.offset_mm = proj;
+                    }
+                }
+                self.set_viewport_mpr_plane(vp_idx, p, false);
+            } else {
+                if let Some(lps) = current_lps
+                    && let Some(sib_se) = self.series_at(sib_sel)
+                    && let Some(near) = Self::nearest_slice_for_lps(sib_se, lps)
                 {
+                    self.viewports[vp_idx].slice = near;
+                }
+                let can_auto = !self.volume_errors.contains_key(&sib_sel)
+                    && (mpr_enabled
+                        || self.forced_mpr_series.contains(&sib_sel)
+                        || self.series_at(sib_sel).is_some_and(|s| s.is_mpr_capable()));
+                if can_auto {
+                    self.pending_plane_switch = Some(super::PendingPlaneSwitch {
+                        vp_idx,
+                        key: sib_sel,
+                        target_plane,
+                        target_lps: current_lps,
+                    });
+                }
+            }
+            return;
+        }
+
+        // If no native sibling exists for `target_plane` and the current sibling is a thick/partial
+        // series (or lacks a volume), switch to the MPR group's primary full volume to reslice.
+        if sib_opt.is_none()
+            && let Some(study) = self.study_at(cur_sel.0)
+            && let Some(gid) = study.series.get(cur_sel.1).and_then(|s| s.mpr_group_id)
+            && let Some(group) = study.mpr_groups.get(gid)
+        {
+            let primary_sel = (cur_sel.0, group.primary_series);
+            if primary_sel != cur_sel {
+                let cur_weak = !self.volumes.contains_key(&cur_sel)
+                    || !study.is_full_volume(cur_sel.1);
+                let primary_better = self.volumes.contains_key(&primary_sel)
+                    || study.is_full_volume(primary_sel.1);
+                if cur_weak && primary_better {
+                    let win = self.viewports[vp_idx].window;
+                    let clut = self.viewports[vp_idx].clut_name.clone();
+                    let inv = self.viewports[vp_idx].invert;
+                    let conv = self.viewports[vp_idx].convolution_idx;
+                    self.assign_series_to_viewport(vp_idx, Some(primary_sel));
                     let vp = &mut self.viewports[vp_idx];
                     vp.window = win;
                     vp.clut_name = clut;
                     vp.invert = inv;
                     vp.convolution_idx = conv;
                     vp.conv_cached = None;
-                    vp.mpr_enabled = mpr_enabled;
+                    cur_sel = primary_sel;
                 }
-                if let Some(sib_vol) = self.volumes.get(&sib_sel).cloned() {
-                    let mut p = MprPlane3D::from_volume_native(&sib_vol);
-                    if let Some(lps) = current_lps {
-                        p.offset_mm = dot3(sub3(lps, p.center_lps), p.normal);
-                    }
-                    self.set_viewport_mpr_plane(vp_idx, p, false);
-                } else if mpr_enabled {
-                    self.pending_mpr_activate = Some((vp_idx, sib_sel, false));
-                }
-                return;
             }
+        }
 
         if let Some(vol) = self.viewport_volume(vp_idx).cloned() {
             let mut plane = match target_plane {
@@ -1057,6 +1167,37 @@ impl ViewerApp {
                 }
             }
             self.set_viewport_mpr_plane(vp_idx, plane, false);
+        } else {
+            let forced = self.forced_mpr_series.contains(&cur_sel);
+            if !self.volume_errors.contains_key(&cur_sel)
+                && (forced || self.series_at(cur_sel).is_some_and(|s| s.is_mpr_capable()))
+            {
+                self.pending_plane_switch = Some(super::PendingPlaneSwitch {
+                    vp_idx,
+                    key: cur_sel,
+                    target_plane,
+                    target_lps: current_lps,
+                });
+                let es = self.lang == crate::i18n::Lang::Es;
+                let pname = match (target_plane, es) {
+                    (crate::dicom_index::DominantPlane::Axial, _) => "Axial",
+                    (crate::dicom_index::DominantPlane::Coronal, _) => "Coronal",
+                    (crate::dicom_index::DominantPlane::Sagittal, true) => "Sagital",
+                    (crate::dicom_index::DominantPlane::Sagittal, false) => "Sagittal",
+                    _ => "MPR",
+                };
+                self.message = Some(if es {
+                    format!("Cargando volumen 3D para vista {pname}…")
+                } else {
+                    format!("Loading 3D volume for {pname} view…")
+                });
+            } else if self.volume_errors.contains_key(&cur_sel) && !forced {
+                self.pending_force_mpr = Some(super::PendingForceMpr {
+                    vp_idx,
+                    key: cur_sel,
+                    ortho: false,
+                });
+            }
         }
     }
 

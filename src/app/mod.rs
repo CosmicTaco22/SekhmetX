@@ -54,8 +54,12 @@ const NUMBER_KEYS: [Key; 9] = [
     Key::Num9,
 ];
 
-/// Memory budget for decoded slices across open series.
+/// Memory budget for decoded slices across open 2D series.
 const CACHE_BUDGET_BYTES: usize = 3072 * 1024 * 1024;
+/// Temporary decoded `f32` frame ceiling for assembling a single 3D volume (~6,000 512×512 slices).
+const MAX_VOLUME_ASSEMBLE_FRAMES_BYTES: usize = 6 * 1024 * 1024 * 1024;
+/// Local scroll buffer kept around an active 2D/convolution viewport once its `Volume3D` is built.
+const LOCAL_2D_KEEP_RADIUS: usize = 48;
 const MAX_VIEWPORTS: usize = 16;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -560,6 +564,7 @@ pub(crate) struct ViewerApp {
     forced_mpr_series: std::collections::HashSet<(usize, usize)>,
     pending_force_mpr: Option<PendingForceMpr>,
     pub(crate) pending_mpr_activate: Option<(usize, (usize, usize), bool)>,
+    pub(crate) pending_plane_switch: Option<PendingPlaneSwitch>,
     pub(crate) update_status: crate::updater::UpdateStatus,
     update_rx: Option<Receiver<anyhow::Result<Option<crate::updater::ReleaseInfo>>>>,
     install_rx: Option<Receiver<anyhow::Result<String>>>,
@@ -721,6 +726,14 @@ struct PendingForceMpr {
     vp_idx: usize,
     key: (usize, usize),
     ortho: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PendingPlaneSwitch {
+    pub(crate) vp_idx: usize,
+    pub(crate) key: (usize, usize),
+    pub(crate) target_plane: crate::dicom_index::DominantPlane,
+    pub(crate) target_lps: Option<[f64; 3]>,
 }
 
 impl ViewerApp {
@@ -943,6 +956,7 @@ impl ViewerApp {
             forced_mpr_series: std::collections::HashSet::new(),
             pending_force_mpr: None,
             pending_mpr_activate: None,
+            pending_plane_switch: None,
             update_status: crate::updater::UpdateStatus::Idle,
             update_rx: None,
             install_rx: None,
@@ -2644,6 +2658,10 @@ impl ViewerApp {
                     self.cache.clear();
                     self.failed.clear();
                     self.volumes.clear();
+                    self.volume_errors.clear();
+                    self.pending_mpr_activate = None;
+                    self.pending_plane_switch = None;
+                    self.pending_force_mpr = None;
                     self.registrations.clear();
                     self.registrations_in_flight.clear();
                     self.locked_pairs.clear();
@@ -2820,73 +2838,190 @@ impl ViewerApp {
             }
         }
 
-        // Gather active focuses across all visible viewports (plus sibling series in their MPR group).
+        // Gather visible viewport focuses (and active fusion / MPR-group siblings) cleanly so
+        // 3D volumes assemble one at a time without evicting their own slices mid-assembly.
         let cell_count = self.tiling.cell_count();
-        let mut focuses: Vec<(usize, usize, usize)> = Vec::with_capacity(cell_count * 2);
-        for vp_idx in 0..cell_count {
+        // `(study, series, focus_slice, needs_2d_scroll_window)`
+        let mut visible_focuses: Vec<(usize, usize, usize, bool)> =
+            Vec::with_capacity(cell_count * 2);
+        let mut sib_focuses: Vec<(usize, usize, usize)> = Vec::with_capacity(cell_count * 3);
+        let mut vp_order: Vec<usize> = Vec::with_capacity(cell_count);
+        if self.active_viewport < cell_count {
+            vp_order.push(self.active_viewport);
+        }
+        for i in 0..cell_count {
+            if i != self.active_viewport {
+                vp_order.push(i);
+            }
+        }
+        for &vp_idx in &vp_order {
             if let Some((st, se)) = self.viewports[vp_idx].selected {
                 let raw_len = self.series_at((st, se)).map_or(1, |s| s.slices.len());
                 let cur_s = self.viewports[vp_idx].slice.min(raw_len.saturating_sub(1));
-                focuses.push((st, se, cur_s));
-                // The fused (PET) series is loaded whole so it can be built as a volume
-                // and sampled along whatever plane this viewport shows.
+                let needs_2d = !self.viewports[vp_idx].mpr_enabled
+                    || self.viewports[vp_idx].convolution_idx.is_some();
+                if let Some(existing) = visible_focuses
+                    .iter_mut()
+                    .find(|v| v.0 == st && v.1 == se)
+                {
+                    existing.3 |= needs_2d;
+                } else {
+                    visible_focuses.push((st, se, cur_s, needs_2d));
+                }
                 if self.viewports[vp_idx].fusion.enabled
                     && let Some((fst, fse)) = self.viewports[vp_idx].fusion.series
-                    && !focuses.iter().any(|&(a, b, _)| a == fst && b == fse)
+                    && !visible_focuses.iter().any(|v| v.0 == fst && v.1 == fse)
                 {
                     let mid = self.series_at((fst, fse)).map_or(0, |s| s.slices.len() / 2);
-                    focuses.push((fst, fse, mid));
+                    visible_focuses.push((fst, fse, mid, true));
                 }
                 if let Some(study) = self.study_at(st)
                     && let Some(gid) = study.series.get(se).and_then(|s| s.mpr_group_id)
-                        && let Some(group) = study.mpr_groups.get(gid) {
-                            for &sib_se in &group.series_indices {
-                                if sib_se != se && !focuses.iter().any(|&(a, b, _)| a == st && b == sib_se) {
-                                    let sib_mid = study.series.get(sib_se).map_or(0, |s| s.slices.len() / 2);
-                                    focuses.push((st, sib_se, sib_mid));
-                                }
-                            }
+                    && let Some(group) = study.mpr_groups.get(gid)
+                {
+                    for &sib_se in &group.series_indices {
+                        if sib_se != se
+                            && !visible_focuses.iter().any(|v| v.0 == st && v.1 == sib_se)
+                            && !sib_focuses.iter().any(|&(a, b, _)| a == st && b == sib_se)
+                        {
+                            let sib_mid =
+                                study.series.get(sib_se).map_or(0, |s| s.slices.len() / 2);
+                            sib_focuses.push((st, sib_se, sib_mid));
                         }
+                    }
+                }
             }
         }
 
-        // Keep memory bounded: retain all slices of focused series up to `keep_radius`.
-        let keep = (self.keep_radius / focuses.len().max(1)).max(256);
-        self.cache.retain(|k, _| {
-            focuses
+        // Choose at most ONE series at a time to assemble its full `Volume3D`, checking that its
+        // decoded `f32` frame buffer stays within `MAX_VOLUME_ASSEMBLE_FRAMES_BYTES`.
+        let mut assembly_candidates: Vec<(usize, usize, usize)> =
+            Vec::with_capacity(2 + visible_focuses.len() + sib_focuses.len());
+        if let Some(ps) = self.pending_plane_switch
+            && let Some(v) = visible_focuses.iter().find(|v| (v.0, v.1) == ps.key)
+        {
+            assembly_candidates.push((v.0, v.1, v.2));
+        }
+        if let Some((_, key, _)) = self.pending_mpr_activate
+            && let Some(v) = visible_focuses.iter().find(|v| (v.0, v.1) == key)
+        {
+            assembly_candidates.push((v.0, v.1, v.2));
+        }
+        for &(st, se, sl, _) in &visible_focuses {
+            assembly_candidates.push((st, se, sl));
+        }
+        for &(st, se, sl) in &sib_focuses {
+            assembly_candidates.push((st, se, sl));
+        }
+
+        let mut assemble_target: Option<(usize, usize, usize)> = None;
+        for (st, se, sl) in assembly_candidates {
+            if self.volumes.contains_key(&(st, se)) || self.volume_errors.contains_key(&(st, se)) {
+                continue;
+            }
+            let Some(se_ref) = self.series_at((st, se)) else {
+                continue;
+            };
+            let forced = self.forced_mpr_series.contains(&(st, se));
+            if !forced && (se_ref.slices.len() < 3 || se_ref.normal.is_none()) {
+                continue;
+            }
+            let sample_bytes = self
+                .cache
                 .iter()
-                .any(|&(st, se, sl)| k.study == st && k.series == se && k.slice.abs_diff(sl) <= keep)
+                .find(|(k, _)| k.study == st && k.series == se)
+                .map(|(_, f)| f.bytes());
+            let est_bytes = estimated_series_frame_bytes(se_ref, sample_bytes);
+            if est_bytes > MAX_VOLUME_ASSEMBLE_FRAMES_BYTES {
+                let est_mb = est_bytes / (1024 * 1024);
+                crate::crash_log::log_line(
+                    "WARN",
+                    &format!(
+                        "Skipping 3D volume assembly for series ({st},{se}): {} slices (~{est_mb} MB) exceeds {} MB budget",
+                        se_ref.slices.len(),
+                        MAX_VOLUME_ASSEMBLE_FRAMES_BYTES / (1024 * 1024)
+                    ),
+                );
+                self.volume_errors.insert(
+                    (st, se),
+                    crate::volume::VolumeError::TooLargeForMemory {
+                        slices: se_ref.slices.len(),
+                        estimated_mb: est_mb,
+                    },
+                );
+                continue;
+            }
+            assemble_target = Some((st, se, sl));
+            break;
+        }
+
+        let assemble_key = assemble_target.map(|(st, se, _)| (st, se));
+        let per_visible_keep = (self.keep_radius / visible_focuses.len().max(1)).clamp(64, 512);
+        let volumes_ref = &self.volumes;
+        self.cache.retain(|k, _| {
+            let has_vol = volumes_ref.contains_key(&(k.study, k.series));
+            should_retain_cached_slice(
+                *k,
+                assemble_key,
+                &visible_focuses,
+                has_vol,
+                per_visible_keep,
+            )
         });
 
-        // Queue visible slices and the rest of each active series so 3D volumes assemble automatically.
-        let max_focus_len = self
-            .index
-            .as_ref()
-            .map(|idx| {
-                focuses
-                    .iter()
-                    .filter_map(|&(st, se, _)| idx.studies.get(st)?.series.get(se))
-                    .map(|s| s.slices.len())
-                    .max()
-                    .unwrap_or(512)
-            })
-            .unwrap_or(512);
-        let radius = max_focus_len.max(512);
-        self.loader.update_focuses(&focuses, radius);
+        // Queue active 2D viewport windows plus the full slice set of `assemble_target`.
+        let mut queue_targets: Vec<(usize, usize, usize, usize)> =
+            Vec::with_capacity(visible_focuses.len() + 1);
+        for &(st, se, cur_s, needs_2d) in &visible_focuses {
+            let n = self.series_at((st, se)).map_or(0, |s| s.slices.len());
+            if n == 0 {
+                continue;
+            }
+            let rad = if Some((st, se)) == assemble_key {
+                n
+            } else if self.volumes.contains_key(&(st, se)) {
+                if needs_2d { LOCAL_2D_KEEP_RADIUS } else { 0 }
+            } else {
+                per_visible_keep.min(LOCAL_2D_KEEP_RADIUS)
+            };
+            queue_targets.push((st, se, cur_s, rad));
+        }
+        if let Some((ast, ase, asl)) = assemble_target
+            && !queue_targets.iter().any(|&(st, se, _, _)| st == ast && se == ase)
+        {
+            let n = self.series_at((ast, ase)).map_or(0, |s| s.slices.len());
+            if n > 0 {
+                queue_targets.push((ast, ase, asl, n));
+            }
+        }
+
+        let loader_focuses: Vec<(usize, usize, usize)> = queue_targets
+            .iter()
+            .map(|&(st, se, sl, _)| (st, se, sl))
+            .collect();
+        let max_queue_radius = queue_targets
+            .iter()
+            .map(|&(_, _, _, r)| r)
+            .max()
+            .unwrap_or(0)
+            .max(LOCAL_2D_KEEP_RADIUS);
+        self.loader.update_focuses(&loader_focuses, max_queue_radius);
 
         let mut jobs = Vec::new();
         if let Some(index) = &self.index {
-            for d in 0..=radius {
-                for &(study, series, focus_slice) in &focuses {
-                    let Some(se) = index.studies.get(study).and_then(|s| s.series.get(series))
-                    else {
-                        continue;
+            for &(study, series, focus_slice, target_rad) in &queue_targets {
+                let Some(se) = index.studies.get(study).and_then(|s| s.series.get(series)) else {
+                    continue;
+                };
+                let n = se.slices.len();
+                let max_d = target_rad.min(n);
+                for d in 0..=max_d {
+                    let indices: [Option<usize>; 2] = if d == 0 {
+                        [Some(focus_slice), None]
+                    } else {
+                        [focus_slice.checked_sub(d), focus_slice.checked_add(d)]
                     };
-                    let n = se.slices.len();
-                    for idx in [focus_slice.checked_sub(d), Some(focus_slice + d)]
-                        .into_iter()
-                        .flatten()
-                    {
+                    for idx in indices.into_iter().flatten() {
                         if idx >= n {
                             continue;
                         }
@@ -2899,7 +3034,6 @@ impl ViewerApp {
                         if self.cache.contains_key(&key)
                             || self.failed.contains_key(&key)
                             || self.loader.is_pending(key)
-                            || jobs.iter().any(|j: &Job| j.key == key)
                         {
                             continue;
                         }
@@ -2919,9 +3053,18 @@ impl ViewerApp {
             self.loader.request(job);
         }
 
-        // Assemble 3D `Volume3D` for any focused series whose slices have all finished decoding.
+        // Assemble `Volume3D` when all slices of `assemble_target` (or any ready visible series)
+        // have arrived, then immediately free non-visible `f32` frames from `self.cache`.
         let mut newly_built_volume = false;
-        for &(study, series, _) in &focuses {
+        let mut check_build: Vec<(usize, usize)> =
+            visible_focuses.iter().map(|&(st, se, _, _)| (st, se)).collect();
+        if let Some((ast, ase, _)) = assemble_target
+            && !check_build.contains(&(ast, ase))
+        {
+            check_build.push((ast, ase));
+        }
+        let mut built_volumes: Vec<(usize, usize)> = Vec::new();
+        for (study, series) in check_build {
             if self.volumes.contains_key(&(study, series)) {
                 continue;
             }
@@ -2955,12 +3098,29 @@ impl ViewerApp {
                         self.volume_errors.remove(&(study, series));
                         self.volumes.insert((study, series), vol);
                         newly_built_volume = true;
+                        built_volumes.push((study, series));
                     }
                     Err(err) => {
                         self.volume_errors.insert((study, series), err);
                     }
                 }
             }
+        }
+        if !built_volumes.is_empty() {
+            self.cache.retain(|k, _| {
+                if !built_volumes.contains(&(k.study, k.series)) {
+                    return true;
+                }
+                visible_focuses.iter().any(|&(st, se, sl, needs_2d)| {
+                    st == k.study
+                        && se == k.series
+                        && if needs_2d {
+                            k.slice.abs_diff(sl) <= LOCAL_2D_KEEP_RADIUS
+                        } else {
+                            k.slice == sl
+                        }
+                })
+            });
         }
 
         // Automatically enable 3D MPR on MPR-capable studies once their 3D volume is ready.
@@ -2969,6 +3129,12 @@ impl ViewerApp {
                 continue;
             };
             if self.viewports[vp_idx].mpr_auto_applied || self.viewports[vp_idx].mpr_enabled {
+                continue;
+            }
+            if self
+                .pending_plane_switch
+                .is_some_and(|ps| ps.vp_idx == vp_idx && ps.key == key)
+            {
                 continue;
             }
             let capable = self.series_at(key).is_some_and(|s| s.is_mpr_capable());
@@ -2986,6 +3152,57 @@ impl ViewerApp {
                 ]);
                 p.offset_mm = dot3(sub3(z_lps, p.center_lps), p.normal);
                 self.set_viewport_mpr_plane(vp_idx, p, false);
+            }
+        }
+
+        if let Some(ps) = self.pending_plane_switch {
+            if self.viewports[ps.vp_idx].selected != Some(ps.key) {
+                self.pending_plane_switch = None;
+            } else if let Some(vol) = self.volumes.get(&ps.key).cloned() {
+                self.pending_plane_switch = None;
+                self.viewports[ps.vp_idx].mpr_auto_applied = true;
+                let is_native_target = self
+                    .series_at(ps.key)
+                    .is_some_and(|s| s.dominant_plane == ps.target_plane);
+                let mut plane = if is_native_target {
+                    MprPlane3D::from_volume_native(&vol)
+                } else {
+                    match ps.target_plane {
+                        crate::dicom_index::DominantPlane::Axial => MprPlane3D::axial(vol.center_lps),
+                        crate::dicom_index::DominantPlane::Coronal => {
+                            MprPlane3D::coronal(vol.center_lps)
+                        }
+                        crate::dicom_index::DominantPlane::Sagittal => {
+                            MprPlane3D::sagittal(vol.center_lps)
+                        }
+                        crate::dicom_index::DominantPlane::Oblique
+                        | crate::dicom_index::DominantPlane::Unknown => {
+                            MprPlane3D::from_volume_native(&vol)
+                        }
+                    }
+                };
+                if let Some(lps) = ps.target_lps {
+                    let proj = dot3(sub3(lps, plane.center_lps), plane.normal);
+                    let half = vol.projected_half_span_mm(plane.normal).max(1.0);
+                    if proj.abs() <= half + 20.0 {
+                        plane.offset_mm = proj;
+                    }
+                }
+                self.set_viewport_mpr_plane(ps.vp_idx, plane, false);
+            } else if !self.forced_mpr_series.contains(&ps.key)
+                && self.volume_errors.contains_key(&ps.key)
+            {
+                self.pending_plane_switch = None;
+                let is_native_target = self
+                    .series_at(ps.key)
+                    .is_some_and(|s| s.dominant_plane == ps.target_plane);
+                if !is_native_target {
+                    self.pending_force_mpr = Some(PendingForceMpr {
+                        vp_idx: ps.vp_idx,
+                        key: ps.key,
+                        ortho: false,
+                    });
+                }
             }
         }
 
@@ -3115,11 +3332,19 @@ impl ViewerApp {
             let now = ctx.input(|i| i.time);
             if now - self.last_tick >= 1.0 / self.fps as f64 {
                 let next = (self.active_cell().slice + 1) % active_count;
-                if let Some(key) = self.viewport_slice_key(self.active_viewport, next)
-                    && (self.cache.contains_key(&key) || self.failed.contains_key(&key)) {
-                        self.set_viewport_slice(self.active_viewport, next as isize, true);
-                        self.last_tick = now;
-                    }
+                let mpr_ready = self.active_cell().mpr_enabled
+                    && self.active_cell().convolution_idx.is_none()
+                    && self.viewport_volume(self.active_viewport).is_some();
+                if mpr_ready
+                    || self
+                        .viewport_slice_key(self.active_viewport, next)
+                        .is_some_and(|key| {
+                            self.cache.contains_key(&key) || self.failed.contains_key(&key)
+                        })
+                {
+                    self.set_viewport_slice(self.active_viewport, next as isize, true);
+                    self.last_tick = now;
+                }
             }
             ctx.request_repaint();
         }
@@ -4029,6 +4254,8 @@ impl ViewerApp {
         self.crosshair_drag = None;
         self.crosshair_tilt_drag = None;
         self.pending_mpr_activate = None;
+        self.pending_plane_switch = None;
+        self.pending_force_mpr = None;
         self.show_metadata_inspector = false;
         self.metadata_cache = None;
         self.show_vr_tf_editor = false;
@@ -4558,5 +4785,121 @@ mod report_tests {
         assert!(html.contains("IMPRESSION:"));
         let es = report_html("", &cards, true, "");
         assert!(es.contains("Hallazgos") && es.contains("Imprimir"));
+    }
+}
+
+/// Estimates total decoded `f32` frame cache bytes for `se` (4 bytes/pixel).
+fn estimated_series_frame_bytes(se: &dicom_index::Series, sample_bytes: Option<usize>) -> usize {
+    let per = sample_bytes.unwrap_or_else(|| {
+        let rows = (se.rows as usize).max(512);
+        let cols = (se.columns as usize).max(512);
+        rows.saturating_mul(cols).saturating_mul(4)
+    });
+    se.slices.len().saturating_mul(per.max(1))
+}
+
+/// Decides whether a cached 2D slice `key` should stay in `self.cache`:
+/// slices of the single actively-assembling `Volume3D` (`assemble_key`) are never evicted,
+/// already-built MPR viewports keep only their active slice (or ±`LOCAL_2D_KEEP_RADIUS` in 2D),
+/// and hidden siblings are dropped once built or while waiting behind `assemble_key`.
+fn should_retain_cached_slice(
+    key: SliceKey,
+    assemble_key: Option<(usize, usize)>,
+    visible_focuses: &[(usize, usize, usize, bool)],
+    has_volume: bool,
+    per_visible_keep: usize,
+) -> bool {
+    if Some((key.study, key.series)) == assemble_key {
+        return true;
+    }
+    visible_focuses.iter().any(|&(st, se, sl, needs_2d)| {
+        if key.study != st || key.series != se {
+            return false;
+        }
+        if has_volume {
+            if needs_2d {
+                key.slice.abs_diff(sl) <= LOCAL_2D_KEEP_RADIUS
+            } else {
+                key.slice == sl
+            }
+        } else {
+            key.slice.abs_diff(sl) <= per_visible_keep
+        }
+    })
+}
+
+#[cfg(test)]
+mod cache_retention_tests {
+    use super::*;
+
+    fn slice_key(study: usize, series: usize, slice: usize) -> SliceKey {
+        SliceKey {
+            scan_gen: 1,
+            study,
+            series,
+            slice,
+        }
+    }
+
+    #[test]
+    fn assembling_volume_slices_are_never_evicted_even_past_keep_radius() {
+        let visible = vec![(0, 0, 0, true), (1, 0, 0, true)];
+        assert!(should_retain_cached_slice(
+            slice_key(0, 0, 2400),
+            Some((0, 0)),
+            &visible,
+            false,
+            256,
+        ));
+        assert!(!should_retain_cached_slice(
+            slice_key(1, 0, 2400),
+            Some((0, 0)),
+            &visible,
+            false,
+            256,
+        ));
+    }
+
+    #[test]
+    fn built_mpr_volume_evicts_non_visible_frames_while_2d_keeps_local_window() {
+        let visible = vec![(0, 0, 500, false), (1, 0, 500, true)];
+        // Built MPR viewport keeps only active slice 500.
+        assert!(should_retain_cached_slice(
+            slice_key(0, 0, 500),
+            None,
+            &visible,
+            true,
+            256,
+        ));
+        assert!(!should_retain_cached_slice(
+            slice_key(0, 0, 505),
+            None,
+            &visible,
+            true,
+            256,
+        ));
+        // Built 2D viewport keeps ±LOCAL_2D_KEEP_RADIUS.
+        assert!(should_retain_cached_slice(
+            slice_key(1, 0, 500 + LOCAL_2D_KEEP_RADIUS),
+            None,
+            &visible,
+            true,
+            256,
+        ));
+        assert!(!should_retain_cached_slice(
+            slice_key(1, 0, 500 + LOCAL_2D_KEEP_RADIUS + 1),
+            None,
+            &visible,
+            true,
+            256,
+        ));
+        // Hidden sibling series is evicted once built.
+        assert!(!should_retain_cached_slice(
+            slice_key(0, 2, 100),
+            None,
+            &visible,
+            true,
+            256,
+        ));
     }
 }

@@ -153,6 +153,7 @@ pub enum VolumeError {
         mean_mm: f64,
         max_deviation_mm: f64,
     },
+    TooLargeForMemory { slices: usize, estimated_mb: usize },
 }
 
 impl VolumeError {
@@ -181,6 +182,9 @@ impl VolumeError {
                     .to_string()
             }
             Self::IrregularSpacing { reason, .. } => reason.clone(),
+            Self::TooLargeForMemory { slices, estimated_mb } => format!(
+                "Series has {slices} slices (~{estimated_mb} MB decoded), exceeding the automatic 3D assembly memory limit."
+            ),
         }
     }
 }

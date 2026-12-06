@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.12] - 2026-12-05
+
+### Fixed & Improved
+- **Large Multi-Study 3D Volume Assembly & Sagittal/Coronal Switching** (`src/app/mod.rs`, `src/app/mpr_sync.rs`, `src/ui/toolbar.rs`, `src/volume.rs`):
+  - Fixed a slice-cache eviction deadlock where opening two large multi-GB studies side-by-side split `keep_radius` across both studies and all `mpr_group` siblings, shrinking the retained window to `256–384` slices and evicting slices of long stacks (e.g., 1,500–3,000+ slice leg CTs) before `Volume3D` could assemble.
+  - `Volume3D` assembly now completes **one priority series at a time** without evicting its own slices mid-assembly, immediately frees non-visible `f32` frames from `self.cache` once `Volume3D` (`i16`) is built, and logs a clear `[WARN]` (`VolumeError::TooLargeForMemory`) if a single series exceeds the `6 GB` assembly frame ceiling.
+  - `Ax` / `Cor` / `Sag` buttons are now shown whenever a series is MPR-capable or has multi-plane `mpr_group` siblings (even while loading), `A` / `C` / `S` switch immediately between native siblings at the nearest anatomical slice or queue `pending_plane_switch` cleanly until `Volume3D` finishes, and reslicing from a thick/incomplete sibling falls back to the group's primary full volume.
+
 ## [0.9.11] - 2026-12-05
 
 ### Fixed & Improved

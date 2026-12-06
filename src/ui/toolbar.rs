@@ -1387,7 +1387,7 @@ impl ViewerApp {
                 }
             }
 
-            if self.active_cell().mpr_enabled {
+            if self.active_cell().mpr_enabled || self.can_switch_viewport_planes(vp_idx) {
                 ui.separator();
                 let shown = self.viewport_display_plane(vp_idx);
                 for (plane, lbl, hover) in [
@@ -1403,6 +1403,8 @@ impl ViewerApp {
                         self.switch_viewport_to_plane(vp_idx, plane);
                     }
                 }
+            }
+            if self.active_cell().mpr_enabled {
                 if ui
                     .small_button("Nat")
                     .on_hover_text(tr.nat_hover)
