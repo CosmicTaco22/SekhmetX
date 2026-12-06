@@ -29,6 +29,9 @@ pub(crate) struct CprView {
     pub(crate) cross_col: usize,
     pub(crate) cross_texture: Option<TextureHandle>,
     pub(crate) cross_tex_key: Option<(usize, i64, u32, u32, bool, bool, i32)>,
+    pub(crate) show_stenosis: bool,
+    pub(crate) stenosis_hu: f32,
+    pub(crate) stenosis_cache: Option<(i32, Option<crate::imaging::stenosis::StenosisProfile>)>,
     /// A length measured on the straightened image, image pixels.
     pub(crate) measure: Option<(Pos2, Pos2)>,
     pub(crate) open: bool,
@@ -48,6 +51,7 @@ impl CprView {
         self.texture = None;
         self.cross_texture = None;
         self.cross_tex_key = None;
+        self.stenosis_cache = None;
         if let Some(ref r) = self.result {
             self.cross_col = self.cross_col.min(r.path.len().saturating_sub(1));
         }
@@ -105,6 +109,9 @@ impl ViewerApp {
             cross_col: 0,
             cross_texture: None,
             cross_tex_key: None,
+            show_stenosis: false,
+            stenosis_hu: 150.0,
+            stenosis_cache: None,
             measure: None,
             open: true,
         };
@@ -251,6 +258,22 @@ impl ViewerApp {
                             );
                         }
                     }
+                    ui.checkbox(&mut view.show_stenosis, t("Stenosis", "Estenosis"))
+                        .on_hover_text(t(
+                            "Vessel lumen area & % stenosis profile along the centerline (CTA)",
+                            "Perfil de área luminal y % de estenosis vascular a lo largo del trazado (Angio-TC)",
+                        ));
+                    if view.show_stenosis {
+                        ui.add(
+                            egui::Slider::new(&mut view.stenosis_hu, 50.0..=400.0)
+                                .suffix(" HU")
+                                .step_by(10.0),
+                        )
+                        .on_hover_text(t(
+                            "Contrast lumen HU threshold for stenosis measurement",
+                            "Umbral HU del lumen con contraste para medir la estenosis",
+                        ));
+                    }
                     if view.show_cross_section
                         && let Some(ref r) = view.result
                         && r.path.len() > 1
@@ -341,8 +364,10 @@ impl ViewerApp {
                     return;
                 };
                 let avail = ui.available_size();
+                let chart_reserve = if view.show_stenosis { 132.0 } else { 0.0 };
+                let img_avail_y = (avail.y - chart_reserve).max(90.0);
                 let cross_side = if view.show_cross_section && vol.is_some() {
-                    (avail.y.min(avail.x * 0.32)).clamp(110.0, 240.0)
+                    (img_avail_y.min(avail.x * 0.32)).clamp(110.0, 240.0)
                 } else {
                     0.0
                 };
@@ -353,7 +378,7 @@ impl ViewerApp {
                 };
                 let aspect = f.height as f32 / f.width.max(1) as f32;
                 let w = main_avail_x;
-                let h = (w * aspect).min(avail.y.max(80.0));
+                let h = (w * aspect).min(img_avail_y.max(80.0));
                 let w = h / aspect.max(1e-3);
 
                 let (rect, resp) = ui
@@ -502,6 +527,159 @@ impl ViewerApp {
                             t("along the path", "a lo largo"),
                             t("across", "transversal")
                         ));
+                    }
+                }
+
+                // Vessel Stenosis Analysis & Interactive Area Chart (ported from IsiX StenosisChart)
+                if view.show_stenosis
+                    && let Some(ref v_ref) = vol
+                {
+                    let hu_key = view.stenosis_hu.round() as i32;
+                    let need_recalc = view
+                        .stenosis_cache
+                        .as_ref()
+                        .is_none_or(|(k, _)| *k != hu_key);
+                    if need_recalc {
+                        let prof = crate::imaging::stenosis::analyze_vessel_stenosis(
+                            v_ref,
+                            result,
+                            view.stenosis_hu,
+                            view.half_width_mm.min(20.0),
+                        );
+                        view.stenosis_cache = Some((hu_key, prof));
+                    }
+                    ui.separator();
+                    if let Some((_, Some(ref prof))) = view.stenosis_cache {
+                        let mut jump_col = None;
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "{}: {:.1}%  ·  {}: {:.1}%",
+                                    t("Area Stenosis", "Estenosis Área"),
+                                    prof.area_stenosis_pct,
+                                    t("Diam", "Diám"),
+                                    prof.diameter_stenosis_pct,
+                                ))
+                                .strong()
+                                .color(if prof.area_stenosis_pct >= 50.0 {
+                                    theme::warn_color(ui)
+                                } else {
+                                    theme::ok_color(ui)
+                                }),
+                            );
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "MLA: {:.1} mm² (Ø {:.1} mm)  ·  Ref: {:.1} mm² (Ø {:.1} mm)",
+                                    prof.min_area_mm2,
+                                    prof.min_diameter_mm,
+                                    prof.ref_area_mm2,
+                                    prof.ref_diameter_mm,
+                                ))
+                                .small()
+                                .monospace()
+                                .color(theme::dim_text(ui)),
+                            );
+                            if ui.small_button(t("Jump to MLA", "Ir a MLA")).clicked() {
+                                jump_col = Some(prof.min_col);
+                            }
+                        });
+                        let plot_w = ui.available_width().max(200.0);
+                        let (prect, presp) = ui.allocate_exact_size(vec2(plot_w, 86.0), Sense::click_and_drag());
+                        let pp = ui.painter_at(prect);
+                        pp.rect_filled(prect, 4.0, Color32::from_gray(18));
+                        pp.rect_stroke(prect, 4.0, Stroke::new(1.0, Color32::from_gray(55)), egui::StrokeKind::Inside);
+
+                        let inner = prect.shrink2(vec2(8.0, 8.0));
+                        let max_area = prof
+                            .sections
+                            .iter()
+                            .filter(|s| s.is_valid)
+                            .map(|s| s.area_mm2)
+                            .fold(prof.ref_area_mm2, f64::max)
+                            .max(1.0)
+                            * 1.15;
+                        let len_mm = prof.stretch_length_mm.max(1e-3);
+                        let map_pt = |pos_mm: f64, area: f64| -> Pos2 {
+                            let fx = (pos_mm / len_mm).clamp(0.0, 1.0) as f32;
+                            let fy = (area / max_area).clamp(0.0, 1.0) as f32;
+                            pos2(inner.min.x + fx * inner.width(), inner.max.y - fy * inner.height())
+                        };
+
+                        // Reference area horizontal guide
+                        let ref_y = map_pt(0.0, prof.ref_area_mm2).y;
+                        pp.line_segment(
+                            [pos2(inner.min.x, ref_y), pos2(inner.max.x, ref_y)],
+                            Stroke::new(1.0, Color32::from_rgba_unmultiplied(110, 210, 140, 150)),
+                        );
+
+                        // Lumen area curve
+                        let mut seg_pts: Vec<Pos2> = Vec::new();
+                        for sec in &prof.sections {
+                            if sec.is_valid {
+                                seg_pts.push(map_pt(sec.position_mm, sec.area_mm2));
+                            } else if seg_pts.len() >= 2 {
+                                pp.add(egui::Shape::line(std::mem::take(&mut seg_pts), Stroke::new(2.0, Color32::from_rgb(80, 175, 255))));
+                            } else {
+                                seg_pts.clear();
+                            }
+                        }
+                        if seg_pts.len() >= 2 {
+                            pp.add(egui::Shape::line(seg_pts, Stroke::new(2.0, Color32::from_rgb(80, 175, 255))));
+                        }
+
+                        // MLA marker dot
+                        let mla_p = map_pt(prof.min_position_mm, prof.min_area_mm2);
+                        pp.circle_filled(mla_p, 4.0, Color32::from_rgb(245, 85, 85));
+
+                        // Current cross-section vertical cursor
+                        if result.path.len() > 1 {
+                            let cur_fx = view.cross_col as f32 / (result.path.len() - 1) as f32;
+                            let cur_x = inner.min.x + cur_fx * inner.width();
+                            pp.line_segment(
+                                [pos2(cur_x, inner.min.y), pos2(cur_x, inner.max.y)],
+                                Stroke::new(1.5, Color32::from_rgb(255, 220, 70)),
+                            );
+                        }
+
+                        // Hover readout showing exact position, area, and diameter along vessel
+                        if let Some(hp) = presp.hover_pos()
+                            && !prof.sections.is_empty()
+                        {
+                            let fx = ((hp.x - inner.min.x) / inner.width().max(1.0)).clamp(0.0, 1.0);
+                            let idx = ((fx * (prof.sections.len() - 1) as f32).round() as usize)
+                                .min(prof.sections.len() - 1);
+                            let sec = prof.sections[idx];
+                            if sec.is_valid {
+                                presp.clone().on_hover_text(format!(
+                                    "{:.1} mm · {:.1} mm² (Ø {:.1} mm) · col {}",
+                                    sec.position_mm, sec.area_mm2, sec.diameter_mm, sec.col
+                                ));
+                            }
+                        }
+
+                        // Click or drag on chart to scrub cross-section along vessel
+                        if (presp.clicked() || presp.dragged())
+                            && let Some(p) = presp.interact_pointer_pos()
+                            && !prof.sections.is_empty()
+                        {
+                            let fx = ((p.x - inner.min.x) / inner.width().max(1.0)).clamp(0.0, 1.0);
+                            let idx = ((fx * (prof.sections.len() - 1) as f32).round() as usize)
+                                .min(prof.sections.len() - 1);
+                            jump_col = Some(prof.sections[idx].col);
+                        }
+                        if let Some(col) = jump_col {
+                            view.cross_col = col;
+                            view.show_cross_section = true;
+                        }
+                    } else {
+                        ui.label(
+                            egui::RichText::new(t(
+                                "No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.",
+                                "No se detectó lumen con contraste con este umbral HU — baje el umbral o asegure que el trazado pase dentro del vaso.",
+                            ))
+                            .small()
+                            .color(theme::warn_color(ui)),
+                        );
                     }
                 }
             });

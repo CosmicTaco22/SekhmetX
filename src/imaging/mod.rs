@@ -3,7 +3,7 @@
 //! the tests are IsiX's own cases, translated.
 //!
 //! Ported from IsiX as of 13 Nov 2026 and reviewed against IsiX 6.0.4
-//! (commit 087f2cd0f721, 16 Nov 2026).
+//! (commit 80e6680199, 1 Dec 2026).
 
 pub mod clut;
 pub mod clut_tables;
@@ -18,9 +18,11 @@ pub mod photometry;
 pub mod presets;
 pub mod slab_scale;
 pub mod sr;
+pub mod stenosis;
 pub mod stl;
 pub mod subtraction;
 pub mod suv;
+pub mod totalseg;
 pub mod us_region;
 pub mod voi_lut;
 pub mod vr_presets;

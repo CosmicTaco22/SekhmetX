@@ -57,6 +57,7 @@ pub enum Icon {
     Gear,
     Fusion,
     Curve,
+    Anatomy,
 }
 
 /// Maps unit coordinates (0..1, y down) into `rect`.
@@ -392,6 +393,18 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
                     teeth,
                 );
             }
+        }
+        Icon::Anatomy => {
+            // Segmented anatomy silhouette / layers + AI sparkle
+            closed(vec![
+                c.p(0.5, 0.12),
+                c.p(0.86, 0.34),
+                c.p(0.5, 0.56),
+                c.p(0.14, 0.34),
+            ]);
+            line(vec![c.p(0.14, 0.54), c.p(0.5, 0.76), c.p(0.86, 0.54)]);
+            line(vec![c.p(0.22, 0.72), c.p(0.5, 0.90), c.p(0.78, 0.72)]);
+            painter.circle_filled(c.p(0.5, 0.34), c.len(0.08), color);
         }
     }
 }

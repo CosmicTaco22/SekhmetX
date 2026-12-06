@@ -59,7 +59,7 @@ impl ToolbarGroup {
             Self::MouseTools => 228.0,
             Self::RoiTools => 148.0,
             Self::Presentation => 286.0,
-            Self::ThreeDAndView => 372.0,
+            Self::ThreeDAndView => 432.0,
             Self::Cine => 88.0,
         }
     }
@@ -703,6 +703,31 @@ impl ViewerApp {
                             self.disable_viewport_mpr(vp_idx);
                         }
                     }
+                });
+
+                // TotalSegmentator / AI Anatomy Study Mode button right beside 3D MPR & 3D VR
+                ui.add_enabled_ui(has_series && !self.ortho_mpr_active, |ui| {
+                    let seg_active = self.show_totalseg_modal
+                        || (self.anatomy_visible && self.anatomy_overlay.is_some());
+                    let (seg_lbl, seg_hover) = match self.lang {
+                        crate::i18n::Lang::En => (
+                            "Study Mode",
+                            "TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)",
+                        ),
+                        crate::i18n::Lang::Es => (
+                            "Estudio IA",
+                            "Segmentación anatómica IA TotalSegmentator y Modo Estudio (pase el cursor para identificar estructuras)",
+                        ),
+                    };
+                    if icons::captioned_button(ui, Icon::Anatomy, seg_lbl, seg_active, None, false)
+                        .on_hover_text(seg_hover)
+                        .clicked()
+                    {
+                        self.show_totalseg_modal = !self.show_totalseg_modal;
+                    }
+                });
+
+                ui.add_enabled_ui(has_vol && !self.ortho_mpr_active, |ui| {
 
                     // PET-CT / Multi-modality 2D Fusion popover
                     let fusion_active = self.active_cell().fusion.enabled;
@@ -943,6 +968,27 @@ impl ViewerApp {
                         };
                         if ui.button(stl_lbl).clicked() {
                             self.export_active_3d_stl();
+                            ui.close();
+                        }
+                        let slides_lbl = match self.lang {
+                            crate::i18n::Lang::En => "Export Interactive Slides (.html)…",
+                            crate::i18n::Lang::Es => "Exportar Diapositivas Interactivas (.html)…",
+                        };
+                        if ui.button(slides_lbl).clicked() {
+                            let vp_idx = self.active_viewport;
+                            let cur = self.viewports[vp_idx].slice;
+                            let n = self
+                                .viewport_series(vp_idx)
+                                .map(|s| s.slices.len())
+                                .unwrap_or(1);
+                            self.slides_range_start = cur.saturating_sub(15);
+                            self.slides_range_end = (cur + 15).min(n.saturating_sub(1));
+                            if self.slides_title.is_empty()
+                                && let Some(s) = self.viewport_series(vp_idx)
+                            {
+                                self.slides_title = s.description.clone();
+                            }
+                            self.show_slides_modal = true;
                             ui.close();
                         }
                     });

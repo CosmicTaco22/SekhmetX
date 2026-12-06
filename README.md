@@ -94,7 +94,8 @@ or Pixmeo. It does not use their names or icons in the application.
 - Thick-slab MIP, MinIP and mean; oblique planes with a 3D rotate tool;
   gantry-tilt support and slice-spacing checks.
 - Curved MPR: click along the spine or a vessel and see it straightened, turn
-  the cut about the path, and measure on it.
+  the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and plot an interactive **Vessel Stenosis** lumen area chart (MLA, reference area, `% Area` & `% Diameter Stenosis`).
+- **AI Anatomy / Study Mode (TotalSegmentator):** run TotalSegmentator in an isolated Python environment or import NIfTI (`.nii`/`.nii.gz`) masks to view semi-transparent colored organ overlays, per-structure volumes (`cm³`), and live cursor hover anatomy identification.
 - GPU volume rendering and 3D MIP with presets, shading, a transfer-function
   editor, clipping, scissors to cut away what a drawn loop covers (with undo),
   and an orientation cube.
@@ -123,6 +124,8 @@ or Pixmeo. It does not use their names or icons in the application.
   to print or save as PDF, anonymized.
 
 **Export, networking and privacy**
+- **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline, anonymized HTML5 slide viewer with live Window/Level, presets, scroll, cine, zoom, and invert.
+- **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
 - PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface `.stl` mesh export, and anonymized DICOM export (private
   tags removed, identifiers scrubbed, UIDs remapped consistently, with burned-in pixel text warnings).
 - Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (C-ECHO, C-FIND, C-MOVE, C-STORE SCU, and a built-in local C-STORE SCP receiver).

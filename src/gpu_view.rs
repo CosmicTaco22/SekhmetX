@@ -428,13 +428,15 @@ fn intersect_box(ro: vec3<f32>, rd: vec3<f32>, bmin: vec3<f32>, bmax: vec3<f32>)
 }
 
 fn sample_gradient(uvw: vec3<f32>) -> vec3<f32> {
-    let x = i32(round(uvw.x * f32(u.vol_w) - 0.5));
-    let y = i32(round(uvw.y * f32(u.vol_h) - 0.5));
-    let z = i32(round(uvw.z * f32(u.vol_d) - 0.5));
-    let gx = load_voxel(x + 1, y, z) - load_voxel(x - 1, y, z);
-    let gy = load_voxel(x, y + 1, z) - load_voxel(x, y - 1, z);
-    let gz = load_voxel(x, y, z + 1) - load_voxel(x, y, z - 1);
-    return vec3<f32>(gx, gy, gz) / max(u.half_ext.xyz, vec3<f32>(1e-4));
+    let dims = vec3<f32>(f32(u.vol_w), f32(u.vol_h), f32(u.vol_d));
+    let h = 1.0 / max(dims, vec3<f32>(1.0));
+    let gx = sample_trilinear(uvw + vec3<f32>(h.x, 0.0, 0.0)) - sample_trilinear(uvw - vec3<f32>(h.x, 0.0, 0.0));
+    let gy = sample_trilinear(uvw + vec3<f32>(0.0, h.y, 0.0)) - sample_trilinear(uvw - vec3<f32>(0.0, h.y, 0.0));
+    let gz = sample_trilinear(uvw + vec3<f32>(0.0, 0.0, h.z)) - sample_trilinear(uvw - vec3<f32>(0.0, 0.0, h.z));
+    // Scale each axis by true physical voxel spacing so non-isotropic CT slices have smooth, undistorted normals.
+    let phys_step = max(2.0 * u.half_ext.xyz / max(dims, vec3<f32>(1.0)), vec3<f32>(1e-5));
+    let min_step = min(phys_step.x, min(phys_step.y, phys_step.z));
+    return vec3<f32>(gx, gy, gz) * (min_step / phys_step);
 }
 
 fn sample_tf(t_in: f32) -> vec4<f32> {
@@ -489,14 +491,20 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
         return vec4<f32>(u.bg_color.rgb, 1.0);
     }
 
-    let steps = 144;
-    let dt = (t_end - t_start) / f32(steps);
     let inv_two_ext = 1.0 / max(2.0 * ext, vec3<f32>(1e-5));
+    let dims = vec3<f32>(f32(u.vol_w), f32(u.vol_h), f32(u.vol_d));
+    // Adaptive sub-voxel step size (~0.55 voxel) + Interleaved Gradient Noise jitter eliminates
+    // concentric wood-grain slicing rings while preserving fine sutures and fractures.
+    let vox_per_unit = max(length(rd * inv_two_ext * dims), 1.0);
+    let target_dt = 0.55 / vox_per_unit;
+    let steps = clamp(i32(ceil((t_end - t_start) / target_dt)), 128, 768);
+    let dt = (t_end - t_start) / f32(steps);
+    let jitter = fract(52.9829189 * fract(dot(frag_pos.xy, vec2<f32>(0.06711056, 0.00583715))));
 
     if (u.vr_mip != 0u) {
         var max_v = -1e9;
         for (var i = 0; i < steps; i = i + 1) {
-            let t = t_start + (f32(i) + 0.5) * dt;
+            let t = t_start + (f32(i) + jitter) * dt;
             let p = ro + rd * t;
             let uvw = (p + ext) * inv_two_ext;
             if (!kept(uvw)) {
@@ -516,9 +524,9 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
     var accum_a = 0.0;
     let density = dt * 48.0;
     let view_dir = -rd;
-    let light_dir = normalize(u.cam_right.xyz * 0.45 + u.cam_up.xyz * 0.65 - rd * 0.60);
+    let key_light = normalize(u.cam_right.xyz * 0.28 + u.cam_up.xyz * 0.42 + view_dir * 0.86);
     for (var i = 0; i < steps; i = i + 1) {
-        let t = t_start + (f32(i) + 0.5) * dt;
+        let t = t_start + (f32(i) + jitter) * dt;
         let p = ro + rd * t;
         let uvw = (p + ext) * inv_two_ext;
         if (!kept(uvw)) {
@@ -530,19 +538,21 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
         let a = 1.0 - pow(max(1.0 - tf.a, 0.0), density);
         if (a > 0.002) {
             var sample_rgb = tf.rgb;
-            if (u.vr_shading != 0u && tf.a > 0.02) {
+            if (u.vr_shading != 0u && tf.a > 0.025) {
                 let g = sample_gradient(uvw);
                 let g_len = length(g);
-                if (g_len > 1.0) {
-                    var n = g / g_len;
+                if (g_len > 8.0) {
+                    var n = -g / g_len;
                     if (dot(n, view_dir) < 0.0) {
                         n = -n;
                     }
-                    let diff = max(dot(n, light_dir), 0.0);
-                    let half_vec = normalize(light_dir + view_dir);
-                    let spec = pow(max(dot(n, half_vec), 0.0), 28.0);
+                    let diff_key = max(dot(n, key_light), 0.0);
+                    let diff_head = max(dot(n, view_dir), 0.0);
+                    let diff = diff_key * 0.72 + diff_head * 0.28;
+                    let half_vec = normalize(key_light + view_dir);
+                    let spec = pow(max(dot(n, half_vec), 0.0), 32.0);
                     let lit = tf.rgb * (u.ambient + u.diffuse * diff) + vec3<f32>(u.specular * spec);
-                    let grad_w = smoothstep(5.0, 60.0, g_len);
+                    let grad_w = smoothstep(20.0, 140.0, g_len);
                     sample_rgb = mix(tf.rgb, clamp(lit, vec3<f32>(0.0), vec3<f32>(1.0)), grad_w);
                 }
             }
@@ -1721,17 +1731,17 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
         let half_ext = [cam.half_ext[0], cam.half_ext[1], cam.half_ext[2], 0.0];
         let (right, up, fwd) = (cam.right, cam.up, cam.fwd);
 
-        // Offscreen VR render target capped at 1024px max side (preserves aspect ratio).
+        // Offscreen VR render target capped at 1440px max side (sharp sutures & fractures, 0% idle GPU).
         let raw_w = self.rect_px.width().max(1.0);
         let raw_h = self.rect_px.height().max(1.0);
-        let max_side = 1024.0f32;
+        let max_side = 1440.0f32;
         let scale = if raw_w > max_side || raw_h > max_side {
             max_side / raw_w.max(raw_h)
         } else {
             1.0
         };
-        let cache_w = ((raw_w * scale).round() as u32).clamp(64, 1024);
-        let cache_h = ((raw_h * scale).round() as u32).clamp(64, 1024);
+        let cache_w = ((raw_w * scale).round() as u32).clamp(64, 1440);
+        let cache_h = ((raw_h * scale).round() as u32).clamp(64, 1440);
 
         let blit_buf = slot.vr_blit_buf.get_or_insert_with(|| {
             device.create_buffer(&wgpu::BufferDescriptor {

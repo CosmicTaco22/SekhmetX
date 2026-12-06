@@ -397,6 +397,11 @@ pub(crate) enum PacsBgResult {
     ScpReceived(PathBuf, usize),
 }
 
+pub(crate) enum TotalSegBgResult {
+    Installed(Result<PathBuf, String>),
+    Segmented(Result<crate::imaging::totalseg::AnatomyOverlay, String>),
+}
+
 pub type SeriesPair = ((usize, usize), (usize, usize));
 type LeaderSyncInfo = (
     (usize, usize),
@@ -468,7 +473,8 @@ pub(crate) struct ViewerApp {
     pub(crate) key_images_only: bool,
     pub(crate) series_spacing_override: HashMap<(usize, usize), (f64, f64)>,
     pub(crate) show_calibrate_modal: bool,
-    pub(crate) pending_remove_study: Option<(String, String)>,
+    pub(crate) pending_remove_studies: Vec<(String, String)>,
+    pub(crate) selected_db_studies: std::collections::HashSet<String>,
     pub(crate) pending_clear_library: bool,
     pub(crate) calibrate_known_mm: String,
     pub(crate) calibrate_last_len_px: f64,
@@ -604,6 +610,29 @@ pub(crate) struct ViewerApp {
     confirm_delete_local_data: bool,
     patient_links: HashMap<String, String>,
     linking_source: Option<(String, Vec<String>)>,
+    // Interactive Teaching Slides exporter (dicom-slides inspired)
+    pub(crate) show_slides_modal: bool,
+    pub(crate) slides_scope_mode: u8,
+    pub(crate) slides_range_start: usize,
+    pub(crate) slides_range_end: usize,
+    pub(crate) slides_inc_cor: bool,
+    pub(crate) slides_inc_sag: bool,
+    pub(crate) slides_title: String,
+    // TotalSegmentator / AI Anatomy Study Mode
+    pub(crate) show_totalseg_modal: bool,
+    pub(crate) totalseg_task: crate::imaging::totalseg::TotalSegTask,
+    pub(crate) totalseg_fast: bool,
+    pub(crate) totalseg_gpu: bool,
+    pub(crate) totalseg_busy: bool,
+    pub(crate) totalseg_status: Option<String>,
+    pub(crate) totalseg_exe_cache: Option<Option<PathBuf>>,
+    pub(crate) totalseg_tx: std::sync::mpsc::Sender<TotalSegBgResult>,
+    totalseg_rx: Receiver<TotalSegBgResult>,
+    pub(crate) anatomy_overlay: Option<crate::imaging::totalseg::AnatomyOverlay>,
+    pub(crate) anatomy_visible: bool,
+    pub(crate) anatomy_opacity: f32,
+    pub(crate) anatomy_slice_tex: Option<(usize, usize, TextureHandle)>,
+    pub(crate) anatomy_rev: usize,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -749,6 +778,7 @@ impl ViewerApp {
             .map(|s| s.custom_shortcuts())
             .unwrap_or_default();
         let (pacs_tx, pacs_rx) = std::sync::mpsc::channel();
+        let (totalseg_tx, totalseg_rx) = std::sync::mpsc::channel();
         // "column,asc" e.g. "5,0" = by date, newest first. Default: patient name A→Z, as Horos.
         let saved_db_sort = db
             .as_ref()
@@ -828,7 +858,8 @@ impl ViewerApp {
             key_images_only: false,
             series_spacing_override: HashMap::new(),
             show_calibrate_modal: false,
-            pending_remove_study: None,
+            pending_remove_studies: Vec::new(),
+            selected_db_studies: std::collections::HashSet::new(),
             pending_clear_library: false,
             calibrate_known_mm: "100".to_string(),
             calibrate_last_len_px: 0.0,
@@ -946,6 +977,27 @@ impl ViewerApp {
             confirm_delete_local_data: false,
             patient_links: saved_patient_links,
             linking_source: None,
+            show_slides_modal: false,
+            slides_scope_mode: 1,
+            slides_range_start: 0,
+            slides_range_end: 0,
+            slides_inc_cor: true,
+            slides_inc_sag: true,
+            slides_title: String::new(),
+            show_totalseg_modal: false,
+            totalseg_task: crate::imaging::totalseg::TotalSegTask::Total,
+            totalseg_fast: true,
+            totalseg_gpu: true,
+            totalseg_busy: false,
+            totalseg_status: None,
+            totalseg_exe_cache: None,
+            totalseg_tx,
+            totalseg_rx,
+            anatomy_overlay: None,
+            anatomy_visible: true,
+            anatomy_opacity: 0.42,
+            anatomy_slice_tex: None,
+            anatomy_rev: 0,
         };
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
@@ -2490,6 +2542,50 @@ impl ViewerApp {
             }
         }
 
+        while let Ok(ev) = self.totalseg_rx.try_recv() {
+            self.totalseg_busy = false;
+            let es = self.lang == crate::i18n::Lang::Es;
+            match ev {
+                TotalSegBgResult::Installed(Ok(exe)) => {
+                    self.totalseg_exe_cache = Some(Some(exe.clone()));
+                    self.totalseg_status = Some(if es {
+                        format!("TotalSegmentator instalado correctamente: {}", exe.display())
+                    } else {
+                        format!("TotalSegmentator installed successfully: {}", exe.display())
+                    });
+                }
+                TotalSegBgResult::Installed(Err(e)) => {
+                    self.totalseg_exe_cache = None;
+                    self.totalseg_status = Some(if es {
+                        format!("Error al instalar TotalSegmentator: {e}")
+                    } else {
+                        format!("TotalSegmentator install failed: {e}")
+                    });
+                }
+                TotalSegBgResult::Segmented(Ok(ov)) => {
+                    let n = ov.structures.len();
+                    self.anatomy_overlay = Some(ov);
+                    self.anatomy_visible = true;
+                    self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                    self.anatomy_slice_tex = None;
+                    let msg = if es {
+                        format!("Modo Estudio listo: {n} estructura(s) anatómica(s) cargadas.")
+                    } else {
+                        format!("Study Mode ready: {n} anatomical structure(s) loaded.")
+                    };
+                    self.totalseg_status = Some(msg.clone());
+                    self.message = Some(msg);
+                }
+                TotalSegBgResult::Segmented(Err(e)) => {
+                    self.totalseg_status = Some(if es {
+                        format!("Error en TotalSegmentator: {e}")
+                    } else {
+                        format!("TotalSegmentator error: {e}")
+                    });
+                }
+            }
+        }
+
         if let Some(scan) = &self.scan {
             match scan.rx.try_recv() {
                 Ok(index) => {
@@ -3888,6 +3984,9 @@ impl ViewerApp {
         self.metadata_cache = None;
         self.show_vr_tf_editor = false;
         self.vr_histogram_cache = None;
+        self.anatomy_overlay = None;
+        self.anatomy_slice_tex = None;
+        self.show_slides_modal = false;
         for vp in &mut self.viewports {
             vp.reset_series_state(None);
             vp.link_group = 0;
@@ -3982,6 +4081,8 @@ impl eframe::App for ViewerApp {
         self.draw_update_modal(&ctx);
         self.draw_settings_modal(&ctx);
         self.draw_pacs_modal(&ctx);
+        self.draw_slides_export_modal(&ctx);
+        self.draw_totalseg_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);
         self.draw_calibrate_modal(&ctx);

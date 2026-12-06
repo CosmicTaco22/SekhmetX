@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.9] - 2026-12-05
+
+### Added
+- **Interactive Teaching Slides Exporter (`View → Export → Export Interactive Slides (.html)…`)** (`src/export_slides.rs`, `src/app/modals.rs`, `src/ui/toolbar.rs`, inspired by `dicom-slides`):
+  - Choose whether to export the **Current Image Only**, a custom **Slice Range** (e.g. just the liver — with *"Set = Current"* buttons to bracket the start and end slice), or the **Full Series**.
+  - Optionally include **Coronal MPR** and **Sagittal MPR** planes resliced for the selected region alongside the native plane.
+  - Produces a single self-contained, offline, anonymized `.html` slide viewer with live 16-bit Window/Level dragging, clinical presets, scroll/slider, cine play, zoom, invert, and plane switcher tabs.
+- **TotalSegmentator AI Anatomy / Study Mode (`Study Mode` toolbar button next to `3D MPR` & `3D VR`)** (`src/imaging/totalseg.rs`, `src/app/modals.rs`, `src/app/viewport.rs`, `src/ui/toolbar.rs`, inspired by `TotalSegmentator-OsiriX-Horos-Plugin`):
+  - One-click isolated Python venv setup + background `TotalSegmentator` runner (CT/MR whole body, vessels, coronary arteries, vertebrae; optional fast 3 mm mode & GPU CUDA support).
+  - Pure-Rust NIfTI (`.nii` / `.nii.gz`) importer supporting both single multilabel files and multi-file organ mask folders.
+  - Semi-transparent colored 2D anatomical overlay with per-organ visibility toggles, opacity slider, calculated organ volumes (`cm³`), and live cursor hover identification pill (**Study Mode**).
+- **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`)** (`src/cli_mcp.rs`, `src/main.rs`, inspired by `dicom-skill` & `dicom-viewer-mcp-app`):
+  - Standard stdio JSON-RPC 2.0 Model Context Protocol (MCP) server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI coding/clinical agents.
+- **Vessel Stenosis Analysis & Interactive Chart in Curved MPR** (`src/imaging/stenosis.rs`, `src/app/cpr_view.rs`, ported from IsiX `StenosisChart.swift`, reviewed up to commit `80e66801`):
+  - Toggle **Stenosis** (`Estenosis`) inside the Curved MPR window with an adjustable contrast HU threshold to compute lumen cross-sectional area along the vessel centerline, Minimum Lumen Area (MLA), proximal/distal reference area, `% Area Stenosis`, and `% Diameter Stenosis`.
+  - Click or drag anywhere on the interactive area curve (or click **Jump to MLA**) to jump the perpendicular cross-section view directly to that vessel segment.
+- **Multi-Study Batch Delete in Library & Quick Delete Study Button in Sidebar** (`src/app/browser.rs`, `src/app/modals.rs`, `src/app/mod.rs`):
+  - Added checkboxes (plus `Ctrl+Click` / `Shift+Click` and a header Select All toggle) to the Library study table and a **Delete Selected (N)** button to remove or trash multiple studies in one confirmation.
+  - Added a quick **Delete current study** trash icon button right next to the collapse/expand sidebar button at the top-left of the study sidebar (both expanded and compact views) so you can delete a finished study immediately before closing it.
+
+### Fixed & Improved
+- **Smooth, Fracture-Ready 3D Volume Rendering (eliminates concentric rings & surface speckling)** (`src/gpu_view.rs`):
+  - Replaced the fixed 144-step lockstep ray march with adaptive sub-voxel stepping (`~0.55` voxel/step) plus Interleaved Gradient Noise ray jittering, removing the concentric "wood-grain" contour rings on curved bone surfaces.
+  - Restored continuous trilinear central-difference surface normals scaled by true physical voxel spacing (fixing Z-axis normal distortion on non-isotropic CT scans and eliminating speckled voxel dots) with studio key + headlight Phong shading and a 1440 px offscreen VR cache (idle GPU usage remains ~0%).
+
 ## [0.9.8] - 2026-12-05
 
 ### Fixed & Improved

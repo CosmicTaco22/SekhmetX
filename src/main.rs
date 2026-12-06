@@ -2,10 +2,12 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
+mod cli_mcp;
 mod crash_log;
 mod db;
 mod dicom_index;
 mod export;
+mod export_slides;
 mod frame;
 mod geometry;
 mod gpu_view;
@@ -39,6 +41,7 @@ SekhmetX
                                               save one image as PNG (no window)
   sekhmetx --roi FOLDER_OR_FILE [SERIES IMAGE] (ellipse|rect|length) X1 Y1 X2 Y2
                                               compute Horos-compatible ROI stats/length
+  sekhmetx --mcp                              run the AI agent DICOM MCP server on stdio
 ";
 
 fn main() -> eframe::Result {
@@ -66,6 +69,13 @@ fn main() -> eframe::Result {
         }
         Some("--roi") => {
             if let Err(e) = cli_roi(&args[1..]) {
+                eprintln!("error: {e:#}");
+                std::process::exit(1);
+            }
+            return Ok(());
+        }
+        Some("--mcp") => {
+            if let Err(e) = cli_mcp::run_mcp_stdio() {
                 eprintln!("error: {e:#}");
                 std::process::exit(1);
             }

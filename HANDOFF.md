@@ -1,4 +1,4 @@
-# Handoff: where the project stands (v0.9.2, 21 Nov 2026)
+# Handoff: where the project stands (v0.9.9, 5 Dec 2026)
 
 Written for whoever continues this, human or agent. It records what exists,
 the owner's standing rules, what was verified, what is unfinished, and what
@@ -23,8 +23,11 @@ medical device. Do not use the IsiX/Horos/OsiriX names or icons in the app.
 These were set over the course of the project and are not all in `AGENTS.md`.
 
 **Versions and releases**
-- Every new build bumps the last number (`0.5.1` → `0.5.2` → …). A milestone
-  bumps the middle number (`0.6.0`). Released versions always have three parts.
+- Every new build bumps the last number (`0.9.8` → `0.9.9` → `0.9.10` → …).
+  **Do NOT bump to `1.0.0`** until the owner explicitly approves both the UI and
+  overall stability — stay on `0.9.x` (even up to `0.9.100` if needed).
+- A milestone bumps the middle number only with owner sign-off. Released versions
+  always have three parts.
 - `build.rs` appends a fourth number (commits since the last tag) for internal
   builds only; `release.yml` refuses to publish a four-part version.
 - A release is published by pushing a `v*` tag; pushing to `master` only runs

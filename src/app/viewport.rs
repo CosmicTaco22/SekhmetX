@@ -370,6 +370,66 @@ impl ViewerApp {
 
         let fused_frame_opt = self.draw_fusion_overlay(ui, &painter, vp_idx, view, img, &frame);
 
+        // TotalSegmentator / AI Anatomy Study Mode overlay & hover anatomy badge
+        if self.anatomy_visible
+            && !self.viewports[vp_idx].mpr_enabled
+            && !self.viewports[vp_idx].vr_enabled
+            && self
+                .anatomy_overlay
+                .as_ref()
+                .is_some_and(|ov| Some(ov.series_key) == self.viewports[vp_idx].selected && cur_slice < ov.depth)
+        {
+            let need_tex = self
+                .anatomy_slice_tex
+                .as_ref()
+                .is_none_or(|(s, r, _)| *s != cur_slice || *r != self.anatomy_rev);
+            if need_tex {
+                let (w, h, rgba) = {
+                    let ov = self.anatomy_overlay.as_ref().unwrap();
+                    (ov.width, ov.height, ov.render_slice_rgba(cur_slice, self.anatomy_opacity))
+                };
+                let cimg = egui::ColorImage::from_rgba_unmultiplied([w, h], &rgba);
+                let tex = ui.ctx().load_texture(
+                    "sekhmetx-anatomy-overlay",
+                    cimg,
+                    egui::TextureOptions::NEAREST,
+                );
+                self.anatomy_slice_tex = Some((cur_slice, self.anatomy_rev, tex));
+            }
+            if let Some((_, _, ref tex)) = self.anatomy_slice_tex {
+                painter.with_clip_rect(view).image(
+                    tex.id(),
+                    img,
+                    Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                    Color32::WHITE,
+                );
+            }
+            if let Some(p) = response.hover_pos() {
+                let px = self.screen_to_pixel(vp_idx, img, &frame, p);
+                if px.x >= 0.0
+                    && px.y >= 0.0
+                    && let Some(ref ov) = self.anatomy_overlay
+                {
+                    let sx = ((px.x / frame.width.max(1) as f32) * ov.width as f32).floor() as usize;
+                    let sy = ((px.y / frame.height.max(1) as f32) * ov.height as f32).floor() as usize;
+                    if let Some(st) = ov.structure_at(sx, sy, cur_slice) {
+                        let label = format!("{}  ({:.1} cm³)", st.name, st.volume_cm3);
+                        let font = FontId::proportional(13.0);
+                        let galley = painter.layout_no_wrap(label, font, Color32::WHITE);
+                        let pad = vec2(10.0, 4.0);
+                        let pill = Rect::from_center_size(
+                            pos2(view.center().x, view.min.y + 22.0),
+                            galley.size() + pad * 2.0,
+                        );
+                        let sw = Color32::from_rgb(st.color[0], st.color[1], st.color[2]);
+                        painter.rect_filled(pill, 6.0, Color32::from_rgba_unmultiplied(14, 18, 26, 220));
+                        painter.rect_stroke(pill, 6.0, Stroke::new(1.5, sw), egui::StrokeKind::Inside);
+                        painter.galley(pill.min + pad, galley, Color32::WHITE);
+                    }
+                }
+            }
+        }
+
         // Live cursor readout with calibrated HU / SUV / pixel value and 3D patient coordinates.
         if let Some(p) = response.hover_pos() {
             let px = self.screen_to_pixel(vp_idx, img, &frame, p);

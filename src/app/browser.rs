@@ -104,12 +104,16 @@ impl ViewerApp {
             return;
         }
 
-        // Compact-sidebar toggle button (Back to Library is in the top-left toolbar)
+        // Compact-sidebar toggle & quick Delete Current Study button
         let active_si = self
             .active_cell()
             .selected
             .map(|(si, _)| si)
             .or(self.selected_db_study);
+        let active_study_uid = active_si
+            .and_then(|si| self.index.as_ref()?.studies.get(si))
+            .map(|st| st.uid.clone());
+        let mut quick_delete_uid: Option<String> = None;
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let compact_hover = match self.lang {
@@ -122,6 +126,18 @@ impl ViewerApp {
             {
                 self.sidebar_compact = true;
             }
+            if let Some(ref uid) = active_study_uid {
+                let del_hover = match self.lang {
+                    crate::i18n::Lang::En => "Delete current study…",
+                    crate::i18n::Lang::Es => "Eliminar estudio actual…",
+                };
+                if icons::small_tool_button(ui, Icon::Trash, false)
+                    .on_hover_text(del_hover)
+                    .clicked()
+                {
+                    quick_delete_uid = Some(uid.clone());
+                }
+            }
             let clear_w = if self.browser_search.is_empty() { 0.0 } else { 28.0 };
             let edit = egui::TextEdit::singleline(&mut self.browser_search)
                 .hint_text(tr.search_hint)
@@ -133,6 +149,9 @@ impl ViewerApp {
                 self.browser_search.clear();
             }
         });
+        if let Some(uid) = quick_delete_uid {
+            self.queue_remove_study(&uid);
+        }
         ui.horizontal_wrapped(|ui| {
             for (code, label) in [
                 ("ALL", tr.all),
@@ -985,8 +1004,20 @@ impl ViewerApp {
     /// Compact thumbnail-strip sidebar showing the current patient's acquisitions
     /// with a cut badge (`AX`/`COR`/`SAG`) under each thumbnail.
     fn browser_compact(&mut self, ui: &mut egui::Ui) {
+        let active_si = self
+            .active_cell()
+            .selected
+            .map(|(si, _)| si)
+            .or(self.selected_db_study);
+        let active_study_uid = active_si
+            .and_then(|si| self.index.as_ref()?.studies.get(si))
+            .map(|st| st.uid.clone());
+        let mut quick_delete_uid: Option<String> = None;
         ui.add_space(4.0);
-        ui.vertical_centered(|ui| {
+        ui.horizontal(|ui| {
+            let btns_w = if active_study_uid.is_some() { 54.0 } else { 24.0 };
+            let pad_left = ((ui.available_width() - btns_w) * 0.5).max(0.0);
+            ui.add_space(pad_left);
             let exp_hover = match self.lang {
                 crate::i18n::Lang::En => "Expand sidebar",
                 crate::i18n::Lang::Es => "Expandir barra lateral",
@@ -997,14 +1028,24 @@ impl ViewerApp {
             {
                 self.sidebar_compact = false;
             }
+            if let Some(ref uid) = active_study_uid {
+                let del_hover = match self.lang {
+                    crate::i18n::Lang::En => "Delete current study…",
+                    crate::i18n::Lang::Es => "Eliminar estudio actual…",
+                };
+                if icons::small_tool_button(ui, Icon::Trash, false)
+                    .on_hover_text(del_hover)
+                    .clicked()
+                {
+                    quick_delete_uid = Some(uid.clone());
+                }
+            }
         });
+        if let Some(uid) = quick_delete_uid {
+            self.queue_remove_study(&uid);
+        }
         ui.separator();
 
-        let active_si = self
-            .active_cell()
-            .selected
-            .map(|(si, _)| si)
-            .or(self.selected_db_study);
         let active_sel = self.active_cell().selected;
         let scan_gen = self.scan_gen;
 
@@ -1234,6 +1275,18 @@ impl ViewerApp {
                 .size(11.5)
                 .color(theme::dim_text(ui)),
             );
+            let mut batch_delete_clicked = false;
+            let selected_uids: Vec<String> = self
+                .index
+                .as_ref()
+                .map(|idx| {
+                    idx.studies
+                        .iter()
+                        .filter(|s| self.selected_db_studies.contains(&s.uid))
+                        .map(|s| s.uid.clone())
+                        .collect()
+                })
+                .unwrap_or_default();
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(tr.clear).clicked() {
                     self.pending_clear_library = true;
@@ -1248,7 +1301,35 @@ impl ViewerApp {
                 if ui.button("PACS / DICOMweb…").clicked() {
                     self.show_pacs_modal = true;
                 }
+                if !selected_uids.is_empty() {
+                    let n_sel = selected_uids.len();
+                    if ui
+                        .small_button("×")
+                        .on_hover_text(if es { "Limpiar selección" } else { "Clear selection" })
+                        .clicked()
+                    {
+                        self.selected_db_studies.clear();
+                    }
+                    let del_lbl = if es {
+                        format!("Eliminar seleccionados ({n_sel})")
+                    } else {
+                        format!("Delete Selected ({n_sel})")
+                    };
+                    if ui
+                        .button(
+                            egui::RichText::new(del_lbl)
+                                .strong()
+                                .color(theme::error_color(ui)),
+                        )
+                        .clicked()
+                    {
+                        batch_delete_clicked = true;
+                    }
+                }
             });
+            if batch_delete_clicked {
+                self.queue_remove_studies(&selected_uids);
+            }
         });
         ui.add_space(4.0);
 
@@ -1503,11 +1584,12 @@ impl ViewerApp {
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 0.0;
                     let table_w = ui.available_width().max(640.0);
-                    // name | # | # im | description | modality | date | patient id | actions
+                    // [chk] | name | # | # im | description | modality | date | patient id | actions
+                    let w_chk = 26.0;
                     let (w_ser, w_im, w_mod, w_date, w_id, w_act) =
                         (44.0, 60.0, 80.0, 104.0, 130.0, 92.0);
                     let pad = 12.0;
-                    let fixed_w = w_ser + w_im + w_mod + w_date + w_id + w_act + pad * 2.0;
+                    let fixed_w = w_chk + w_ser + w_im + w_mod + w_date + w_id + w_act + pad * 2.0;
                     let flex_w = (table_w - fixed_w).max(260.0);
                     let w_name = (flex_w * 0.42).max(150.0);
                     let w_desc = (flex_w - w_name).max(110.0);
@@ -1536,8 +1618,71 @@ impl ViewerApp {
                             Color32::from_rgb(220, 222, 227)
                         },
                     );
+                    // Select-all checkbox in header
+                    let all_matching_selected = !matching_studies.is_empty()
+                        && matching_studies
+                            .iter()
+                            .all(|&si| self.selected_db_studies.contains(&index.studies[si].uid));
+                    let hdr_chk_rect = Rect::from_center_size(
+                        pos2(hdr_rect.min.x + pad + 8.0, hdr_rect.center().y),
+                        vec2(14.0, 14.0),
+                    );
+                    let hdr_chk_resp = ui
+                        .interact(
+                            hdr_chk_rect.expand(4.0),
+                            ui.scope_id().with("db_hdr_chk"),
+                            Sense::click(),
+                        )
+                        .on_hover_text(if es {
+                            "Seleccionar / deseleccionar todos los estudios visibles"
+                        } else {
+                            "Select / deselect all visible studies"
+                        });
+                    ui.painter().rect_filled(
+                        hdr_chk_rect,
+                        3.0,
+                        if all_matching_selected {
+                            theme::accent()
+                        } else {
+                            Color32::TRANSPARENT
+                        },
+                    );
+                    ui.painter().rect_stroke(
+                        hdr_chk_rect,
+                        3.0,
+                        Stroke::new(
+                            1.2,
+                            if all_matching_selected || hdr_chk_resp.hovered() {
+                                theme::accent_bright()
+                            } else {
+                                theme::dim_text(ui)
+                            },
+                        ),
+                        egui::StrokeKind::Inside,
+                    );
+                    if all_matching_selected {
+                        ui.painter().text(
+                            hdr_chk_rect.center(),
+                            Align2::CENTER_CENTER,
+                            "✓",
+                            FontId::proportional(10.5),
+                            Color32::WHITE,
+                        );
+                    }
+                    if hdr_chk_resp.clicked() {
+                        if all_matching_selected {
+                            for &si in &matching_studies {
+                                self.selected_db_studies.remove(&index.studies[si].uid);
+                            }
+                        } else {
+                            for &si in &matching_studies {
+                                self.selected_db_studies.insert(index.studies[si].uid.clone());
+                            }
+                        }
+                    }
+
                     // Click a header to sort by it; click again to reverse.
-                    let mut x = hdr_rect.min.x + pad;
+                    let mut x = hdr_rect.min.x + pad + w_chk;
                     for (i, w) in cols.iter().enumerate() {
                         let cell = Rect::from_min_max(
                             pos2(x - 4.0, hdr_rect.min.y),
@@ -1614,6 +1759,7 @@ impl ViewerApp {
                             for (row_i, &si) in matching_studies.iter().enumerate() {
                                 let st = &index.studies[si];
                                 let is_selected = self.selected_db_study == Some(si);
+                                let is_checked = self.selected_db_studies.contains(&st.uid);
                                 let im_total: usize = st.series.iter().map(|s| s.slices.len()).sum();
                                 let mods: Vec<&str> = {
                                     let mut v: Vec<&str> = st.series.iter().map(|s| s.modality.as_str()).collect();
@@ -1634,6 +1780,8 @@ impl ViewerApp {
                                 );
                                 let row_bg = if is_selected {
                                     theme::accent()
+                                } else if is_checked {
+                                    theme::accent().gamma_multiply(0.32)
                                 } else if row_resp.hovered() {
                                     ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45)
                                 } else if row_i % 2 == 1 {
@@ -1642,6 +1790,63 @@ impl ViewerApp {
                                     Color32::TRANSPARENT
                                 };
                                 ui.painter().rect_filled(row_rect, 0.0, row_bg);
+                                // Row checkbox for multi-study batch actions
+                                let chk_rect = Rect::from_center_size(
+                                    pos2(row_rect.min.x + pad + 8.0, row_rect.center().y),
+                                    vec2(14.0, 14.0),
+                                );
+                                let chk_resp = ui.interact(
+                                    chk_rect.expand(4.0),
+                                    ui.scope_id().with(("db_row_chk", si)),
+                                    Sense::click(),
+                                );
+                                ui.painter().rect_filled(
+                                    chk_rect,
+                                    3.0,
+                                    if is_checked {
+                                        if is_selected {
+                                            Color32::WHITE
+                                        } else {
+                                            theme::accent()
+                                        }
+                                    } else {
+                                        Color32::TRANSPARENT
+                                    },
+                                );
+                                ui.painter().rect_stroke(
+                                    chk_rect,
+                                    3.0,
+                                    Stroke::new(
+                                        1.2,
+                                        if is_selected {
+                                            Color32::WHITE
+                                        } else if is_checked || chk_resp.hovered() {
+                                            theme::accent_bright()
+                                        } else {
+                                            theme::dim_text(ui)
+                                        },
+                                    ),
+                                    egui::StrokeKind::Inside,
+                                );
+                                if is_checked {
+                                    ui.painter().text(
+                                        chk_rect.center(),
+                                        Align2::CENTER_CENTER,
+                                        "✓",
+                                        FontId::proportional(10.5),
+                                        if is_selected { theme::accent() } else { Color32::WHITE },
+                                    );
+                                }
+                                let mut chk_toggled = false;
+                                if chk_resp.clicked() {
+                                    chk_toggled = true;
+                                    if is_checked {
+                                        self.selected_db_studies.remove(&st.uid);
+                                    } else {
+                                        self.selected_db_studies.insert(st.uid.clone());
+                                    }
+                                }
+
                                 let fg = if is_selected {
                                     Color32::WHITE
                                 } else {
@@ -1661,7 +1866,7 @@ impl ViewerApp {
                                     (st.date.clone(), false),
                                     (st.patient_id.clone(), false),
                                 ];
-                                let mut x = row_rect.min.x + pad;
+                                let mut x = row_rect.min.x + pad + w_chk;
                                 for (i, (text, primary)) in cells.into_iter().enumerate() {
                                     let w = cols[i];
                                     let color = if primary || i == 3 { fg } else { fg_dim };
@@ -1733,10 +1938,29 @@ impl ViewerApp {
                                     }
                                 }
 
-                                if row_resp.clicked() {
+                                if row_resp.clicked() && !chk_toggled {
+                                    let mods = ui.input(|i| i.modifiers);
+                                    if mods.shift
+                                        && let Some(anchor_si) = self.selected_db_study
+                                        && let Some(a_pos) =
+                                            matching_studies.iter().position(|&s| s == anchor_si)
+                                    {
+                                        let lo = a_pos.min(row_i);
+                                        let hi = a_pos.max(row_i);
+                                        for &s_idx in &matching_studies[lo..=hi] {
+                                            self.selected_db_studies
+                                                .insert(index.studies[s_idx].uid.clone());
+                                        }
+                                    } else if mods.command || mods.ctrl {
+                                        if is_checked {
+                                            self.selected_db_studies.remove(&st.uid);
+                                        } else {
+                                            self.selected_db_studies.insert(st.uid.clone());
+                                        }
+                                    }
                                     self.selected_db_study = Some(si);
                                 }
-                                if row_resp.double_clicked() && !st.series.is_empty() {
+                                if row_resp.double_clicked() && !chk_toggled && !st.series.is_empty() {
                                     open_series = Some((si, 0));
                                 }
                             }
@@ -1956,24 +2180,32 @@ impl ViewerApp {
     }
 
     pub(crate) fn queue_remove_study(&mut self, uid: &str) {
-        let label = self
-            .index
-            .as_ref()
-            .and_then(|idx| idx.studies.iter().find(|s| s.uid == uid))
-            .map(|s| {
-                let name = if s.patient_name.trim().is_empty() {
-                    "Unknown"
-                } else {
-                    s.patient_name.trim()
-                };
-                if s.description.trim().is_empty() {
-                    name.to_string()
-                } else {
-                    format!("{name} — {}", s.description.trim())
-                }
-            })
-            .unwrap_or_else(|| uid.to_string());
-        self.pending_remove_study = Some((uid.to_string(), label));
+        self.queue_remove_studies(&[uid.to_string()]);
+    }
+
+    pub(crate) fn queue_remove_studies(&mut self, uids: &[String]) {
+        let mut list = Vec::new();
+        for uid in uids {
+            let label = self
+                .index
+                .as_ref()
+                .and_then(|idx| idx.studies.iter().find(|s| s.uid == *uid))
+                .map(|s| {
+                    let name = if s.patient_name.trim().is_empty() {
+                        "Unknown"
+                    } else {
+                        s.patient_name.trim()
+                    };
+                    if s.description.trim().is_empty() {
+                        name.to_string()
+                    } else {
+                        format!("{name} — {}", s.description.trim())
+                    }
+                })
+                .unwrap_or_else(|| uid.clone());
+            list.push((uid.clone(), label));
+        }
+        self.pending_remove_studies = list;
     }
 
     pub(crate) fn study_disk_paths(&self, uid: &str) -> Vec<std::path::PathBuf> {
@@ -2032,12 +2264,24 @@ impl ViewerApp {
         paths.len()
     }
 
-    pub(crate) fn execute_remove_study(&mut self, uid: &str, delete_files: bool) {
+    pub(crate) fn execute_remove_studies(&mut self, uids: &[String], delete_files: bool) {
+        if uids.is_empty() {
+            return;
+        }
+        let n_studies = uids.len();
+        let uid_set: std::collections::HashSet<&str> = uids.iter().map(String::as_str).collect();
         let mut deleted = 0usize;
         let mut failed = 0usize;
         let mut had_source_paths = false;
         if delete_files {
-            let paths = self.study_disk_paths(uid);
+            let mut all_paths: std::collections::HashSet<std::path::PathBuf> =
+                std::collections::HashSet::new();
+            for uid in uids {
+                for p in self.study_disk_paths(uid) {
+                    all_paths.insert(p);
+                }
+            }
+            let paths: Vec<std::path::PathBuf> = all_paths.into_iter().collect();
             had_source_paths = !paths.is_empty();
             if !paths.is_empty() {
                 match trash::delete_all(&paths) {
@@ -2054,10 +2298,15 @@ impl ViewerApp {
             }
         }
         if let Some(db) = &self.db {
-            let _ = db.remove_study(uid);
+            for uid in uids {
+                let _ = db.remove_study(uid);
+            }
+        }
+        for uid in uids {
+            self.selected_db_studies.remove(uid);
         }
         if let Some(idx) = &mut self.index {
-            idx.studies.retain(|s| s.uid != uid);
+            idx.studies.retain(|s| !uid_set.contains(s.uid.as_str()));
             if idx.studies.is_empty() {
                 self.index = None;
                 self.selected_db_study = None;
@@ -2076,22 +2325,35 @@ impl ViewerApp {
             self.message = Some(match self.lang {
                 crate::i18n::Lang::Es => {
                     if !had_source_paths {
-                        "Estudio eliminado de la biblioteca (no había ruta original en disco registrada para esta importación previa).".to_string()
+                        if n_studies == 1 {
+                            "Estudio eliminado de la biblioteca (no había ruta original en disco registrada para esta importación previa).".to_string()
+                        } else {
+                            format!("{n_studies} estudios eliminados de la biblioteca.")
+                        }
                     } else if failed == 0 {
-                        format!("Estudio eliminado y {deleted} archivo(s) enviado(s) a la papelera.")
+                        format!("{n_studies} estudio(s) eliminado(s) y {deleted} archivo(s) enviado(s) a la papelera.")
                     } else {
-                        format!("Estudio eliminado: {deleted} archivo(s) a la papelera, {failed} con error.")
+                        format!("{n_studies} estudio(s) eliminado(s): {deleted} archivo(s) a la papelera, {failed} con error.")
                     }
                 }
                 crate::i18n::Lang::En => {
                     if !had_source_paths {
-                        "Study removed from library (original disk path was not recorded for this older import).".to_string()
+                        if n_studies == 1 {
+                            "Study removed from library (original disk path was not recorded for this older import).".to_string()
+                        } else {
+                            format!("{n_studies} studies removed from library.")
+                        }
                     } else if failed == 0 {
-                        format!("Study removed and {deleted} file(s) moved to Recycle Bin.")
+                        format!("{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.")
                     } else {
-                        format!("Study removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.")
+                        format!("{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.")
                     }
                 }
+            });
+        } else if n_studies > 1 {
+            self.message = Some(match self.lang {
+                crate::i18n::Lang::Es => format!("{n_studies} estudios eliminados de la biblioteca."),
+                crate::i18n::Lang::En => format!("{n_studies} studies removed from library."),
             });
         }
     }

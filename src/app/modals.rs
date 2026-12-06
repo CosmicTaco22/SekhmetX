@@ -1637,16 +1637,22 @@ impl ViewerApp {
     }
 
     pub(super) fn draw_remove_study_modal(&mut self, ctx: &egui::Context) {
-        let Some((uid, label)) = self.pending_remove_study.clone() else {
+        if self.pending_remove_studies.is_empty() {
             return;
-        };
-        let file_count = self.study_file_count(&uid);
+        }
+        let items = self.pending_remove_studies.clone();
+        let count = items.len();
+        let file_count: usize = items.iter().map(|(uid, _)| self.study_file_count(uid)).sum();
         let mut open = true;
         let mut action: Option<bool> = None; // Some(false) = library only, Some(true) = also delete files
         let mut cancel = false;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Eliminar estudio",
-            crate::i18n::Lang::En => "Remove Study",
+        let es = self.lang == crate::i18n::Lang::Es;
+        let title = if count == 1 {
+            if es { "Eliminar estudio".to_string() } else { "Remove Study".to_string() }
+        } else if es {
+            format!("Eliminar {count} estudios")
+        } else {
+            format!("Remove {count} Studies")
         };
         egui::Window::new(title)
             .open(&mut open)
@@ -1654,31 +1660,47 @@ impl ViewerApp {
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
             .show(ctx, |ui| {
-                ui.label(egui::RichText::new(&label).strong());
+                for (_, label) in items.iter().take(6) {
+                    ui.label(egui::RichText::new(label).strong());
+                }
+                if count > 6 {
+                    let more = count - 6;
+                    ui.label(
+                        egui::RichText::new(if es {
+                            format!("… y {more} estudio(s) más")
+                        } else {
+                            format!("… and {more} more study(ies)")
+                        })
+                        .small()
+                        .color(crate::ui::theme::dim_text(ui)),
+                    );
+                }
                 ui.add_space(4.0);
-                let msg = match self.lang {
-                    crate::i18n::Lang::Es => format!(
-                        "¿Deseas eliminar este estudio solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?"
-                    ),
-                    crate::i18n::Lang::En => format!(
-                        "Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?"
-                    ),
+                let msg = if count == 1 {
+                    if es {
+                        format!(
+                            "¿Deseas eliminar este estudio solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?"
+                        )
+                    } else {
+                        format!(
+                            "Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?"
+                        )
+                    }
+                } else if es {
+                    format!(
+                        "¿Deseas eliminar estos {count} estudios solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?"
+                    )
+                } else {
+                    format!(
+                        "Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?"
+                    )
                 };
                 ui.label(msg);
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    let lib_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Solo de la biblioteca",
-                        crate::i18n::Lang::En => "Library Only",
-                    };
-                    let disk_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Enviar a la papelera",
-                        crate::i18n::Lang::En => "Move to Recycle Bin",
-                    };
-                    let cancel_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Cancelar",
-                        crate::i18n::Lang::En => "Cancel",
-                    };
+                    let lib_lbl = if es { "Solo de la biblioteca" } else { "Library Only" };
+                    let disk_lbl = if es { "Enviar a la papelera" } else { "Move to Recycle Bin" };
+                    let cancel_lbl = if es { "Cancelar" } else { "Cancel" };
                     if ui.button(lib_lbl).clicked() {
                         action = Some(false);
                     }
@@ -1697,10 +1719,11 @@ impl ViewerApp {
                 });
             });
         if let Some(delete_files) = action {
-            self.pending_remove_study = None;
-            self.execute_remove_study(&uid, delete_files);
+            let uids: Vec<String> = items.into_iter().map(|(u, _)| u).collect();
+            self.pending_remove_studies.clear();
+            self.execute_remove_studies(&uids, delete_files);
         } else if !open || cancel {
-            self.pending_remove_study = None;
+            self.pending_remove_studies.clear();
         }
     }
 
@@ -2550,6 +2573,608 @@ impl ViewerApp {
             }
         } else if !open || cancel {
             self.rename_zip_target = None;
+        }
+    }
+
+    /// Interactive Teaching Slides exporter dialog (inspired by `dicom-slides`):
+    /// lets the reader export either the current slice, a chosen slice sub-range (e.g. just the liver),
+    /// or the full series, optionally with Coronal & Sagittal MPR planes.
+    pub(super) fn draw_slides_export_modal(&mut self, ctx: &egui::Context) {
+        if !self.show_slides_modal {
+            return;
+        }
+        let es = self.lang == crate::i18n::Lang::Es;
+        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let vp_idx = self.active_viewport;
+        let total_slices = self
+            .viewport_series(vp_idx)
+            .map(|s| s.slices.len())
+            .unwrap_or(0);
+        let cur_slice = self.viewports[vp_idx].slice.min(total_slices.saturating_sub(1));
+        let has_volume = self.viewport_volume(vp_idx).is_some();
+
+        let mut open = self.show_slides_modal;
+        let mut cancel = false;
+        let mut do_export = false;
+        egui::Window::new(t(
+            "Export Interactive Teaching Slides (.html)",
+            "Exportar Diapositivas Interactivas (.html)",
+        ))
+        .open(&mut open)
+        .collapsible(false)
+        .resizable(false)
+        .default_width(470.0)
+        .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+        .show(ctx, |ui| {
+            if total_slices == 0 {
+                ui.label(t(
+                    "Open a series first to export interactive slides.",
+                    "Abra una serie primero para exportar diapositivas interactivas.",
+                ));
+                return;
+            }
+            ui.label(
+                egui::RichText::new(t(
+                    "Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.",
+                    "Crea un único archivo HTML interactivo, sin conexión y anonimizado, con ventana/nivel en vivo, presets, desplazamiento, cine y zoom.",
+                ))
+                .small()
+                .color(crate::ui::theme::dim_text(ui)),
+            );
+            ui.add_space(6.0);
+
+            ui.horizontal(|ui| {
+                ui.label(t("Slide Title:", "Título:"));
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.slides_title)
+                        .desired_width(310.0)
+                        .hint_text(t("Teaching Case (anonymized)", "Caso Clínico (anonimizado)")),
+                );
+            });
+            ui.add_space(6.0);
+
+            ui.label(egui::RichText::new(t("What to export:", "Qué exportar:")).strong());
+            ui.horizontal(|ui| {
+                if crate::ui::icons::choice(
+                    ui,
+                    self.slides_scope_mode == 0,
+                    t("Current Image Only", "Solo Imagen Actual"),
+                )
+                .clicked()
+                {
+                    self.slides_scope_mode = 0;
+                }
+                if crate::ui::icons::choice(
+                    ui,
+                    self.slides_scope_mode == 1,
+                    t("Slice Range", "Rango de Cortes"),
+                )
+                .clicked()
+                {
+                    self.slides_scope_mode = 1;
+                }
+                if crate::ui::icons::choice(
+                    ui,
+                    self.slides_scope_mode == 2,
+                    t("Full Series", "Serie Completa"),
+                )
+                .clicked()
+                {
+                    self.slides_scope_mode = 2;
+                }
+            });
+
+            let max_idx = total_slices.saturating_sub(1);
+            self.slides_range_start = self.slides_range_start.min(max_idx);
+            self.slides_range_end = self.slides_range_end.min(max_idx);
+
+            if self.slides_scope_mode == 0 {
+                ui.add_space(4.0);
+                ui.label(format!(
+                    "{} {} / {} {}",
+                    t("Exports slice", "Exporta el corte"),
+                    cur_slice + 1,
+                    total_slices,
+                    t(
+                        "(full 16-bit precision for live W/L adjustments).",
+                        "(precisión de 16 bits para ajustar ventana/nivel en vivo)."
+                    )
+                ));
+            } else if self.slides_scope_mode == 1 {
+                ui.add_space(4.0);
+                let mut start_1 = self.slides_range_start + 1;
+                let mut end_1 = self.slides_range_end + 1;
+                ui.horizontal(|ui| {
+                    ui.label(t("From slice:", "Desde corte:"));
+                    if ui
+                        .add(egui::DragValue::new(&mut start_1).range(1..=total_slices))
+                        .changed()
+                    {
+                        self.slides_range_start = start_1.saturating_sub(1);
+                    }
+                    if ui
+                        .small_button(t("Set = Current", "Usar Actual"))
+                        .clicked()
+                    {
+                        self.slides_range_start = cur_slice;
+                    }
+                    ui.separator();
+                    ui.label(t("To slice:", "Hasta corte:"));
+                    if ui
+                        .add(egui::DragValue::new(&mut end_1).range(1..=total_slices))
+                        .changed()
+                    {
+                        self.slides_range_end = end_1.saturating_sub(1);
+                    }
+                    if ui
+                        .small_button(t("Set = Current", "Usar Actual"))
+                        .clicked()
+                    {
+                        self.slides_range_end = cur_slice;
+                    }
+                });
+                let lo = self.slides_range_start.min(self.slides_range_end);
+                let hi = self.slides_range_start.max(self.slides_range_end);
+                let count = hi - lo + 1;
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{}: {} – {} ({count} {})",
+                        t("Selected range", "Rango seleccionado"),
+                        lo + 1,
+                        hi + 1,
+                        t("images", "imágenes")
+                    ))
+                    .small()
+                    .color(crate::ui::theme::dim_text(ui)),
+                );
+            } else {
+                ui.add_space(4.0);
+                ui.label(format!(
+                    "{} ({total_slices} {})",
+                    t("Exports all slices in the active series", "Exporta todos los cortes de la serie activa"),
+                    t("images", "imágenes")
+                ));
+            }
+
+            if self.slides_scope_mode != 0 {
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(t(
+                        "Multi-planar planes (for selected region):",
+                        "Planos multiplanares (para la región seleccionada):",
+                    ))
+                    .strong(),
+                );
+                ui.add_enabled_ui(has_volume, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut self.slides_inc_cor, t("Include Coronal MPR", "Incluir MPR Coronal"));
+                        ui.checkbox(&mut self.slides_inc_sag, t("Include Sagittal MPR", "Incluir MPR Sagital"));
+                    });
+                });
+                if !has_volume {
+                    ui.label(
+                        egui::RichText::new(t(
+                            "3D volume still loading or unavailable — only the native plane will be exported.",
+                            "Volumen 3D aún cargando o no disponible: se exportará solo el plano nativo.",
+                        ))
+                        .small()
+                        .color(crate::ui::theme::warn_color(ui)),
+                    );
+                }
+            }
+
+            ui.add_space(10.0);
+            ui.separator();
+            ui.horizontal(|ui| {
+                if ui
+                    .add(
+                        egui::Button::new(
+                            egui::RichText::new(t(
+                                "Export Interactive Slides (.html)…",
+                                "Exportar Diapositivas (.html)…",
+                            ))
+                            .strong(),
+                        )
+                        .fill(crate::ui::theme::accent()),
+                    )
+                    .clicked()
+                {
+                    do_export = true;
+                }
+                if ui.button(t("Cancel", "Cancelar")).clicked() {
+                    cancel = true;
+                }
+            });
+        });
+
+        self.show_slides_modal = open && !cancel;
+        if do_export {
+            let Some(series) = self.viewport_series(vp_idx).cloned() else {
+                return;
+            };
+            let volume = self.viewport_volume(vp_idx).cloned();
+            let frame_opt = self.viewport_frame(vp_idx).cloned();
+            let initial_window = frame_opt
+                .as_ref()
+                .map(|f| self.effective_window(vp_idx, f))
+                .unwrap_or_else(|| crate::imaging::Window::new(40.0, 400.0));
+            let invert = self.viewports[vp_idx].effective_invert();
+            let scope = match self.slides_scope_mode {
+                0 => crate::export_slides::SlideScope::CurrentImage(cur_slice),
+                1 => crate::export_slides::SlideScope::SliceRange {
+                    start: self.slides_range_start.min(self.slides_range_end),
+                    end: self.slides_range_start.max(self.slides_range_end),
+                },
+                _ => crate::export_slides::SlideScope::FullSeries,
+            };
+            let title = if self.slides_title.trim().is_empty() {
+                if series.description.is_empty() {
+                    "SekhmetX Interactive Slide".to_string()
+                } else {
+                    series.description.clone()
+                }
+            } else {
+                self.slides_title.trim().to_string()
+            };
+            let opts = crate::export_slides::SlideExportOptions {
+                title,
+                scope,
+                include_coronal: self.slides_scope_mode != 0 && self.slides_inc_cor,
+                include_sagittal: self.slides_scope_mode != 0 && self.slides_inc_sag,
+                initial_window,
+                invert,
+                max_dim: 512,
+            };
+            let Some(out_path) = rfd::FileDialog::new()
+                .add_filter("Interactive HTML Slide", &["html"])
+                .set_file_name("teaching_slides.html")
+                .save_file()
+            else {
+                return;
+            };
+            match crate::export_slides::export_interactive_slides_html(
+                &series,
+                volume.as_deref(),
+                &opts,
+                &out_path,
+            ) {
+                Ok(summary) => {
+                    let planes_list = summary.planes.join(" + ");
+                    self.message = Some(if es {
+                        format!(
+                            "Diapositivas interactivas guardadas ({} imágenes · {planes_list}): {}",
+                            summary.total_frames,
+                            out_path.display()
+                        )
+                    } else {
+                        format!(
+                            "Saved interactive slides ({} images · {planes_list}): {}",
+                            summary.total_frames,
+                            out_path.display()
+                        )
+                    });
+                    self.show_slides_modal = false;
+                }
+                Err(e) => {
+                    self.message = Some(if es {
+                        format!("Error al exportar diapositivas: {e:#}")
+                    } else {
+                        format!("Slides export failed: {e:#}")
+                    });
+                }
+            }
+        }
+    }
+
+    /// TotalSegmentator / AI Anatomy "Study Mode" panel:
+    /// install/run TotalSegmentator in an isolated Python venv or import NIfTI `.nii`/`.nii.gz`
+    /// organ masks to toggle colored overlays, inspect organ volumes (cm³), and identify structures on hover.
+    pub(super) fn draw_totalseg_modal(&mut self, ctx: &egui::Context) {
+        if !self.show_totalseg_modal {
+            return;
+        }
+        let es = self.lang == crate::i18n::Lang::Es;
+        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let vp_idx = self.active_viewport;
+        let active_sel = self.viewports[vp_idx].selected;
+        let exe_found = self
+            .totalseg_exe_cache
+            .get_or_insert_with(crate::imaging::totalseg::find_totalseg_executable)
+            .clone();
+
+        let mut open = self.show_totalseg_modal;
+        let mut launch_install = false;
+        let mut launch_run = false;
+        let mut import_file = false;
+        let mut import_folder = false;
+        let mut clear_overlay = false;
+
+        egui::Window::new(t(
+            "AI Anatomy / Study Mode (TotalSegmentator)",
+            "Anatomía IA / Modo Estudio (TotalSegmentator)",
+        ))
+        .open(&mut open)
+        .collapsible(false)
+        .resizable(true)
+        .default_width(480.0)
+        .default_height(460.0)
+        .show(ctx, |ui| {
+            ui.label(
+                egui::RichText::new(t(
+                    "Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).",
+                    "Pase el cursor sobre cualquier estructura resaltada en el visor 2D para identificarla y ver su volumen (cm³).",
+                ))
+                .small()
+                .color(crate::ui::theme::dim_text(ui)),
+            );
+            ui.add_space(6.0);
+
+            // Environment detection
+            ui.horizontal_wrapped(|ui| {
+                if exe_found.is_some() {
+                    ui.label(
+                        egui::RichText::new(t("✓ TotalSegmentator ready", "✓ TotalSegmentator listo"))
+                            .color(crate::ui::theme::ok_color(ui))
+                            .strong(),
+                    );
+                } else {
+                    ui.label(
+                        egui::RichText::new(t(
+                            "TotalSegmentator not installed yet",
+                            "TotalSegmentator aún no instalado",
+                        ))
+                        .color(crate::ui::theme::warn_color(ui)),
+                    );
+                    ui.add_enabled_ui(!self.totalseg_busy, |ui| {
+                        if ui
+                            .button(t("Install Environment (Python venv)", "Instalar Entorno (Python venv)"))
+                            .clicked()
+                        {
+                            launch_install = true;
+                        }
+                    });
+                }
+            });
+
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.label(t("Task:", "Tarea:"));
+                egui::ComboBox::from_id_salt("totalseg_task_combo")
+                    .selected_text(self.totalseg_task.label(es))
+                    .width(260.0)
+                    .show_ui(ui, |ui| {
+                        for task in crate::imaging::totalseg::TotalSegTask::ALL {
+                            ui.selectable_value(&mut self.totalseg_task, task, task.label(es));
+                        }
+                    });
+            });
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut self.totalseg_fast, t("Fast mode (3 mm)", "Modo rápido (3 mm)"));
+                ui.checkbox(&mut self.totalseg_gpu, t("Use GPU (CUDA)", "Usar GPU (CUDA)"));
+            });
+
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some() && exe_found.is_some(), |ui| {
+                    if ui
+                        .add(
+                            egui::Button::new(
+                                egui::RichText::new(t("Run TotalSegmentator", "Ejecutar TotalSegmentator"))
+                                    .strong(),
+                            )
+                            .fill(crate::ui::theme::accent()),
+                        )
+                        .clicked()
+                    {
+                        launch_run = true;
+                    }
+                });
+                ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some(), |ui| {
+                    if ui
+                        .button(t("Import NIfTI (.nii/.nii.gz)…", "Importar NIfTI (.nii/.nii.gz)…"))
+                        .clicked()
+                    {
+                        import_file = true;
+                    }
+                    if ui
+                        .button(t("Import Mask Folder…", "Importar Carpeta…"))
+                        .clicked()
+                    {
+                        import_folder = true;
+                    }
+                });
+            });
+
+            if self.totalseg_busy {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(t(
+                        "Running in background… (you can keep viewing images)",
+                        "Ejecutando en segundo plano… (puede seguir viendo imágenes)",
+                    ));
+                });
+            } else if let Some(ref st) = self.totalseg_status {
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new(st).small());
+            }
+
+            ui.separator();
+            if let Some(ref mut ov) = self.anatomy_overlay {
+                let mut changed = false;
+                ui.horizontal(|ui| {
+                    ui.checkbox(
+                        &mut self.anatomy_visible,
+                        t("Show Overlay (Study Mode)", "Mostrar Superposición (Modo Estudio)"),
+                    );
+                    ui.label(t("Opacity:", "Opacidad:"));
+                    if ui
+                        .add(egui::Slider::new(&mut self.anatomy_opacity, 0.05..=0.95).fixed_decimals(2))
+                        .changed()
+                    {
+                        changed = true;
+                    }
+                });
+                ui.horizontal(|ui| {
+                    if ui.small_button(t("All", "Todas")).clicked() {
+                        for s in &mut ov.structures {
+                            s.visible = true;
+                        }
+                        changed = true;
+                    }
+                    if ui.small_button(t("None", "Ninguna")).clicked() {
+                        for s in &mut ov.structures {
+                            s.visible = false;
+                        }
+                        changed = true;
+                    }
+                    if ui.small_button(t("Clear Overlay", "Quitar Máscara")).clicked() {
+                        clear_overlay = true;
+                    }
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "{} {}",
+                            ov.structures.len(),
+                            t("structures", "estructuras")
+                        ))
+                        .small()
+                        .color(crate::ui::theme::dim_text(ui)),
+                    );
+                });
+                ui.add_space(4.0);
+                egui::ScrollArea::vertical().max_height(210.0).show(ui, |ui| {
+                    for s in &mut ov.structures {
+                        ui.horizontal(|ui| {
+                            let (swatch, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+                            ui.painter().rect_filled(
+                                swatch,
+                                2.0,
+                                Color32::from_rgb(s.color[0], s.color[1], s.color[2]),
+                            );
+                            if ui.checkbox(&mut s.visible, &s.name).changed() {
+                                changed = true;
+                            }
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                ui.label(
+                                    egui::RichText::new(format!("{:.1} cm³", s.volume_cm3))
+                                        .monospace()
+                                        .small()
+                                        .color(crate::ui::theme::dim_text(ui)),
+                                );
+                            });
+                        });
+                    }
+                });
+                if changed {
+                    self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                    self.anatomy_slice_tex = None;
+                }
+            } else {
+                ui.label(
+                    egui::RichText::new(t(
+                        "No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.",
+                        "Sin máscara anatómica cargada. Ejecute TotalSegmentator en una serie TC/RM o importe una segmentación NIfTI (.nii / .nii.gz).",
+                    ))
+                    .small()
+                    .color(crate::ui::theme::dim_text(ui)),
+                );
+            }
+        });
+
+        self.show_totalseg_modal = open;
+        if clear_overlay {
+            self.anatomy_overlay = None;
+            self.anatomy_slice_tex = None;
+        }
+        if launch_install {
+            self.totalseg_busy = true;
+            self.totalseg_status = Some(
+                t(
+                    "Installing isolated Python venv + TotalSegmentator…",
+                    "Instalando entorno Python aislado + TotalSegmentator…",
+                )
+                .to_string(),
+            );
+            let tx = self.totalseg_tx.clone();
+            let ctx_c = ctx.clone();
+            std::thread::spawn(move || {
+                let res = crate::imaging::totalseg::install_totalseg_environment()
+                    .map_err(|e| format!("{e:#}"));
+                let _ = tx.send(TotalSegBgResult::Installed(res));
+                ctx_c.request_repaint();
+            });
+        }
+        if launch_run
+            && let Some(sel) = active_sel
+            && let Some(series) = self.viewport_series(vp_idx).cloned()
+        {
+            self.totalseg_busy = true;
+            self.totalseg_status = Some(
+                t(
+                    "Running TotalSegmentator on active series…",
+                    "Ejecutando TotalSegmentator sobre la serie activa…",
+                )
+                .to_string(),
+            );
+            let task = self.totalseg_task;
+            let fast = self.totalseg_fast;
+            let gpu = self.totalseg_gpu;
+            let tx = self.totalseg_tx.clone();
+            let ctx_c = ctx.clone();
+            std::thread::spawn(move || {
+                let res = crate::imaging::totalseg::run_totalseg_on_series(
+                    &series, sel, task, fast, gpu,
+                )
+                .map_err(|e| format!("{e:#}"));
+                let _ = tx.send(TotalSegBgResult::Segmented(res));
+                ctx_c.request_repaint();
+            });
+        }
+        if import_file
+            && let Some(sel) = active_sel
+            && let Some(path) = rfd::FileDialog::new()
+                .add_filter("NIfTI Mask", &["nii", "gz"])
+                .pick_file()
+        {
+            match crate::imaging::totalseg::load_anatomy_overlay(&path, sel) {
+                Ok(ov) => {
+                    let n = ov.structures.len();
+                    self.anatomy_overlay = Some(ov);
+                    self.anatomy_visible = true;
+                    self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                    self.anatomy_slice_tex = None;
+                    self.totalseg_status = Some(if es {
+                        format!("Cargadas {n} estructura(s) desde {}", path.display())
+                    } else {
+                        format!("Loaded {n} structure(s) from {}", path.display())
+                    });
+                }
+                Err(e) => {
+                    self.totalseg_status = Some(format!("{e:#}"));
+                }
+            }
+        }
+        if import_folder
+            && let Some(sel) = active_sel
+            && let Some(dir) = rfd::FileDialog::new().pick_folder()
+        {
+            match crate::imaging::totalseg::load_anatomy_overlay(&dir, sel) {
+                Ok(ov) => {
+                    let n = ov.structures.len();
+                    self.anatomy_overlay = Some(ov);
+                    self.anatomy_visible = true;
+                    self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                    self.anatomy_slice_tex = None;
+                    self.totalseg_status = Some(if es {
+                        format!("Cargadas {n} estructura(s) desde {}", dir.display())
+                    } else {
+                        format!("Loaded {n} structure(s) from {}", dir.display())
+                    });
+                }
+                Err(e) => {
+                    self.totalseg_status = Some(format!("{e:#}"));
+                }
+            }
         }
     }
 }
