@@ -1,4 +1,6 @@
-//! 1D Transfer Function LUTs & OsiriX-style 3D Volume Rendering presets.
+//! 1D Transfer Function LUTs & clinical 3D Volume Rendering presets.
+//!
+//! Includes presets inspired by Horos/OsiriX and 3D Slicer (`https://www.slicer.org`, BSD-3-Clause).
 
 use super::clut::ColorLookupTable;
 use super::Window;
@@ -8,11 +10,15 @@ pub enum VrPreset {
     #[default]
     Default,
     Bone,
+    CtBoneHq,
     Vascular,
+    CtAaa,
     CoronaryCta,
+    CtChestVessels,
     SoftTissue,
     MuscleSkin,
     Lung,
+    MrAngio,
     Colon,
     Endoscopy,
 }
@@ -31,14 +37,18 @@ const fn stop(t: f32, r: f32, g: f32, b: f32, a: f32) -> TfStop {
 }
 
 impl VrPreset {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 13] = [
         Self::Default,
         Self::Bone,
+        Self::CtBoneHq,
         Self::Vascular,
+        Self::CtAaa,
         Self::CoronaryCta,
+        Self::CtChestVessels,
         Self::SoftTissue,
         Self::MuscleSkin,
         Self::Lung,
+        Self::MrAngio,
         Self::Colon,
         Self::Endoscopy,
     ];
@@ -47,11 +57,15 @@ impl VrPreset {
         match self {
             Self::Default => "Default",
             Self::Bone => "Bone",
+            Self::CtBoneHq => "CT Bone (Slicer HQ)",
             Self::Vascular => "Angio / Vascular",
+            Self::CtAaa => "CT AAA (Slicer)",
             Self::CoronaryCta => "Coronary CTA",
+            Self::CtChestVessels => "CT Chest (Slicer)",
             Self::SoftTissue => "Soft Tissue",
             Self::MuscleSkin => "Muscle / Skin",
             Self::Lung => "Lung / Airway",
+            Self::MrAngio => "MR Angio (Slicer)",
             Self::Colon => "Colon",
             Self::Endoscopy => "Endoscopy",
         }
@@ -61,11 +75,15 @@ impl VrPreset {
         match self {
             Self::Default => Window::new(300.0, 1200.0),
             Self::Bone => Window::new(500.0, 1400.0),
+            Self::CtBoneHq => Window::new(620.0, 1100.0),
             Self::Vascular => Window::new(220.0, 520.0),
+            Self::CtAaa => Window::new(260.0, 600.0),
             Self::CoronaryCta => Window::new(280.0, 620.0),
+            Self::CtChestVessels => Window::new(180.0, 750.0),
             Self::SoftTissue => Window::new(60.0, 380.0),
             Self::MuscleSkin => Window::new(40.0, 420.0),
             Self::Lung => Window::new(-550.0, 950.0),
+            Self::MrAngio => Window::new(350.0, 650.0),
             Self::Colon => Window::new(-400.0, 1000.0),
             Self::Endoscopy => Window::new(-300.0, 800.0),
         }
@@ -142,14 +160,50 @@ impl VrPreset {
             stop(0.75, 0.98, 0.80, 0.70, 0.90),
             stop(1.00, 1.00, 0.96, 0.92, 0.98),
         ];
+        const CT_BONE_HQ_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.16, 0.55, 0.52, 0.48, 0.00),
+            stop(0.24, 0.84, 0.82, 0.78, 0.35),
+            stop(0.42, 0.94, 0.93, 0.90, 0.88),
+            stop(0.75, 0.98, 0.98, 0.97, 0.98),
+            stop(1.00, 1.00, 1.00, 1.00, 1.00),
+        ];
+        const CT_AAA_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.22, 0.48, 0.04, 0.03, 0.00),
+            stop(0.36, 0.82, 0.14, 0.06, 0.28),
+            stop(0.56, 0.96, 0.42, 0.14, 0.72),
+            stop(0.80, 0.99, 0.86, 0.64, 0.94),
+            stop(1.00, 1.00, 0.98, 0.94, 1.00),
+        ];
+        const CT_CHEST_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.24, 0.55, 0.18, 0.12, 0.00),
+            stop(0.42, 0.86, 0.34, 0.22, 0.22),
+            stop(0.66, 0.95, 0.74, 0.56, 0.62),
+            stop(0.88, 0.98, 0.95, 0.90, 0.90),
+            stop(1.00, 1.00, 1.00, 0.98, 0.98),
+        ];
+        const MR_ANGIO_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.28, 0.40, 0.10, 0.12, 0.00),
+            stop(0.46, 0.88, 0.26, 0.18, 0.32),
+            stop(0.72, 1.00, 0.72, 0.34, 0.78),
+            stop(0.92, 1.00, 0.96, 0.82, 0.96),
+            stop(1.00, 1.00, 1.00, 1.00, 1.00),
+        ];
         match self {
             Self::Default => DEFAULT_STOPS,
             Self::Bone => BONE_STOPS,
+            Self::CtBoneHq => CT_BONE_HQ_STOPS,
             Self::Vascular => VASCULAR_STOPS,
+            Self::CtAaa => CT_AAA_STOPS,
             Self::CoronaryCta => CORONARY_STOPS,
+            Self::CtChestVessels => CT_CHEST_STOPS,
             Self::SoftTissue => SOFT_TISSUE_STOPS,
             Self::MuscleSkin => MUSCLE_SKIN_STOPS,
             Self::Lung => LUNG_STOPS,
+            Self::MrAngio => MR_ANGIO_STOPS,
             Self::Colon => COLON_STOPS,
             Self::Endoscopy => ENDOSCOPY_STOPS,
         }

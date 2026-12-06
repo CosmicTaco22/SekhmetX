@@ -1,4 +1,4 @@
-# Handoff: where the project stands (v0.9.9, 5 Dec 2026)
+# Handoff: where the project stands (v0.9.11, 5 Dec 2026)
 
 Written for whoever continues this, human or agent. It records what exists,
 the owner's standing rules, what was verified, what is unfinished, and what
@@ -164,13 +164,7 @@ Local data lives in `%LOCALAPPDATA%\SekhmetX` (or beside the exe when a
 
 ## What was verified, and what was not
 
-Verified on Linux, 20 Nov 2026, at v0.7.0: clippy (Rust 1.97) clean, 144 tests
-pass, build succeeds; fusion, curved MPR, scissors, the key-image snapshot and
-report, and the icon checked on synthetic phantoms. Not verified here: the
-installer (it needs a Windows runner; CI builds it on every push), and the
-report's folder dialog. Earlier, at
-v0.5.37: comparison, series badges and folding checked by eye. The owner tested two-date comparison and series grouping
-on real chest-abdomen-pelvis and whole-spine CTs (Canon) up to v0.5.29.
+Verified on Windows at v0.9.11: `cargo clippy --release -- -D warnings` clean, **177/177** release tests passing, `cargo build --release` succeeds (including 3D Slicer-inspired clinical VR tools, TotalSegmentator GPU Study Mode, sleek dark/OLED/light UI refresh, `RX`/`DOC` badges, lung/soft kernel separation, and linked MPR return-to-axial/scroll sync).
 
 Earlier, at v0.5.18:
 - `cargo clippy --release -- -D warnings` (Rust 1.97): clean. GitHub's CI used

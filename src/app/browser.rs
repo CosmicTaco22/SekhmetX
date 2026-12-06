@@ -1489,15 +1489,22 @@ impl ViewerApp {
                             let (rect, resp) =
                                 ui.allocate_exact_size(vec2(162.0, 24.0), Sense::click());
                             let fill = if selected {
-                                theme::accent()
+                                theme::selection_fill(ui)
                             } else if resp.hovered() {
-                                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.5)
+                                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.6)
                             } else {
                                 Color32::TRANSPARENT
                             };
-                            ui.painter().rect_filled(rect, 5.0, fill);
+                            ui.painter().rect_filled(rect, 4.0, fill);
+                            if selected {
+                                let bar = Rect::from_min_max(
+                                    pos2(rect.min.x, rect.min.y + 4.0),
+                                    pos2(rect.min.x + 2.5, rect.max.y - 4.0),
+                                );
+                                ui.painter().rect_filled(bar, 1.0, theme::accent_bright());
+                            }
                             let fg = if selected {
-                                Color32::WHITE
+                                if theme::is_dark(ui) { Color32::WHITE } else { theme::accent() }
                             } else {
                                 ui.visuals().text_color()
                             };
@@ -1546,15 +1553,22 @@ impl ViewerApp {
                             let (rect, resp) =
                                 ui.allocate_exact_size(vec2(162.0, 24.0), Sense::click());
                             let fill = if selected {
-                                theme::accent()
+                                theme::selection_fill(ui)
                             } else if resp.hovered() {
-                                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.5)
+                                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.6)
                             } else {
                                 Color32::TRANSPARENT
                             };
-                            ui.painter().rect_filled(rect, 5.0, fill);
+                            ui.painter().rect_filled(rect, 4.0, fill);
+                            if selected {
+                                let bar = Rect::from_min_max(
+                                    pos2(rect.min.x, rect.min.y + 4.0),
+                                    pos2(rect.min.x + 2.5, rect.max.y - 4.0),
+                                );
+                                ui.painter().rect_filled(bar, 1.0, theme::accent_bright());
+                            }
                             let fg = if selected {
-                                Color32::WHITE
+                                if theme::is_dark(ui) { Color32::WHITE } else { theme::accent() }
                             } else {
                                 ui.visuals().text_color()
                             };
@@ -1779,17 +1793,24 @@ impl ViewerApp {
                                     Sense::click(),
                                 );
                                 let row_bg = if is_selected {
-                                    theme::accent()
+                                    theme::selection_fill(ui)
                                 } else if is_checked {
-                                    theme::accent().gamma_multiply(0.32)
+                                    theme::selection_fill(ui).gamma_multiply(0.65)
                                 } else if row_resp.hovered() {
-                                    ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.45)
+                                    ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.55)
                                 } else if row_i % 2 == 1 {
                                     ui.visuals().faint_bg_color
                                 } else {
                                     Color32::TRANSPARENT
                                 };
                                 ui.painter().rect_filled(row_rect, 0.0, row_bg);
+                                if is_selected {
+                                    let bar = Rect::from_min_max(
+                                        row_rect.min,
+                                        pos2(row_rect.min.x + 2.5, row_rect.max.y),
+                                    );
+                                    ui.painter().rect_filled(bar, 0.0, theme::accent_bright());
+                                }
                                 // Row checkbox for multi-study batch actions
                                 let chk_rect = Rect::from_center_size(
                                     pos2(row_rect.min.x + pad + 8.0, row_rect.center().y),
@@ -1804,11 +1825,7 @@ impl ViewerApp {
                                     chk_rect,
                                     3.0,
                                     if is_checked {
-                                        if is_selected {
-                                            Color32::WHITE
-                                        } else {
-                                            theme::accent()
-                                        }
+                                        theme::accent()
                                     } else {
                                         Color32::TRANSPARENT
                                     },
@@ -1818,9 +1835,7 @@ impl ViewerApp {
                                     3.0,
                                     Stroke::new(
                                         1.2,
-                                        if is_selected {
-                                            Color32::WHITE
-                                        } else if is_checked || chk_resp.hovered() {
+                                        if is_checked || chk_resp.hovered() {
                                             theme::accent_bright()
                                         } else {
                                             theme::dim_text(ui)
@@ -1834,7 +1849,7 @@ impl ViewerApp {
                                         Align2::CENTER_CENTER,
                                         "✓",
                                         FontId::proportional(10.5),
-                                        if is_selected { theme::accent() } else { Color32::WHITE },
+                                        Color32::WHITE,
                                     );
                                 }
                                 let mut chk_toggled = false;
@@ -1848,12 +1863,12 @@ impl ViewerApp {
                                 }
 
                                 let fg = if is_selected {
-                                    Color32::WHITE
+                                    ui.visuals().strong_text_color()
                                 } else {
                                     ui.visuals().text_color()
                                 };
                                 let fg_dim = if is_selected {
-                                    Color32::from_gray(235)
+                                    ui.visuals().text_color()
                                 } else {
                                     theme::dim_text(ui)
                                 };
@@ -2242,6 +2257,13 @@ impl ViewerApp {
                 }
             }
         }
+        if let Some(extra) = self.study_generated_files.get(uid) {
+            for p in extra {
+                if p.exists() {
+                    set.insert(p.clone());
+                }
+            }
+        }
         set.into_iter().collect()
     }
 
@@ -2304,6 +2326,12 @@ impl ViewerApp {
         }
         for uid in uids {
             self.selected_db_studies.remove(uid);
+            self.study_generated_files.remove(uid);
+        }
+        let prev_m = self.markups_3d.len();
+        self.markups_3d.retain(|m| !uid_set.contains(m.study_uid.as_str()));
+        if self.markups_3d.len() != prev_m {
+            self.persist_markups_3d();
         }
         if let Some(idx) = &mut self.index {
             idx.studies.retain(|s| !uid_set.contains(s.uid.as_str()));

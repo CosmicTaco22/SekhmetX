@@ -371,32 +371,55 @@ impl ViewerApp {
         let fused_frame_opt = self.draw_fusion_overlay(ui, &painter, vp_idx, view, img, &frame);
 
         // TotalSegmentator / AI Anatomy Study Mode overlay & hover anatomy badge
+        // Works on 2D, in-place 3D MPR (Axial/Coronal/Sagittal/Oblique), AND 3-pane Orthogonal MPR!
         if self.anatomy_visible
-            && !self.viewports[vp_idx].mpr_enabled
             && !self.viewports[vp_idx].vr_enabled
-            && self
-                .anatomy_overlay
-                .as_ref()
-                .is_some_and(|ov| Some(ov.series_key) == self.viewports[vp_idx].selected && cur_slice < ov.depth)
+            && let Some(vp_sel) = self.viewports[vp_idx].selected
+            && self.anatomy_overlay.as_ref().is_some_and(|ov| {
+                ov.series_key == vp_sel
+                    || (ov.lps_to_ijk.is_some()
+                        && frame.is_3d_plane
+                        && ov.series_key.0 == vp_sel.0)
+            })
         {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            cur_slice.hash(&mut h);
+            frame.width.hash(&mut h);
+            frame.height.hash(&mut h);
+            if let Some(o) = frame.origin {
+                for v in o {
+                    v.to_bits().hash(&mut h);
+                }
+            }
+            for v in frame.orientation {
+                v.to_bits().hash(&mut h);
+            }
+            if let Some((rs, cs)) = frame.spacing {
+                rs.to_bits().hash(&mut h);
+                cs.to_bits().hash(&mut h);
+            }
+            let plane_hash = h.finish();
+
             let need_tex = self
                 .anatomy_slice_tex
-                .as_ref()
-                .is_none_or(|(s, r, _)| *s != cur_slice || *r != self.anatomy_rev);
+                .get(&vp_idx)
+                .is_none_or(|(ph, r, _)| *ph != plane_hash || *r != self.anatomy_rev);
             if need_tex {
                 let (w, h, rgba) = {
                     let ov = self.anatomy_overlay.as_ref().unwrap();
-                    (ov.width, ov.height, ov.render_slice_rgba(cur_slice, self.anatomy_opacity))
+                    ov.render_frame_rgba(&frame, cur_slice, self.anatomy_opacity)
                 };
                 let cimg = egui::ColorImage::from_rgba_unmultiplied([w, h], &rgba);
                 let tex = ui.ctx().load_texture(
-                    "sekhmetx-anatomy-overlay",
+                    format!("sekhmetx-anatomy-overlay-{vp_idx}"),
                     cimg,
                     egui::TextureOptions::NEAREST,
                 );
-                self.anatomy_slice_tex = Some((cur_slice, self.anatomy_rev, tex));
+                self.anatomy_slice_tex
+                    .insert(vp_idx, (plane_hash, self.anatomy_rev, tex));
             }
-            if let Some((_, _, ref tex)) = self.anatomy_slice_tex {
+            if let Some((_, _, tex)) = self.anatomy_slice_tex.get(&vp_idx) {
                 painter.with_clip_rect(view).image(
                     tex.id(),
                     img,
@@ -409,23 +432,24 @@ impl ViewerApp {
                 if px.x >= 0.0
                     && px.y >= 0.0
                     && let Some(ref ov) = self.anatomy_overlay
+                    && let Some(st) = ov.structure_at_frame(&frame, px.x, px.y, cur_slice)
                 {
-                    let sx = ((px.x / frame.width.max(1) as f32) * ov.width as f32).floor() as usize;
-                    let sy = ((px.y / frame.height.max(1) as f32) * ov.height as f32).floor() as usize;
-                    if let Some(st) = ov.structure_at(sx, sy, cur_slice) {
-                        let label = format!("{}  ({:.1} cm³)", st.name, st.volume_cm3);
-                        let font = FontId::proportional(13.0);
-                        let galley = painter.layout_no_wrap(label, font, Color32::WHITE);
-                        let pad = vec2(10.0, 4.0);
-                        let pill = Rect::from_center_size(
-                            pos2(view.center().x, view.min.y + 22.0),
-                            galley.size() + pad * 2.0,
-                        );
-                        let sw = Color32::from_rgb(st.color[0], st.color[1], st.color[2]);
-                        painter.rect_filled(pill, 6.0, Color32::from_rgba_unmultiplied(14, 18, 26, 220));
-                        painter.rect_stroke(pill, 6.0, Stroke::new(1.5, sw), egui::StrokeKind::Inside);
-                        painter.galley(pill.min + pad, galley, Color32::WHITE);
-                    }
+                    let label = format!("{}  ({:.1} cm³)", st.name, st.volume_cm3);
+                    let font = FontId::proportional(13.0);
+                    let galley = painter.layout_no_wrap(label, font, Color32::WHITE);
+                    let pad = vec2(10.0, 4.0);
+                    let pill = Rect::from_center_size(
+                        pos2(view.center().x, view.min.y + 22.0),
+                        galley.size() + pad * 2.0,
+                    );
+                    let sw = Color32::from_rgb(st.color[0], st.color[1], st.color[2]);
+                    painter.rect_filled(
+                        pill,
+                        6.0,
+                        Color32::from_rgba_unmultiplied(14, 18, 26, 220),
+                    );
+                    painter.rect_stroke(pill, 6.0, Stroke::new(1.5, sw), egui::StrokeKind::Inside);
+                    painter.galley(pill.min + pad, galley, Color32::WHITE);
                 }
             }
         }
@@ -496,6 +520,45 @@ impl ViewerApp {
             self.draw_ortho_crosshairs(&painter, vp_idx, view, img, &frame);
         } else if self.show_reference_lines && self.tiling.cell_count() > 1 {
             self.draw_reference_lines(&painter, vp_idx, img, &frame);
+        }
+        // Draw 3D Slicer-inspired persistent 3D Landmarks projected onto this 2D/MPR slice
+        if let Some((si, _)) = self.viewports[vp_idx].selected
+            && let Some(suid) = self.study_at(si).map(|s| s.uid.as_str())
+            && frame.is_3d_plane
+            && let (Some(origin), Some((rs, cs))) = (frame.origin, frame.spacing)
+        {
+            let o = frame.orientation;
+            let normal = crate::volume::cross3([o[0], o[1], o[2]], [o[3], o[4], o[5]]);
+            let clipped = painter.with_clip_rect(view);
+            for m in &self.markups_3d {
+                if m.study_uid != suid {
+                    continue;
+                }
+                let rel = sub3(m.lps, origin);
+                let dz = dot3(rel, normal).abs();
+                if dz > 6.0 {
+                    continue;
+                }
+                let px = pos2(
+                    (dot3(rel, [o[0], o[1], o[2]]) / cs) as f32,
+                    (dot3(rel, [o[3], o[4], o[5]]) / rs) as f32,
+                );
+                let sp = self.pixel_to_screen(vp_idx, img, &frame, px);
+                let col = Color32::from_rgb(m.color[0], m.color[1], m.color[2]);
+                if dz <= 2.0 {
+                    clipped.circle_filled(sp, 4.0, col);
+                    clipped.circle_stroke(sp, 7.0, Stroke::new(1.5, Color32::WHITE));
+                    clipped.text(
+                        sp + vec2(9.0, -9.0),
+                        Align2::LEFT_BOTTOM,
+                        &m.label,
+                        FontId::proportional(12.0),
+                        col,
+                    );
+                } else {
+                    clipped.circle_stroke(sp, 6.0, Stroke::new(1.2, col.gamma_multiply(0.55)));
+                }
+            }
         }
         if let Some((a_vp, anchor_pos, _)) = self.orbit_anchor
             && a_vp == vp_idx {
@@ -1191,11 +1254,13 @@ impl ViewerApp {
             level: 300.0,
             width: 1200.0,
         };
-        let window = self.viewports[vp_idx]
+        let mut window = self.viewports[vp_idx]
             .window
             .or_else(|| self.viewport_frame(vp_idx).map(|f| self.effective_window(vp_idx, f)))
             .unwrap_or(fallback_win);
         let vp = &self.viewports[vp_idx];
+        // 3D Slicer-style Transfer Function Shift: moves the entire preset HU curve cleanly up/down
+        window.level += vp.vr_shift;
         let invert = vp.effective_invert();
         let clut = self.active_clut_table(vp_idx);
         let vr_tf_lut =
@@ -1241,6 +1306,55 @@ impl ViewerApp {
                 v_ref,
                 &self.viewports[vp_idx],
             );
+            // Project persistent 3D Landmarks directly onto the orbiting 3D VR scene
+            if let Some((si, _)) = self.viewports[vp_idx].selected
+                && let Some(suid) = self.study_at(si).map(|s| s.uid.as_str())
+            {
+                let vp_ref = &self.viewports[vp_idx];
+                let cam = crate::sculpt::vr_camera(
+                    v_ref,
+                    vp_ref.vr_yaw,
+                    vp_ref.vr_pitch,
+                    vp_ref.rotation,
+                    vp_ref.x_flipped,
+                    vp_ref.y_flipped,
+                );
+                let aspect = view.width() / view.height().max(1.0);
+                let clipped = painter.with_clip_rect(view);
+                for m in &self.markups_3d {
+                    if m.study_uid != suid {
+                        continue;
+                    }
+                    let vox = v_ref.lps_to_voxel(m.lps);
+                    let uvw = [
+                        (vox[0] as f32 / v_ref.width.max(1) as f32).clamp(0.0, 1.0),
+                        (vox[1] as f32 / v_ref.height.max(1) as f32).clamp(0.0, 1.0),
+                        (vox[2] as f32 / v_ref.depth.max(1) as f32).clamp(0.0, 1.0),
+                    ];
+                    let p_box = [
+                        (uvw[0] * 2.0 - 1.0) * cam.half_ext[0],
+                        (uvw[1] * 2.0 - 1.0) * cam.half_ext[1],
+                        (uvw[2] * 2.0 - 1.0) * cam.half_ext[2],
+                    ];
+                    let [nx, ny] = cam.project(p_box, vp_ref.zoom, aspect);
+                    let sp = pos2(view.min.x + nx * view.width(), view.min.y + ny * view.height());
+                    let col = Color32::from_rgb(m.color[0], m.color[1], m.color[2]);
+                    clipped.circle_filled(sp, 4.5, col);
+                    clipped.circle_stroke(sp, 6.5, Stroke::new(1.4, Color32::WHITE));
+                    let galley = clipped.layout_no_wrap(
+                        m.label.clone(),
+                        FontId::proportional(11.5),
+                        Color32::WHITE,
+                    );
+                    let pill = Rect::from_min_size(
+                        sp + vec2(8.0, -galley.size().y * 0.5 - 2.0),
+                        galley.size() + vec2(8.0, 4.0),
+                    );
+                    clipped.rect_filled(pill, 4.0, Color32::from_rgba_unmultiplied(12, 16, 22, 210));
+                    clipped.rect_stroke(pill, 4.0, Stroke::new(1.0, col), egui::StrokeKind::Inside);
+                    clipped.galley(pill.min + vec2(4.0, 2.0), galley, Color32::WHITE);
+                }
+            }
         }
 
         if self.show_annotations {
@@ -1463,6 +1577,22 @@ impl ViewerApp {
                 };
                 if ui.button(key_lbl).clicked() {
                     self.toggle_viewport_key_image(vp_idx);
+                    ui.close();
+                }
+                let lm_add_lbl = match self.lang {
+                    crate::i18n::Lang::Es => "Agregar marcador 3D aquí",
+                    crate::i18n::Lang::En => "Add 3D Landmark here",
+                };
+                if ui.button(lm_add_lbl).clicked() {
+                    self.add_3d_landmark_at_viewport(vp_idx);
+                    ui.close();
+                }
+                let lm_list_lbl = match self.lang {
+                    crate::i18n::Lang::Es => "Marcadores 3D (2D · MPR · VR 3D)…",
+                    crate::i18n::Lang::En => "3D Landmarks (2D · MPR · 3D VR)…",
+                };
+                if ui.button(lm_list_lbl).clicked() {
+                    self.show_markups_modal = true;
                     ui.close();
                 }
             }

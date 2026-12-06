@@ -735,4 +735,53 @@ impl ViewerApp {
         }
         vp.vr_sculpt = Some(Arc::new(mask));
     }
+
+    /// One-click CT table / headrest removal (inspired by 3D Slicer's *Keep Largest Island*):
+    /// keeps the largest connected high-density body component and cuts floating artifacts, with Undo.
+    pub(crate) fn apply_keep_largest_island(&mut self, vp_idx: usize) {
+        let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
+            return;
+        };
+        let es = self.lang == crate::i18n::Lang::Es;
+        let vp = &self.viewports[vp_idx];
+        let win = vp
+            .window
+            .unwrap_or_else(|| vp.vr_preset.default_window());
+        // Use a gentle threshold near the lower third of the current VR window (clamped for bone/tissue)
+        let threshold_hu = (win.level + vp.vr_shift - win.width * 0.25).clamp(-150.0, 250.0);
+        let previous = vp.vr_sculpt.clone().filter(|m| m.volume_id == vol.gpu_id);
+        let mut mask = previous
+            .as_deref()
+            .cloned()
+            .unwrap_or_else(|| crate::sculpt::SculptMask::new(&vol));
+        let cut = mask.keep_largest_island(&vol, threshold_hu);
+        if cut == 0 {
+            self.message = Some(
+                if es {
+                    "No se encontraron fragmentos separados para quitar"
+                } else {
+                    "No disconnected islands found to remove"
+                }
+                .into(),
+            );
+            return;
+        }
+        let pct = 100.0 * mask.cut_count() as f32 / mask.data.len().max(1) as f32;
+        self.message = Some(if es {
+            format!("Mesa / fragmentos quitados: {pct:.0} % recortado (Deshacer en el menú Tijeras)")
+        } else {
+            format!("Removed table / floating islands: {pct:.0} % cut away (Undo in Scissors menu)")
+        });
+        let vp = &mut self.viewports[vp_idx];
+        if let Some(prev) = previous {
+            vp.vr_sculpt_undo.push(prev);
+            if vp.vr_sculpt_undo.len() > 10 {
+                vp.vr_sculpt_undo.remove(0);
+            }
+        } else {
+            vp.vr_sculpt_undo.clear();
+            vp.vr_sculpt_undo.push(Arc::new(crate::sculpt::SculptMask::new(&vol)));
+        }
+        vp.vr_sculpt = Some(Arc::new(mask));
+    }
 }

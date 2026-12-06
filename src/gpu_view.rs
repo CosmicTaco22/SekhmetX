@@ -548,10 +548,19 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
                     }
                     let diff_key = max(dot(n, key_light), 0.0);
                     let diff_head = max(dot(n, view_dir), 0.0);
-                    let diff = diff_key * 0.72 + diff_head * 0.28;
+                    var diff = diff_key * 0.72 + diff_head * 0.28;
+                    // 1-tap directional crevice occlusion (VTK/Slicer-style suture & fracture depth)
+                    var ao = 1.0;
+                    if (tf.a > 0.12) {
+                        let ao_step = key_light * (target_dt * 5.0) * inv_two_ext;
+                        let v_occ = sample_trilinear(clamp(uvw + ao_step, vec3<f32>(0.0), vec3<f32>(1.0)));
+                        let occ_a = sample_tf(clamp((v_occ - u.low) * u.inv_span, 0.0, 1.0)).a;
+                        ao = 1.0 - 0.50 * occ_a;
+                        diff = diff * ao;
+                    }
                     let half_vec = normalize(key_light + view_dir);
-                    let spec = pow(max(dot(n, half_vec), 0.0), 32.0);
-                    let lit = tf.rgb * (u.ambient + u.diffuse * diff) + vec3<f32>(u.specular * spec);
+                    let spec = pow(max(dot(n, half_vec), 0.0), 32.0) * ao;
+                    let lit = tf.rgb * (u.ambient * (0.65 + 0.35 * ao) + u.diffuse * diff) + vec3<f32>(u.specular * spec);
                     let grad_w = smoothstep(20.0, 140.0, g_len);
                     sample_rgb = mix(tf.rgb, clamp(lit, vec3<f32>(0.0), vec3<f32>(1.0)), grad_w);
                 }

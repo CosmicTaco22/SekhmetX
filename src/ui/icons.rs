@@ -410,30 +410,55 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
 }
 
 /// Size of an icon-only toolbar button.
-pub const TOOL_SIZE: egui::Vec2 = vec2(30.0, 28.0);
+pub const TOOL_SIZE: egui::Vec2 = vec2(28.0, 26.0);
 
-fn button_colors(ui: &Ui, resp: &Response, selected: bool) -> (Color32, Color32) {
+fn button_colors(ui: &Ui, resp: &Response, selected: bool) -> (Color32, Color32, Option<Color32>) {
     let v = ui.visuals();
     if !ui.is_enabled() {
-        return (Color32::TRANSPARENT, v.widgets.noninteractive.fg_stroke.color.gamma_multiply(0.35));
+        return (
+            Color32::TRANSPARENT,
+            v.widgets.noninteractive.fg_stroke.color.gamma_multiply(0.32),
+            None,
+        );
     }
     if selected {
-        (theme::accent(), Color32::WHITE)
+        let fg = if theme::is_dark(ui) {
+            theme::accent_bright()
+        } else {
+            theme::accent()
+        };
+        (
+            theme::selection_fill(ui),
+            fg,
+            Some(theme::selection_stroke(ui)),
+        )
     } else if resp.is_pointer_button_down_on() {
-        (v.widgets.active.bg_fill, v.widgets.active.fg_stroke.color)
+        (
+            v.widgets.active.bg_fill,
+            v.widgets.active.fg_stroke.color,
+            None,
+        )
     } else if resp.hovered() {
-        (v.widgets.hovered.bg_fill, v.widgets.hovered.fg_stroke.color)
+        (
+            v.widgets.hovered.bg_fill,
+            v.widgets.hovered.fg_stroke.color,
+            None,
+        )
     } else {
-        (Color32::TRANSPARENT, v.widgets.inactive.fg_stroke.color)
+        (
+            Color32::TRANSPARENT,
+            v.widgets.inactive.fg_stroke.color.gamma_multiply(0.88),
+            None,
+        )
     }
 }
 
-/// Flat icon-only button (28 px high); filled with the accent when `selected`.
+/// Flat ghost icon button (26 px high); subtle tinted wash + crisp accent icon when `selected`.
 pub fn tool_button(ui: &mut Ui, icon: Icon, selected: bool) -> Response {
     sized_tool_button(ui, icon, selected, TOOL_SIZE)
 }
 
-/// Smaller icon-only button for strips and table rows.
+/// Smaller ghost icon button for strips and table rows.
 pub fn small_tool_button(ui: &mut Ui, icon: Icon, selected: bool) -> Response {
     sized_tool_button(ui, icon, selected, vec2(24.0, 22.0))
 }
@@ -441,9 +466,15 @@ pub fn small_tool_button(ui: &mut Ui, icon: Icon, selected: bool) -> Response {
 fn sized_tool_button(ui: &mut Ui, icon: Icon, selected: bool, size: egui::Vec2) -> Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     if ui.is_rect_visible(rect) {
-        let (bg, fg) = button_colors(ui, &resp, selected);
-        ui.painter().rect_filled(rect, 5.0, bg);
-        let side = (size.y - 10.0).max(10.0);
+        let (bg, fg, border) = button_colors(ui, &resp, selected);
+        if bg != Color32::TRANSPARENT {
+            ui.painter().rect_filled(rect, 4.0, bg);
+        }
+        if let Some(bc) = border {
+            ui.painter()
+                .rect_stroke(rect, 4.0, Stroke::new(1.0, bc), egui::StrokeKind::Inside);
+        }
+        let side = (size.y - 10.0).max(11.0);
         paint(
             ui.painter(),
             Rect::from_center_size(rect.center(), vec2(side, side)),
@@ -454,10 +485,8 @@ fn sized_tool_button(ui: &mut Ui, icon: Icon, selected: bool, size: egui::Vec2) 
     resp
 }
 
-/// Icon tile with its own caption underneath (the reference toolbar's single items).
-///
-/// `tint` fills the tile with a fixed colour (used for the highlighted Library button);
-/// `menu` adds a small chevron to show the button opens a menu.
+/// Sleek flat toolbar item with icon and subtle caption underneath (transparent at rest,
+/// subtle highlight on hover, restrained accent tint + crisp underline when active).
 pub fn captioned_button(
     ui: &mut Ui,
     icon: Icon,
@@ -471,53 +500,70 @@ pub fn captioned_button(
     let galley = ui
         .painter()
         .layout_no_wrap(caption.to_owned(), font, caption_color);
-    let width = (galley.size().x + 10.0).max(44.0);
-    let (rect, resp) = ui.allocate_exact_size(vec2(width, 48.0), Sense::click());
+    let width = (galley.size().x + 12.0).max(42.0);
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, 42.0), Sense::click());
     if ui.is_rect_visible(rect) {
-        let tile = Rect::from_center_size(
-            pos2(rect.center().x, rect.min.y + 16.0),
-            vec2(if menu { 44.0 } else { 36.0 }, 30.0),
-        );
-        let (mut bg, mut fg) = button_colors(ui, &resp, false);
-        if selected && ui.is_enabled() {
-            bg = ui.visuals().widgets.active.bg_fill;
-            fg = if theme::is_dark(ui) { theme::accent_bright() } else { theme::accent() };
-        }
+        let tile = rect.shrink2(vec2(1.0, 1.0));
+        let (mut bg, mut fg, mut border) = button_colors(ui, &resp, selected);
         if let Some(t) = tint
             && ui.is_enabled()
         {
-            bg = if resp.hovered() { t.gamma_multiply(1.15) } else { t };
-            fg = Color32::WHITE;
+            // Restrained tinted surface instead of loud solid candy block
+            let base = if theme::is_dark(ui) {
+                theme::CHROME
+            } else {
+                Color32::WHITE
+            };
+            bg = theme::mix(base, t, if resp.hovered() { 0.28 } else { 0.16 });
+            border = Some(theme::mix(base, t, 0.48));
+            fg = if theme::is_dark(ui) {
+                theme::accent_bright()
+            } else {
+                t
+            };
         }
-        ui.painter().rect_filled(tile, 6.0, bg);
+        if bg != Color32::TRANSPARENT {
+            ui.painter().rect_filled(tile, 5.0, bg);
+        }
+        if let Some(bc) = border {
+            ui.painter()
+                .rect_stroke(tile, 5.0, Stroke::new(1.0, bc), egui::StrokeKind::Inside);
+        }
+        let icon_y = tile.min.y + 13.0;
         let icon_center = if menu {
-            pos2(tile.center().x - 5.0, tile.center().y)
+            pos2(tile.center().x - 4.0, icon_y)
         } else {
-            tile.center()
+            pos2(tile.center().x, icon_y)
         };
         paint(
             ui.painter(),
-            Rect::from_center_size(icon_center, vec2(20.0, 20.0)),
+            Rect::from_center_size(icon_center, vec2(17.0, 17.0)),
             icon,
             fg,
         );
         if menu {
             paint(
                 ui.painter(),
-                Rect::from_center_size(pos2(tile.max.x - 8.0, tile.center().y + 1.0), vec2(8.0, 8.0)),
+                Rect::from_center_size(pos2(tile.center().x + 11.0, icon_y + 1.0), vec2(7.0, 7.0)),
                 Icon::ChevronDown,
-                fg.gamma_multiply(0.8),
+                fg.gamma_multiply(0.75),
             );
         }
         let text_color = if !ui.is_enabled() {
-            caption_color.gamma_multiply(0.5)
-        } else if selected || resp.hovered() {
+            caption_color.gamma_multiply(0.45)
+        } else if selected {
+            if theme::is_dark(ui) {
+                theme::accent_bright()
+            } else {
+                theme::accent()
+            }
+        } else if resp.hovered() {
             ui.visuals().strong_text_color()
         } else {
             caption_color
         };
         ui.painter().text(
-            pos2(rect.center().x, rect.max.y - 1.0),
+            pos2(tile.center().x, tile.max.y - 3.0),
             Align2::CENTER_BOTTOM,
             caption,
             FontId::proportional(10.0),
@@ -527,16 +573,21 @@ pub fn captioned_button(
     resp
 }
 
-/// Rounded well that holds a row of `tool_button`s, like a segmented control.
+/// Sleek recessed hairline container that groups related `tool_button`s cleanly.
 pub fn segmented<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     let fill = if theme::is_dark(ui) {
-        Color32::from_rgb(30, 31, 34)
+        if theme::oled_mode() {
+            Color32::from_rgb(8, 10, 14)
+        } else {
+            Color32::from_rgb(14, 17, 22)
+        }
     } else {
-        Color32::from_rgb(214, 216, 221)
+        Color32::from_rgb(236, 239, 245)
     };
     egui::Frame::new()
         .fill(fill)
-        .corner_radius(7)
+        .stroke(Stroke::new(1.0, theme::hairline(ui)))
+        .corner_radius(5)
         .inner_margin(egui::Margin::same(2))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -548,19 +599,28 @@ pub fn segmented<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
         .inner
 }
 
-/// Text toggle that looks like a button when off and takes the accent when on.
+/// Sleek ghost/bordered toggle pill that adopts a subtle accent tint when active.
 pub fn toggle_button(ui: &mut Ui, value: &mut bool, label: &str) -> Response {
-    let mut resp = ui.add(egui::Button::new(label).selected(*value));
+    let resp = choice(ui, *value, label);
     if resp.clicked() {
         *value = !*value;
-        resp.mark_changed();
     }
     resp
 }
 
-/// One option in a row of mutually exclusive choices (looks like a button, accent when chosen).
+/// One option in a row of mutually exclusive choices (sleek flat button, subtle accent tint when chosen).
 pub fn choice(ui: &mut Ui, selected: bool, label: impl Into<egui::WidgetText>) -> Response {
-    ui.add(egui::Button::new(label).selected(selected))
+    let mut btn = egui::Button::new(label).corner_radius(4.0);
+    if selected {
+        btn = btn
+            .fill(theme::selection_fill(ui))
+            .stroke(Stroke::new(1.0, theme::selection_stroke(ui)));
+    } else {
+        btn = btn
+            .fill(Color32::TRANSPARENT)
+            .stroke(Stroke::new(1.0, theme::hairline(ui)));
+    }
+    ui.add(btn)
 }
 
 /// Small dim heading that starts a section in a dialog.

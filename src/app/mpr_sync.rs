@@ -979,9 +979,37 @@ impl ViewerApp {
             return;
         };
         self.viewports[vp_idx].pan = Vec2::ZERO;
-        let current_lps = self
-            .effective_mpr_plane(vp_idx)
-            .map(|p| add3(p.center_lps, scale3(p.normal, p.offset_mm)));
+        // If another linked viewport is already in `target_plane`, snap to its anatomical LPS
+        // so returning from Coronal/Sagittal to Axial lands at the active comparison level.
+        let linked_target_lps = (0..self.tiling.cell_count())
+            .filter(|&i| self.are_viewports_linked(vp_idx, i))
+            .find_map(|i| {
+                let op = self.effective_mpr_plane(i)?;
+                let is_same_axis = match target_plane {
+                    crate::dicom_index::DominantPlane::Axial => op.normal[2].abs() > 0.9,
+                    crate::dicom_index::DominantPlane::Coronal => op.normal[1].abs() > 0.9,
+                    crate::dicom_index::DominantPlane::Sagittal => op.normal[0].abs() > 0.9,
+                    _ => false,
+                };
+                if !is_same_axis {
+                    return None;
+                }
+                let lps = op.slice_center_lps();
+                let o_sel = self.viewports[i].selected?;
+                if let Some(reg) = self
+                    .registrations
+                    .get(&(o_sel, cur_sel))
+                    .filter(|r| r.is_reliable())
+                {
+                    Some(reg.transform_point(lps))
+                } else {
+                    Some(lps)
+                }
+            });
+        let current_lps = linked_target_lps.or_else(|| {
+            self.effective_mpr_plane(vp_idx)
+                .map(|p| add3(p.center_lps, scale3(p.normal, p.offset_mm)))
+        });
 
         if let Some(sib_sel) = self.mpr_group_series_for_plane(cur_sel, target_plane)
             && sib_sel != cur_sel {
@@ -1006,7 +1034,7 @@ impl ViewerApp {
                     if let Some(lps) = current_lps {
                         p.offset_mm = dot3(sub3(lps, p.center_lps), p.normal);
                     }
-                    self.set_viewport_mpr_plane(vp_idx, p, true);
+                    self.set_viewport_mpr_plane(vp_idx, p, false);
                 } else if mpr_enabled {
                     self.pending_mpr_activate = Some((vp_idx, sib_sel, false));
                 }
@@ -1022,9 +1050,13 @@ impl ViewerApp {
                 | crate::dicom_index::DominantPlane::Unknown => MprPlane3D::from_volume_native(&vol),
             };
             if let Some(lps) = current_lps {
-                plane.offset_mm = dot3(sub3(lps, plane.center_lps), plane.normal);
+                let proj = dot3(sub3(lps, plane.center_lps), plane.normal);
+                let half = vol.projected_half_span_mm(plane.normal).max(1.0);
+                if proj.abs() <= half + 20.0 {
+                    plane.offset_mm = proj;
+                }
             }
-            self.set_viewport_mpr_plane(vp_idx, plane, true);
+            self.set_viewport_mpr_plane(vp_idx, plane, false);
         }
     }
 
@@ -1182,13 +1214,26 @@ impl ViewerApp {
                 self.viewport_volume(vp_idx).cloned(),
                 self.viewports[vp_idx].mpr_plane.clone(),
             ) {
-                let (lo, hi) = vol.content_span_mm(plane.normal);
-                let t = if n > 1 {
+                let vol_normal = MprPlane3D::from_volume_native(&vol).normal;
+                let d = dot3(plane.normal, vol_normal);
+                let frac = if n > 1 {
                     new_slice as f64 / (n - 1) as f64
                 } else {
                     0.5
                 };
-                let new_offset = lo + t * (hi - lo);
+                let new_offset = if d.abs() > 0.99 && vol.depth > 1 {
+                    let vox_z = frac * (vol.depth - 1) as f64;
+                    let lps = vol.voxel_to_lps([
+                        (vol.width.saturating_sub(1)) as f64 * 0.5,
+                        (vol.height.saturating_sub(1)) as f64 * 0.5,
+                        vox_z,
+                    ]);
+                    dot3(sub3(lps, plane.center_lps), plane.normal)
+                } else {
+                    let (lo, hi) = vol.content_span_mm(plane.normal);
+                    let t = if d < 0.0 { 1.0 - frac } else { frac };
+                    lo + t * (hi - lo)
+                };
                 let delta_off = new_offset - plane.offset_mm;
                 delta_mm = delta_off;
                 plane.offset_mm = new_offset;

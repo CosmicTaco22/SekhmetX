@@ -9,18 +9,18 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 /// Accent colours offered in Settings (English name, Spanish name, colour).
 pub const ACCENT_PRESETS: [(&str, &str, Color32); 8] = [
-    ("Blue", "Azul", Color32::from_rgb(47, 125, 225)),
-    ("Teal", "Verde azulado", Color32::from_rgb(20, 150, 150)),
-    ("Green", "Verde", Color32::from_rgb(52, 150, 80)),
-    ("Amber", "Ámbar", Color32::from_rgb(205, 135, 30)),
-    ("Red", "Rojo", Color32::from_rgb(200, 60, 60)),
-    ("Pink", "Rosa", Color32::from_rgb(200, 70, 140)),
-    ("Purple", "Morado", Color32::from_rgb(125, 85, 210)),
-    ("Graphite", "Grafito", Color32::from_rgb(105, 110, 122)),
+    ("Blue", "Azul", Color32::from_rgb(76, 139, 245)),
+    ("Teal", "Verde azulado", Color32::from_rgb(36, 168, 168)),
+    ("Green", "Verde", Color32::from_rgb(62, 168, 102)),
+    ("Amber", "Ámbar", Color32::from_rgb(218, 152, 46)),
+    ("Red", "Rojo", Color32::from_rgb(216, 78, 78)),
+    ("Pink", "Rosa", Color32::from_rgb(214, 88, 154)),
+    ("Purple", "Morado", Color32::from_rgb(142, 104, 228)),
+    ("Graphite", "Grafito", Color32::from_rgb(122, 130, 144)),
 ];
 pub const DEFAULT_ACCENT: Color32 = ACCENT_PRESETS[0].2;
 
-static ACCENT_RGB: AtomicU32 = AtomicU32::new(0x002F_7DE1); // DEFAULT_ACCENT
+static ACCENT_RGB: AtomicU32 = AtomicU32::new(0x004C_8BF5); // DEFAULT_ACCENT
 static TINT_CHROME: AtomicBool = AtomicBool::new(false);
 static OLED_MODE: AtomicBool = AtomicBool::new(false);
 
@@ -74,19 +74,51 @@ pub fn from_hex(s: &str) -> Option<Color32> {
     Some(Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8))
 }
 
-/// Background of ordinary panels (sidebar, library).
-pub const PANEL: Color32 = Color32::from_rgb(30, 31, 34);
+/// Background of ordinary panels (sidebar, library) — deep sleek carbon-slate.
+pub const PANEL: Color32 = Color32::from_rgb(17, 19, 24);
 /// Background of the toolbar and status bar.
-pub const CHROME: Color32 = Color32::from_rgb(43, 44, 48);
+pub const CHROME: Color32 = Color32::from_rgb(21, 24, 31);
 /// Inset surfaces: text fields, table bodies, thumbnail wells.
-pub const INSET: Color32 = Color32::from_rgb(20, 21, 23);
+pub const INSET: Color32 = Color32::from_rgb(11, 13, 17);
 /// Alternate table row.
-pub const ROW_ALT: Color32 = Color32::from_rgb(26, 27, 30);
-/// Table header strip and cards.
-pub const RAISED: Color32 = Color32::from_rgb(52, 54, 59);
+pub const ROW_ALT: Color32 = Color32::from_rgb(15, 17, 22);
+/// Table header strip and elevated cards.
+pub const RAISED: Color32 = Color32::from_rgb(26, 30, 38);
 
-pub const TEXT: Color32 = Color32::from_rgb(222, 224, 228);
-pub const TEXT_DIM: Color32 = Color32::from_rgb(150, 154, 162);
+pub const TEXT: Color32 = Color32::from_rgb(230, 234, 240);
+pub const TEXT_DIM: Color32 = Color32::from_rgb(134, 144, 160);
+
+/// Crisp subtle hairline divider color for the current theme.
+pub fn hairline(ui: &egui::Ui) -> Color32 {
+    if is_dark(ui) {
+        if oled_mode() {
+            Color32::from_rgb(28, 31, 38)
+        } else {
+            Color32::from_rgb(36, 41, 52)
+        }
+    } else {
+        Color32::from_rgb(218, 222, 230)
+    }
+}
+
+/// Restrained, sleek tinted fill for active/selected pills and rows (avoids loud candy blocks).
+pub fn selection_fill(ui: &egui::Ui) -> Color32 {
+    if is_dark(ui) {
+        let base = if oled_mode() { Color32::from_rgb(8, 10, 14) } else { CHROME };
+        mix(base, accent(), 0.24)
+    } else {
+        mix(Color32::WHITE, accent(), 0.14)
+    }
+}
+
+/// Crisp subtle border for active/selected controls.
+pub fn selection_stroke(ui: &egui::Ui) -> Color32 {
+    if is_dark(ui) {
+        mix(CHROME, accent_bright(), 0.52)
+    } else {
+        mix(Color32::WHITE, accent(), 0.48)
+    }
+}
 
 /// Colour of a plane badge (AX / COR / SAG / other), matching the MPR pane colours.
 pub fn plane_color(badge: &str) -> Color32 {
@@ -112,13 +144,13 @@ pub fn install(ctx: &egui::Context) {
     let mut dark = egui::Visuals::dark();
     dark.panel_fill = if oled { Color32::BLACK } else { PANEL };
     dark.window_fill = if oled {
-        Color32::from_rgb(8, 8, 10)
+        Color32::from_rgb(9, 10, 13)
     } else {
-        Color32::from_rgb(38, 39, 43)
+        Color32::from_rgb(24, 28, 36)
     };
     dark.extreme_bg_color = if oled { Color32::BLACK } else { INSET };
     dark.faint_bg_color = if oled {
-        Color32::from_rgb(10, 10, 12)
+        Color32::from_rgb(10, 11, 14)
     } else {
         ROW_ALT
     };
@@ -126,80 +158,106 @@ pub fn install(ctx: &egui::Context) {
     dark.window_stroke = Stroke::new(
         1.0,
         if oled {
-            Color32::from_rgb(38, 40, 46)
+            Color32::from_rgb(32, 36, 44)
         } else {
-            Color32::from_rgb(70, 72, 78)
+            Color32::from_rgb(44, 50, 62)
         },
     );
     dark.window_corner_radius = CornerRadius::same(8);
     dark.menu_corner_radius = CornerRadius::same(6);
-    dark.selection.bg_fill = accent();
-    dark.selection.stroke = Stroke::new(1.0, Color32::WHITE);
+    dark.window_shadow = egui::epaint::Shadow {
+        offset: [0, 8],
+        blur: 22,
+        spread: 0,
+        color: Color32::from_black_alpha(120),
+    };
+    dark.popup_shadow = egui::epaint::Shadow {
+        offset: [0, 6],
+        blur: 16,
+        spread: 0,
+        color: Color32::from_black_alpha(110),
+    };
+    // Subtle translucent accent selection instead of blinding solid blocks
+    let dark_sel_bg = mix(if oled { Color32::from_rgb(8, 10, 14) } else { CHROME }, accent(), 0.28);
+    let dark_sel_stroke = mix(CHROME, accent_bright(), 0.65);
+    dark.selection.bg_fill = dark_sel_bg;
+    dark.selection.stroke = Stroke::new(1.0, dark_sel_stroke);
     dark.hyperlink_color = accent_bright();
 
-    let r = CornerRadius::same(5);
+    let r = CornerRadius::same(4);
     let w = &mut dark.widgets;
     w.noninteractive.bg_fill = if oled { Color32::BLACK } else { PANEL };
     w.noninteractive.bg_stroke = Stroke::new(
         1.0,
         if oled {
-            Color32::from_rgb(32, 34, 40)
+            Color32::from_rgb(28, 31, 38)
         } else {
-            Color32::from_rgb(58, 60, 66)
+            Color32::from_rgb(36, 41, 52)
         },
     );
     w.noninteractive.fg_stroke = Stroke::new(1.0, TEXT);
     w.noninteractive.corner_radius = r;
 
+    // Quiet, sleek buttons with hairline edge instead of heavy raised gray blocks
     let inactive_fill = if oled {
-        Color32::from_rgb(20, 21, 24)
+        Color32::from_rgb(14, 16, 20)
     } else {
-        Color32::from_rgb(62, 64, 70)
+        Color32::from_rgb(28, 32, 41)
+    };
+    let inactive_stroke = if oled {
+        Color32::from_rgb(30, 34, 42)
+    } else {
+        Color32::from_rgb(44, 50, 62)
     };
     w.inactive.bg_fill = inactive_fill;
-    w.inactive.weak_bg_fill = inactive_fill;
-    w.inactive.bg_stroke = Stroke::NONE;
+    w.inactive.weak_bg_fill = Color32::TRANSPARENT;
+    w.inactive.bg_stroke = Stroke::new(1.0, inactive_stroke);
     w.inactive.fg_stroke = Stroke::new(1.0, TEXT);
     w.inactive.corner_radius = r;
 
     let hovered_fill = if oled {
-        Color32::from_rgb(36, 38, 44)
+        Color32::from_rgb(24, 28, 36)
     } else {
-        Color32::from_rgb(80, 83, 91)
+        Color32::from_rgb(38, 44, 56)
     };
     w.hovered.bg_fill = hovered_fill;
     w.hovered.weak_bg_fill = hovered_fill;
-    w.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(110, 114, 124));
-    w.hovered.fg_stroke = Stroke::new(1.5, Color32::WHITE);
+    w.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(64, 74, 92));
+    w.hovered.fg_stroke = Stroke::new(1.2, Color32::WHITE);
     w.hovered.corner_radius = r;
     w.hovered.expansion = 0.0;
 
     let active_fill = if oled {
-        Color32::from_rgb(52, 55, 64)
+        Color32::from_rgb(32, 38, 48)
     } else {
-        Color32::from_rgb(96, 100, 110)
+        Color32::from_rgb(46, 54, 68)
     };
     w.active.bg_fill = active_fill;
     w.active.weak_bg_fill = active_fill;
-    w.active.bg_stroke = Stroke::new(1.0, accent_bright());
-    w.active.fg_stroke = Stroke::new(1.5, Color32::WHITE);
+    w.active.bg_stroke = Stroke::new(1.0, dark_sel_stroke);
+    w.active.fg_stroke = Stroke::new(1.2, Color32::WHITE);
     w.active.corner_radius = r;
     w.active.expansion = 0.0;
 
     let open_fill = if oled {
-        Color32::from_rgb(28, 30, 35)
+        Color32::from_rgb(20, 24, 30)
     } else {
-        Color32::from_rgb(72, 75, 82)
+        Color32::from_rgb(34, 40, 50)
     };
     w.open.bg_fill = open_fill;
     w.open.weak_bg_fill = open_fill;
-    w.open.bg_stroke = Stroke::new(1.0, Color32::from_rgb(110, 114, 124));
+    w.open.bg_stroke = Stroke::new(1.0, Color32::from_rgb(64, 74, 92));
     w.open.corner_radius = r;
     ctx.set_visuals_of(Theme::Dark, dark);
 
     let mut light = egui::Visuals::light();
-    light.selection.bg_fill = accent();
-    light.selection.stroke = Stroke::new(1.0, Color32::WHITE);
+    light.panel_fill = Color32::from_rgb(246, 247, 250);
+    light.window_fill = Color32::WHITE;
+    light.extreme_bg_color = Color32::WHITE;
+    light.faint_bg_color = Color32::from_rgb(241, 243, 247);
+    light.window_stroke = Stroke::new(1.0, Color32::from_rgb(214, 219, 228));
+    light.selection.bg_fill = mix(Color32::WHITE, accent(), 0.16);
+    light.selection.stroke = Stroke::new(1.0, accent());
     light.window_corner_radius = CornerRadius::same(8);
     light.menu_corner_radius = CornerRadius::same(6);
     for wv in [
@@ -211,29 +269,33 @@ pub fn install(ctx: &egui::Context) {
     ] {
         wv.corner_radius = r;
     }
+    light.widgets.noninteractive.bg_stroke = Stroke::new(1.0, Color32::from_rgb(220, 224, 232));
     light.widgets.hovered.expansion = 0.0;
     light.widgets.active.expansion = 0.0;
-    // Buttons need a visible body on the pale panels.
-    light.widgets.inactive.bg_fill = Color32::from_rgb(212, 215, 221);
-    light.widgets.inactive.weak_bg_fill = Color32::from_rgb(212, 215, 221);
-    light.widgets.hovered.bg_fill = Color32::from_rgb(196, 200, 208);
-    light.widgets.hovered.weak_bg_fill = Color32::from_rgb(196, 200, 208);
-    light.widgets.active.bg_fill = Color32::from_rgb(180, 185, 195);
-    light.widgets.active.weak_bg_fill = Color32::from_rgb(180, 185, 195);
+    light.widgets.inactive.bg_fill = Color32::from_rgb(238, 240, 245);
+    light.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
+    light.widgets.inactive.bg_stroke = Stroke::new(1.0, Color32::from_rgb(214, 219, 228));
+    light.widgets.hovered.bg_fill = Color32::from_rgb(228, 232, 240);
+    light.widgets.hovered.weak_bg_fill = Color32::from_rgb(228, 232, 240);
+    light.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(184, 192, 206));
+    light.widgets.active.bg_fill = Color32::from_rgb(216, 222, 234);
+    light.widgets.active.weak_bg_fill = Color32::from_rgb(216, 222, 234);
+    light.widgets.active.bg_stroke = Stroke::new(1.0, accent());
     ctx.set_visuals_of(Theme::Light, light);
 
     ctx.all_styles_mut(|style| {
         style.spacing.item_spacing = egui::vec2(6.0, 5.0);
-        style.spacing.button_padding = egui::vec2(8.0, 3.0);
-        style.spacing.interact_size = egui::vec2(36.0, 22.0);
+        style.spacing.button_padding = egui::vec2(8.0, 3.5);
+        style.spacing.interact_size = egui::vec2(34.0, 22.0);
         style.spacing.menu_margin = egui::Margin::same(6);
-        style.spacing.window_margin = egui::Margin::same(12);
+        style.spacing.window_margin = egui::Margin::same(14);
         style.spacing.combo_height = 320.0;
-        style.spacing.scroll.bar_width = 8.0;
+        style.spacing.scroll.bar_width = 7.0;
+        style.spacing.slider_rail_height = 4.0;
         style.text_styles = [
-            (TextStyle::Heading, FontId::new(17.0, FontFamily::Proportional)),
+            (TextStyle::Heading, FontId::new(16.5, FontFamily::Proportional)),
             (TextStyle::Body, FontId::new(13.0, FontFamily::Proportional)),
-            (TextStyle::Button, FontId::new(13.0, FontFamily::Proportional)),
+            (TextStyle::Button, FontId::new(12.5, FontFamily::Proportional)),
             (TextStyle::Small, FontId::new(10.5, FontFamily::Proportional)),
             (TextStyle::Monospace, FontId::new(12.0, FontFamily::Monospace)),
         ]
@@ -313,7 +375,7 @@ mod tests {
         for (_, _, c) in ACCENT_PRESETS {
             assert_eq!(from_hex(&to_hex(c)), Some(c));
         }
-        assert_eq!(from_hex("2f7de1"), Some(DEFAULT_ACCENT));
+        assert_eq!(from_hex("4c8bf5"), Some(DEFAULT_ACCENT));
         assert_eq!(from_hex("#12345"), None);
         assert_eq!(from_hex("#gg0000"), None);
     }

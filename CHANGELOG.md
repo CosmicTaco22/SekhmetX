@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.11] - 2026-12-05
+
+### Fixed & Improved
+- **Linked MPR Comparison Return-to-Axial & Scroll Sync Fix** (`src/app/mpr_sync.rs`):
+  - Switching a linked viewport from Coronal or Sagittal back to Axial (or any target plane) now snaps to the linked peer's anatomical LPS coordinate (transformed via reliable registration when available) and skips cross-axis `delta_mm` propagation so followers stay pinned at the active comparison level.
+  - `set_viewport_slice` now maps slices via `vol.voxel_to_lps` on native-aligned planes and accounts for reversed slice polarity (`1.0 - frac` when `dot3 < 0`) on oblique planes, making slice stepping an exact inverse of `sync_slice_index_from_mpr_plane` and eliminating slice jumps on subsequent scrolling.
+- **CT Reconstruction Kernel Separation (`lung` vs `soft`)** (`src/dicom_index.rs`):
+  - Blocked `"lung"` ↔ `"soft"` kernel pairings in `find_reconstructions` so soft-tissue mediastinal reconstructions (`Mediastino`) never group under a lung volume (`Pulmón`), while keeping bone/soft spine pairing intact when only one full volume exists.
+- **Clearer Single-Image & Document Series Badges (`RX` / `DOC`)** (`src/dicom_index.rs`):
+  - Non-stack 2D images, radiographs, and scouts now show an **`RX`** badge (replacing `2D`), while dose reports, protocol sheets, and structured documents (`SR`, `OT`, `PR`, `KO`, `DOC`, or dose/protocol/report descriptions) show **`DOC`**.
+
+## [0.9.10] - 2026-12-05
+
+### Added (3D Slicer Clinical Pack — 100% Cross-Platform Rust + WGSL for Windows, macOS & Linux)
+- **Transfer Function Shift Slider, Curated 3D Slicer VR Presets & Directional Crevice Shading** (`src/imaging/vr_presets.rs`, `src/gpu_view.rs`, `src/ui/toolbar.rs`, `src/app/viewport.rs`):
+  - Added a 3D Slicer-style **Shift** (`Despl.`) HU slider right in the 3D VR strip to smoothly shift any preset's transfer function curve up/down in HU without altering colors (plus 1-click reset `0`).
+  - Added curated Slicer-inspired clinical presets: **CT Bone (Slicer HQ)**, **CT AAA (Slicer)**, **CT Chest (Slicer)**, and **MR Angio (Slicer)**.
+  - Added 1-tap directional crevice occlusion in the VR shader so cranial sutures, rib interspaces, and subtle fractures gain crisp depth while keeping ~0% idle GPU usage.
+- **One-Click "Remove Table (Keep Largest Island)" in 3D VR Scissors** (`src/sculpt.rs`, `src/app/cpr_view.rs`, `src/ui/toolbar.rs`):
+  - 3D 6-connected component analysis over the sculpt grid keeps the largest connected body/skull component (dilated by 2 cells to protect bone edges) and automatically cuts away floating CT tables, headrests, and cables, with full Undo support.
+- **Interactive 3D Lesion Volumetry ("Grow from Point ROI")** (`src/imaging/grow_seeds.rs`, `src/app/mod.rs`, `src/app/modals.rs`, `src/ui/toolbar.rs`):
+  - Place a Point (`T`) or Arrow (`Y`) ROI inside a tumor, hematoma, cyst, or aneurysm and click **Grow 3D Volume** in the Study Mode panel (or ROI menu) with adjustable `± HU` tolerance and max radius to compute exact 3D volume (`cm³`), Mean/Min/Max HU, 3D bounding dimensions (`mm`), and live 2D colored overlay.
+- **3D-Linked Clinical Landmarks / Markups across 2D, MPR & 3D VR** (`src/app/mod.rs`, `src/app/modals.rs`, `src/app/viewport.rs`, `src/ui/toolbar.rs`):
+  - Right-click any 2D/MPR slice → **Add 3D Landmark here** (persisted in SQLite). Landmarks project live onto 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with a **3D Landmarks** manager offering one-click **Jump** across all open viewports.
+- **3D Slicer NRRD (`.nrrd`) & NIfTI (`.nii.gz`) Segmentation Interoperability** (`src/imaging/totalseg.rs`, `src/app/modals.rs`):
+  - Pure-Rust `.nrrd` (`NRRD0004`/`NRRD0005`, raw & gzip) importer alongside `.nii`/`.nii.gz`, plus **Export .nii.gz** and **Export .nrrd** buttons for exchanging segmentations with 3D Slicer, TotalSegmentator, ITK-SNAP, and MONAI.
+- **TotalSegmentator Live Progress & Universal GPU Setup (NVIDIA CUDA · AMD ROCm · Intel Arc XPU · Apple Metal)** (`src/imaging/totalseg.rs`, `src/app/modals.rs`, `src/app/mod.rs`):
+  - Automatically selects a PyTorch-compatible Python (3.10–3.13), rebuilds incompatible venvs seamlessly, and streams live `pip` / model download / prediction progress inside the Study Mode window.
+  - Auto-detects **NVIDIA CUDA 12.8** (RTX 30/40/50-series), **AMD ROCm** (Linux ROCm 6.2/6.3 & Windows RX 7000/9000 preview), **Intel Arc XPU** (Alchemist & Battlemage on Windows/Linux), and **Apple Silicon Metal (MPS)** with safe automatic CPU fallback.
+- Credited **3D Slicer** (`https://www.slicer.org`) in `README.md` and `NOTICE`.
+
+### Changed (Sleek Modern Pro UI Refresh)
+- **Clean, flat, Antigravity-inspired chrome** (`src/ui/theme.rs`, `src/ui/icons.rs`, `src/ui/toolbar.rs`, `src/app/browser.rs`, `src/app/mod.rs`):
+  - Replaced chunky raised gray pill buttons and solid bright-blue active blocks with a sleek deep carbon-slate palette (`#0b0d11` / `#111318` / `#15181f`), crisp `1 px` hairline dividers, slimmer toolbar height, ghost buttons at rest, and restrained translucent accent selection washes with a thin accent indicator bar on selected Library albums and study rows (across Dark, OLED, and Light themes).
+
 ## [0.9.9] - 2026-12-05
 
 ### Added

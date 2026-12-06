@@ -274,6 +274,7 @@ pub(crate) struct ViewportCell {
     pub(crate) vr_pitch: f32,
     pub(crate) vr_mip: bool,
     pub(crate) vr_preset: VrPreset,
+    pub(crate) vr_shift: f32,
     pub(crate) vr_custom_stops: Vec<TfStop>,
     pub(crate) vr_shading: bool,
     pub(crate) vr_ambient: f32,
@@ -319,6 +320,7 @@ impl ViewportCell {
             vr_pitch: -0.25,
             vr_mip: false,
             vr_preset: VrPreset::Default,
+            vr_shift: 0.0,
             vr_custom_stops: VrPreset::Default.default_stops(),
             vr_shading: true,
             vr_ambient: 0.28,
@@ -362,6 +364,7 @@ impl ViewportCell {
         self.mpr_auto_applied = false;
         self.mpr_plane = None;
         self.mpr_cached = None;
+        self.vr_shift = 0.0;
         self.fusion = FusionOverlayState::default();
         self.rendered = None;
         self.last_gpu = None;
@@ -398,8 +401,19 @@ pub(crate) enum PacsBgResult {
 }
 
 pub(crate) enum TotalSegBgResult {
+    Progress(String),
     Installed(Result<PathBuf, String>),
     Segmented(Result<crate::imaging::totalseg::AnatomyOverlay, String>),
+}
+
+/// Persistent 3D patient-space landmark (inspired by 3D Slicer Markups),
+/// rendered simultaneously across 2D slices, Orthogonal/Oblique MPR, and 3D VR.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub(crate) struct Markup3D {
+    pub(crate) study_uid: String,
+    pub(crate) label: String,
+    pub(crate) lps: [f64; 3],
+    pub(crate) color: [u8; 3],
 }
 
 pub type SeriesPair = ((usize, usize), (usize, usize));
@@ -625,14 +639,25 @@ pub(crate) struct ViewerApp {
     pub(crate) totalseg_gpu: bool,
     pub(crate) totalseg_busy: bool,
     pub(crate) totalseg_status: Option<String>,
+    pub(crate) totalseg_log: Vec<String>,
     pub(crate) totalseg_exe_cache: Option<Option<PathBuf>>,
     pub(crate) totalseg_tx: std::sync::mpsc::Sender<TotalSegBgResult>,
     totalseg_rx: Receiver<TotalSegBgResult>,
     pub(crate) anatomy_overlay: Option<crate::imaging::totalseg::AnatomyOverlay>,
     pub(crate) anatomy_visible: bool,
     pub(crate) anatomy_opacity: f32,
-    pub(crate) anatomy_slice_tex: Option<(usize, usize, TextureHandle)>,
+    pub(crate) anatomy_slice_tex: HashMap<usize, (u64, usize, TextureHandle)>,
     pub(crate) anatomy_rev: usize,
+    // 3D Slicer-inspired Grow-from-Seeds lesion volume & 3D-Linked Markups
+    pub(crate) grow3d_tolerance: f32,
+    pub(crate) grow3d_radius_mm: f64,
+    pub(crate) grow3d_name: String,
+    pub(crate) grow3d_last_summary: Option<String>,
+    pub(crate) markups_3d: Vec<Markup3D>,
+    pub(crate) show_markups_modal: bool,
+    pub(crate) new_markup_label: String,
+    /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
+    pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -776,6 +801,11 @@ impl ViewerApp {
         let saved_custom_shortcuts = settings
             .as_ref()
             .map(|s| s.custom_shortcuts())
+            .unwrap_or_default();
+        let saved_markups_3d: Vec<Markup3D> = db
+            .as_ref()
+            .and_then(|d| d.get_setting("markups_3d_json"))
+            .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
         let (pacs_tx, pacs_rx) = std::sync::mpsc::channel();
         let (totalseg_tx, totalseg_rx) = std::sync::mpsc::channel();
@@ -990,14 +1020,23 @@ impl ViewerApp {
             totalseg_gpu: true,
             totalseg_busy: false,
             totalseg_status: None,
+            totalseg_log: Vec::new(),
             totalseg_exe_cache: None,
             totalseg_tx,
             totalseg_rx,
             anatomy_overlay: None,
             anatomy_visible: true,
             anatomy_opacity: 0.42,
-            anatomy_slice_tex: None,
+            anatomy_slice_tex: HashMap::new(),
             anatomy_rev: 0,
+            grow3d_tolerance: 45.0,
+            grow3d_radius_mm: 80.0,
+            grow3d_name: "Lesion 1".to_string(),
+            grow3d_last_summary: None,
+            markups_3d: saved_markups_3d,
+            show_markups_modal: false,
+            new_markup_label: String::new(),
+            study_generated_files: HashMap::new(),
         };
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
@@ -2543,10 +2582,17 @@ impl ViewerApp {
         }
 
         while let Ok(ev) = self.totalseg_rx.try_recv() {
-            self.totalseg_busy = false;
             let es = self.lang == crate::i18n::Lang::Es;
             match ev {
+                TotalSegBgResult::Progress(line) => {
+                    self.totalseg_status = Some(line.clone());
+                    self.totalseg_log.push(line);
+                    if self.totalseg_log.len() > 8 {
+                        self.totalseg_log.remove(0);
+                    }
+                }
                 TotalSegBgResult::Installed(Ok(exe)) => {
+                    self.totalseg_busy = false;
                     self.totalseg_exe_cache = Some(Some(exe.clone()));
                     self.totalseg_status = Some(if es {
                         format!("TotalSegmentator instalado correctamente: {}", exe.display())
@@ -2555,6 +2601,7 @@ impl ViewerApp {
                     });
                 }
                 TotalSegBgResult::Installed(Err(e)) => {
+                    self.totalseg_busy = false;
                     self.totalseg_exe_cache = None;
                     self.totalseg_status = Some(if es {
                         format!("Error al instalar TotalSegmentator: {e}")
@@ -2563,11 +2610,12 @@ impl ViewerApp {
                     });
                 }
                 TotalSegBgResult::Segmented(Ok(ov)) => {
+                    self.totalseg_busy = false;
                     let n = ov.structures.len();
                     self.anatomy_overlay = Some(ov);
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
-                    self.anatomy_slice_tex = None;
+                    self.anatomy_slice_tex.clear();
                     let msg = if es {
                         format!("Modo Estudio listo: {n} estructura(s) anatómica(s) cargadas.")
                     } else {
@@ -2577,6 +2625,7 @@ impl ViewerApp {
                     self.message = Some(msg);
                 }
                 TotalSegBgResult::Segmented(Err(e)) => {
+                    self.totalseg_busy = false;
                     self.totalseg_status = Some(if es {
                         format!("Error en TotalSegmentator: {e}")
                     } else {
@@ -3985,7 +4034,7 @@ impl ViewerApp {
         self.show_vr_tf_editor = false;
         self.vr_histogram_cache = None;
         self.anatomy_overlay = None;
-        self.anatomy_slice_tex = None;
+        self.anatomy_slice_tex.clear();
         self.show_slides_modal = false;
         for vp in &mut self.viewports {
             vp.reset_series_state(None);
@@ -4005,6 +4054,220 @@ impl ViewerApp {
         self.show_database_view = true;
         self.message = None;
         self.close_all_viewports_and_unload();
+    }
+
+    pub(crate) fn persist_markups_3d(&self) {
+        if let Some(ref db) = self.db
+            && let Ok(json) = serde_json::to_string(&self.markups_3d)
+        {
+            let _ = db.set_setting("markups_3d_json", &json);
+        }
+    }
+
+    /// Drops a persistent 3D Markup at the hovered pixel (or last Point ROI / image center) of `vp_idx`.
+    pub(crate) fn add_3d_landmark_at_viewport(&mut self, vp_idx: usize) {
+        let es = self.lang == crate::i18n::Lang::Es;
+        let Some((si, _)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let px = self
+            .hover_px
+            .unwrap_or_else(|| pos2(frame.width as f32 * 0.5, frame.height as f32 * 0.5));
+        let Some(lps) = frame.patient_coords_at(px.x as f64, px.y as f64) else {
+            self.message = Some(
+                if es {
+                    "Esta imagen no tiene coordenadas 3D del paciente para colocar un marcador 3D."
+                } else {
+                    "This image has no 3D patient coordinates to place a 3D landmark."
+                }
+                .into(),
+            );
+            return;
+        };
+        let study_count = self
+            .markups_3d
+            .iter()
+            .filter(|m| m.study_uid == study_uid)
+            .count();
+        let label = if self.new_markup_label.trim().is_empty() {
+            format!("L{}", study_count + 1)
+        } else {
+            self.new_markup_label.trim().to_string()
+        };
+        let color = crate::imaging::totalseg::palette_color((study_count + 1) as u16);
+        self.markups_3d.push(Markup3D {
+            study_uid,
+            label: label.clone(),
+            lps,
+            color,
+        });
+        self.persist_markups_3d();
+        self.message = Some(if es {
+            format!(
+                "Marcador 3D '{label}' añadido en ({:.1}, {:.1}, {:.1}) mm",
+                lps[0], lps[1], lps[2]
+            )
+        } else {
+            format!(
+                "Added 3D Landmark '{label}' at ({:.1}, {:.1}, {:.1}) mm",
+                lps[0], lps[1], lps[2]
+            )
+        });
+    }
+
+    /// Scrolls all open 2D and MPR viewports straight to the given 3D patient LPS point.
+    pub(crate) fn jump_to_3d_landmark(&mut self, lps: [f64; 3]) {
+        if self.ortho_mpr_active {
+            self.ortho_crosshair_lps = Some(lps);
+        }
+        let n_vp = self.tiling.cell_count().min(self.viewports.len());
+        for vp_idx in 0..n_vp {
+            if self.viewports[vp_idx].vr_enabled {
+                continue;
+            }
+            if self.viewports[vp_idx].mpr_enabled
+                && let Some(ref mut plane) = self.viewports[vp_idx].mpr_plane
+            {
+                let rel = sub3(lps, plane.center_lps);
+                plane.offset_mm = dot3(rel, plane.normal);
+                self.viewports[vp_idx].mpr_cached = None;
+                continue;
+            }
+            if let Some(series) = self.viewport_series(vp_idx) {
+                let best_idx = series
+                    .slices
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, sl)| {
+                        let p = sl.position?;
+                        let d2 = (p[0] - lps[0]).powi(2)
+                            + (p[1] - lps[1]).powi(2)
+                            + (p[2] - lps[2]).powi(2);
+                        Some((i, d2))
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|(i, _)| i);
+                if let Some(idx) = best_idx {
+                    self.set_viewport_slice(vp_idx, idx as isize, false);
+                }
+            }
+        }
+    }
+
+    /// Runs 3D seeded lesion volumetry (3D Slicer *Grow from Seeds* style) seeded at the
+    /// last Point/Arrow ROI placed on the active slice (or active 3D Landmark), loading the
+    /// resulting 3D lesion mask into Study Mode with exact `cm³` volume & HU stats.
+    pub(crate) fn grow_3d_lesion_at_active_point(&mut self) {
+        let es = self.lang == crate::i18n::Lang::Es;
+        let vp_idx = self.active_viewport;
+        let Some(sel) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
+            self.grow3d_last_summary = Some(
+                if es {
+                    "Esta serie no tiene volumen 3D cargado todavía."
+                } else {
+                    "Active series does not have a 3D volume loaded yet."
+                }
+                .into(),
+            );
+            return;
+        };
+        let seed_vox: Option<[usize; 3]> = self
+            .viewport_measure_key(vp_idx)
+            .and_then(|k| {
+                self.measures.get(&k).and_then(|list| {
+                    list.iter().rev().find_map(|m| match m {
+                        Measure::Point(p) | Measure::Arrow { tip: p, .. } => Some(*p),
+                        _ => None,
+                    })
+                })
+            })
+            .and_then(|pt| {
+                let frame = self.viewport_frame(vp_idx)?;
+                if let Some(lps) = frame.patient_coords_at(pt.x as f64, pt.y as f64) {
+                    let v = vol.lps_to_voxel(lps);
+                    Some([
+                        v[0].round().clamp(0.0, vol.width.saturating_sub(1) as f64) as usize,
+                        v[1].round().clamp(0.0, vol.height.saturating_sub(1) as f64) as usize,
+                        v[2].round().clamp(0.0, vol.depth.saturating_sub(1) as f64) as usize,
+                    ])
+                } else {
+                    Some([
+                        (pt.x.round() as isize).clamp(0, vol.width as isize - 1) as usize,
+                        (pt.y.round() as isize).clamp(0, vol.height as isize - 1) as usize,
+                        self.viewports[vp_idx].slice.min(vol.depth.saturating_sub(1)),
+                    ])
+                }
+            });
+        let Some(seed) = seed_vox else {
+            self.grow3d_last_summary = Some(
+                if es {
+                    "Coloque primero un Punto (T) o Flecha (Y) dentro de la lesión y vuelva a pulsar Crecer."
+                } else {
+                    "Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow."
+                }
+                .into(),
+            );
+            return;
+        };
+        match crate::imaging::grow_seeds::grow_3d_lesion_from_seed(
+            &vol,
+            sel,
+            seed,
+            self.grow3d_tolerance,
+            self.grow3d_radius_mm,
+            &self.grow3d_name,
+        ) {
+            Some(res) => {
+                let summary = if es {
+                    format!(
+                        "Vol: {:.2} cm³  ·  Media: {:.1} HU ({:.0}..{:.0})  ·  {:.1} × {:.1} × {:.1} mm",
+                        res.volume_cm3,
+                        res.mean_hu,
+                        res.min_hu,
+                        res.max_hu,
+                        res.bbox_mm[0],
+                        res.bbox_mm[1],
+                        res.bbox_mm[2],
+                    )
+                } else {
+                    format!(
+                        "Vol: {:.2} cm³  ·  Mean: {:.1} HU ({:.0}..{:.0})  ·  {:.1} × {:.1} × {:.1} mm",
+                        res.volume_cm3,
+                        res.mean_hu,
+                        res.min_hu,
+                        res.max_hu,
+                        res.bbox_mm[0],
+                        res.bbox_mm[1],
+                        res.bbox_mm[2],
+                    )
+                };
+                self.anatomy_overlay = Some(res.overlay);
+                self.anatomy_visible = true;
+                self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                self.anatomy_slice_tex.clear();
+                self.grow3d_last_summary = Some(summary.clone());
+                self.message = Some(summary);
+            }
+            None => {
+                self.grow3d_last_summary = Some(
+                    if es {
+                        "No se pudo segmentar la lesión en el punto seleccionado."
+                    } else {
+                        "Could not segment lesion at the selected point."
+                    }
+                    .into(),
+                );
+            }
+        }
     }
 }
 
@@ -4036,17 +4299,20 @@ impl eframe::App for ViewerApp {
         }
 
         let chrome = crate::ui::theme::chrome_fill(&ctx);
+        let divider = crate::ui::theme::hairline(ui);
         egui::Panel::top("toolbar")
             .frame(
                 egui::Frame::new()
                     .fill(chrome)
-                    .inner_margin(egui::Margin::symmetric(8, 5)),
+                    .stroke(Stroke::new(0.5, divider))
+                    .inner_margin(egui::Margin::symmetric(8, 4)),
             )
             .show(ui, |ui| self.toolbar(ui));
         egui::Panel::bottom("status")
             .frame(
                 egui::Frame::new()
                     .fill(chrome)
+                    .stroke(Stroke::new(0.5, divider))
                     .inner_margin(egui::Margin::symmetric(8, 3)),
             )
             .show(ui, |ui| self.status_bar(ui));
@@ -4083,6 +4349,7 @@ impl eframe::App for ViewerApp {
         self.draw_pacs_modal(&ctx);
         self.draw_slides_export_modal(&ctx);
         self.draw_totalseg_modal(&ctx);
+        self.draw_markups_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);
         self.draw_calibrate_modal(&ctx);

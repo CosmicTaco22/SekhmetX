@@ -50,7 +50,8 @@ impl DominantPlane {
             Self::Coronal => "COR",
             Self::Sagittal => "SAG",
             Self::Oblique => "OBL",
-            Self::Unknown => "2D",
+            // A picture with no stack plane: a radiograph, scout or single image.
+            Self::Unknown => "RX",
         }
     }
 }
@@ -157,7 +158,7 @@ impl Series {
     }
 
     /// The badge shown on the series: `MPR` for a complete volume, otherwise its
-    /// plane (`AX`, `COR`, `SAG`, `OBL`, `2D`).
+    /// plane (`AX`, `COR`, `SAG`, `OBL`, `RX`).
     #[cfg(test)]
     pub fn cut_badge(&self) -> &'static str {
         if self.is_full_volume() {
@@ -226,6 +227,17 @@ pub fn is_auxiliary(s: &Series) -> bool {
         "localizer", "localizador", "surview", "scanogram",
     ];
     s.slices.len() <= 5 && words.iter().any(|w| d.contains(w))
+}
+
+/// Dose pages, reports and protocol sheets: pictures of text, not radiographs.
+pub fn is_document(s: &Series) -> bool {
+    if matches!(s.modality.as_str(), "SR" | "OT" | "PR" | "KO" | "DOC") {
+        return true;
+    }
+    let d = s.description.to_lowercase();
+    ["dose", "dosis", "protocol", "protocolo", "report", "informe"]
+        .iter()
+        .any(|w| d.contains(w))
 }
 
 /// Runs of neighbouring series (in series-number order, scouts and reports left out)
@@ -299,6 +311,9 @@ pub fn study_cut_badges(series: &[Series]) -> Vec<&'static str> {
 fn study_cut_badge_in(series: &[Series], full: &[bool], ri: usize) -> &'static str {
     let s = &series[ri];
     if !full[ri] {
+        if s.dominant_plane == DominantPlane::Unknown && is_document(s) {
+            return "DOC";
+        }
         return s.dominant_plane.badge();
     }
     let twins = twin_volumes_in(series, full, ri);
@@ -368,13 +383,15 @@ pub fn find_reconstructions(series: &[Series]) -> Vec<(usize, Vec<usize>)> {
         return Vec::new();
     }
     let boxes: Vec<Option<([f64; 3], [f64; 3])>> = volumes.iter().map(|&v| series_box(&series[v])).collect();
-    // Lung and bone reconstructions both use sharp kernels (Siemens B70 serves both).
-    let kernel = |s: &Series| {
+    let raw_kernel = |s: &Series| {
         s.convolution_kernel
             .as_deref()
             .and_then(series_kernel_class)
             .or_else(|| series_kernel_class(&s.description))
-            .map(|k| if matches!(k, "bone" | "lung") { "sharp" } else { k })
+    };
+    // Lung and bone reconstructions both use sharp kernels (Siemens B70 serves both).
+    let kernel = |s: &Series| {
+        raw_kernel(s).map(|k| if matches!(k, "bone" | "lung") { "sharp" } else { k })
     };
     let mut out: Vec<(usize, Vec<usize>)> = Vec::new();
     for (c, child) in series.iter().enumerate() {
@@ -405,6 +422,13 @@ pub fn find_reconstructions(series: &[Series]) -> Vec<(usize, Vec<usize>)> {
                 continue;
             }
             let mut score = 0.0;
+            if matches!(
+                (raw_kernel(vol), raw_kernel(child)),
+                (Some("lung"), Some("soft")) | (Some("soft"), Some("lung"))
+            ) {
+                // Soft-tissue "mediastinum" reconstructions never belong under a lung volume.
+                continue;
+            }
             match (kernel(vol), kernel(child)) {
                 (Some(a), Some(b)) if a == b => score += 4.0,
                 (Some(_), Some(_)) => score -= 2.0,

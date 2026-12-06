@@ -2887,6 +2887,9 @@ impl ViewerApp {
         let mut launch_run = false;
         let mut import_file = false;
         let mut import_folder = false;
+        let mut export_nifti = false;
+        let mut export_nrrd = false;
+        let mut run_grow_3d = false;
         let mut clear_overlay = false;
 
         egui::Window::new(t(
@@ -2917,6 +2920,20 @@ impl ViewerApp {
                             .color(crate::ui::theme::ok_color(ui))
                             .strong(),
                     );
+                    if !cfg!(target_os = "macos") {
+                        ui.add_enabled_ui(!self.totalseg_busy, |ui| {
+                            if ui
+                                .small_button(t("Setup / Update GPU", "Configurar / Actualizar GPU"))
+                                .on_hover_text(t(
+                                    "Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support",
+                                    "Detecta automáticamente NVIDIA CUDA, AMD ROCm o Intel Arc XPU e instala PyTorch con soporte GPU",
+                                ))
+                                .clicked()
+                            {
+                                launch_install = true;
+                            }
+                        });
+                    }
                 } else {
                     ui.label(
                         egui::RichText::new(t(
@@ -2927,7 +2944,7 @@ impl ViewerApp {
                     );
                     ui.add_enabled_ui(!self.totalseg_busy, |ui| {
                         if ui
-                            .button(t("Install Environment (Python venv)", "Instalar Entorno (Python venv)"))
+                            .button(t("Install Environment (Python venv + GPU)", "Instalar Entorno (Python venv + GPU)"))
                             .clicked()
                         {
                             launch_install = true;
@@ -2950,7 +2967,10 @@ impl ViewerApp {
             });
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.totalseg_fast, t("Fast mode (3 mm)", "Modo rápido (3 mm)"));
-                ui.checkbox(&mut self.totalseg_gpu, t("Use GPU (CUDA)", "Usar GPU (CUDA)"));
+                ui.checkbox(
+                    &mut self.totalseg_gpu,
+                    t("Use GPU (CUDA / ROCm / XPU / Metal)", "Usar GPU (CUDA / ROCm / XPU / Metal)"),
+                );
             });
 
             ui.add_space(4.0);
@@ -2971,7 +2991,10 @@ impl ViewerApp {
                 });
                 ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some(), |ui| {
                     if ui
-                        .button(t("Import NIfTI (.nii/.nii.gz)…", "Importar NIfTI (.nii/.nii.gz)…"))
+                        .button(t(
+                            "Import NIfTI / NRRD…",
+                            "Importar NIfTI / NRRD…",
+                        ))
                         .clicked()
                     {
                         import_file = true;
@@ -2989,15 +3012,93 @@ impl ViewerApp {
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(t(
+                    let live = self.totalseg_status.as_deref().unwrap_or(t(
                         "Running in background… (you can keep viewing images)",
                         "Ejecutando en segundo plano… (puede seguir viendo imágenes)",
                     ));
+                    ui.add(egui::Label::new(egui::RichText::new(live).small()).truncate());
                 });
+                if !self.totalseg_log.is_empty() {
+                    egui::Frame::new()
+                        .fill(ui.visuals().faint_bg_color)
+                        .corner_radius(4)
+                        .inner_margin(egui::Margin::same(6))
+                        .show(ui, |ui| {
+                            ui.set_min_width(ui.available_width());
+                            for line in self.totalseg_log.iter().rev().take(5).rev() {
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(line)
+                                            .monospace()
+                                            .size(10.5)
+                                            .color(crate::ui::theme::dim_text(ui)),
+                                    )
+                                    .truncate(),
+                                );
+                            }
+                        });
+                }
             } else if let Some(ref st) = self.totalseg_status {
                 ui.add_space(4.0);
                 ui.label(egui::RichText::new(st).small());
             }
+
+            ui.separator();
+            // 3D Slicer-inspired Semi-Automatic 3D Lesion Volume (Grow from Point ROI)
+            ui.collapsing(
+                t(
+                    "3D Lesion Volume (Grow from Point ROI)",
+                    "Volumen de Lesión 3D (Crecer desde Punto)",
+                ),
+                |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(t("Name:", "Nombre:"));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.grow3d_name)
+                                .desired_width(130.0)
+                                .hint_text("Lesion 1"),
+                        );
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    egui::RichText::new(t("Grow 3D Volume", "Crecer Volumen 3D"))
+                                        .strong(),
+                                )
+                                .fill(crate::ui::theme::accent()),
+                            )
+                            .on_hover_text(t(
+                                "Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)",
+                                "Coloque un Punto (T) dentro de una lesión primero y pulse para calcular su volumen 3D (cm³)",
+                            ))
+                            .clicked()
+                        {
+                            run_grow_3d = true;
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::Slider::new(&mut self.grow3d_tolerance, 5.0..=300.0)
+                                .text(t("± Tol.", "± Tol."))
+                                .suffix(" HU")
+                                .fixed_decimals(0),
+                        );
+                        ui.add(
+                            egui::Slider::new(&mut self.grow3d_radius_mm, 5.0..=200.0)
+                                .text(t("Max R", "Radio máx."))
+                                .suffix(" mm")
+                                .fixed_decimals(0),
+                        );
+                    });
+                    if let Some(ref sum) = self.grow3d_last_summary {
+                        ui.label(
+                            egui::RichText::new(sum)
+                                .small()
+                                .monospace()
+                                .color(crate::ui::theme::ok_color(ui)),
+                        );
+                    }
+                },
+            );
 
             ui.separator();
             if let Some(ref mut ov) = self.anatomy_overlay {
@@ -3030,6 +3131,12 @@ impl ViewerApp {
                     }
                     if ui.small_button(t("Clear Overlay", "Quitar Máscara")).clicked() {
                         clear_overlay = true;
+                    }
+                    if ui.small_button(t("Export .nii.gz", "Exportar .nii.gz")).clicked() {
+                        export_nifti = true;
+                    }
+                    if ui.small_button(t("Export .nrrd", "Exportar .nrrd")).clicked() {
+                        export_nrrd = true;
                     }
                     ui.label(
                         egui::RichText::new(format!(
@@ -3067,7 +3174,7 @@ impl ViewerApp {
                 });
                 if changed {
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
-                    self.anatomy_slice_tex = None;
+                    self.anatomy_slice_tex.clear();
                 }
             } else {
                 ui.label(
@@ -3084,10 +3191,70 @@ impl ViewerApp {
         self.show_totalseg_modal = open;
         if clear_overlay {
             self.anatomy_overlay = None;
-            self.anatomy_slice_tex = None;
+            self.anatomy_slice_tex.clear();
+        }
+        if run_grow_3d {
+            self.grow_3d_lesion_at_active_point();
+        }
+        if (export_nifti || export_nrrd)
+            && let Some(ref ov) = self.anatomy_overlay
+        {
+            let study_uid_opt = self
+                .study_at(ov.series_key.0)
+                .map(|s| s.uid.clone());
+            let spacing = self
+                .viewport_volume(vp_idx)
+                .map(|v| v.spacing)
+                .unwrap_or([1.0, 1.0, 1.0]);
+            if export_nifti {
+                if let Some(path) = rfd::FileDialog::new()
+                    .add_filter("NIfTI-1 Compressed", &["nii.gz", "gz"])
+                    .set_file_name("segmentation.nii.gz")
+                    .save_file()
+                {
+                    match crate::imaging::totalseg::export_anatomy_nifti_gz(ov, spacing, &path) {
+                        Ok(()) => {
+                            if let Some(suid) = study_uid_opt {
+                                self.study_generated_files
+                                    .entry(suid)
+                                    .or_default()
+                                    .push(path.clone());
+                            }
+                            self.totalseg_status = Some(if es {
+                                format!("Exportado NIfTI: {}", path.display())
+                            } else {
+                                format!("Exported NIfTI: {}", path.display())
+                            });
+                        }
+                        Err(e) => self.totalseg_status = Some(format!("{e:#}")),
+                    }
+                }
+            } else if let Some(path) = rfd::FileDialog::new()
+                .add_filter("3D Slicer NRRD", &["nrrd"])
+                .set_file_name("segmentation.nrrd")
+                .save_file()
+            {
+                match crate::imaging::totalseg::export_anatomy_nrrd(ov, spacing, &path) {
+                    Ok(()) => {
+                        if let Some(suid) = study_uid_opt {
+                            self.study_generated_files
+                                .entry(suid)
+                                .or_default()
+                                .push(path.clone());
+                        }
+                        self.totalseg_status = Some(if es {
+                            format!("Exportado NRRD (3D Slicer): {}", path.display())
+                        } else {
+                            format!("Exported NRRD (3D Slicer): {}", path.display())
+                        });
+                    }
+                    Err(e) => self.totalseg_status = Some(format!("{e:#}")),
+                }
+            }
         }
         if launch_install {
             self.totalseg_busy = true;
+            self.totalseg_log.clear();
             self.totalseg_status = Some(
                 t(
                     "Installing isolated Python venv + TotalSegmentator…",
@@ -3095,11 +3262,20 @@ impl ViewerApp {
                 )
                 .to_string(),
             );
+            let prefer_gpu = self.totalseg_gpu;
             let tx = self.totalseg_tx.clone();
             let ctx_c = ctx.clone();
             std::thread::spawn(move || {
-                let res = crate::imaging::totalseg::install_totalseg_environment()
-                    .map_err(|e| format!("{e:#}"));
+                let tx_p = tx.clone();
+                let ctx_p = ctx_c.clone();
+                let res = crate::imaging::totalseg::install_totalseg_environment(
+                    prefer_gpu,
+                    move |msg| {
+                        let _ = tx_p.send(TotalSegBgResult::Progress(msg.to_string()));
+                        ctx_p.request_repaint();
+                    },
+                )
+                .map_err(|e| format!("{e:#}"));
                 let _ = tx.send(TotalSegBgResult::Installed(res));
                 ctx_c.request_repaint();
             });
@@ -3109,6 +3285,7 @@ impl ViewerApp {
             && let Some(series) = self.viewport_series(vp_idx).cloned()
         {
             self.totalseg_busy = true;
+            self.totalseg_log.clear();
             self.totalseg_status = Some(
                 t(
                     "Running TotalSegmentator on active series…",
@@ -3122,8 +3299,18 @@ impl ViewerApp {
             let tx = self.totalseg_tx.clone();
             let ctx_c = ctx.clone();
             std::thread::spawn(move || {
+                let tx_p = tx.clone();
+                let ctx_p = ctx_c.clone();
                 let res = crate::imaging::totalseg::run_totalseg_on_series(
-                    &series, sel, task, fast, gpu,
+                    &series,
+                    sel,
+                    task,
+                    fast,
+                    gpu,
+                    move |msg| {
+                        let _ = tx_p.send(TotalSegBgResult::Progress(msg.to_string()));
+                        ctx_p.request_repaint();
+                    },
                 )
                 .map_err(|e| format!("{e:#}"));
                 let _ = tx.send(TotalSegBgResult::Segmented(res));
@@ -3133,7 +3320,7 @@ impl ViewerApp {
         if import_file
             && let Some(sel) = active_sel
             && let Some(path) = rfd::FileDialog::new()
-                .add_filter("NIfTI Mask", &["nii", "gz"])
+                .add_filter("NIfTI / NRRD Mask", &["nii", "gz", "nrrd"])
                 .pick_file()
         {
             match crate::imaging::totalseg::load_anatomy_overlay(&path, sel) {
@@ -3142,7 +3329,7 @@ impl ViewerApp {
                     self.anatomy_overlay = Some(ov);
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
-                    self.anatomy_slice_tex = None;
+                    self.anatomy_slice_tex.clear();
                     self.totalseg_status = Some(if es {
                         format!("Cargadas {n} estructura(s) desde {}", path.display())
                     } else {
@@ -3164,7 +3351,7 @@ impl ViewerApp {
                     self.anatomy_overlay = Some(ov);
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
-                    self.anatomy_slice_tex = None;
+                    self.anatomy_slice_tex.clear();
                     self.totalseg_status = Some(if es {
                         format!("Cargadas {n} estructura(s) desde {}", dir.display())
                     } else {
@@ -3175,6 +3362,128 @@ impl ViewerApp {
                     self.totalseg_status = Some(format!("{e:#}"));
                 }
             }
+        }
+    }
+
+    /// 3D Slicer-inspired 3D-Linked Markups (Landmarks) manager:
+    /// displays all persistent 3D landmarks for the active study with one-click Jump across 2D, MPR, and 3D VR.
+    pub(super) fn draw_markups_modal(&mut self, ctx: &egui::Context) {
+        if !self.show_markups_modal {
+            return;
+        }
+        let es = self.lang == crate::i18n::Lang::Es;
+        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let vp_idx = self.active_viewport;
+        let active_study_uid = self
+            .viewports
+            .get(vp_idx)
+            .and_then(|v| v.selected)
+            .and_then(|(si, _)| self.study_at(si))
+            .map(|s| s.uid.clone());
+
+        let mut open = self.show_markups_modal;
+        let mut add_here = false;
+        let mut jump_lps: Option<[f64; 3]> = None;
+        let mut remove_idx: Option<usize> = None;
+
+        egui::Window::new(t(
+            "3D Landmarks (2D · MPR · 3D VR)",
+            "Marcadores 3D (2D · MPR · VR 3D)",
+        ))
+        .open(&mut open)
+        .collapsible(false)
+        .resizable(true)
+        .default_width(400.0)
+        .default_height(300.0)
+        .show(ctx, |ui| {
+            ui.label(
+                egui::RichText::new(t(
+                    "Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.",
+                    "Clic derecho en cualquier imagen 2D/MPR → 'Agregar marcador 3D aquí', o añádalo abajo. Los marcadores se muestran en 2D, MPR y VR 3D.",
+                ))
+                .small()
+                .color(crate::ui::theme::dim_text(ui)),
+            );
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.label(t("Label:", "Etiqueta:"));
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.new_markup_label)
+                        .desired_width(160.0)
+                        .hint_text(t("Fracture / Nodule 1", "Fractura / Nódulo 1")),
+                );
+                if ui
+                    .add_enabled(
+                        active_study_uid.is_some(),
+                        egui::Button::new(t("Add Landmark", "Agregar")),
+                    )
+                    .clicked()
+                {
+                    add_here = true;
+                }
+            });
+            ui.separator();
+            let Some(ref suid) = active_study_uid else {
+                ui.label(t("Open a study first.", "Abra un estudio primero."));
+                return;
+            };
+            let mut any = false;
+            egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
+                for (i, m) in self.markups_3d.iter().enumerate() {
+                    if m.study_uid != *suid {
+                        continue;
+                    }
+                    any = true;
+                    ui.horizontal(|ui| {
+                        let (sw, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                        ui.painter().circle_filled(
+                            sw.center(),
+                            4.5,
+                            Color32::from_rgb(m.color[0], m.color[1], m.color[2]),
+                        );
+                        ui.label(egui::RichText::new(&m.label).strong());
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "({:.1}, {:.1}, {:.1}) mm",
+                                m.lps[0], m.lps[1], m.lps[2]
+                            ))
+                            .monospace()
+                            .small()
+                            .color(crate::ui::theme::dim_text(ui)),
+                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.small_button("×").clicked() {
+                                remove_idx = Some(i);
+                            }
+                            if ui.small_button(t("Jump", "Ir")).clicked() {
+                                jump_lps = Some(m.lps);
+                            }
+                        });
+                    });
+                }
+            });
+            if !any {
+                ui.label(
+                    egui::RichText::new(t(
+                        "No 3D landmarks in this study yet.",
+                        "Aún no hay marcadores 3D en este estudio.",
+                    ))
+                    .small()
+                    .color(crate::ui::theme::dim_text(ui)),
+                );
+            }
+        });
+
+        self.show_markups_modal = open;
+        if add_here {
+            self.add_3d_landmark_at_viewport(vp_idx);
+        }
+        if let Some(lps) = jump_lps {
+            self.jump_to_3d_landmark(lps);
+        }
+        if let Some(idx) = remove_idx {
+            self.markups_3d.remove(idx);
+            self.persist_markups_3d();
         }
     }
 }

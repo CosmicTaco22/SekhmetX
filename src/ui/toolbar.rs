@@ -163,16 +163,16 @@ impl ViewerApp {
                 ui.spacing_mut().item_spacing.x = 4.0;
                 for (i, &group) in row_groups.iter().enumerate() {
                     if i > 0 {
-                        let (sep_rect, _) = ui.allocate_exact_size(vec2(6.0, 48.0), Sense::hover());
+                        let (sep_rect, _) = ui.allocate_exact_size(vec2(6.0, 40.0), Sense::hover());
                         ui.painter().vline(
                             sep_rect.center().x,
-                            sep_rect.y_range().shrink(4.0),
-                            Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color),
+                            sep_rect.y_range().shrink(5.0),
+                            Stroke::new(1.0, theme::hairline(ui)),
                         );
                     }
                     let caption = group.caption(tr);
                     let resp = ui.vertical(|ui| {
-                        ui.spacing_mut().item_spacing.y = 2.0;
+                        ui.spacing_mut().item_spacing.y = 1.0;
                         if group.self_captioned() {
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing.x = 2.0;
@@ -180,23 +180,23 @@ impl ViewerApp {
                             });
                         } else {
                             let row_resp = ui.horizontal(|ui| {
-                                ui.set_min_height(34.0);
+                                ui.set_min_height(30.0);
                                 ui.spacing_mut().item_spacing.x = 4.0;
                                 self.render_toolbar_group(ui, group);
                             });
                             let group_w = row_resp.response.rect.width().max(48.0);
                             let (cap_rect, _) =
-                                ui.allocate_exact_size(vec2(group_w, 12.0), Sense::hover());
+                                ui.allocate_exact_size(vec2(group_w, 11.0), Sense::hover());
                             ui.painter().text(
                                 pos2(cap_rect.center().x, cap_rect.max.y - 1.0),
                                 egui::Align2::CENTER_BOTTOM,
                                 caption,
-                                egui::FontId::proportional(10.0),
+                                egui::FontId::proportional(9.5),
                                 theme::dim_text(ui),
                             );
                         }
                     });
-                    widths[group.index()] = resp.response.rect.width().clamp(24.0, 460.0);
+                    widths[group.index()] = resp.response.rect.width().clamp(24.0, 480.0);
                 }
 
                 if inline_scrubber_here {
@@ -435,6 +435,22 @@ impl ViewerApp {
                         };
                         if ui.button(grow_lbl).clicked() {
                             self.grow_region_at_active_point();
+                            ui.close();
+                        }
+                        let grow3d_lbl = match self.lang {
+                            crate::i18n::Lang::En => "3D Lesion Volume (Grow from Point)…",
+                            crate::i18n::Lang::Es => "Volumen 3D de Lesión (Crecer)…",
+                        };
+                        if ui.button(grow3d_lbl).clicked() {
+                            self.show_totalseg_modal = true;
+                            ui.close();
+                        }
+                        let lm_lbl = match self.lang {
+                            crate::i18n::Lang::En => "3D Landmarks (2D · MPR · 3D VR)…",
+                            crate::i18n::Lang::Es => "Marcadores 3D (2D · MPR · VR 3D)…",
+                        };
+                        if ui.button(lm_lbl).clicked() {
+                            self.show_markups_modal = true;
                             ui.close();
                         }
                         let interp_lbl = match self.lang {
@@ -1511,7 +1527,27 @@ impl ViewerApp {
                     if let Some(p) = chosen_preset {
                         self.viewports[vp_idx].vr_preset = p;
                         self.viewports[vp_idx].window = Some(p.default_window());
+                        self.viewports[vp_idx].vr_shift = 0.0;
                         self.viewports[vp_idx].vr_custom_stops = p.default_stops();
+                    }
+                    ui.add(
+                        egui::Slider::new(&mut self.viewports[vp_idx].vr_shift, -800.0..=800.0)
+                            .text(if es { "Despl." } else { "Shift" })
+                            .suffix(" HU")
+                            .fixed_decimals(0),
+                    )
+                    .on_hover_text(if es {
+                        "Desplaza toda la curva del preset en HU (al estilo 3D Slicer) para limpiar tejidos o mesa"
+                    } else {
+                        "Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table"
+                    });
+                    if self.viewports[vp_idx].vr_shift.abs() > 0.5
+                        && ui
+                            .small_button("0")
+                            .on_hover_text(if es { "Restablecer desplazamiento" } else { "Reset Shift" })
+                            .clicked()
+                    {
+                        self.viewports[vp_idx].vr_shift = 0.0;
                     }
                     icons::toggle_button(ui, &mut self.show_vr_tf_editor, if es { "Curva" } else { "Curve" })
                         .on_hover_text(if es { "Histograma y editor de la curva de transferencia" } else { "Histogram and transfer-function curve editor" });
@@ -1618,6 +1654,24 @@ impl ViewerApp {
                             }
                         }
                         ui.separator();
+                        let mut do_keep_largest = false;
+                        if ui
+                            .button(if es {
+                                "Quitar mesa (Mantener mayor isla)"
+                            } else {
+                                "Remove Table (Keep Largest Island)"
+                            })
+                            .on_hover_text(if es {
+                                "Elimina automáticamente soportes de cabeza, camilla y artefactos desconectados del cuerpo"
+                            } else {
+                                "Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient"
+                            })
+                            .clicked()
+                        {
+                            do_keep_largest = true;
+                            ui.close();
+                        }
+                        ui.separator();
                         let vp = &mut self.viewports[vp_idx];
                         if ui
                             .add_enabled(!vp.vr_sculpt_undo.is_empty(), egui::Button::new(if es { "Deshacer último corte" } else { "Undo last cut" }))
@@ -1638,6 +1692,9 @@ impl ViewerApp {
                                 egui::RichText::new(if es { format!("{pct:.0} % recortado") } else { format!("{pct:.0} % cut away") })
                                     .small(),
                             );
+                        }
+                        if do_keep_largest {
+                            self.apply_keep_largest_island(vp_idx);
                         }
                     })
                     .response

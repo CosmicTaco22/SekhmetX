@@ -36,6 +36,16 @@ Their names and icons are not used in the SekhmetX application.
 Reference data bundled from Horos/IsiX, such as colour lookup tables, window
 presets and convolution kernels, keeps the licence of its source.
 
+Additional clinical workflows and 3D rendering concepts (Transfer Function Shift,
+curated clinical VR presets, Keep Largest Island table removal, 3D seeded lesion
+volumetry, 3D-linked landmarks, and NRRD labelmap interoperability) are inspired
+by 3D Slicer (https://www.slicer.org, https://github.com/Slicer/Slicer),
+licensed under the 3D Slicer Contribution and Software License (BSD-style).
+Interactive HTML slides, TotalSegmentator Study Mode, and the MCP server draw
+inspiration from open-source projects by Thales Matheus M Santos (ThalesMMS).
+Optional external AI anatomy segmentation integrates with TotalSegmentator
+(https://github.com/wasserth/TotalSegmentator) in a user-provisioned Python venv.
+
 -------------------------------------------------------------------------------
 Third-party software
 -------------------------------------------------------------------------------

@@ -13,6 +13,7 @@ pub mod defaults;
 pub mod drag;
 pub mod endoscopy;
 pub mod fusion;
+pub mod grow_seeds;
 pub mod mr_maps;
 pub mod photometry;
 pub mod presets;
