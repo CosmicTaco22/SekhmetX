@@ -64,14 +64,9 @@ impl ViewerApp {
     /// and opens its straightened view.
     pub(super) fn finish_curved_path(&mut self, vp_idx: usize, frame: &Frame) {
         let pts = std::mem::take(&mut self.drawing);
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
             self.message = Some(
-                if es {
-                    "MPR curva: esta serie no tiene volumen 3D (active 3D MPR)"
-                } else {
-                    "Curved MPR: this series has no 3D volume (switch on 3D MPR)"
-                }
+                crate::i18n::l("Curved MPR: this series has no 3D volume (switch on 3D MPR)", "MPR curva: esta serie no tiene volumen 3D (active 3D MPR)")
                 .into(),
             );
             return;
@@ -82,7 +77,7 @@ impl ViewerApp {
             .collect();
         if nodes.len() < 3 {
             self.message = Some(
-                if es { "MPR curva: marque al menos 3 puntos" } else { "Curved MPR: place at least 3 points" }.into(),
+                crate::i18n::l("Curved MPR: place at least 3 points", "MPR curva: marque al menos 3 puntos").into(),
             );
             return;
         }
@@ -118,7 +113,7 @@ impl ViewerApp {
         view.rebuild(&vol);
         if view.result.is_none() {
             let diag = cpr::check_path(&view.nodes, 100).diagnosis;
-            self.message = Some(format!("{}: {diag}", if es { "MPR curva no válida" } else { "Curved MPR not possible" }));
+            self.message = Some(format!("{}: {diag}", crate::i18n::l("Curved MPR not possible", "MPR curva no válida")));
             return;
         }
         self.cpr = Some(view);
@@ -158,8 +153,7 @@ impl ViewerApp {
         let Some(mut view) = self.cpr.take() else {
             return;
         };
-        let es = self.lang == crate::i18n::Lang::Es;
-        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let t = crate::i18n::l;
         let vol = self
             .viewports
             .get(view.vp)
@@ -721,17 +715,12 @@ impl ViewerApp {
         let previous = vp.vr_sculpt.clone().filter(|m| m.volume_id == vol.gpu_id);
         let mut mask = previous.as_deref().cloned().unwrap_or_else(|| crate::sculpt::SculptMask::new(&vol));
         let cut = mask.cut(&cam, vp.zoom, view.width() / view.height(), &pts, side);
-        let es = self.lang == crate::i18n::Lang::Es;
         if cut == 0 {
-            self.message = Some(if es { "Tijeras: el lazo no cubre el volumen" } else { "Scissors: the loop does not cover the volume" }.into());
+            self.message = Some(crate::i18n::l("Scissors: the loop does not cover the volume", "Tijeras: el lazo no cubre el volumen").into());
             return;
         }
         let pct = 100.0 * mask.cut_count() as f32 / mask.data.len().max(1) as f32;
-        self.message = Some(if es {
-            format!("Tijeras: {pct:.0} % del volumen recortado (Deshacer en el menú Tijeras)")
-        } else {
-            format!("Scissors: {pct:.0} % of the volume cut away (Undo in the Scissors menu)")
-        });
+        self.message = Some(crate::i18n::lf("Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)", "Tijeras: {pct} % del volumen recortado (Deshacer en el menú Tijeras)", &[("pct", &format!("{:.0}", pct))]));
         let vp = &mut self.viewports[vp_idx];
         if let Some(prev) = previous {
             vp.vr_sculpt_undo.push(prev);
@@ -751,7 +740,6 @@ impl ViewerApp {
         let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
             return;
         };
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp = &self.viewports[vp_idx];
         let win = vp
             .window
@@ -766,21 +754,13 @@ impl ViewerApp {
         let cut = mask.keep_largest_island(&vol, threshold_hu);
         if cut == 0 {
             self.message = Some(
-                if es {
-                    "No se encontraron fragmentos separados para quitar"
-                } else {
-                    "No disconnected islands found to remove"
-                }
+                crate::i18n::l("No disconnected islands found to remove", "No se encontraron fragmentos separados para quitar")
                 .into(),
             );
             return;
         }
         let pct = 100.0 * mask.cut_count() as f32 / mask.data.len().max(1) as f32;
-        self.message = Some(if es {
-            format!("Mesa / fragmentos quitados: {pct:.0} % recortado (Deshacer en el menú Tijeras)")
-        } else {
-            format!("Removed table / floating islands: {pct:.0} % cut away (Undo in Scissors menu)")
-        });
+        self.message = Some(crate::i18n::lf("Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)", "Mesa / fragmentos quitados: {pct} % recortado (Deshacer en el menú Tijeras)", &[("pct", &format!("{:.0}", pct))]));
         let vp = &mut self.viewports[vp_idx];
         if let Some(prev) = previous {
             vp.vr_sculpt_undo.push(prev);

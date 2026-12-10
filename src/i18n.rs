@@ -1,20 +1,174 @@
-//! Bilingual localization (English / Español) for SekhmetX.
+//! Interface languages for SekhmetX.
+//!
+//! English is the reference: every interface text is written in English in the
+//! code, with its Spanish beside it (`l("Open", "Abrir")`, or the `EN`/`ES`
+//! tables below). The other languages are tables keyed by the English text, one
+//! file per language in `assets/i18n/<code>.tsv` (`English<TAB>translation`, with
+//! `\n` for a line break). A text missing from a table shows in English.
+//! `python3 tools/i18n.py` lists the texts and what each table is missing.
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+use std::collections::HashMap;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU8, Ordering};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Hash)]
+#[repr(u8)]
 pub enum Lang {
     #[default]
     En,
     Es,
+    Pt,
+    Fr,
+    De,
+    Ru,
+    Zh,
+    Ja,
+    Hi,
+    Bn,
+    Id,
 }
 
 impl Lang {
-    pub fn from_code(s: &str) -> Self {
-        if s.eq_ignore_ascii_case("es") || s.to_ascii_lowercase().starts_with("es") {
-            Lang::Es
-        } else {
-            Lang::En
+    /// Every language, in the order of the picker.
+    pub const ALL: [Lang; 11] =
+        [Lang::En, Lang::Es, Lang::Pt, Lang::Fr, Lang::De, Lang::Ru, Lang::Zh, Lang::Ja, Lang::Hi, Lang::Bn, Lang::Id];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Lang::En => "en",
+            Lang::Es => "es",
+            Lang::Pt => "pt",
+            Lang::Fr => "fr",
+            Lang::De => "de",
+            Lang::Ru => "ru",
+            Lang::Zh => "zh",
+            Lang::Ja => "ja",
+            Lang::Hi => "hi",
+            Lang::Bn => "bn",
+            Lang::Id => "id",
         }
     }
+
+    /// The language's own name, for the picker.
+    pub fn native_name(self) -> &'static str {
+        match self {
+            Lang::En => "English",
+            Lang::Es => "Español",
+            Lang::Pt => "Português",
+            Lang::Fr => "Français",
+            Lang::De => "Deutsch",
+            Lang::Ru => "Русский",
+            Lang::Zh => "中文（简体）",
+            Lang::Ja => "日本語",
+            Lang::Hi => "हिन्दी",
+            Lang::Bn => "বাংলা",
+            Lang::Id => "Bahasa Indonesia",
+        }
+    }
+
+    /// The language's name in English (shown beside the native name, in case the
+    /// computer has no font for its script).
+    pub fn english_name(self) -> &'static str {
+        match self {
+            Lang::En => "English",
+            Lang::Es => "Spanish",
+            Lang::Pt => "Portuguese",
+            Lang::Fr => "French",
+            Lang::De => "German",
+            Lang::Ru => "Russian",
+            Lang::Zh => "Chinese",
+            Lang::Ja => "Japanese",
+            Lang::Hi => "Hindi",
+            Lang::Bn => "Bengali",
+            Lang::Id => "Indonesian",
+        }
+    }
+
+    /// From a saved code or a locale such as `es-AR` or `pt_BR`; English otherwise.
+    pub fn from_code(s: &str) -> Self {
+        let s = s.trim().to_ascii_lowercase();
+        let prefix = s.split(['-', '_', '.']).next().unwrap_or("");
+        Lang::ALL.into_iter().find(|l| l.code() == prefix).unwrap_or(Lang::En)
+    }
+
+    /// The translation table for languages other than English and Spanish.
+    fn table_source(self) -> Option<&'static str> {
+        match self {
+            Lang::En | Lang::Es => None,
+            Lang::Pt => Some(include_str!("../assets/i18n/pt.tsv")),
+            Lang::Fr => Some(include_str!("../assets/i18n/fr.tsv")),
+            Lang::De => Some(include_str!("../assets/i18n/de.tsv")),
+            Lang::Ru => Some(include_str!("../assets/i18n/ru.tsv")),
+            Lang::Zh => Some(include_str!("../assets/i18n/zh.tsv")),
+            Lang::Ja => Some(include_str!("../assets/i18n/ja.tsv")),
+            Lang::Hi => Some(include_str!("../assets/i18n/hi.tsv")),
+            Lang::Bn => Some(include_str!("../assets/i18n/bn.tsv")),
+            Lang::Id => Some(include_str!("../assets/i18n/id.tsv")),
+        }
+    }
+}
+
+static CURRENT: AtomicU8 = AtomicU8::new(Lang::En as u8);
+
+/// Sets the interface language (called at start-up and from Settings).
+pub fn set_current(lang: Lang) {
+    CURRENT.store(lang as u8, Ordering::Relaxed);
+}
+
+/// The interface language.
+pub fn current() -> Lang {
+    let v = CURRENT.load(Ordering::Relaxed);
+    Lang::ALL.into_iter().find(|l| *l as u8 == v).unwrap_or(Lang::En)
+}
+
+/// Parses a table file: `English<TAB>translation` per line; `#` starts a comment;
+/// `\n` and `\t` are a line break and a tab.
+pub fn parse_table(src: &str) -> HashMap<String, String> {
+    let unescape = |s: &str| s.replace("\\n", "\n").replace("\\t", "\t");
+    src.lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .filter_map(|l| l.split_once('\t'))
+        .filter(|(_, v)| !v.trim().is_empty())
+        .map(|(k, v)| (unescape(k), unescape(v)))
+        .collect()
+}
+
+fn table(lang: Lang) -> Option<&'static HashMap<&'static str, &'static str>> {
+    static TABLES: OnceLock<Vec<OnceLock<HashMap<&'static str, &'static str>>>> = OnceLock::new();
+    let src = lang.table_source()?;
+    let tables = TABLES.get_or_init(|| Lang::ALL.iter().map(|_| OnceLock::new()).collect());
+    Some(tables[lang as usize].get_or_init(|| {
+        // Leaked once per language: the texts live as long as the app.
+        parse_table(src)
+            .into_iter()
+            .map(|(k, v)| (&*Box::leak(k.into_boxed_str()), &*Box::leak(v.into_boxed_str())))
+            .collect()
+    }))
+}
+
+/// `en` in the given language: Spanish is `es`; other languages come from their
+/// table, falling back to English.
+pub fn l_in(lang: Lang, en: &'static str, es: &'static str) -> &'static str {
+    match lang {
+        Lang::En => en,
+        Lang::Es => es,
+        _ => table(lang).and_then(|t| t.get(en).copied()).unwrap_or(en),
+    }
+}
+
+/// `en` in the interface language (see `l_in`).
+pub fn l(en: &'static str, es: &'static str) -> &'static str {
+    l_in(current(), en, es)
+}
+
+/// A text with values: `template` (English, with `{name}` placeholders) in the
+/// interface language, then each `{name}` replaced by its value.
+pub fn lf(en: &'static str, es: &'static str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
+    let mut out = l(en, es).to_string();
+    for (name, value) in args {
+        out = out.replace(&format!("{{{name}}}"), &value.to_string());
+    }
+    out
 }
 
 pub struct Strings {
@@ -521,10 +675,183 @@ pub const ES: Strings = Strings {
 };
 
 pub fn tr(lang: Lang) -> &'static Strings {
+    static OTHERS: OnceLock<Vec<OnceLock<Strings>>> = OnceLock::new();
     match lang {
         Lang::En => &EN,
         Lang::Es => &ES,
+        _ => {
+            let all = OTHERS.get_or_init(|| Lang::ALL.iter().map(|_| OnceLock::new()).collect());
+            all[lang as usize].get_or_init(|| {
+                let f = |en: &'static str| l_in(lang, en, en);
+                Strings {
+                    open: f(EN.open),
+                    open_hover: f(EN.open_hover),
+                    browser_hover: f(EN.browser_hover),
+                    wl: f(EN.wl),
+                    scroll: f(EN.scroll),
+                    pan: f(EN.pan),
+                    zoom: f(EN.zoom),
+                    rot: f(EN.rot),
+                    orbit_3d: f(EN.orbit_3d),
+                    roi: f(EN.roi),
+                    clear_rois: f(EN.clear_rois),
+                    ortho_mpr: f(EN.ortho_mpr),
+                    mpr_3d: f(EN.mpr_3d),
+                    view: f(EN.view),
+                    search_hint: f(EN.search_hint),
+                    all: f(EN.all),
+                    no_studies: f(EN.no_studies),
+                    drop_hint: f(EN.drop_hint),
+                    library: f(EN.library),
+                    studies: f(EN.studies),
+                    clear: f(EN.clear),
+                    remove_from_library: f(EN.remove_from_library),
+                    compare: f(EN.compare),
+                    images: f(EN.images),
+                    reformats_hint: f(EN.reformats_hint),
+                    full_volume_hint: f(EN.full_volume_hint),
+                    force_3d_title: f(EN.force_3d_title),
+                    force_3d_headline: f(EN.force_3d_headline),
+                    force_3d_body: f(EN.force_3d_body),
+                    force_3d_yes: f(EN.force_3d_yes),
+                    force_3d_no: f(EN.force_3d_no),
+                    updates_title: f(EN.updates_title),
+                    current_version: f(EN.current_version),
+                    checking_updates: f(EN.checking_updates),
+                    up_to_date: f(EN.up_to_date),
+                    check_again: f(EN.check_again),
+                    new_version: f(EN.new_version),
+                    download_install: f(EN.download_install),
+                    open_github: f(EN.open_github),
+                    installing_update: f(EN.installing_update),
+                    restart_sekhmetx: f(EN.restart_sekhmetx),
+                    retry: f(EN.retry),
+                    reset_viewport: f(EN.reset_viewport),
+                    flip_h: f(EN.flip_h),
+                    flip_v: f(EN.flip_v),
+                    invert: f(EN.invert),
+                    ref_lines: f(EN.ref_lines),
+                    overlays: f(EN.overlays),
+                    sync_label: f(EN.sync_label),
+                    copy_zip_prompt: f(EN.copy_zip_prompt),
+                    copy_btn: f(EN.copy_btn),
+                    always_btn: f(EN.always_btn),
+                    no_btn: f(EN.no_btn),
+                    never_btn: f(EN.never_btn),
+                    export_menu: f(EN.export_menu),
+                    export_png: f(EN.export_png),
+                    export_series_png: f(EN.export_series_png),
+                    export_series_gif: f(EN.export_series_gif),
+                    export_anon_dicom: f(EN.export_anon_dicom),
+                    wl_hover: f(EN.wl_hover),
+                    scroll_hover: f(EN.scroll_hover),
+                    pan_hover: f(EN.pan_hover),
+                    zoom_hover: f(EN.zoom_hover),
+                    rot_hover: f(EN.rot_hover),
+                    orbit_3d_hover: f(EN.orbit_3d_hover),
+                    length_hover: f(EN.length_hover),
+                    oval_hover: f(EN.oval_hover),
+                    rect_hover: f(EN.rect_hover),
+                    roi_menu_hover: f(EN.roi_menu_hover),
+                    roi_length: f(EN.roi_length),
+                    roi_angle: f(EN.roi_angle),
+                    roi_cobb: f(EN.roi_cobb),
+                    roi_arrow: f(EN.roi_arrow),
+                    roi_oval: f(EN.roi_oval),
+                    roi_rect: f(EN.roi_rect),
+                    roi_polygon: f(EN.roi_polygon),
+                    roi_pencil: f(EN.roi_pencil),
+                    roi_curve: f(EN.roi_curve),
+                    roi_point: f(EN.roi_point),
+                    presets_none: f(EN.presets_none),
+                    presets_prefix: f(EN.presets_prefix),
+                    preset_default: f(EN.preset_default),
+                    preset_full_dyn: f(EN.preset_full_dyn),
+                    filter_prefix: f(EN.filter_prefix),
+                    filter_none: f(EN.filter_none),
+                    filter_no_filter: f(EN.filter_no_filter),
+                    ortho_mpr_hover: f(EN.ortho_mpr_hover),
+                    mpr_3d_hover: f(EN.mpr_3d_hover),
+                    rotate_ccw: f(EN.rotate_ccw),
+                    rotate_cw: f(EN.rotate_cw),
+                    smooth_interp: f(EN.smooth_interp),
+                    view_hover: f(EN.view_hover),
+                    cine_hover: f(EN.cine_hover),
+                    cine_speed_hover: f(EN.cine_speed_hover),
+                    tiling_hover: f(EN.tiling_hover),
+                    viewport_singular: f(EN.viewport_singular),
+                    viewport_plural: f(EN.viewport_plural),
+                    grp_database: f(EN.grp_database),
+                    grp_windows: f(EN.grp_windows),
+                    grp_mouse: f(EN.grp_mouse),
+                    grp_roi: f(EN.grp_roi),
+                    grp_wl_clut: f(EN.grp_wl_clut),
+                    grp_view_3d: f(EN.grp_view_3d),
+                    grp_cine: f(EN.grp_cine),
+                    prev_series: f(EN.prev_series),
+                    next_series: f(EN.next_series),
+                    first_slice: f(EN.first_slice),
+                    prev_slice: f(EN.prev_slice),
+                    slice_word: f(EN.slice_word),
+                    next_slice: f(EN.next_slice),
+                    last_slice: f(EN.last_slice),
+                    ax_hover: f(EN.ax_hover),
+                    cor_hover: f(EN.cor_hover),
+                    sag_hover: f(EN.sag_hover),
+                    nat_hover: f(EN.nat_hover),
+                    slab_prefix: f(EN.slab_prefix),
+                    blend_siblings: f(EN.blend_siblings),
+                    blend_siblings_hover: f(EN.blend_siblings_hover),
+                    blended_from: f(EN.blended_from),
+                    roi_stats_disabled: f(EN.roi_stats_disabled),
+                    lock_3d_sync: f(EN.lock_3d_sync),
+                    lock_3d_sync_hover: f(EN.lock_3d_sync_hover),
+                    indexing_short: f(EN.indexing_short),
+                    assign_vp_hint: f(EN.assign_vp_hint),
+                    looking_for_files: f(EN.looking_for_files),
+                    indexing_files: f(EN.indexing_files),
+                    files_word: f(EN.files_word),
+                    other_files_skipped: f(EN.other_files_skipped),
+                    pipeline_word: f(EN.pipeline_word),
+                    choose_folder: f(EN.choose_folder),
+                    crash_report_github: f(EN.crash_report_github),
+                    refreshing_db: f(EN.refreshing_db),
+                    link_patient: f(EN.link_patient),
+                    link_here: f(EN.link_here),
+                    cancel_link: f(EN.cancel_link),
+                    unlink_study: f(EN.unlink_study),
+                    linking_banner: f(EN.linking_banner),
+                    settings_hover: f(EN.settings_hover),
+                    settings_title: f(EN.settings_title),
+                    settings_language: f(EN.settings_language),
+                    settings_studies_folder: f(EN.settings_studies_folder),
+                    settings_reset_default: f(EN.settings_reset_default),
+                    settings_on_open: f(EN.settings_on_open),
+                    settings_add_to_db: f(EN.settings_add_to_db),
+                    settings_policy_ask: f(EN.settings_policy_ask),
+                    settings_policy_always: f(EN.settings_policy_always),
+                    settings_policy_never: f(EN.settings_policy_never),
+                    settings_storage_format: f(EN.settings_storage_format),
+                    settings_format_unzip: f(EN.settings_format_unzip),
+                    settings_format_zip: f(EN.settings_format_zip),
+                    fusion_btn: f(EN.fusion_btn),
+                    fusion_hover: f(EN.fusion_hover),
+                    fusion_enable: f(EN.fusion_enable),
+                    fusion_series: f(EN.fusion_series),
+                    fusion_opacity: f(EN.fusion_opacity),
+                    fusion_mode: f(EN.fusion_mode),
+                    fusion_clut: f(EN.fusion_clut),
+                    fusion_no_series: f(EN.fusion_no_series),
+                }
+            })
+        }
     }
+}
+
+/// Every English text of the `Strings` tables (for the coverage check).
+#[cfg(test)]
+pub fn strings_keys() -> Vec<&'static str> {
+    vec![EN.open, EN.open_hover, EN.browser_hover, EN.wl, EN.scroll, EN.pan, EN.zoom, EN.rot, EN.orbit_3d, EN.roi, EN.clear_rois, EN.ortho_mpr, EN.mpr_3d, EN.view, EN.search_hint, EN.all, EN.no_studies, EN.drop_hint, EN.library, EN.studies, EN.clear, EN.remove_from_library, EN.compare, EN.images, EN.reformats_hint, EN.full_volume_hint, EN.force_3d_title, EN.force_3d_headline, EN.force_3d_body, EN.force_3d_yes, EN.force_3d_no, EN.updates_title, EN.current_version, EN.checking_updates, EN.up_to_date, EN.check_again, EN.new_version, EN.download_install, EN.open_github, EN.installing_update, EN.restart_sekhmetx, EN.retry, EN.reset_viewport, EN.flip_h, EN.flip_v, EN.invert, EN.ref_lines, EN.overlays, EN.sync_label, EN.copy_zip_prompt, EN.copy_btn, EN.always_btn, EN.no_btn, EN.never_btn, EN.export_menu, EN.export_png, EN.export_series_png, EN.export_series_gif, EN.export_anon_dicom, EN.wl_hover, EN.scroll_hover, EN.pan_hover, EN.zoom_hover, EN.rot_hover, EN.orbit_3d_hover, EN.length_hover, EN.oval_hover, EN.rect_hover, EN.roi_menu_hover, EN.roi_length, EN.roi_angle, EN.roi_cobb, EN.roi_arrow, EN.roi_oval, EN.roi_rect, EN.roi_polygon, EN.roi_pencil, EN.roi_curve, EN.roi_point, EN.presets_none, EN.presets_prefix, EN.preset_default, EN.preset_full_dyn, EN.filter_prefix, EN.filter_none, EN.filter_no_filter, EN.ortho_mpr_hover, EN.mpr_3d_hover, EN.rotate_ccw, EN.rotate_cw, EN.smooth_interp, EN.view_hover, EN.cine_hover, EN.cine_speed_hover, EN.tiling_hover, EN.viewport_singular, EN.viewport_plural, EN.grp_database, EN.grp_windows, EN.grp_mouse, EN.grp_roi, EN.grp_wl_clut, EN.grp_view_3d, EN.grp_cine, EN.prev_series, EN.next_series, EN.first_slice, EN.prev_slice, EN.slice_word, EN.next_slice, EN.last_slice, EN.ax_hover, EN.cor_hover, EN.sag_hover, EN.nat_hover, EN.slab_prefix, EN.blend_siblings, EN.blend_siblings_hover, EN.blended_from, EN.roi_stats_disabled, EN.lock_3d_sync, EN.lock_3d_sync_hover, EN.indexing_short, EN.assign_vp_hint, EN.looking_for_files, EN.indexing_files, EN.files_word, EN.other_files_skipped, EN.pipeline_word, EN.choose_folder, EN.crash_report_github, EN.refreshing_db, EN.link_patient, EN.link_here, EN.cancel_link, EN.unlink_study, EN.linking_banner, EN.settings_hover, EN.settings_title, EN.settings_language, EN.settings_studies_folder, EN.settings_reset_default, EN.settings_on_open, EN.settings_add_to_db, EN.settings_policy_ask, EN.settings_policy_always, EN.settings_policy_never, EN.settings_storage_format, EN.settings_format_unzip, EN.settings_format_zip, EN.fusion_btn, EN.fusion_hover, EN.fusion_enable, EN.fusion_series, EN.fusion_opacity, EN.fusion_mode, EN.fusion_clut, EN.fusion_no_series]
 }
 
 #[cfg(test)]
@@ -537,6 +864,36 @@ mod tests {
         assert_eq!(Lang::from_code("es-AR"), Lang::Es);
         assert_eq!(Lang::from_code("en"), Lang::En);
         assert_eq!(Lang::from_code("unknown"), Lang::En);
+        assert_eq!(Lang::from_code("pt_BR"), Lang::Pt);
+        for lang in Lang::ALL {
+            assert_eq!(Lang::from_code(lang.code()), lang);
+        }
+    }
+
+    #[test]
+    fn tables_parse_and_keep_placeholders() {
+        assert_eq!(parse_table("# c\nOpen\tAbrir\nA\\nB\tC\\nD\nEmpty\t\n").len(), 2);
+        for lang in Lang::ALL {
+            let Some(src) = lang.table_source() else { continue };
+            for (en, tr) in parse_table(src) {
+                // Placeholders such as {count} must survive translation.
+                let marks = |s: &str| {
+                    let mut v: Vec<String> = s
+                        .split('{')
+                        .skip(1)
+                        .filter_map(|p| p.split_once('}').map(|(n, _)| n.to_string()))
+                        .collect();
+                    v.sort();
+                    v
+                };
+                assert_eq!(marks(&en), marks(&tr), "{}: placeholders differ in {en:?}", lang.code());
+            }
+        }
+        // Lookup falls back to English for a missing text.
+        assert_eq!(l_in(Lang::Pt, "zzz-not-a-key", "x"), "zzz-not-a-key");
+        assert_eq!(l_in(Lang::Es, "Open", "Abrir"), "Abrir");
+        assert!(!tr(Lang::De).open.is_empty());
+        assert!(!strings_keys().is_empty());
     }
 
     #[test]

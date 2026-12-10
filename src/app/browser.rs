@@ -116,10 +116,7 @@ impl ViewerApp {
         let mut quick_delete_uid: Option<String> = None;
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            let compact_hover = match self.lang {
-                crate::i18n::Lang::En => "Compact sidebar to thumbnail strip",
-                crate::i18n::Lang::Es => "Compactar barra lateral a tira de miniaturas",
-            };
+            let compact_hover = crate::i18n::l("Compact sidebar to thumbnail strip", "Compactar barra lateral a tira de miniaturas");
             if icons::small_tool_button(ui, Icon::SidebarCompact, false)
                 .on_hover_text(compact_hover)
                 .clicked()
@@ -127,10 +124,7 @@ impl ViewerApp {
                 self.sidebar_compact = true;
             }
             if let Some(ref uid) = active_study_uid {
-                let del_hover = match self.lang {
-                    crate::i18n::Lang::En => "Delete current study…",
-                    crate::i18n::Lang::Es => "Eliminar estudio actual…",
-                };
+                let del_hover = crate::i18n::l("Delete current study…", "Eliminar estudio actual…");
                 if icons::small_tool_button(ui, Icon::Trash, false)
                     .on_hover_text(del_hover)
                     .clicked()
@@ -199,7 +193,7 @@ impl ViewerApp {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
                     .small_button(tr.clear)
-                    .on_hover_text(if self.lang == crate::i18n::Lang::Es { "Quitar los estudios de la biblioteca local (los archivos en el disco no se tocan)" } else { "Clear studies from the local library (files on disk are untouched)" })
+                    .on_hover_text(crate::i18n::l("Clear studies from the local library (files on disk are untouched)", "Quitar los estudios de la biblioteca local (los archivos en el disco no se tocan)"))
                     .clicked()
                 {
                     clear_library = true;
@@ -332,10 +326,7 @@ impl ViewerApp {
                                     study.description.trim()
                                 };
                                 let title = if study.files_missing {
-                                    match self.lang {
-                                        crate::i18n::Lang::Es => format!("⚠ [faltan archivos] {desc} — {}", study.date),
-                                        crate::i18n::Lang::En => format!("⚠ [files missing] {desc} — {}", study.date),
-                                    }
+                                    crate::i18n::lf("⚠ [files missing] {desc} — {v0}", "⚠ [faltan archivos] {desc} — {v0}", &[("desc", &desc), ("v0", &study.date)])
                                 } else {
                                     format!("{desc} — {}", study.date)
                                 };
@@ -686,10 +677,7 @@ impl ViewerApp {
                                 }
                                 resp.context_menu(|ui| {
                                     for vp_idx in 0..cell_count {
-                                        let lbl = match self.lang {
-                                            crate::i18n::Lang::En => format!("Open in Viewport {}", vp_idx + 1),
-                                            crate::i18n::Lang::Es => format!("Abrir en visor {}", vp_idx + 1),
-                                        };
+                                        let lbl = crate::i18n::lf("Open in Viewport {v0}", "Abrir en visor {v0}", &[("v0", &(vp_idx + 1))]);
                                         if ui.button(lbl).clicked() {
                                             *clicked = Some((vp_idx, (si, ri), false));
                                             ui.close();
@@ -806,11 +794,7 @@ impl ViewerApp {
                                                             .size(11.0)
                                                             .color(theme::accent_bright()),
                                                     )
-                                                    .on_hover_text(if self.lang == crate::i18n::Lang::Es {
-                                                        "Reconstrucciones axial / coronal / sagital agrupadas. Clic para abrir en MPR 3D."
-                                                    } else {
-                                                        "Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR."
-                                                    });
+                                                    .on_hover_text(crate::i18n::l("Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.", "Reconstrucciones axial / coronal / sagital agrupadas. Clic para abrir en MPR 3D."));
                                                 if hdr.clicked() {
                                                     let target_ri = active_sel
                                                         .filter(|&(s_i, r_i)| {
@@ -853,16 +837,7 @@ impl ViewerApp {
                                 }
                             }
                             if !single_image_series.is_empty() {
-                                let single_lbl = match self.lang {
-                                    crate::i18n::Lang::Es => format!(
-                                        "Extras: localizadores, dosis e imágenes sueltas ({})",
-                                        single_image_series.len()
-                                    ),
-                                    crate::i18n::Lang::En => format!(
-                                        "Extras: scouts, dose and single images ({})",
-                                        single_image_series.len()
-                                    ),
-                                };
+                                let single_lbl = crate::i18n::lf("Extras: scouts, dose and single images ({v0})", "Extras: localizadores, dosis e imágenes sueltas ({v0})", &[("v0", &single_image_series.len())]);
                                 egui::CollapsingHeader::new(
                                     egui::RichText::new(single_lbl)
                                         .size(11.5)
@@ -1035,10 +1010,7 @@ impl ViewerApp {
             let btns_w = if active_study_uid.is_some() { 54.0 } else { 24.0 };
             let pad_left = ((ui.available_width() - btns_w) * 0.5).max(0.0);
             ui.add_space(pad_left);
-            let exp_hover = match self.lang {
-                crate::i18n::Lang::En => "Expand sidebar",
-                crate::i18n::Lang::Es => "Expandir barra lateral",
-            };
+            let exp_hover = crate::i18n::l("Expand sidebar", "Expandir barra lateral");
             if icons::small_tool_button(ui, Icon::Sidebar, false)
                 .on_hover_text(exp_hover)
                 .clicked()
@@ -1046,10 +1018,7 @@ impl ViewerApp {
                 self.sidebar_compact = false;
             }
             if let Some(ref uid) = active_study_uid {
-                let del_hover = match self.lang {
-                    crate::i18n::Lang::En => "Delete current study…",
-                    crate::i18n::Lang::Es => "Eliminar estudio actual…",
-                };
+                let del_hover = crate::i18n::l("Delete current study…", "Eliminar estudio actual…");
                 if icons::small_tool_button(ui, Icon::Trash, false)
                     .on_hover_text(del_hover)
                     .clicked()
@@ -1308,7 +1277,7 @@ impl ViewerApp {
                 if ui.button(tr.clear).clicked() {
                     self.pending_clear_library = true;
                 }
-                let refresh_lbl = if es { "Actualizar" } else { "Refresh" };
+                let refresh_lbl = crate::i18n::l("Refresh", "Actualizar");
                 if ui.button(refresh_lbl).clicked() {
                     let dir = crate::db::managed_studies_dir();
                     if dir.is_dir() {
@@ -1322,16 +1291,12 @@ impl ViewerApp {
                     let n_sel = selected_uids.len();
                     if ui
                         .small_button("×")
-                        .on_hover_text(if es { "Limpiar selección" } else { "Clear selection" })
+                        .on_hover_text(crate::i18n::l("Clear selection", "Limpiar selección"))
                         .clicked()
                     {
                         self.selected_db_studies.clear();
                     }
-                    let del_lbl = if es {
-                        format!("Eliminar seleccionados ({n_sel})")
-                    } else {
-                        format!("Delete Selected ({n_sel})")
-                    };
+                    let del_lbl = crate::i18n::lf("Delete Selected ({n_sel})", "Eliminar seleccionados ({n_sel})", &[("n_sel", &n_sel)]);
                     if ui
                         .button(
                             egui::RichText::new(del_lbl)
@@ -1479,7 +1444,7 @@ impl ViewerApp {
                     |ui| {
                         ui.add_space(4.0);
                         ui.label(
-                            egui::RichText::new(if es { "ÁLBUMES" } else { "ALBUMS" })
+                            egui::RichText::new(crate::i18n::l("ALBUMS", "ÁLBUMES"))
                                 .size(10.0)
                                 .strong()
                                 .color(theme::dim_text(ui)),
@@ -1545,21 +1510,17 @@ impl ViewerApp {
                         }
                         ui.add_space(10.0);
                         ui.label(
-                            egui::RichText::new(if es {
-                                "ÁLBUMES INTELIGENTES"
-                            } else {
-                                "SMART ALBUMS"
-                            })
+                            egui::RichText::new(crate::i18n::l("SMART ALBUMS", "ÁLBUMES INTELIGENTES"))
                             .size(10.0)
                             .strong()
                             .color(theme::dim_text(ui)),
                         );
                         ui.add_space(2.0);
                         for (code, label) in [
-                            ("TODAY", if es { "Hoy" } else { "Today" }),
-                            ("LAST7", if es { "Últimos 7 días" } else { "Last 7 Days" }),
-                            ("LAST30", if es { "Últimos 30 días" } else { "Last 30 Days" }),
-                            ("KEYS", if es { "Imágenes clave" } else { "Key Images" }),
+                            ("TODAY", crate::i18n::l("Today", "Hoy")),
+                            ("LAST7", crate::i18n::l("Last 7 Days", "Últimos 7 días")),
+                            ("LAST30", crate::i18n::l("Last 30 Days", "Últimos 30 días")),
+                            ("KEYS", crate::i18n::l("Key Images", "Imágenes clave")),
                         ] {
                             let cnt = index
                                 .studies
@@ -1625,11 +1586,7 @@ impl ViewerApp {
                     let w_name = (flex_w * 0.42).max(150.0);
                     let w_desc = (flex_w - w_name).max(110.0);
                     let cols = [w_name, w_ser, w_im, w_desc, w_mod, w_date, w_id];
-                    let headers: [&str; 7] = if es {
-                        ["Paciente", "Ser.", "Imág.", "Descripción del estudio", "Mod.", "Fecha", "ID paciente"]
-                    } else {
-                        ["Patient name", "Ser.", "Images", "Study description", "Modality", "Date", "Patient ID"]
-                    };
+                    let headers: [&str; 7] = [crate::i18n::l("Patient name", "Paciente"), crate::i18n::l("Ser.", "Ser."), crate::i18n::l("Images", "Imág."), crate::i18n::l("Study description", "Descripción del estudio"), crate::i18n::l("Modality", "Mod."), crate::i18n::l("Date", "Fecha"), crate::i18n::l("Patient ID", "ID paciente")];
                     let right_aligned = [false, true, true, false, false, false, false];
                     let dark = ui.visuals().dark_mode;
 
@@ -1664,11 +1621,7 @@ impl ViewerApp {
                             ui.scope_id().with("db_hdr_chk"),
                             Sense::click(),
                         )
-                        .on_hover_text(if es {
-                            "Seleccionar / deseleccionar todos los estudios visibles"
-                        } else {
-                            "Select / deselect all visible studies"
-                        });
+                        .on_hover_text(crate::i18n::l("Select / deselect all visible studies", "Seleccionar / deseleccionar todos los estudios visibles"));
                     ui.painter().rect_filled(
                         hdr_chk_rect,
                         3.0,
@@ -1806,7 +1759,7 @@ impl ViewerApp {
                                 };
                                 let mod_str = mods.join(" / ");
                                 let pname = if st.patient_name.trim().is_empty() {
-                                    if es { "(Sin nombre)".to_string() } else { "(Unnamed)".to_string() }
+                                    crate::i18n::l("(Unnamed)", "(Sin nombre)").to_string()
                                 } else {
                                     st.patient_name.replace('^', " ")
                                 };
@@ -1951,11 +1904,7 @@ impl ViewerApp {
                                         act_ui.visuals_mut().widgets.inactive.fg_stroke.color =
                                             Color32::WHITE;
                                     }
-                                    let (h_remove, h_tile, h_open) = if es {
-                                        ("Quitar de la Biblioteca", "Abrir todas las series en mosaico", "Abrir en el visor")
-                                    } else {
-                                        ("Remove from Library", "Open all series tiled", "Open in viewer")
-                                    };
+                                    let (h_remove, h_tile, h_open) = (crate::i18n::l("Remove from Library", "Quitar de la Biblioteca"), crate::i18n::l("Open all series tiled", "Abrir todas las series en mosaico"), crate::i18n::l("Open in viewer", "Abrir en el visor"));
                                     if icons::small_tool_button(&mut act_ui, Icon::Trash, false)
                                         .on_hover_text(h_remove)
                                         .clicked()
@@ -2107,11 +2056,7 @@ impl ViewerApp {
                             });
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
-                            let (l_open, l_tile) = if es {
-                                ("Abrir estudio", "Abrir en mosaico")
-                            } else {
-                                ("Open study", "Open tiled")
-                            };
+                            let (l_open, l_tile) = (crate::i18n::l("Open study", "Abrir estudio"), crate::i18n::l("Open tiled", "Abrir en mosaico"));
                             if ui
                                 .add(
                                     egui::Button::new(
@@ -2373,39 +2318,35 @@ impl ViewerApp {
         self.close_all_viewports_and_unload();
         self.show_database_view = true;
         if delete_files {
-            self.message = Some(match self.lang {
-                crate::i18n::Lang::Es => {
-                    if !had_source_paths {
-                        if n_studies == 1 {
-                            "Estudio eliminado de la biblioteca (no había ruta original en disco registrada para esta importación previa).".to_string()
-                        } else {
-                            format!("{n_studies} estudios eliminados de la biblioteca.")
-                        }
-                    } else if failed == 0 {
-                        format!("{n_studies} estudio(s) eliminado(s) y {deleted} archivo(s) enviado(s) a la papelera.")
-                    } else {
-                        format!("{n_studies} estudio(s) eliminado(s): {deleted} archivo(s) a la papelera, {failed} con error.")
-                    }
+            self.message = Some(if !had_source_paths {
+                if n_studies == 1 {
+                    crate::i18n::l(
+                        "Study removed from library (original disk path was not recorded for this older import).",
+                        "Estudio eliminado de la biblioteca (no había ruta original en disco registrada para esta importación previa).",
+                    )
+                    .to_string()
+                } else {
+                    crate::i18n::lf(
+                        "{n_studies} studies removed from library.",
+                        "{n_studies} estudios eliminados de la biblioteca.",
+                        &[("n_studies", &n_studies)],
+                    )
                 }
-                crate::i18n::Lang::En => {
-                    if !had_source_paths {
-                        if n_studies == 1 {
-                            "Study removed from library (original disk path was not recorded for this older import).".to_string()
-                        } else {
-                            format!("{n_studies} studies removed from library.")
-                        }
-                    } else if failed == 0 {
-                        format!("{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.")
-                    } else {
-                        format!("{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.")
-                    }
-                }
+            } else if failed == 0 {
+                crate::i18n::lf(
+                    "{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.",
+                    "{n_studies} estudio(s) eliminado(s) y {deleted} archivo(s) enviado(s) a la papelera.",
+                    &[("n_studies", &n_studies), ("deleted", &deleted)],
+                )
+            } else {
+                crate::i18n::lf(
+                    "{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.",
+                    "{n_studies} estudio(s) eliminado(s): {deleted} archivo(s) a la papelera, {failed} con error.",
+                    &[("n_studies", &n_studies), ("deleted", &deleted), ("failed", &failed)],
+                )
             });
         } else if n_studies > 1 {
-            self.message = Some(match self.lang {
-                crate::i18n::Lang::Es => format!("{n_studies} estudios eliminados de la biblioteca."),
-                crate::i18n::Lang::En => format!("{n_studies} studies removed from library."),
-            });
+            self.message = Some(crate::i18n::lf("{n_studies} studies removed from library.", "{n_studies} estudios eliminados de la biblioteca.", &[("n_studies", &n_studies)]));
         }
     }
 }

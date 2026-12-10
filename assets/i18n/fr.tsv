@@ -1,0 +1,647 @@
+# SekhmetX interface texts in fr: English<TAB>translation.
+# Machine translation by Claude, to be reviewed by native speakers.
+# Edit the right-hand side only; see tools/i18n.py.
+Compact sidebar to thumbnail strip	Réduire la barre latérale en bande de miniatures
+Delete current study…	Supprimer l’examen actuel…
+Clear studies from the local library (files on disk are untouched)	Retirer les examens de la bibliothèque locale (les fichiers sur le disque ne sont pas touchés)
+⚠ [files missing] {desc} — {v0}	⚠ [fichiers manquants] {desc} — {v0}
+Open in Viewport {v0}	Ouvrir dans la fenêtre {v0}
+Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.	Reconstructions axiales / coronales / sagittales regroupées. Cliquer pour ouvrir en MPR 3D.
+Extras: scouts, dose and single images ({v0})	Extras : topogrammes, dose et images isolées ({v0})
+Expand sidebar	Déplier la barre latérale
+Refresh	Actualiser
+Clear selection	Effacer la sélection
+Delete Selected ({n_sel})	Supprimer la sélection ({n_sel})
+ALBUMS	ALBUMS
+SMART ALBUMS	ALBUMS INTELLIGENTS
+Today	Aujourd’hui
+Last 7 Days	7 derniers jours
+Last 30 Days	30 derniers jours
+Key Images	Images clés
+Patient name	Nom du patient
+Ser.	Sér.
+Images	Images
+Study description	Description de l’examen
+Modality	Modalité
+Date	Date
+Patient ID	ID patient
+Select / deselect all visible studies	Sélectionner / désélectionner tous les examens visibles
+(Unnamed)	(Sans nom)
+Remove from Library	Retirer de la bibliothèque
+Open all series tiled	Ouvrir toutes les séries en mosaïque
+Open in viewer	Ouvrir dans la visionneuse
+Open study	Ouvrir l’examen
+Open tiled	Ouvrir en mosaïque
+Study removed from library (original disk path was not recorded for this older import).	Examen retiré de la bibliothèque (le chemin d’origine sur le disque n’a pas été enregistré pour cette ancienne importation).
+{n_studies} studies removed from library.	{n_studies} examens retirés de la bibliothèque.
+{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.	{n_studies} examen(s) retiré(s) et {deleted} fichier(s) placé(s) dans la corbeille.
+{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.	{n_studies} examen(s) retiré(s) : {deleted} fichier(s) dans la corbeille, {failed} en échec.
+Curved MPR: this series has no 3D volume (switch on 3D MPR)	MPR curviligne : cette série n’a pas de volume 3D (activer le MPR 3D)
+Curved MPR: place at least 3 points	MPR curviligne : placer au moins 3 points
+Curved MPR not possible	MPR curviligne impossible
+Curved MPR	MPR curviligne
+Turn	Rotation
+Turns the cut about the path: 0° across the plane you drew on, 90° within it	Fait tourner la coupe autour du trajet : 0° à travers le plan où vous avez dessiné, 90° dans ce plan
+Width	Largeur
+How far the image reaches to each side of the path	Étendue de l’image de chaque côté du trajet
+Path	Trajet
+(the path crosses itself)	(le trajet se croise lui-même)
+Slab	Épaisseur
+Thin	Fine
+Mean	Moyenne
+Cross-section	Coupe transversale
+Fly-through	Survol
+Virtual endoscopy perspective camera flying along the centerline	Caméra d’endoscopie virtuelle se déplaçant le long de la ligne centrale
+Stenosis	Sténose
+Vessel lumen area & % stenosis profile along the centerline (CTA)	Aire de la lumière du vaisseau et profil du % de sténose le long de la ligne centrale (angio-TDM)
+Contrast lumen HU threshold for stenosis measurement	Seuil HU de la lumière opacifiée pour mesurer la sténose
+Slide along the path to inspect perpendicular cross-sections	Glisser le long du trajet pour voir des coupes perpendiculaires
+Path name	Nom du trajet
+Save	Enregistrer
+Saved CPR path	Trajet CPR enregistré
+Saved…	Enregistrés…
+Drag on the image to measure a length. The path runs along the middle row.	Faire glisser sur l’image pour mesurer une longueur. Le trajet suit la ligne du milieu.
+along the path	le long du trajet
+across	en travers
+Area Stenosis	Sténose en surface
+Diam	Diam.
+Jump to MLA	Aller à l’ALM
+Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.	Estimation : lumière = tout ce qui dépasse le seuil HU, donc le calcium compte comme lumière et peut masquer une sténose. Vérifier manuellement.
+No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.	Aucune lumière opacifiée détectée à ce seuil HU — abaisser le seuil ou vérifier que le trajet passe dans le vaisseau.
+Scissors: the loop does not cover the volume	Ciseaux : la boucle ne couvre pas le volume
+Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)	Ciseaux : {pct} % du volume retiré (Annuler dans le menu Ciseaux)
+No disconnected islands found to remove	Aucun îlot isolé à retirer
+Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)	Table / îlots isolés retirés : {pct} % coupé (Annuler dans le menu Ciseaux)
+No active series	Aucune série active
+Meta-Data	Métadonnées
+Export text	Exporter le texte
+Search tag, field name or value…	Rechercher une balise, un nom de champ ou une valeur…
+Clear	Effacer
+Select an image to inspect its DICOM tags.	Sélectionner une image pour voir ses balises DICOM.
+Edit DICOM Tag	Modifier la balise DICOM
+New value…	Nouvelle valeur…
+tags	balises
+Field name	Nom du champ
+Tag	Balise
+Size	Taille
+Content	Contenu
+Click to copy this line	Cliquer pour copier cette ligne
+Saved DICOM tag to file.	Balise DICOM enregistrée dans le fichier.
+Exported GIF ({n} frames): {v0}	GIF exporté ({n} images) : {v0}
+This series does not contain multiple b-values to split	Cette série ne contient pas plusieurs valeurs b à séparer
+Split DWI series into {n_groups} b-value groups	Série de diffusion séparée en {n_groups} groupes de valeur b
+Undid last ROI change	Dernière modification de ROI annulée
+No slices with multiple b-values at the same position found for ADC	Aucune coupe avec plusieurs valeurs b à la même position pour l’ADC
+No slices with multiple echo times (TE) found for T2 map	Aucune coupe avec plusieurs temps d’écho (TE) pour la carte T2
+Generated ADC Map	Carte ADC générée
+Generated T2 Map	Carte T2 générée
+Open another series from the same study (or select a post-contrast series) as mask.	Ouvrir une autre série du même examen (ou choisir une série après injection) comme masque.
+Series dimensions or pixel formats do not match for subtraction.	Les dimensions ou formats de pixel des séries ne correspondent pas pour la soustraction.
+Subtraction series [SUB] generated	Série de soustraction [SUB] générée
+Draw one or more closed ROIs over calcifications (≥ 130 HU) first.	Dessiner d’abord une ou plusieurs ROI fermées sur les calcifications (≥ 130 HU).
+Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)	Score d’Agatston : {v0}  ·  Volume : {v1} mm³  ·  Masse : {v2} mg ({roi_count} ROI)
+Open a 3D volume series first to export a 3D STL surface.	Ouvrir d’abord une série avec volume 3D pour exporter une surface 3D STL.
+No iso-surface found at threshold {threshold} HU.	Aucune isosurface trouvée au seuil de {threshold} HU.
+Exported 3D STL surface: {v0} triangles ({threshold} HU)	Surface 3D STL exportée : {v0} triangles ({threshold} HU)
+Place a Point/Probe ROI on the lesion first, then run Grow Region.	Placer d’abord une ROI point sur la lésion, puis lancer Croissance de région.
+Grown region was too small to form a contour.	La région obtenue est trop petite pour former un contour.
+Region grown (±{tol} {v0})	Région obtenue (±{tol} {v0})
+Draw a closed ROI on at least two separate slices to interpolate.	Dessiner une ROI fermée sur au moins deux coupes distinctes pour interpoler.
+Interpolated ROIs across {added} intermediate slice(s).	ROI interpolées sur {added} coupe(s) intermédiaire(s).
+Exported {rows} ROI(s) to CSV.	{rows} ROI exportée(s) en CSV.
+Exported video ({n} frames).	Vidéo exportée ({n} images).
+ROI Volume: {vol_cm3} cm³ ({n} slices)	Volume de la ROI : {vol_cm3} cm³ ({n} coupes)
+Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume	Dessiner au moins une ROI fermée (ovale, rectangle, polygone ou crayon) pour calculer le volume
+Found {n} study(ies).	{n} examen(s) trouvé(s).
+QIDO-RS error: {e}	Erreur QIDO-RS : {e}
+Retrieved {count} file(s). Opening study…	{count} fichier(s) récupéré(s). Ouverture de l’examen…
+WADO-RS error: {e}	Erreur WADO-RS : {e}
+C-ECHO succeeded ({ms} ms).	C-ECHO réussi ({ms} ms).
+C-ECHO failed: {e}	Échec du C-ECHO : {e}
+C-FIND: found {n} study(ies).	C-FIND : {n} examen(s) trouvé(s).
+C-FIND failed: {e}	Échec du C-FIND : {e}
+Sent {count} DICOM file(s) successfully.	{count} fichier(s) DICOM envoyé(s) avec succès.
+Send failed: {e}	Échec de l’envoi : {e}
+C-MOVE completed. Check received study.	C-MOVE terminé. Vérifier l’examen reçu.
+C-MOVE failed: {e}	Échec du C-MOVE : {e}
+Received {count} DICOM file(s) via C-STORE SCP. Opening…	{count} fichier(s) DICOM reçu(s) via C-STORE SCP. Ouverture…
+TotalSegmentator installed successfully: {v0}	TotalSegmentator installé : {v0}
+TotalSegmentator install failed: {e}	Échec de l’installation de TotalSegmentator : {e}
+Study Mode ready: {n} anatomical structure(s) loaded.	Mode Étude prêt : {n} structure(s) anatomique(s) chargée(s).
+TotalSegmentator error: {e}	Erreur TotalSegmentator : {e}
+Renamed ZIP to: {fname}	ZIP renommé en : {fname}
+Update to {v0}	Mettre à jour vers {v0}
+Update {v0} available: click to install	Mise à jour {v0} disponible : cliquer pour installer
+{tag} installed: restart	{tag} installée : redémarrer
+Update installed: click to restart SekhmetX	Mise à jour installée : cliquer pour redémarrer SekhmetX
+Crash log	Journal de plantage
+★ Marked as Key Image	★ Marquée comme image clé
+Key Image unmarked	Image clé retirée
+SekhmetX — Anonymized key images summary\n	SekhmetX — Résumé anonymisé des images clés\n
+Key image	Image clé
+Image	Image
+Measurements	Mesures
+Copied anonymized HD image ({cw}×{ch})	Image HD anonymisée copiée ({cw}×{ch})
+This image has no 3D patient coordinates to place a 3D landmark.	Cette image n’a pas de coordonnées 3D patient pour placer un repère 3D.
+Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm	Repère 3D « {label} » ajouté en ({v0}, {v1}, {v2}) mm
+Active series does not have a 3D volume loaded yet.	La série active n’a pas encore de volume 3D chargé.
+Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.	Placer d’abord une ROI point (T) ou flèche (Y) dans la lésion, puis cliquer sur Croissance.
+Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm	Vol : {v0} cm³  ·  Moyenne : {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm
+Could not segment lesion at the selected point.	Impossible de segmenter la lésion au point choisi.
+SekhmetX — Library (Multi-Monitor)	SekhmetX — Bibliothèque (multi-écran)
+en	fr
+Key images report	Rapport d’images clés
+key images	images clés
+Print / save as PDF	Imprimer / enregistrer en PDF
+image	image
+Findings	Résultats
+Type your findings here before printing…	Saisir vos constatations ici avant d’imprimer…
+Made with SekhmetX. Anonymized: no patient name, ID or dates. Not a medical device; not for primary diagnosis.	Réalisé avec SekhmetX. Anonymisé : ni nom, ni ID, ni dates du patient. Ce n’est pas un dispositif médical ; ne pas utiliser pour le diagnostic primaire.
+Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.	Remarque : les binaires publiés ne sont pas signés ; leur intégrité est vérifiée par SHA256SUMS.
+SekhmetX {tag} installed! Restart to launch the new version.	SekhmetX {tag} installé ! Redémarrer pour lancer la nouvelle version.
+Update check failed: {err}	Échec de la recherche de mises à jour : {err}
+Check for updates on startup	Rechercher les mises à jour au démarrage
+Previous Crash Log	Journal de plantage précédent
+SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.	SekhmetX s’est fermé de façon inattendue lors de la dernière exécution. Enregistrez le journal de plantage pour l’examiner ou le partager ; il sera ensuite supprimé automatiquement.
+Notice: submitting on GitHub makes the exact text above public.	Attention : un envoi sur GitHub rend public le texte exact ci-dessus.
+Save Crash Log & Delete…	Enregistrer le journal et supprimer…
+Dismiss & Delete	Ignorer et supprimer
+Theme:	Thème :
+Dark	Sombre
+Light	Clair
+System	Système
+Auto-rename opened .zip files (Patient - ID - Study - Date.zip)	Renommer automatiquement les .zip ouverts (Patient - ID - Examen - Date.zip)
+Custom Window / Level Presets	Préréglages fenêtre / niveau personnalisés
+Name	Nom
+Add	Ajouter
+Hanging Protocols (layout by modality)	Protocoles d’affichage (disposition par modalité)
+Report template (Key Images)	Modèle de compte rendu (images clés)
+CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:	RENSEIGNEMENTS CLINIQUES :\nTECHNIQUE :\nRÉSULTATS :\nCONCLUSION :
+Insert standard template	Insérer le modèle standard
+CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n	RENSEIGNEMENTS CLINIQUES :\n\nTECHNIQUE :\n\nRÉSULTATS :\n\nCONCLUSION :\n
+Custom keyboard shortcuts	Raccourcis clavier personnalisés
+Reset default shortcuts	Rétablir les raccourcis par défaut
+Updates	Mises à jour
+Check on startup	Vérifier au démarrage
+Manual only	Manuellement seulement
+Check now	Vérifier maintenant
+{v0} available	{v0} disponible
+Install…	Installer…
+{tag} installed	{tag} installée
+Restart…	Redémarrer…
+Up to date: v{v0} ({tag})	À jour : v{v0} ({tag})
+Checking GitHub for updates…	Recherche de mises à jour sur GitHub…
+Downloading and installing update…	Téléchargement et installation de la mise à jour…
+Enable crash reporting (user-reviewed before submit)	Activer les rapports de plantage (relus par vous avant envoi)
+Local data (database and logs)	Données locales (base de données et journaux)
+Open folder	Ouvrir le dossier
+Delete all local data…	Supprimer toutes les données locales…
+Safety & privacy notice…	Avis de sécurité et de confidentialité…
+Delete the database, managed studies and logs?	Supprimer la base de données, les examens gérés et les journaux ?
+Confirm delete	Confirmer la suppression
+Cancel	Annuler
+Open the program's data folder (settings, library and log)	Ouvrir le dossier de données du programme (réglages, bibliothèque et journal)
+Accent colour:	Couleur d’accent :
+Custom colour	Couleur personnalisée
+Reset	Réinitialiser
+Tint the toolbar and status bar with the accent colour	Teinter la barre d’outils et la barre d’état avec la couleur d’accent
+Important Notice — SekhmetX	Avis important — SekhmetX
+Language	Langue
+• Local patient data is stored at:	• Les données patient locales sont stockées dans :
+• Studies library folder (where your studies are kept):	• Dossier de la bibliothèque (où vos examens sont conservés) :
+I understand	J’ai compris
+3D transfer function editor (1D LUT)	Éditeur de fonction de transfert 3D (LUT 1D)
+Remove stop	Retirer le point
+Drag point · Double-click to add · Right-click to remove	Faire glisser un point · Double-clic pour ajouter · Clic droit pour retirer
+Calibrate Pixel Spacing	Calibrer l’espacement des pixels
+Measured length: {v0} px	Longueur mesurée : {v0} px
+Known length (mm):	Longueur connue (mm) :
+Apply	Appliquer
+Arrow Annotation Text	Texte de la flèche
+ROI Histogram / Profile	Histogramme / profil de la ROI
+No active slice.	Aucune coupe active.
+Frame not loaded.	Image pas encore chargée.
+Select or draw a Length or Area ROI.	Sélectionner ou dessiner une ROI de longueur ou de surface.
+No samples.	Aucun échantillon.
+Histogram available for Length / Area ROIs.	Histogramme disponible pour les ROI de longueur / surface.
+Remove Study	Retirer l’examen
+Remove {count} Studies	Retirer {count} examens
+… and {more} more study(ies)	… et {more} autre(s) examen(s)
+Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?	Retirer cet examen de la bibliothèque seulement, ou aussi placer ses {file_count} fichier(s) dans la corbeille ?
+Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?	Retirer ces {count} examens de la bibliothèque seulement, ou aussi placer leurs {file_count} fichier(s) dans la corbeille ?
+Library Only	Bibliothèque seulement
+Move to Recycle Bin	Placer dans la corbeille
+Clear Library	Vider la bibliothèque
+Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.	Retirer tous les examens et ROI de la bibliothèque SekhmetX ?\nVos fichiers et dossiers sur le disque ne seront PAS supprimés.
+PACS / DICOMweb — Query & Retrieve	PACS / DICOMweb — Recherche et récupération
+Connecting…	Connexion…
+Server:	Serveur :
+None configured	Aucun configuré
+Remove	Retirer
+Token / Credential (session only):	Jeton / identifiant (session seulement) :
+Add DICOMweb Server	Ajouter un serveur DICOMweb
+Name:	Nom :
+Auth:	Authentification :
+None	Aucune
+Patient:	Patient :
+Date:	Date :
+Search	Rechercher
+Send (STOW)	Envoyer (STOW)
+Uploading {v0} file(s) via STOW-RS…	Envoi de {v0} fichier(s) via STOW-RS…
+No results yet. Click Search to query studies via QIDO-RS.	Pas encore de résultats. Cliquer sur Rechercher pour interroger les examens via QIDO-RS.
+Retrieve & Open	Récupérer et ouvrir
+Retrieving study via WADO-RS…	Récupération de l’examen via WADO-RS…
+PACS Node:	Nœud PACS :
+Test (C-ECHO)	Tester (C-ECHO)
+Search (C-FIND)	Rechercher (C-FIND)
+Send (C-STORE)	Envoyer (C-STORE)
+Sending {v0} file(s) via C-STORE…	Envoi de {v0} fichier(s) via C-STORE…
+Retrieve (C-MOVE)	Récupérer (C-MOVE)
+Requesting study via C-MOVE…	Demande de l’examen via C-MOVE…
+Local C-STORE SCP Receiver (port):	Récepteur C-STORE SCP local (port) :
+Stop Listener	Arrêter l’écoute
+C-STORE listener stopped.	Écoute C-STORE arrêtée.
+Start Listener	Démarrer l’écoute
+Listening for C-STORE SCP on port {port}…	En écoute C-STORE SCP sur le port {port}…
+Add DICOM (DIMSE) Node	Ajouter un nœud DICOM (DIMSE)
+Port:	Port :
+Rename .zip file	Renommer le fichier .zip
+Current file:	Fichier actuel :
+New name (without .zip):	Nouveau nom (sans .zip) :
+Manual renaming prevents auto-rename from overwriting this file's name.	Un renommage manuel empêche le renommage automatique d’écraser le nom de ce fichier.
+Rename	Renommer
+Export Interactive Teaching Slides (.html)	Exporter des diapositives pédagogiques interactives (.html)
+Open a series first to export interactive slides.	Ouvrir d’abord une série pour exporter des diapositives interactives.
+Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.	Crée une visionneuse de diapositives HTML unique, autonome, hors ligne et anonymisée, avec fenêtre/niveau en direct, préréglages, défilement, ciné et zoom.
+Slide Title:	Titre de la diapositive :
+Teaching Case (anonymized)	Cas pédagogique (anonymisé)
+What to export:	Quoi exporter :
+Current Image Only	Image actuelle seulement
+Slice Range	Plage de coupes
+Full Series	Série complète
+Exports slice	Exporte la coupe
+(full 16-bit precision for live W/L adjustments).	(précision 16 bits complète pour régler F/N en direct).
+From slice:	De la coupe :
+Set = Current	Définir = actuelle
+To slice:	À la coupe :
+Selected range	Plage choisie
+images	images
+Exports all slices in the active series	Exporte toutes les coupes de la série active
+Multi-planar planes (for selected region):	Plans multiplanaires (pour la région choisie) :
+Include Coronal MPR	Inclure le MPR coronal
+Include Sagittal MPR	Inclure le MPR sagittal
+3D volume still loading or unavailable — only the native plane will be exported.	Volume 3D encore en chargement ou indisponible — seul le plan natif sera exporté.
+Export Interactive Slides (.html)…	Exporter des diapositives interactives (.html)…
+Saved interactive slides ({v0} images · {planes_list}): {v1}	Diapositives interactives enregistrées ({v0} images · {planes_list}) : {v1}
+ · Warning: patient text may be burned into the pixels; check the images before sharing.	 · Attention : du texte patient peut être incrusté dans les pixels ; vérifier les images avant de les partager.
+Slides export failed: {e}	Échec de l’export des diapositives : {e}
+AI Anatomy / Study Mode (TotalSegmentator)	Anatomie par IA / Mode Étude (TotalSegmentator)
+Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).	Survoler une structure surlignée dans la fenêtre 2D pour l’identifier et voir son volume (cm³).
+✓ TotalSegmentator ready	✓ TotalSegmentator prêt
+Setup / Update GPU	Configurer / mettre à jour le GPU
+Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support	Détecte automatiquement NVIDIA CUDA, AMD ROCm ou Intel Arc XPU et installe le support GPU PyTorch correspondant
+TotalSegmentator not installed yet	TotalSegmentator pas encore installé
+Install Environment (Python venv + GPU)	Installer l’environnement (venv Python + GPU)
+Task:	Tâche :
+Fast mode (3 mm)	Mode rapide (3 mm)
+Use GPU (CUDA / ROCm / XPU / Metal)	Utiliser le GPU (CUDA / ROCm / XPU / Metal)
+Run TotalSegmentator	Lancer TotalSegmentator
+Import NIfTI / NRRD…	Importer NIfTI / NRRD…
+Import Mask Folder…	Importer un dossier de masques…
+Running in background… (you can keep viewing images)	En cours en arrière-plan… (vous pouvez continuer à lire les images)
+3D Lesion Volume (Grow from Point ROI)	Volume 3D de la lésion (croissance depuis une ROI point)
+Lesion 1	Lésion 1
+Grow 3D Volume	Calculer le volume 3D
+Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)	Placer d’abord un point (T) dans une lésion, puis cliquer pour calculer son volume 3D (cm³)
+± Tol.	± Tol.
+Max R	R max
+Show Overlay (Study Mode)	Afficher la superposition (Mode Étude)
+Opacity:	Opacité :
+All	Tout
+Clear Overlay	Effacer la superposition
+Export .nii.gz	Exporter .nii.gz
+Export .nrrd	Exporter .nrrd
+structures	structures
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.	Aucun masque anatomique chargé. Lancer TotalSegmentator sur une série TDM/IRM ou importer un masque de segmentation NIfTI (.nii / .nii.gz).
+Exported NIfTI: {v0}	NIfTI exporté : {v0}
+Exported NRRD (3D Slicer): {v0}	NRRD exporté (3D Slicer) : {v0}
+Installing isolated Python venv + TotalSegmentator…	Installation d’un venv Python isolé + TotalSegmentator…
+Running TotalSegmentator on active series…	TotalSegmentator en cours sur la série active…
+Loaded {n} structure(s) from {v0}	{n} structure(s) chargée(s) depuis {v0}
+3D Landmarks (2D · MPR · 3D VR)	Repères 3D (2D · MPR · VR 3D)
+Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.	Clic droit sur une image 2D/MPR → « Ajouter un repère 3D ici », ou en ajouter un ci-dessous. Les repères apparaissent à la fois en 2D, en MPR et en VR 3D.
+Label:	Libellé :
+Fracture / Nodule 1	Fracture / Nodule 1
+Add Landmark	Ajouter un repère
+Open a study first.	Ouvrir d’abord un examen.
+Jump	Aller
+No 3D landmarks in this study yet.	Aucun repère 3D dans cet examen.
+No interior pixels.	Aucun pixel dans la ROI.
+Alignment locked: each viewport keeps its current position and angle relative to the others.	Alignement verrouillé : chaque fenêtre garde sa position et son angle actuels par rapport aux autres.
+Compare active: Zoom (= mm), Cut & XYZ planes synchronized	Comparaison active : zoom (= mm), coupe et plans XYZ synchronisés
+Loading 3D volume for {pname} view…	Chargement du volume 3D pour la vue {pname}…
+ (~approx.)	 (~approx.)
+locked	verrouillé
+Report	Compte rendu
+Templates	Modèles
+Search…	Rechercher…
+Replace the report text with this template	Remplacer le texte du compte rendu par ce modèle
+Delete template	Supprimer le modèle
+Open templates folder	Ouvrir le dossier des modèles
+Patient details	Données du patient
+Key images ({key_count})	Images clés ({key_count})
+Mark key images (★) in the viewer to add them	Marquer des images clés (★) dans la visionneuse pour les ajouter
+Export PDF…	Exporter en PDF…
+Copy text	Copier le texte
+Import Word/RTF…	Importer Word/RTF…
+Add a .docx, .rtf or .txt file to your templates (text only)	Ajouter un fichier .docx, .rtf ou .txt à vos modèles (texte seulement)
+Template name	Nom du modèle
+Save as template	Enregistrer comme modèle
+Patient	Patient
+Birth date	Date de naissance
+Study date	Date de l’examen
+Study	Examen
+Accession	N° d’accès
+**bold**   ·   # heading   ·   first line in ** = title   ·   *note*	**gras**   ·   # titre de section   ·   première ligne entre ** = titre   ·   *note*
+Pick a template on the left, or start typing.	Choisir un modèle à gauche ou commencer à écrire.
+Template deleted: {name}	Modèle supprimé : {name}
+Could not delete	Suppression impossible
+Copied to the clipboard	Copié dans le presse-papiers
+Saved to My templates: {name}	Enregistré dans Mes modèles : {name}
+Could not save	Enregistrement impossible
+Imported to My templates: {name}	Importé dans Mes modèles : {name}
+Could not import: {e}	Import impossible : {e}
+PDF saved: {v0}	PDF enregistré : {v0}
+Could not create the PDF: {e}	Impossible de créer le PDF : {e}
+⚠ Irregular 3D geometry — measurements are approximate	⚠ Géométrie 3D irrégulière — les mesures sont approximatives
+Alignment locked by hand	Alignement verrouillé à la main
+Aligning…	Alignement…
+Same frame of reference	Même référentiel
+Aligned by the body outline (approximate)	Aligné sur le contour du corps (approximatif)
+Auto-aligned (approximate) · score {v0}	Aligné automatiquement (approximatif) · score {v0}
+Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync	Pas d’alignement automatique : tourner cette image avec Ctrl pour la faire correspondre, puis Verrouiller la synchro 3D
+Click to cycle Link Group (1–4 or Off)	Cliquer pour changer de groupe de liaison (1–4 ou aucun)
+○ Link	○ Lier
+Click to assign this viewport to a Link Group	Cliquer pour affecter cette fenêtre à un groupe de liaison
+Drop to load series	Déposer pour charger la série
+Copy anonymized image (Ctrl+C)	Copier l’image anonymisée (Ctrl+C)
+☆ Unmark Key Image (K)	☆ Retirer des images clés (K)
+★ Mark as Key Image (K)	★ Marquer comme image clé (K)
+Add 3D Landmark here	Ajouter un repère 3D ici
+3D Landmarks (2D · MPR · 3D VR)…	Repères 3D (2D · MPR · VR 3D)…
+Switch series	Changer de série
+Write Report…	Rédiger un compte rendu…
+★ Export key images report ({key_cnt})…	★ Exporter le rapport d’images clés ({key_cnt})…
+Transform	Transformer
+Calibrate from last length…	Calibrer depuis la dernière longueur…
+Reset calibration	Réinitialiser la calibration
+Edit Arrow text…	Modifier le texte de la flèche…
+Delete selected ROI	Supprimer la ROI sélectionnée
+Hide ROI Histogram / Profile	Masquer l’histogramme / profil de la ROI
+Show ROI Histogram / Profile	Afficher l’histogramme / profil de la ROI
+Recenter image	Recentrer l’image
+Restore grid	Rétablir la grille
+Maximize viewport	Agrandir la fenêtre
+Images only (hide HUD)	Images seulement (masquer les annotations)
+Unlink group	Délier le groupe
+Presentation State (GSPS)	État de présentation (GSPS)
+Structured Report (DICOM SR)	Rapport structuré (DICOM SR)
+DICOM Document	Document DICOM
+Apply to other viewports	Appliquer aux autres fenêtres
+Open	Ouvrir
+Open folder, DICOM files, or .zip archive (Ctrl+O)	Ouvrir un dossier, des fichiers DICOM ou une archive .zip (Ctrl+O)
+Show / Hide Study Browser	Afficher / masquer le navigateur d’examens
+WL	F/N
+Scroll	Défiler
+Pan	Déplacer
+Zoom	Zoom
+Rot	Rot.
+3D	3D
+ROI	ROI
+Clear ROIs	Effacer les ROI
+Ax·Cor·Sag	Ax·Cor·Sag
+3D MPR	MPR 3D
+View	Affichage
+Search patient, ID, study, series…	Rechercher patient, ID, examen, série…
+No studies loaded.	Aucun examen chargé.
+Use “Open” or drop a folder / .zip onto the window.	Utiliser « Ouvrir » ou déposer un dossier / .zip sur la fenêtre.
+Library	Bibliothèque
+studies	examens
+Compare:	Comparer :
+Also included as separate reconstructions (axial, coronal or sagittal series made from this volume). Click to show or hide them.	Aussi présentes comme reconstructions séparées (séries axiales, coronales ou sagittales issues de ce volume). Cliquer pour les afficher ou les masquer.
+ · complete volume: axial, coronal and sagittal without losing detail	 · volume complet : axial, coronal et sagittal sans perte de détail
+Low-Quality 3D Reconstruction Warning	Avertissement : reconstruction 3D de faible qualité
+This acquisition does not have enough slices or 3D orientation data for standard multiplanar reconstruction.	Cette acquisition n’a pas assez de coupes ou de données d’orientation 3D pour une reconstruction multiplanaire standard.
+Forcing 3D slicing on this series may produce a blurry, stretched, or low-quality image.\n\nAre you sure you want to continue?	Forcer la coupe 3D sur cette série peut donner une image floue, étirée ou de faible qualité.\n\nVoulez-vous vraiment continuer ?
+Yes, Force 3D	Oui, forcer la 3D
+No, Cancel	Non, annuler
+SekhmetX Updates	Mises à jour de SekhmetX
+Current version	Version actuelle
+Checking GitHub Releases for updates…	Recherche de mises à jour dans les versions GitHub…
+You are running the latest version	Vous utilisez la dernière version
+Check Again	Vérifier à nouveau
+New version available	Nouvelle version disponible
+Download & Install	Télécharger et installer
+Open GitHub Release	Ouvrir la version sur GitHub
+Restart SekhmetX	Redémarrer SekhmetX
+Retry	Réessayer
+Reset Viewport (R)	Réinitialiser la fenêtre (R)
+Flip Horizontal (H)	Miroir horizontal (H)
+Flip Vertical (V)	Miroir vertical (V)
+Invert (I)	Inverser (I)
+Reference Lines	Lignes de référence
+Annotations / HUD	Annotations / HUD
+Sync:	Synchro :
+Copy opened ZIP study into library?	Copier l’examen ZIP ouvert dans la bibliothèque ?
+Copy	Copier
+Always	Toujours
+No	Non
+Never	Jamais
+Export	Exporter
+Export Image (PNG)…	Exporter l’image (PNG)…
+Export Series (PNGs)…	Exporter la série (PNG)…
+Export Series (Animated GIF)…	Exporter la série (GIF animé)…
+Export Anonymized DICOM…	Exporter en DICOM anonymisé…
+Window / Level (W)	Fenêtre / niveau (W)
+Stack scroll (S)	Défilement de la pile (S)
+Pan (Middle mouse button)	Déplacer (bouton du milieu)
+Zoom (Right mouse button / Ctrl+wheel) (Z)	Zoom (bouton droit / Ctrl+molette) (Z)
+In-plane 2D rotation	Rotation 2D dans le plan
+3D Trackball orbit rotation (O)	Rotation orbitale 3D (O)
+Length (mm) (L / M)	Longueur (mm) (L / M)
+Oval / Ellipse ROI (E)	ROI ovale / ellipse (E)
+Rectangle ROI (B)	ROI rectangle (B)
+Measurement & ROI tools	Outils de mesure et ROI
+Length (L)	Longueur (L)
+Angle	Angle
+Cobb Angle	Angle de Cobb
+Arrow (Y)	Flèche (Y)
+Oval ROI (E)	ROI ovale (E)
+Rect ROI (B)	ROI rectangle (B)
+Polygon ROI (G)	ROI polygone (G)
+Pencil ROI (F)	ROI crayon (F)
+Curved MPR path (U): click along a structure, Enter to finish	Trajet de MPR curviligne (U) : cliquer le long d’une structure, Entrée pour terminer
+Point Probe (T)	Sonde ponctuelle (T)
+WL/WW Presets	Préréglages F/N
+WL/WW:	F/N :
+0   Default	0   Par défaut
+Full dynamic	Dynamique complète
+Filter	Filtre
+No Filter	Sans filtre
+Classic Horos 3-pane Orthogonal MPR (Axial | Coronal | Sagittal) with interactive crosshairs	MPR orthogonal classique à 3 panneaux (axial | coronal | sagittal) avec réticule interactif
+In-place 3D volume slicing inside active viewport	Coupe du volume 3D dans la fenêtre active
+Rotate 90° CCW	Pivoter de 90° à gauche
+Rotate 90° CW	Pivoter de 90° à droite
+Smooth Interpolation (Bilinear)	Interpolation lissée (bilinéaire)
+Orientation, Invert, Reference Lines, HUD, Sync & Reset	Orientation, inversion, lignes de référence, HUD, synchro et réinitialisation
+Play / pause cine loop (Space / P)	Lire / mettre en pause le ciné (Espace / P)
+Cine playback speed	Vitesse du ciné
+Viewport grid layout	Disposition des fenêtres
+viewport	fenêtre
+viewports	fenêtres
+Database	Base de données
+Windows	Fenêtres
+Mouse function	Fonction de la souris
+WL/WW & CLUT	F/N et CLUT
+2D / 3D	2D / 3D
+Cine	Ciné
+Previous series ([)	Série précédente ([)
+Next series (])	Série suivante (])
+First slice (Home)	Première coupe (Début)
+Previous slice	Coupe précédente
+Slice	Coupe
+Next slice	Coupe suivante
+Last slice (End)	Dernière coupe (Fin)
+Axial plane (A) — uses native Axial series if in MPR group	Plan axial (A) — utilise la série axiale native si elle est dans le groupe MPR
+Coronal plane (C) — uses native Coronal series if in MPR group	Plan coronal (C) — utilise la série coronale native si elle est dans le groupe MPR
+Sagittal plane (S) — uses native Sagittal series if in MPR group	Plan sagittal (S) — utilise la série sagittale native si elle est dans le groupe MPR
+Native orientation	Orientation native
+Slab:	Épaisseur :
+Blend Siblings	Fusionner les séries sœurs
+Sample neighboring series to fill gaps in oblique MPR (disables ROI stats)	Échantillonner les séries voisines pour combler les trous du MPR oblique (désactive les statistiques de ROI)
+Blended from	Fusionné depuis
+series (ROI stats disabled)	séries (statistiques de ROI désactivées)
+Lock 3D Sync	Verrouiller la synchro 3D
+Keep the viewports aligned as they are now. To correct a patient lying rotated on one date, first turn that image alone with Ctrl+drag (Cmd on Mac) using Rotate or 3D Rotate, then lock.	Garder les fenêtres alignées comme maintenant. Pour corriger un patient couché de travers à une date, tourner d’abord cette seule image avec Ctrl+glisser (Cmd sur Mac) avec Rotation ou Rotation 3D, puis verrouiller.
+Indexing…	Indexation…
+Right-click a series in the browser to assign to this viewport	Clic droit sur une série dans le navigateur pour l’affecter à cette fenêtre
+Looking for files…	Recherche de fichiers…
+Indexing	Indexation
+files	fichiers
+other files skipped	autres fichiers ignorés
+pipeline	pipeline
+Choose Folder…	Choisir un dossier…
+Report Crash on GitHub & Delete…	Signaler le plantage sur GitHub et supprimer…
+Refreshing database…	Actualisation de la base de données…
+Link to Another Patient…	Lier à un autre patient…
+Link Here	Lier ici
+Unlink Study	Délier l’examen
+Select target patient to link:	Choisir le patient cible :
+Settings	Réglages
+Language:	Langue :
+Local Studies Folder:	Dossier local des examens :
+Reset Default	Par défaut
+When Opening Studies:	À l’ouverture des examens :
+Add to Local Database:	Ajouter à la base locale :
+Ask	Demander
+Library Storage Format:	Format de stockage de la bibliothèque :
+Unzipped (DICOM files)	Décompressé (fichiers DICOM)
+Compressed (.zip)	Compressé (.zip)
+Fusion	Fusion
+PET-CT / multi-modality 2D fusion overlay	Superposition de fusion 2D TEP-TDM / multimodalité
+Enable Fusion Overlay	Activer la superposition de fusion
+Overlay Series:	Série superposée :
+Alpha Curve:	Courbe alpha :
+Fusion CLUT:	CLUT de fusion :
+No other series in this study	Aucune autre série dans cet examen
+Key images	Images clés
+Return to Library and unload current study	Revenir à la bibliothèque et fermer l’examen actuel
+Sidebar	Barre latérale
+Open Folder…	Ouvrir un dossier…
+Open Files / ZIP…	Ouvrir des fichiers / ZIP…
+Compute ROI Volume (cm³)	Calculer le volume de la ROI (cm³)
+Undo ROI (Ctrl+Z)	Annuler ROI (Ctrl+Z)
+Grow Region (from Point ROI)	Croissance de région (depuis une ROI point)
+3D Lesion Volume (Grow from Point)…	Volume 3D de la lésion (croissance depuis un point)…
+Interpolate ROIs Between Slices	Interpoler les ROI entre les coupes
+Export ROIs (.csv)…	Exporter les ROI (.csv)…
+Agatston Calcium Score (≥ 130 HU)	Score calcique d’Agatston (≥ 130 HU)
+3D VR	VR 3D
+3D volume rendering (ray-casting and 3D MIP)	Rendu volumique 3D (lancer de rayons et MIP 3D)
+Study Mode	Mode Étude
+TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)	Segmentation anatomique par IA TotalSegmentator et Mode Étude (survoler pour identifier les structures)
+Linear	Linéaire
+High-Low-High	Haut-bas-haut
+Low-High-Low	Bas-haut-bas
+Logarithmic	Logarithmique
+Inverse Log	Log inverse
+Flat	Plate
+Export Series (MP4 / AVI Video)…	Exporter la série (vidéo MP4 / AVI)…
+Export 3D Surface (.stl)…	Exporter la surface 3D (.stl)…
+Write Report (PDF)…	Rédiger un compte rendu (PDF)…
+Subtract Series (Mask)	Soustraire une série (masque)
+4D Phase {v0}/{num_phases}	Phase 4D {v0}/{num_phases}
+Split DWI by b-value	Séparer la diffusion par valeur b
+Generate ADC Map	Générer une carte ADC
+Generate T2 Map	Générer une carte T2
+PACS / DICOMweb Query & Retrieve…	Recherche et récupération PACS / DICOMweb…
+Close Second Library Window	Fermer la deuxième fenêtre de bibliothèque
+Detach Library Window (Multi-Monitor)	Détacher la fenêtre de bibliothèque (multi-écran)
+Rename Study .zip File…	Renommer le fichier .zip de l’examen…
+Show the DICOM meta-data inspector beside the image	Afficher l’inspecteur de métadonnées DICOM à côté de l’image
+Toggle Key Image (K)	Basculer image clé (K)
+Jump to next Key Image in this series	Aller à l’image clé suivante de cette série
+★ Only	★ Seules
+When scrolling/stepping, scrub through Key Images only	En défilant, ne parcourir que les images clés
+Volume rendering (shaded, semi-transparent)	Rendu volumique (ombré, semi-transparent)
+3D maximum intensity projection	Projection d’intensité maximale 3D
+Shift	Décalage
+Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table	Décale toute la fonction de transfert prédéfinie vers le haut/bas en HU (à la 3D Slicer) pour retirer les tissus mous ou la table
+Reset Shift	Annuler le décalage
+Curve	Courbe
+Histogram and transfer-function curve editor	Éditeur d’histogramme et de courbe de fonction de transfert
+Shading	Ombrage
+Light the surface from its gradient	Éclairer la surface selon son gradient
+Light ▾	Lumière ▾
+Ambient	Ambiante
+Diffuse	Diffuse
+Specular	Spéculaire
+Reset lighting	Réinitialiser l’éclairage
+Adjust ambient, diffuse and specular light	Régler la lumière ambiante, diffuse et spéculaire
+Front	Face
+Left	Gauche
+Top	Dessus
+Clip ▾	Découpe ▾
+Reset clip	Réinitialiser la découpe
+Crop the volume along X, Y and Z	Rogner le volume selon X, Y et Z
+Remove Table (Keep Largest Island)	Retirer la table (garder le plus grand îlot)
+Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient	Retire automatiquement la table de TDM, l’appui-tête et les artefacts isolés en gardant le patient
+Undo last cut	Annuler la dernière coupe
+Restore everything	Tout restaurer
+{pct} % cut away	{pct} % coupé
+Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)	Dessiner une boucle sur la vue 3D pour retirer ce qu’elle couvre, sur toute la profondeur (Échap pour sortir)
+Background ▾	Fond ▾
+Black	Noir
+Dark slate	Ardoise sombre
+Deep navy	Bleu marine
+White	Blanc
+Custom:	Personnalisé :
+Background colour of the 3D view	Couleur de fond de la vue 3D
+WL/WW	F/N
+Cut	Coupe
+Link	Lier
+Link zoom and pan across linked viewports	Lier zoom et déplacement entre les fenêtres liées
+= mm	= mm
+Rel	Rel.
+Same physical size (match mm/px across viewports)	Même taille physique (mêmes mm/px dans toutes les fenêtres)
+Preserve current zoom ratio at moment of link	Garder le rapport de zoom actuel au moment de lier
+Link window level / width: the other viewports take the active viewport's window	Lier fenêtre / niveau : les autres fenêtres prennent le fenêtrage de la fenêtre active
+Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.	Lier la coupe : les autres fenêtres prennent le plan, la position et la rotation de la fenêtre active. Ctrl+glisser (Cmd sur Mac) déplace ou tourne une fenêtre seule, qui reste liée avec cet écart.
+Group	Groupe
+Unlink active viewport	Délier la fenêtre active
+Assign active viewport to link group {g}	Affecter la fenêtre active au groupe de liaison {g}
+Compare ▾	Comparer ▾
+Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Comparer les fenêtres choisies (zoom = mm, alignement de la coupe et des plans XYZ)
+Link WL/WW	Lier F/N
+Viewports to compare:	Fenêtres à comparer :
+Compare selected	Comparer la sélection

@@ -82,7 +82,7 @@ impl ViewerApp {
             return;
         }
         let es = self.lang == crate::i18n::Lang::Es;
-        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let t = crate::i18n::l;
         let key_count = self.report_ed.study_idx.map_or(0, |si| self.study_key_image_count(si));
         let mut open = true;
         let mut export_pdf = false;
@@ -162,11 +162,7 @@ impl ViewerApp {
                         ui.add_enabled_ui(key_count > 0, |ui| {
                             ui.checkbox(
                                 &mut ed.include_keys,
-                                if es {
-                                    format!("Imágenes clave ({key_count})")
-                                } else {
-                                    format!("Key images ({key_count})")
-                                },
+                                crate::i18n::lf("Key images ({key_count})", "Imágenes clave ({key_count})", &[("key_count", &key_count)]),
                             )
                             .on_disabled_hover_text(t(
                                 "Mark key images (★) in the viewer to add them",
@@ -264,7 +260,7 @@ impl ViewerApp {
             self.report_ed.status = Some(match std::fs::remove_file(&p) {
                 Ok(()) => {
                     self.report_ed.templates = report::all_templates(es);
-                    if es { format!("Plantilla eliminada: {name}") } else { format!("Template deleted: {name}") }
+                    crate::i18n::lf("Template deleted: {name}", "Plantilla eliminada: {name}", &[("name", &name)])
                 }
                 Err(e) => format!("{}: {e}", t("Could not delete", "No se pudo eliminar")),
             });
@@ -283,7 +279,7 @@ impl ViewerApp {
             self.report_ed.status = Some(match report::save_own(&name, &self.report_ed.text) {
                 Ok(_) => {
                     self.report_ed.templates = report::all_templates(es);
-                    if es { format!("Guardada en Mis plantillas: {name}") } else { format!("Saved to My templates: {name}") }
+                    crate::i18n::lf("Saved to My templates: {name}", "Guardada en Mis plantillas: {name}", &[("name", &name)])
                 }
                 Err(e) => format!("{}: {e}", t("Could not save", "No se pudo guardar")),
             });
@@ -314,10 +310,10 @@ impl ViewerApp {
                 if self.report_ed.text.trim().is_empty() {
                     self.report_ed.text = text;
                 }
-                if es { format!("Importada a Mis plantillas: {name}") } else { format!("Imported to My templates: {name}") }
+                crate::i18n::lf("Imported to My templates: {name}", "Importada a Mis plantillas: {name}", &[("name", &name)])
             }
             Err(e) => {
-                if es { format!("No se pudo importar: {e}") } else { format!("Could not import: {e}") }
+                crate::i18n::lf("Could not import: {e}", "No se pudo importar: {e}", &[("e", &e)])
             }
         });
     }
@@ -343,7 +339,6 @@ impl ViewerApp {
         let Some(st) = self.report_ed.study_idx.and_then(|si| self.study_at(si)) else {
             return Vec::new();
         };
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp = &self.viewports[self.active_viewport];
         let snap_dir = key_image_dir();
         let mut out = Vec::new();
@@ -380,7 +375,7 @@ impl ViewerApp {
                 }
                 let (w, h) = img.dimensions();
                 let rgb = image::DynamicImage::ImageRgba8(img).to_rgb8().into_raw();
-                let caption = format!("{} — {} {}", series_label(se), if es { "Imagen" } else { "Image" }, idx + 1);
+                let caption = format!("{} — {} {}", series_label(se), crate::i18n::l("Image", "Imagen"), idx + 1);
                 out.push(Block::Image { width: w, height: h, rgb, width_pt: 260.0, caption });
                 out.push(Block::Space(8.0));
             }
@@ -404,15 +399,15 @@ impl ViewerApp {
         };
         let blocks = self.report_blocks(es);
         let (regular, bold) = report::pdf::report_faces();
-        let title = if es { "Informe" } else { "Report" };
+        let title = crate::i18n::l("Report", "Informe");
         let result = report::pdf::render(title, &blocks, &regular, bold.as_ref())
             .and_then(|bytes| std::fs::write(&path, bytes).map_err(Into::into));
         self.report_ed.status = Some(match result {
             Ok(()) => {
-                if es { format!("PDF guardado: {}", path.display()) } else { format!("PDF saved: {}", path.display()) }
+                crate::i18n::lf("PDF saved: {v0}", "PDF guardado: {v0}", &[("v0", &path.display())])
             }
             Err(e) => {
-                if es { format!("No se pudo crear el PDF: {e}") } else { format!("Could not create the PDF: {e}") }
+                crate::i18n::lf("Could not create the PDF: {e}", "No se pudo crear el PDF: {e}", &[("e", &e)])
             }
         });
     }

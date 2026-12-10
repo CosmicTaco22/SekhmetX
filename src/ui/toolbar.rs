@@ -227,13 +227,8 @@ impl ViewerApp {
         let tr = crate::i18n::tr(self.lang);
         match group {
             ToolbarGroup::DatabaseOpen => {
-                let es = self.lang == crate::i18n::Lang::Es;
                 if !self.show_database_view {
-                    let (back_lbl, back_hover) = if es {
-                        ("Biblioteca", "Volver a la Biblioteca y descargar el estudio actual")
-                    } else {
-                        ("Library", "Return to Library and unload current study")
-                    };
+                    let (back_lbl, back_hover) = (crate::i18n::l("Library", "Biblioteca"), crate::i18n::l("Return to Library and unload current study", "Volver a la Biblioteca y descargar el estudio actual"));
                     // A plain button: it is an action, not a toggle like the Sidebar beside it.
                     if icons::captioned_button(ui, Icon::Library, back_lbl, false, None, false)
                     .on_hover_text(back_hover)
@@ -241,7 +236,7 @@ impl ViewerApp {
                     {
                         self.return_to_library();
                     }
-                    let side_lbl = if es { "Panel" } else { "Sidebar" };
+                    let side_lbl = crate::i18n::l("Sidebar", "Panel");
                     if icons::captioned_button(
                         ui,
                         Icon::Sidebar,
@@ -260,11 +255,7 @@ impl ViewerApp {
                     icons::captioned_button(ui, Icon::Folder, tr.open, false, None, true)
                         .on_hover_text(tr.open_hover);
                 egui::Popup::menu(&open_resp).show(|ui| {
-                    let (lbl_folder, lbl_files) = if es {
-                        ("Abrir Carpeta…", "Abrir Archivos / ZIP…")
-                    } else {
-                        ("Open Folder…", "Open Files / ZIP…")
-                    };
+                    let (lbl_folder, lbl_files) = (crate::i18n::l("Open Folder…", "Abrir Carpeta…"), crate::i18n::l("Open Files / ZIP…", "Abrir Archivos / ZIP…"));
                     if ui.button(lbl_folder).clicked() {
                         if let Some(dir) = rfd::FileDialog::new().pick_folder() {
                             self.start_scan(vec![dir]);
@@ -411,62 +402,38 @@ impl ViewerApp {
                         .is_some_and(|m| !m.is_empty())
                     {
                         ui.separator();
-                        let vol_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Compute ROI Volume (cm³)",
-                            crate::i18n::Lang::Es => "Calcular Volumen ROI (cm³)",
-                        };
+                        let vol_lbl = crate::i18n::l("Compute ROI Volume (cm³)", "Calcular Volumen ROI (cm³)");
                         if ui.button(vol_lbl).clicked() {
                             self.compute_active_series_roi_volume();
                             ui.close();
                         }
-                        let undo_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Undo ROI (Ctrl+Z)",
-                            crate::i18n::Lang::Es => "Deshacer ROI (Ctrl+Z)",
-                        };
-                        let grow_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Grow Region (from Point ROI)",
-                            crate::i18n::Lang::Es => "Crecer Región (desde Punto)",
-                        };
+                        let undo_lbl = crate::i18n::l("Undo ROI (Ctrl+Z)", "Deshacer ROI (Ctrl+Z)");
+                        let grow_lbl = crate::i18n::l("Grow Region (from Point ROI)", "Crecer Región (desde Punto)");
                         if ui.button(grow_lbl).clicked() {
                             self.grow_region_at_active_point();
                             ui.close();
                         }
-                        let grow3d_lbl = match self.lang {
-                            crate::i18n::Lang::En => "3D Lesion Volume (Grow from Point)…",
-                            crate::i18n::Lang::Es => "Volumen 3D de Lesión (Crecer)…",
-                        };
+                        let grow3d_lbl = crate::i18n::l("3D Lesion Volume (Grow from Point)…", "Volumen 3D de Lesión (Crecer)…");
                         if ui.button(grow3d_lbl).clicked() {
                             self.show_totalseg_modal = true;
                             ui.close();
                         }
-                        let lm_lbl = match self.lang {
-                            crate::i18n::Lang::En => "3D Landmarks (2D · MPR · 3D VR)…",
-                            crate::i18n::Lang::Es => "Marcadores 3D (2D · MPR · VR 3D)…",
-                        };
+                        let lm_lbl = crate::i18n::l("3D Landmarks (2D · MPR · 3D VR)…", "Marcadores 3D (2D · MPR · VR 3D)…");
                         if ui.button(lm_lbl).clicked() {
                             self.show_markups_modal = true;
                             ui.close();
                         }
-                        let interp_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Interpolate ROIs Between Slices",
-                            crate::i18n::Lang::Es => "Interpolar ROIs entre Cortes",
-                        };
+                        let interp_lbl = crate::i18n::l("Interpolate ROIs Between Slices", "Interpolar ROIs entre Cortes");
                         if ui.button(interp_lbl).clicked() {
                             self.interpolate_active_series_rois();
                             ui.close();
                         }
-                        let csv_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Export ROIs (.csv)…",
-                            crate::i18n::Lang::Es => "Exportar ROIs (.csv)…",
-                        };
+                        let csv_lbl = crate::i18n::l("Export ROIs (.csv)…", "Exportar ROIs (.csv)…");
                         if ui.button(csv_lbl).clicked() {
                             self.export_active_rois_csv();
                             ui.close();
                         }
-                        let ca_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Agatston Calcium Score (≥ 130 HU)",
-                            crate::i18n::Lang::Es => "Puntaje de Calcio Agatston (≥ 130 HU)",
-                        };
+                        let ca_lbl = crate::i18n::l("Agatston Calcium Score (≥ 130 HU)", "Puntaje de Calcio Agatston (≥ 130 HU)");
                         if ui.button(ca_lbl).clicked() {
                             self.compute_active_calcium_score();
                             ui.close();
@@ -699,10 +666,7 @@ impl ViewerApp {
                 let has_vol = self.viewport_volume(self.active_viewport).is_some();
                 ui.add_enabled_ui(has_vol && !self.ortho_mpr_active, |ui| {
                     let vr_on = !self.active_cell().vr_enabled;
-                    let (vr_lbl, vr_hover) = match self.lang {
-                        crate::i18n::Lang::En => ("3D VR", "3D volume rendering (ray-casting and 3D MIP)"),
-                        crate::i18n::Lang::Es => ("VR 3D", "Renderizado de volumen 3D (ray-casting y MIP 3D)"),
-                    };
+                    let (vr_lbl, vr_hover) = (crate::i18n::l("3D VR", "VR 3D"), crate::i18n::l("3D volume rendering (ray-casting and 3D MIP)", "Renderizado de volumen 3D (ray-casting y MIP 3D)"));
                     if icons::captioned_button(ui, Icon::Volume, vr_lbl, !vr_on, None, false)
                         .on_hover_text(vr_hover)
                         .clicked()
@@ -719,16 +683,7 @@ impl ViewerApp {
                 ui.add_enabled_ui(has_series && !self.ortho_mpr_active, |ui| {
                     let seg_active = self.show_totalseg_modal
                         || (self.anatomy_visible && self.anatomy_overlay.is_some());
-                    let (seg_lbl, seg_hover) = match self.lang {
-                        crate::i18n::Lang::En => (
-                            "Study Mode",
-                            "TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)",
-                        ),
-                        crate::i18n::Lang::Es => (
-                            "Estudio IA",
-                            "Segmentación anatómica IA TotalSegmentator y Modo Estudio (pase el cursor para identificar estructuras)",
-                        ),
-                    };
+                    let (seg_lbl, seg_hover) = (crate::i18n::l("Study Mode", "Estudio IA"), crate::i18n::l("TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)", "Segmentación anatómica IA TotalSegmentator y Modo Estudio (pase el cursor para identificar estructuras)"));
                     if icons::captioned_button(ui, Icon::Anatomy, seg_lbl, seg_active, None, false)
                         .on_hover_text(seg_hover)
                         .clicked()
@@ -834,24 +789,7 @@ impl ViewerApp {
                         });
 
                         // Alpha ramp mode (IsiX ViewTransform.alphaTable modes 0..=5)
-                        let mode_names: [&str; 6] = match self.lang {
-                            crate::i18n::Lang::En => [
-                                "Linear",
-                                "High-Low-High",
-                                "Low-High-Low",
-                                "Logarithmic",
-                                "Inverse Log",
-                                "Flat",
-                            ],
-                            crate::i18n::Lang::Es => [
-                                "Lineal",
-                                "Alto-Bajo-Alto",
-                                "Bajo-Alto-Bajo",
-                                "Logarítmica",
-                                "Log. inversa",
-                                "Plana",
-                            ],
-                        };
+                        let mode_names: [&str; 6] = [crate::i18n::l("Linear", "Lineal"), crate::i18n::l("High-Low-High", "Alto-Bajo-Alto"), crate::i18n::l("Low-High-Low", "Bajo-Alto-Bajo"), crate::i18n::l("Logarithmic", "Logarítmica"), crate::i18n::l("Inverse Log", "Log. inversa"), crate::i18n::l("Flat", "Plana")];
                         let cur_mode = self.viewports[vp_idx].fusion.blend.mode.clamp(0, 5) as usize;
                         ui.horizontal(|ui| {
                             ui.label(tr.fusion_mode);
@@ -960,10 +898,7 @@ impl ViewerApp {
                             self.export_active_series_gif();
                             ui.close();
                         }
-                        let vid_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Export Series (MP4 / AVI Video)…",
-                            crate::i18n::Lang::Es => "Exportar Serie (Video MP4 / AVI)…",
-                        };
+                        let vid_lbl = crate::i18n::l("Export Series (MP4 / AVI Video)…", "Exportar Serie (Video MP4 / AVI)…");
                         if ui.button(vid_lbl).clicked() {
                             self.export_active_series_video();
                             ui.close();
@@ -972,18 +907,12 @@ impl ViewerApp {
                             self.export_active_anonymized_dicom();
                             ui.close();
                         }
-                        let stl_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Export 3D Surface (.stl)…",
-                            crate::i18n::Lang::Es => "Exportar Superficie 3D (.stl)…",
-                        };
+                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl)…", "Exportar Superficie 3D (.stl)…");
                         if ui.button(stl_lbl).clicked() {
                             self.export_active_3d_stl();
                             ui.close();
                         }
-                        let slides_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Export Interactive Slides (.html)…",
-                            crate::i18n::Lang::Es => "Exportar Diapositivas Interactivas (.html)…",
-                        };
+                        let slides_lbl = crate::i18n::l("Export Interactive Slides (.html)…", "Exportar Diapositivas Interactivas (.html)…");
                         if ui.button(slides_lbl).clicked() {
                             let vp_idx = self.active_viewport;
                             let cur = self.viewports[vp_idx].slice;
@@ -1001,19 +930,13 @@ impl ViewerApp {
                             self.show_slides_modal = true;
                             ui.close();
                         }
-                        let report_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Write Report (PDF)…",
-                            crate::i18n::Lang::Es => "Escribir Informe (PDF)…",
-                        };
+                        let report_lbl = crate::i18n::l("Write Report (PDF)…", "Escribir Informe (PDF)…");
                         if ui.button(report_lbl).clicked() {
                             self.open_report_editor();
                             ui.close();
                         }
                     });
-                    let sub_lbl = match self.lang {
-                        crate::i18n::Lang::En => "Subtract Series (Mask)",
-                        crate::i18n::Lang::Es => "Sustraer Serie (Máscara)",
-                    };
+                    let sub_lbl = crate::i18n::l("Subtract Series (Mask)", "Sustraer Serie (Máscara)");
                     if ui.button(sub_lbl).clicked() {
                         self.subtract_active_series();
                         ui.close();
@@ -1021,10 +944,7 @@ impl ViewerApp {
                     if let Some((num_phases, cur_phase, _)) = self.active_series_4d_phases() {
                         ui.separator();
                         ui.horizontal(|ui| {
-                            let lbl = match self.lang {
-                                crate::i18n::Lang::En => format!("4D Phase {}/{num_phases}", cur_phase + 1),
-                                crate::i18n::Lang::Es => format!("Fase 4D {}/{num_phases}", cur_phase + 1),
-                            };
+                            let lbl = crate::i18n::lf("4D Phase {v0}/{num_phases}", "Fase 4D {v0}/{num_phases}", &[("v0", &(cur_phase + 1)), ("num_phases", &num_phases)]);
                             ui.label(lbl);
                             if ui.small_button("◀").clicked() {
                                 self.step_active_4d_phase(-1);
@@ -1039,18 +959,12 @@ impl ViewerApp {
                             .viewport_series(self.active_viewport)
                             .is_some_and(|s| s.modality.eq_ignore_ascii_case("MR") && s.slices.len() >= 2)
                     {
-                        let split_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Split DWI by b-value",
-                            crate::i18n::Lang::Es => "Separar DWI por valor b",
-                        };
+                        let split_lbl = crate::i18n::l("Split DWI by b-value", "Separar DWI por valor b");
                         if ui.button(split_lbl).clicked() {
                             self.split_dwi_series(si, ri);
                             ui.close();
                         }
-                        let (adc_lbl, t2_lbl) = match self.lang {
-                            crate::i18n::Lang::En => ("Generate ADC Map", "Generate T2 Map"),
-                            crate::i18n::Lang::Es => ("Generar Mapa ADC", "Generar Mapa T2"),
-                        };
+                        let (adc_lbl, t2_lbl) = (crate::i18n::l("Generate ADC Map", "Generar Mapa ADC"), crate::i18n::l("Generate T2 Map", "Generar Mapa T2"));
                         if ui.button(adc_lbl).clicked() {
                             self.generate_mr_map(si, ri, true);
                             ui.close();
@@ -1061,29 +975,15 @@ impl ViewerApp {
                         }
                     }
                     ui.separator();
-                    let pacs_lbl = match self.lang {
-                        crate::i18n::Lang::En => "PACS / DICOMweb Query & Retrieve…",
-                        crate::i18n::Lang::Es => "Consultar y Descargar PACS / DICOMweb…",
-                    };
+                    let pacs_lbl = crate::i18n::l("PACS / DICOMweb Query & Retrieve…", "Consultar y Descargar PACS / DICOMweb…");
                     if ui.button(pacs_lbl).clicked() {
                         self.show_pacs_modal = true;
                         ui.close();
                     }
-                    let multi_lbl = match self.lang {
-                        crate::i18n::Lang::En => {
-                            if self.show_detached_library {
-                                "Close Second Library Window"
-                            } else {
-                                "Detach Library Window (Multi-Monitor)"
-                            }
-                        }
-                        crate::i18n::Lang::Es => {
-                            if self.show_detached_library {
-                                "Cerrar Ventana de Biblioteca"
-                            } else {
-                                "Ventana de Biblioteca Separada (Multi-Monitor)"
-                            }
-                        }
+                    let multi_lbl = if self.show_detached_library {
+                        crate::i18n::l("Close Second Library Window", "Cerrar Ventana de Biblioteca")
+                    } else {
+                        crate::i18n::l("Detach Library Window (Multi-Monitor)", "Ventana de Biblioteca Separada (Multi-Monitor)")
                     };
                     if ui.button(multi_lbl).clicked() {
                         self.show_detached_library = !self.show_detached_library;
@@ -1092,10 +992,7 @@ impl ViewerApp {
                     if let Some((si, _)) = self.active_cell().selected
                         && self.study_zip_origin(si).is_some()
                     {
-                        let rzip_lbl = match self.lang {
-                            crate::i18n::Lang::En => "Rename Study .zip File…",
-                            crate::i18n::Lang::Es => "Renombrar archivo .zip del estudio…",
-                        };
+                        let rzip_lbl = crate::i18n::l("Rename Study .zip File…", "Renombrar archivo .zip del estudio…");
                         if ui.button(rzip_lbl).clicked() {
                             self.open_rename_zip_for_study(si);
                             ui.close();
@@ -1114,10 +1011,7 @@ impl ViewerApp {
                         ui.close();
                     }
                 });
-                let (meta_lbl, meta_hover) = match self.lang {
-                    crate::i18n::Lang::En => ("Meta-Data", "Show the DICOM meta-data inspector beside the image"),
-                    crate::i18n::Lang::Es => ("Metadatos", "Mostrar el inspector de metadatos DICOM junto a la imagen"),
-                };
+                let (meta_lbl, meta_hover) = (crate::i18n::l("Meta-Data", "Metadatos"), crate::i18n::l("Show the DICOM meta-data inspector beside the image", "Mostrar el inspector de metadatos DICOM junto a la imagen"));
                 ui.add_enabled_ui(!self.show_database_view && has_series, |ui| {
                     if icons::captioned_button(
                         ui,
@@ -1344,19 +1238,13 @@ impl ViewerApp {
                 } else {
                     egui::RichText::new("☆").color(theme::dim_text(ui))
                 };
-                let star_tip = match self.lang {
-                    crate::i18n::Lang::Es => "Marcar/desmarcar imagen clave (K)",
-                    crate::i18n::Lang::En => "Toggle Key Image (K)",
-                };
+                let star_tip = crate::i18n::l("Toggle Key Image (K)", "Marcar/desmarcar imagen clave (K)");
                 if ui.small_button(star_txt).on_hover_text(star_tip).clicked() {
                     self.toggle_viewport_key_image(vp_idx);
                 }
                 let key_count = self.series_key_image_indices(vp_idx).len();
                 if key_count > 0 {
-                    let jump_tip = match self.lang {
-                        crate::i18n::Lang::Es => "Ir a la siguiente imagen clave de esta serie",
-                        crate::i18n::Lang::En => "Jump to next Key Image in this series",
-                    };
+                    let jump_tip = crate::i18n::l("Jump to next Key Image in this series", "Ir a la siguiente imagen clave de esta serie");
                     if ui
                         .small_button(
                             egui::RichText::new(format!("★ {key_count}"))
@@ -1367,16 +1255,7 @@ impl ViewerApp {
                     {
                         self.step_key_image(vp_idx, 1);
                     }
-                    let (only_lbl, only_tip) = match self.lang {
-                        crate::i18n::Lang::Es => (
-                            "★ Solo",
-                            "Al desplazarse, recorrer solo las imágenes clave de esta serie",
-                        ),
-                        crate::i18n::Lang::En => (
-                            "★ Only",
-                            "When scrolling/stepping, scrub through Key Images only",
-                        ),
-                    };
+                    let (only_lbl, only_tip) = (crate::i18n::l("★ Only", "★ Solo"), crate::i18n::l("When scrolling/stepping, scrub through Key Images only", "Al desplazarse, recorrer solo las imágenes clave de esta serie"));
                     if ui
                         .toggle_value(&mut self.key_images_only, only_lbl)
                         .on_hover_text(only_tip)
@@ -1508,9 +1387,9 @@ impl ViewerApp {
                 ui.separator();
                 let vp_idx = self.active_viewport;
                 ui.selectable_value(&mut self.viewports[vp_idx].vr_mip, false, "VR")
-                    .on_hover_text(if es { "Renderizado de volumen (sombreado, semitransparente)" } else { "Volume rendering (shaded, semi-transparent)" });
+                    .on_hover_text(crate::i18n::l("Volume rendering (shaded, semi-transparent)", "Renderizado de volumen (sombreado, semitransparente)"));
                 ui.selectable_value(&mut self.viewports[vp_idx].vr_mip, true, "MIP")
-                    .on_hover_text(if es { "Proyección de máxima intensidad 3D" } else { "3D maximum intensity projection" });
+                    .on_hover_text(crate::i18n::l("3D maximum intensity projection", "Proyección de máxima intensidad 3D"));
                 if !self.viewports[vp_idx].vr_mip {
                     ui.separator();
                     let cur_preset = self.viewports[vp_idx].vr_preset;
@@ -1536,36 +1415,32 @@ impl ViewerApp {
                     }
                     ui.add(
                         egui::Slider::new(&mut self.viewports[vp_idx].vr_shift, -800.0..=800.0)
-                            .text(if es { "Despl." } else { "Shift" })
+                            .text(crate::i18n::l("Shift", "Despl."))
                             .suffix(" HU")
                             .fixed_decimals(0),
                     )
-                    .on_hover_text(if es {
-                        "Desplaza toda la curva del preset en HU (al estilo 3D Slicer) para limpiar tejidos o mesa"
-                    } else {
-                        "Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table"
-                    });
+                    .on_hover_text(crate::i18n::l("Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table", "Desplaza toda la curva del preset en HU (al estilo 3D Slicer) para limpiar tejidos o mesa"));
                     if self.viewports[vp_idx].vr_shift.abs() > 0.5
                         && ui
                             .small_button("0")
-                            .on_hover_text(if es { "Restablecer desplazamiento" } else { "Reset Shift" })
+                            .on_hover_text(crate::i18n::l("Reset Shift", "Restablecer desplazamiento"))
                             .clicked()
                     {
                         self.viewports[vp_idx].vr_shift = 0.0;
                     }
-                    icons::toggle_button(ui, &mut self.show_vr_tf_editor, if es { "Curva" } else { "Curve" })
-                        .on_hover_text(if es { "Histograma y editor de la curva de transferencia" } else { "Histogram and transfer-function curve editor" });
-                    icons::toggle_button(ui, &mut self.viewports[vp_idx].vr_shading, if es { "Sombreado" } else { "Shading" })
-                        .on_hover_text(if es { "Iluminar la superficie según su gradiente" } else { "Light the surface from its gradient" });
+                    icons::toggle_button(ui, &mut self.show_vr_tf_editor, crate::i18n::l("Curve", "Curva"))
+                        .on_hover_text(crate::i18n::l("Histogram and transfer-function curve editor", "Histograma y editor de la curva de transferencia"));
+                    icons::toggle_button(ui, &mut self.viewports[vp_idx].vr_shading, crate::i18n::l("Shading", "Sombreado"))
+                        .on_hover_text(crate::i18n::l("Light the surface from its gradient", "Iluminar la superficie según su gradiente"));
                     if self.viewports[vp_idx].vr_shading {
-                        ui.menu_button(if es { "Luz ▾" } else { "Light ▾" }, |ui| {
+                        ui.menu_button(crate::i18n::l("Light ▾", "Luz ▾"), |ui| {
                             ui.set_min_width(180.0);
                             ui.add(
                                 egui::Slider::new(
                                     &mut self.viewports[vp_idx].vr_ambient,
                                     0.0..=1.0,
                                 )
-                                .text(if es { "Ambiente" } else { "Ambient" })
+                                .text(crate::i18n::l("Ambient", "Ambiente"))
                                 .fixed_decimals(2),
                             );
                             ui.add(
@@ -1573,7 +1448,7 @@ impl ViewerApp {
                                     &mut self.viewports[vp_idx].vr_diffuse,
                                     0.0..=1.5,
                                 )
-                                .text(if es { "Difusa" } else { "Diffuse" })
+                                .text(crate::i18n::l("Diffuse", "Difusa"))
                                 .fixed_decimals(2),
                             );
                             ui.add(
@@ -1581,34 +1456,34 @@ impl ViewerApp {
                                     &mut self.viewports[vp_idx].vr_specular,
                                     0.0..=1.0,
                                 )
-                                .text(if es { "Especular" } else { "Specular" })
+                                .text(crate::i18n::l("Specular", "Especular"))
                                 .fixed_decimals(2),
                             );
-                            if ui.button(if es { "Restablecer luz" } else { "Reset lighting" }).clicked() {
+                            if ui.button(crate::i18n::l("Reset lighting", "Restablecer luz")).clicked() {
                                 self.viewports[vp_idx].vr_ambient = 0.28;
                                 self.viewports[vp_idx].vr_diffuse = 0.72;
                                 self.viewports[vp_idx].vr_specular = 0.35;
                             }
                         })
                         .response
-                        .on_hover_text(if es { "Ajustar luz ambiente, difusa y especular" } else { "Adjust ambient, diffuse and specular light" });
+                        .on_hover_text(crate::i18n::l("Adjust ambient, diffuse and specular light", "Ajustar luz ambiente, difusa y especular"));
                     }
                 }
                 ui.separator();
-                if ui.small_button(if es { "Frente" } else { "Front" }).clicked() {
+                if ui.small_button(crate::i18n::l("Front", "Frente")).clicked() {
                     self.viewports[vp_idx].vr_yaw = 0.0;
                     self.viewports[vp_idx].vr_pitch = 0.0;
                 }
-                if ui.small_button(if es { "Izquierda" } else { "Left" }).clicked() {
+                if ui.small_button(crate::i18n::l("Left", "Izquierda")).clicked() {
                     self.viewports[vp_idx].vr_yaw = std::f32::consts::FRAC_PI_2;
                     self.viewports[vp_idx].vr_pitch = 0.0;
                 }
-                if ui.small_button(if es { "Arriba" } else { "Top" }).clicked() {
+                if ui.small_button(crate::i18n::l("Top", "Arriba")).clicked() {
                     self.viewports[vp_idx].vr_yaw = 0.0;
                     self.viewports[vp_idx].vr_pitch = 1.45;
                 }
                 ui.separator();
-                ui.menu_button(if es { "Recorte ▾" } else { "Clip ▾" }, |ui| {
+                ui.menu_button(crate::i18n::l("Clip ▾", "Recorte ▾"), |ui| {
                     ui.set_min_width(210.0);
                     let vp = &mut self.viewports[vp_idx];
                     for (axis, name) in [(0usize, "X"), (1, "Y"), (2, "Z")] {
@@ -1629,13 +1504,13 @@ impl ViewerApp {
                             vp.vr_clip_min[axis] = (vp.vr_clip_max[axis] - 0.02).max(0.0);
                         }
                     }
-                    if ui.button(if es { "Restablecer recorte" } else { "Reset clip" }).clicked() {
+                    if ui.button(crate::i18n::l("Reset clip", "Restablecer recorte")).clicked() {
                         vp.vr_clip_min = [0.0, 0.0, 0.0];
                         vp.vr_clip_max = [1.0, 1.0, 1.0];
                     }
                 })
                 .response
-                .on_hover_text(if es { "Recortar el volumen en X, Y y Z" } else { "Crop the volume along X, Y and Z" });
+                .on_hover_text(crate::i18n::l("Crop the volume along X, Y and Z", "Recortar el volumen en X, Y y Z"));
                 {
                     use crate::sculpt::CutSide;
                     let label = match (self.sculpt_mode, es) {
@@ -1660,16 +1535,8 @@ impl ViewerApp {
                         ui.separator();
                         let mut do_keep_largest = false;
                         if ui
-                            .button(if es {
-                                "Quitar mesa (Mantener mayor isla)"
-                            } else {
-                                "Remove Table (Keep Largest Island)"
-                            })
-                            .on_hover_text(if es {
-                                "Elimina automáticamente soportes de cabeza, camilla y artefactos desconectados del cuerpo"
-                            } else {
-                                "Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient"
-                            })
+                            .button(crate::i18n::l("Remove Table (Keep Largest Island)", "Quitar mesa (Mantener mayor isla)"))
+                            .on_hover_text(crate::i18n::l("Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient", "Elimina automáticamente soportes de cabeza, camilla y artefactos desconectados del cuerpo"))
                             .clicked()
                         {
                             do_keep_largest = true;
@@ -1678,13 +1545,13 @@ impl ViewerApp {
                         ui.separator();
                         let vp = &mut self.viewports[vp_idx];
                         if ui
-                            .add_enabled(!vp.vr_sculpt_undo.is_empty(), egui::Button::new(if es { "Deshacer último corte" } else { "Undo last cut" }))
+                            .add_enabled(!vp.vr_sculpt_undo.is_empty(), egui::Button::new(crate::i18n::l("Undo last cut", "Deshacer último corte")))
                             .clicked()
                         {
                             vp.vr_sculpt = vp.vr_sculpt_undo.pop();
                         }
                         if ui
-                            .add_enabled(vp.vr_sculpt.is_some(), egui::Button::new(if es { "Restaurar todo" } else { "Restore everything" }))
+                            .add_enabled(vp.vr_sculpt.is_some(), egui::Button::new(crate::i18n::l("Restore everything", "Restaurar todo")))
                             .clicked()
                         {
                             vp.vr_sculpt = None;
@@ -1693,7 +1560,7 @@ impl ViewerApp {
                         if let Some(m) = &vp.vr_sculpt {
                             let pct = 100.0 * m.cut_count() as f32 / m.data.len().max(1) as f32;
                             ui.label(
-                                egui::RichText::new(if es { format!("{pct:.0} % recortado") } else { format!("{pct:.0} % cut away") })
+                                egui::RichText::new(crate::i18n::lf("{pct} % cut away", "{pct} % recortado", &[("pct", &format!("{:.0}", pct))]))
                                     .small(),
                             );
                         }
@@ -1702,20 +1569,16 @@ impl ViewerApp {
                         }
                     })
                     .response
-                    .on_hover_text(if es {
-                        "Dibuje un lazo sobre la vista 3D para quitar lo que cubre, en toda la profundidad (Esc sale)"
-                    } else {
-                        "Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)"
-                    });
+                    .on_hover_text(crate::i18n::l("Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)", "Dibuje un lazo sobre la vista 3D para quitar lo que cubre, en toda la profundidad (Esc sale)"));
                 }
-                ui.menu_button(if es { "Fondo ▾" } else { "Background ▾" }, |ui| {
+                ui.menu_button(crate::i18n::l("Background ▾", "Fondo ▾"), |ui| {
                     ui.set_min_width(160.0);
                     let vp = &mut self.viewports[vp_idx];
                     for (name, rgb) in [
-                        (if es { "Negro" } else { "Black" }, [0.02f32, 0.02, 0.03]),
-                        (if es { "Pizarra oscuro" } else { "Dark slate" }, [0.09, 0.11, 0.14]),
-                        (if es { "Azul marino" } else { "Deep navy" }, [0.04, 0.08, 0.18]),
-                        (if es { "Blanco" } else { "White" }, [0.95, 0.96, 0.98]),
+                        (crate::i18n::l("Black", "Negro"), [0.02f32, 0.02, 0.03]),
+                        (crate::i18n::l("Dark slate", "Pizarra oscuro"), [0.09, 0.11, 0.14]),
+                        (crate::i18n::l("Deep navy", "Azul marino"), [0.04, 0.08, 0.18]),
+                        (crate::i18n::l("White", "Blanco"), [0.95, 0.96, 0.98]),
                     ] {
                         if ui.button(name).clicked() {
                             vp.vr_bg_color = rgb;
@@ -1724,29 +1587,25 @@ impl ViewerApp {
                     }
                     ui.separator();
                     ui.horizontal(|ui| {
-                        ui.label(if es { "Personalizado:" } else { "Custom:" });
+                        ui.label(crate::i18n::l("Custom:", "Personalizado:"));
                         ui.color_edit_button_rgb(&mut vp.vr_bg_color);
                     });
                 })
                 .response
-                .on_hover_text(if es { "Color de fondo de la vista 3D" } else { "Background colour of the 3D view" });
+                .on_hover_text(crate::i18n::l("Background colour of the 3D view", "Color de fondo de la vista 3D"));
             }
 
             let cell_count = self.tiling.cell_count();
             if cell_count > 1 && !self.ortho_mpr_active {
                 ui.separator();
-                let (lbl_zoom, lbl_wl, lbl_cut) = if es {
-                    ("Zoom", "NV/AV", "Corte")
-                } else {
-                    ("Zoom", "WL/WW", "Cut")
-                };
+                let (lbl_zoom, lbl_wl, lbl_cut) = (crate::i18n::l("Zoom", "Zoom"), crate::i18n::l("WL/WW", "NV/AV"), crate::i18n::l("Cut", "Corte"));
                 ui.label(
-                    egui::RichText::new(if es { "Vincular" } else { "Link" })
+                    egui::RichText::new(crate::i18n::l("Link", "Vincular"))
                         .size(10.5)
                         .color(theme::dim_text(ui)),
                 );
                 if icons::toggle_button(ui, &mut self.link_zoom, lbl_zoom)
-                    .on_hover_text(if es { "Vincular zoom y desplazamiento entre visores vinculados" } else { "Link zoom and pan across linked viewports" })
+                    .on_hover_text(crate::i18n::l("Link zoom and pan across linked viewports", "Vincular zoom y desplazamiento entre visores vinculados"))
                     .changed()
                 {
                     self.ensure_default_link_pair();
@@ -1755,20 +1614,7 @@ impl ViewerApp {
                     }
                 }
                 if self.link_zoom {
-                    let (lbl_same, lbl_rel, h_same, h_rel) = match self.lang {
-                        crate::i18n::Lang::En => (
-                            "= mm",
-                            "Rel",
-                            "Same physical size (match mm/px across viewports)",
-                            "Preserve current zoom ratio at moment of link",
-                        ),
-                        crate::i18n::Lang::Es => (
-                            "= mm",
-                            "Rel",
-                            "Mismo tamaño físico (igualar mm/px entre visores)",
-                            "Conservar el zoom actual de cada visor al vincular",
-                        ),
-                    };
+                    let (lbl_same, lbl_rel, h_same, h_rel) = (crate::i18n::l("= mm", "= mm"), crate::i18n::l("Rel", "Rel"), crate::i18n::l("Same physical size (match mm/px across viewports)", "Mismo tamaño físico (igualar mm/px entre visores)"), crate::i18n::l("Preserve current zoom ratio at moment of link", "Conservar el zoom actual de cada visor al vincular"));
                     if ui
                         .selectable_label(self.link_zoom_same_size, lbl_same)
                         .on_hover_text(h_same)
@@ -1786,7 +1632,7 @@ impl ViewerApp {
                     }
                 }
                 if icons::toggle_button(ui, &mut self.link_wl, lbl_wl)
-                    .on_hover_text(if es { "Vincular nivel / ancho de ventana: los demás visores toman la ventana del visor activo" } else { "Link window level / width: the other viewports take the active viewport's window" })
+                    .on_hover_text(crate::i18n::l("Link window level / width: the other viewports take the active viewport's window", "Vincular nivel / ancho de ventana: los demás visores toman la ventana del visor activo"))
                     .changed()
                 {
                     self.ensure_default_link_pair();
@@ -1795,11 +1641,7 @@ impl ViewerApp {
                     }
                 }
                 if icons::toggle_button(ui, &mut self.link_cut, lbl_cut)
-                    .on_hover_text(if es {
-                        "Vincular el corte: los demás visores toman el plano, la posición y la rotación del visor activo. Ctrl+arrastrar (Cmd en Mac) mueve o gira un solo visor y queda vinculado con esa diferencia."
-                    } else {
-                        "Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference."
-                    })
+                    .on_hover_text(crate::i18n::l("Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.", "Vincular el corte: los demás visores toman el plano, la posición y la rotación del visor activo. Ctrl+arrastrar (Cmd en Mac) mueve o gira un solo visor y queda vinculado con esa diferencia."))
                     .changed()
                 {
                     self.ensure_default_link_pair();
@@ -1811,13 +1653,13 @@ impl ViewerApp {
                     ui.separator();
                     let active_g = self.viewports[self.active_viewport].link_group;
                     ui.label(
-                        egui::RichText::new(if es { "Grupo" } else { "Group" })
+                        egui::RichText::new(crate::i18n::l("Group", "Grupo"))
                             .size(10.5)
                             .color(theme::dim_text(ui)),
                     );
                     if ui
                         .selectable_label(active_g == 0, "○")
-                        .on_hover_text(if es { "Desvincular el visor activo" } else { "Unlink active viewport" })
+                        .on_hover_text(crate::i18n::l("Unlink active viewport", "Desvincular el visor activo"))
                         .clicked()
                     {
                         self.viewports[self.active_viewport].link_group = 0;
@@ -1827,11 +1669,7 @@ impl ViewerApp {
                         let txt = egui::RichText::new(format!("{g}")).strong().color(col);
                         if ui
                             .selectable_label(active_g == g, txt)
-                            .on_hover_text(if es {
-                                format!("Asignar el visor activo al grupo {g}")
-                            } else {
-                                format!("Assign active viewport to link group {g}")
-                            })
+                            .on_hover_text(crate::i18n::lf("Assign active viewport to link group {g}", "Asignar el visor activo al grupo {g}", &[("g", &g)]))
                             .clicked()
                         {
                             self.viewports[self.active_viewport].link_group = g;
@@ -1842,22 +1680,7 @@ impl ViewerApp {
                 let loaded_vps: Vec<usize> = (0..cell_count)
                     .filter(|&i| self.viewports[i].selected.is_some())
                     .collect();
-                let (cmp_lbl, cmp_hover, lbl_link_wl, lbl_vps, lbl_apply) = match self.lang {
-                    crate::i18n::Lang::En => (
-                        "Compare ▾",
-                        "Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)",
-                        "Link WL/WW",
-                        "Viewports to compare:",
-                        "Compare selected",
-                    ),
-                    crate::i18n::Lang::Es => (
-                        "Comparar ▾",
-                        "Comparar visores seleccionados (Zoom = mm, Corte y planos XYZ)",
-                        "Vincular NV/AV",
-                        "Visores a comparar:",
-                        "Comparar seleccionados",
-                    ),
-                };
+                let (cmp_lbl, cmp_hover, lbl_link_wl, lbl_vps, lbl_apply) = (crate::i18n::l("Compare ▾", "Comparar ▾"), crate::i18n::l("Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)", "Comparar visores seleccionados (Zoom = mm, Corte y planos XYZ)"), crate::i18n::l("Link WL/WW", "Vincular NV/AV"), crate::i18n::l("Viewports to compare:", "Visores a comparar:"), crate::i18n::l("Compare selected", "Comparar seleccionados"));
                 ui.add_enabled_ui(loaded_vps.len() >= 2, |ui| {
                     ui.menu_button(cmp_lbl, |ui| {
                         ui.set_min_width(230.0);

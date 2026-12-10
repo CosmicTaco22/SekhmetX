@@ -6,11 +6,22 @@ Owner approved, in this order:
    on master). Still to come: the owner's own templates (neutralize them, list
    them first).
 2. **HTJ2K decoding**: DONE in 0.9.15 (already decoded by OpenJPEG 2.5.3; test added).
-3. **Translation project**: the 10 most-spoken languages. About 400 inline
-   `if es {…}` sites; plan a lookup keyed by the English text with per-language
-   tables, English fallback. egui has no complex text shaping, so Arabic, Hindi,
-   Bengali and Urdu need checking before promising them; Chinese, Japanese,
-   Korean need system fonts loaded at runtime.
+3. **Translation project** (IN PROGRESS, uncommitted until it builds green):
+   - Done: `src/i18n.rs` has 11 languages (`Lang::ALL`), a global current
+     language (`set_current`/`current`), `l(en, es)` / `lf(en, es, &[(name, &val)])`
+     lookups, tables `assets/i18n/<code>.tsv` (English<TAB>translation);
+     ~400 inline `if es`/`match lang` sites converted to `crate::i18n::l/lf`;
+     language picker (`language_picker` in modals.rs, Settings + first run);
+     `tools/i18n.py status|missing|keys|stale`. Fonts: eframe's system-font
+     fallback already draws CJK/Devanagari/Bengali (no code needed). Arabic and
+     Urdu left out: egui has no right-to-left layout yet.
+   - Tables: pt fr de done (644/644). Still to write: ru zh ja hi bn id.
+     Method: `python3 tools/i18n.py keys > keys.tsv`, write numbered
+     `N|translation` lines in the scratchpad, build with the zip script
+     (checks count, placeholders, \n), or write the TSV directly.
+   - Then: screenshot under Xvfb in pt, version 0.9.16, CHANGELOG/README/HANDOFF,
+     AGENTS rule update (new text: Spanish beside English with `l()`; other
+     languages via tables, run `tools/i18n.py missing <code>`).
 4. **Ruthos** (github.com/Ruthos/Ruthos64, LGPL-3.0, Rust Horos-like viewer for
    Windows): list what it has that SekhmetX lacks (colour Doppler loops, …),
    port with credit.

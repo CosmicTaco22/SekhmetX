@@ -186,7 +186,6 @@ pub(crate) fn parse_dicom_metadata(path: &Path) -> MetadataCache {
 
 impl ViewerApp {
     pub(crate) fn metadata_inspector_panel(&mut self, ui: &mut egui::Ui) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp_idx = self.active_viewport;
         let slice_path = self
             .viewport_series(vp_idx)
@@ -195,7 +194,7 @@ impl ViewerApp {
         let series_title = self
             .viewport_series(vp_idx)
             .map(|s| format!("{} (Se {})", s.description, s.number))
-            .unwrap_or_else(|| (if es { "Ninguna serie activa" } else { "No active series" }).to_string());
+            .unwrap_or_else(|| (crate::i18n::l("No active series", "Ninguna serie activa")).to_string());
 
         if let Some(ref path) = slice_path
             && self.metadata_cache.as_ref().map(|c| &c.path) != Some(path)
@@ -211,7 +210,7 @@ impl ViewerApp {
                 .map(|c| c.file_size_bytes as f64 / 1024.0)
                 .unwrap_or(0.0);
             ui.label(
-                egui::RichText::new(format!("{}: {series_title} ({size_kb:.0} KB)", if es { "Metadatos" } else { "Meta-Data" }))
+                egui::RichText::new(format!("{}: {series_title} ({size_kb:.0} KB)", crate::i18n::l("Meta-Data", "Metadatos")))
                     .strong()
                     .size(12.5),
             );
@@ -221,7 +220,7 @@ impl ViewerApp {
                 }
                 if let Some(cache) = &self.metadata_cache
                     && !cache.entries.is_empty()
-                    && ui.small_button(if es { "Exportar texto" } else { "Export text" }).clicked()
+                    && ui.small_button(crate::i18n::l("Export text", "Exportar texto")).clicked()
                     && let Some(save_path) = rfd::FileDialog::new()
                         .set_file_name("dicom_metadata.txt")
                         .save_file()
@@ -252,10 +251,10 @@ impl ViewerApp {
             );
             ui.add(
                 egui::TextEdit::singleline(&mut self.metadata_filter)
-                    .hint_text(if es { "Buscar etiqueta, campo o valor…" } else { "Search tag, field name or value…" })
+                    .hint_text(crate::i18n::l("Search tag, field name or value…", "Buscar etiqueta, campo o valor…"))
                     .desired_width(ui.available_width() - 60.0),
             );
-            if !self.metadata_filter.is_empty() && ui.small_button(if es { "Limpiar" } else { "Clear" }).clicked() {
+            if !self.metadata_filter.is_empty() && ui.small_button(crate::i18n::l("Clear", "Limpiar")).clicked() {
                 self.metadata_filter.clear();
             }
         });
@@ -265,7 +264,7 @@ impl ViewerApp {
         let Some(cache) = &self.metadata_cache else {
             ui.centered_and_justified(|ui| {
                 ui.label(
-                    egui::RichText::new(if es { "Seleccione una imagen para ver sus etiquetas DICOM." } else { "Select an image to inspect its DICOM tags." })
+                    egui::RichText::new(crate::i18n::l("Select an image to inspect its DICOM tags.", "Seleccione una imagen para ver sus etiquetas DICOM."))
                         .color(crate::ui::theme::dim_text(ui)),
                 );
             });
@@ -289,11 +288,7 @@ impl ViewerApp {
                 ("InstitutionName", tags::INSTITUTION_NAME, dicom_core::VR::LO),
             ];
             ui.collapsing(
-                if es {
-                    "Editar etiqueta DICOM"
-                } else {
-                    "Edit DICOM Tag"
-                },
+                crate::i18n::l("Edit DICOM Tag", "Editar etiqueta DICOM"),
                 |ui| {
                     ui.horizontal(|ui| {
                         let cur_idx = self.meta_edit_field.min(EDITABLE.len() - 1);
@@ -308,10 +303,10 @@ impl ViewerApp {
                         ui.add(
                             egui::TextEdit::singleline(&mut self.meta_edit_value)
                                 .desired_width(140.0)
-                                .hint_text(if es { "Nuevo valor…" } else { "New value…" }),
+                                .hint_text(crate::i18n::l("New value…", "Nuevo valor…")),
                         );
                         if ui
-                            .button(if es { "Guardar" } else { "Save" })
+                            .button(crate::i18n::l("Save", "Guardar"))
                             .clicked()
                         {
                             let (_, tag, vr) = EDITABLE[cur_idx];
@@ -334,7 +329,7 @@ impl ViewerApp {
             .collect();
 
         ui.label(
-            egui::RichText::new(format!("{} {}", filtered.len(), if es { "etiquetas" } else { "tags" }))
+            egui::RichText::new(format!("{} {}", filtered.len(), crate::i18n::l("tags", "etiquetas")))
                 .size(10.5)
                 .color(crate::ui::theme::dim_text(ui)),
         );
@@ -346,11 +341,11 @@ impl ViewerApp {
                     .striped(true)
                     .spacing([10.0, 3.0])
                     .show(ui, |ui| {
-                        ui.label(egui::RichText::new(if es { "Campo" } else { "Field name" }).strong().size(11.0));
-                        ui.label(egui::RichText::new(if es { "Etiqueta" } else { "Tag" }).strong().size(11.0));
+                        ui.label(egui::RichText::new(crate::i18n::l("Field name", "Campo")).strong().size(11.0));
+                        ui.label(egui::RichText::new(crate::i18n::l("Tag", "Etiqueta")).strong().size(11.0));
                         ui.label(egui::RichText::new("VR").strong().size(11.0));
-                        ui.label(egui::RichText::new(if es { "Tamaño" } else { "Size" }).strong().size(11.0));
-                        ui.label(egui::RichText::new(if es { "Contenido" } else { "Content" }).strong().size(11.0));
+                        ui.label(egui::RichText::new(crate::i18n::l("Size", "Tamaño")).strong().size(11.0));
+                        ui.label(egui::RichText::new(crate::i18n::l("Content", "Contenido")).strong().size(11.0));
                         ui.end_row();
 
                         let name_top = crate::ui::theme::strong_text(ui);
@@ -374,7 +369,7 @@ impl ViewerApp {
                                     entry.tag_str, entry.name, entry.vr, entry.value
                                 ));
                             }
-                            name_resp.on_hover_text(if es { "Clic para copiar esta línea" } else { "Click to copy this line" });
+                            name_resp.on_hover_text(crate::i18n::l("Click to copy this line", "Clic para copiar esta línea"));
 
                             ui.label(
                                 egui::RichText::new(&entry.tag_str)
@@ -418,11 +413,7 @@ impl ViewerApp {
             match res {
                 Ok(()) => {
                     self.metadata_cache = None;
-                    self.message = Some(if es {
-                        "Etiqueta DICOM guardada en el archivo.".into()
-                    } else {
-                        "Saved DICOM tag to file.".into()
-                    });
+                    self.message = Some(crate::i18n::l("Saved DICOM tag to file.", "Etiqueta DICOM guardada en el archivo.").into());
                 }
                 Err(e) => {
                     self.message = Some(format!("DICOM tag save failed: {e}"));

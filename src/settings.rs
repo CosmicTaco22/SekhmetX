@@ -41,11 +41,7 @@ impl<'a> AppSettings<'a> {
     }
 
     pub fn set_language(&self, lang: Lang) {
-        let code = match lang {
-            Lang::En => "en",
-            Lang::Es => "es",
-        };
-        let _ = self.db.set_setting("lang", code);
+        let _ = self.db.set_setting("lang", lang.code());
     }
 
     pub fn custom_studies_dir(&self) -> Option<PathBuf> {

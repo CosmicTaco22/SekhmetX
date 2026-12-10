@@ -76,7 +76,6 @@ impl ViewerApp {
         let mut action_check = false;
         let mut action_install: Option<(String, Option<String>, Option<String>, String)> = None;
         let mut action_restart = false;
-        let es = self.lang == crate::i18n::Lang::Es;
 
         egui::Window::new(tr.updates_title)
             .collapsible(false)
@@ -148,11 +147,7 @@ impl ViewerApp {
                         });
                         ui.add_space(6.0);
                         ui.label(
-                            egui::RichText::new(if es {
-                                "Nota: los ejecutables publicados no están firmados; su integridad se verifica con SHA256SUMS."
-                            } else {
-                                "Note: Release binaries are unsigned; integrity is verified via SHA256SUMS."
-                            })
+                            egui::RichText::new(crate::i18n::l("Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.", "Nota: los ejecutables publicados no están firmados; su integridad se verifica con SHA256SUMS."))
                             .small()
                             .color(crate::ui::theme::dim_text(ui)),
                         );
@@ -165,11 +160,7 @@ impl ViewerApp {
                     }
                     crate::updater::UpdateStatus::Installed(tag) => {
                         ui.label(
-                            egui::RichText::new(if es {
-                                format!("SekhmetX {tag} instalado. Reinicie para abrir la nueva versión.")
-                            } else {
-                                format!("SekhmetX {tag} installed! Restart to launch the new version.")
-                            })
+                            egui::RichText::new(crate::i18n::lf("SekhmetX {tag} installed! Restart to launch the new version.", "SekhmetX {tag} instalado. Reinicie para abrir la nueva versión.", &[("tag", &tag)]))
                             .strong()
                             .color(crate::ui::theme::ok_color(ui)),
                         );
@@ -183,11 +174,7 @@ impl ViewerApp {
                     }
                     crate::updater::UpdateStatus::Error(err) => {
                         ui.label(
-                            egui::RichText::new(if es {
-                                format!("No se pudo buscar actualizaciones: {err}")
-                            } else {
-                                format!("Update check failed: {err}")
-                            })
+                            egui::RichText::new(crate::i18n::lf("Update check failed: {err}", "No se pudo buscar actualizaciones: {err}", &[("err", &err)]))
                             .color(crate::ui::theme::error_color(ui)),
                         );
                         ui.add_space(8.0);
@@ -201,7 +188,7 @@ impl ViewerApp {
                 if ui
                     .checkbox(
                         &mut self.check_updates_on_startup,
-                        if es { "Buscar actualizaciones al iniciar" } else { "Check for updates on startup" },
+                        crate::i18n::l("Check for updates on startup", "Buscar actualizaciones al iniciar"),
                     )
                     .changed()
                     && let Some(ref db) = self.db {
@@ -239,10 +226,7 @@ impl ViewerApp {
             return;
         }
         let mut open = true;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Registro de Fallo Anterior",
-            crate::i18n::Lang::En => "Previous Crash Log",
-        };
+        let title = crate::i18n::l("Previous Crash Log", "Registro de Fallo Anterior");
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(false)
@@ -250,10 +234,7 @@ impl ViewerApp {
             .default_width(520.0)
             .anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .show(ctx, |ui| {
-                let desc = match self.lang {
-                    crate::i18n::Lang::Es => "SekhmetX se cerró inesperadamente en la sesión anterior. Puede guardar el registro para diagnosticarlo; luego se eliminará automáticamente.",
-                    crate::i18n::Lang::En => "SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.",
-                };
+                let desc = crate::i18n::l("SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.", "SekhmetX se cerró inesperadamente en la sesión anterior. Puede guardar el registro para diagnosticarlo; luego se eliminará automáticamente.");
                 ui.label(desc);
                 ui.add_space(6.0);
                 if let Some(log_text) = crate::crash_log::read_log() {
@@ -262,10 +243,7 @@ impl ViewerApp {
                         ui.monospace(scrubbed);
                     });
                     ui.add_space(4.0);
-                    let pub_warn = match self.lang {
-                        crate::i18n::Lang::Es => "Aviso: si envía el reporte en GitHub, el texto de arriba será público.",
-                        crate::i18n::Lang::En => "Notice: submitting on GitHub makes the exact text above public.",
-                    };
+                    let pub_warn = crate::i18n::l("Notice: submitting on GitHub makes the exact text above public.", "Aviso: si envía el reporte en GitHub, el texto de arriba será público.");
                     ui.colored_label(crate::ui::theme::warn_color(ui), pub_warn);
                 }
                 ui.add_space(8.0);
@@ -280,10 +258,7 @@ impl ViewerApp {
                         self.previous_crash_pending = false;
                         self.show_crash_modal = false;
                     }
-                    let save_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Guardar Registro y Eliminar…",
-                        crate::i18n::Lang::En => "Save Crash Log & Delete…",
-                    };
+                    let save_lbl = crate::i18n::l("Save Crash Log & Delete…", "Guardar Registro y Eliminar…");
                     if ui.button(save_lbl).clicked()
                         && let Some(dest) = rfd::FileDialog::new()
                             .set_file_name("sekhmetx-crash.log")
@@ -296,10 +271,7 @@ impl ViewerApp {
                             self.previous_crash_pending = false;
                             self.show_crash_modal = false;
                         }
-                    let dismiss_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Descartar y Eliminar",
-                        crate::i18n::Lang::En => "Dismiss & Delete",
-                    };
+                    let dismiss_lbl = crate::i18n::l("Dismiss & Delete", "Descartar y Eliminar");
                     if ui.button(dismiss_lbl).clicked() {
                         crate::crash_log::delete_log();
                         self.previous_crash_pending = false;
@@ -327,29 +299,11 @@ impl ViewerApp {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(tr.settings_language);
-                    if crate::ui::icons::choice(ui, self.lang == crate::i18n::Lang::En, "English")
-                        .clicked()
-                    {
-                        self.lang = crate::i18n::Lang::En;
-                        if let Some(ref db) = self.db {
-                            crate::settings::AppSettings::new(db).set_language(crate::i18n::Lang::En);
-                        }
-                    }
-                    if crate::ui::icons::choice(ui, self.lang == crate::i18n::Lang::Es, "Español")
-                        .clicked()
-                    {
-                        self.lang = crate::i18n::Lang::Es;
-                        if let Some(ref db) = self.db {
-                            crate::settings::AppSettings::new(db).set_language(crate::i18n::Lang::Es);
-                        }
-                    }
+                    self.language_picker(ui);
                 });
 
                 ui.horizontal(|ui| {
-                    let (theme_lbl, lbl_dark, lbl_light, lbl_sys) = match self.lang {
-                        crate::i18n::Lang::Es => ("Tema:", "Oscuro", "Claro", "Sistema"),
-                        crate::i18n::Lang::En => ("Theme:", "Dark", "Light", "System"),
-                    };
+                    let (theme_lbl, lbl_dark, lbl_light, lbl_sys) = (crate::i18n::l("Theme:", "Tema:"), crate::i18n::l("Dark", "Oscuro"), crate::i18n::l("Light", "Claro"), crate::i18n::l("System", "Sistema"));
                     ui.label(theme_lbl);
                     for (mode, lbl) in [
                         (super::ThemeMode::Dark, lbl_dark),
@@ -419,12 +373,7 @@ impl ViewerApp {
                 });
 
                 ui.separator();
-                let es = self.lang == crate::i18n::Lang::Es;
-                let auto_zip_lbl = if es {
-                    "Renombrar automáticamente archivos .zip al abrirlos (Paciente - ID - Estudio - Fecha.zip)"
-                } else {
-                    "Auto-rename opened .zip files (Patient - ID - Study - Date.zip)"
-                };
+                let auto_zip_lbl = crate::i18n::l("Auto-rename opened .zip files (Patient - ID - Study - Date.zip)", "Renombrar automáticamente archivos .zip al abrirlos (Paciente - ID - Estudio - Fecha.zip)");
                 if ui.checkbox(&mut self.auto_rename_zips, auto_zip_lbl).changed()
                     && let Some(ref db) = self.db
                 {
@@ -434,24 +383,20 @@ impl ViewerApp {
                 ui.add_space(4.0);
                 ui.separator();
                 ui.label(
-                    egui::RichText::new(if es {
-                        "Preajustes personalizados de Ventana / Nivel"
-                    } else {
-                        "Custom Window / Level Presets"
-                    })
+                    egui::RichText::new(crate::i18n::l("Custom Window / Level Presets", "Preajustes personalizados de Ventana / Nivel"))
                     .strong(),
                 );
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.new_preset_name)
                             .desired_width(110.0)
-                            .hint_text(if es { "Nombre" } else { "Name" }),
+                            .hint_text(crate::i18n::l("Name", "Nombre")),
                     );
                     ui.label("WL:");
                     ui.add(egui::DragValue::new(&mut self.new_preset_wl).speed(1.0));
                     ui.label("WW:");
                     ui.add(egui::DragValue::new(&mut self.new_preset_ww).speed(1.0).range(1.0..=100_000.0));
-                    if ui.small_button(if es { "Agregar" } else { "Add" }).clicked() {
+                    if ui.small_button(crate::i18n::l("Add", "Agregar")).clicked() {
                         let name = self.new_preset_name.trim().to_string();
                         if !name.is_empty() && self.new_preset_ww > 0.0 {
                             self.custom_presets.push(crate::settings::CustomPreset {
@@ -486,11 +431,7 @@ impl ViewerApp {
 
                 ui.separator();
                 ui.label(
-                    egui::RichText::new(if es {
-                        "Protocolos de Colgado (diseño por modalidad)"
-                    } else {
-                        "Hanging Protocols (layout by modality)"
-                    })
+                    egui::RichText::new(crate::i18n::l("Hanging Protocols (layout by modality)", "Protocolos de Colgado (diseño por modalidad)"))
                     .strong(),
                 );
                 ui.horizontal(|ui| {
@@ -505,7 +446,7 @@ impl ViewerApp {
                     ui.add(egui::DragValue::new(&mut self.new_hp_rows).range(1..=4).prefix("R:"));
                     ui.add(egui::DragValue::new(&mut self.new_hp_cols).range(1..=4).prefix("C:"));
                     ui.checkbox(&mut self.new_hp_auto_mpr, "MPR");
-                    if ui.small_button(if es { "Agregar" } else { "Add" }).clicked() {
+                    if ui.small_button(crate::i18n::l("Add", "Agregar")).clicked() {
                         let proto = crate::settings::HangingProtocol {
                             modality: self.new_hp_modality.clone(),
                             rows: self.new_hp_rows,
@@ -545,21 +486,13 @@ impl ViewerApp {
 
                 let es_s = self.lang == crate::i18n::Lang::Es;
                 ui.collapsing(
-                    if es_s {
-                        "Plantilla de informe (Key Images)"
-                    } else {
-                        "Report template (Key Images)"
-                    },
+                    crate::i18n::l("Report template (Key Images)", "Plantilla de informe (Key Images)"),
                     |ui| {
                         let resp = ui.add(
                             egui::TextEdit::multiline(&mut self.report_template)
                                 .desired_rows(4)
                                 .desired_width(f32::INFINITY)
-                                .hint_text(if es_s {
-                                    "ANTECEDENTES:\nTÉCNICA:\nHALLAZGOS:\nIMPRESIÓN:"
-                                } else {
-                                    "CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:"
-                                }),
+                                .hint_text(crate::i18n::l("CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:", "ANTECEDENTES:\nTÉCNICA:\nHALLAZGOS:\nIMPRESIÓN:")),
                         );
                         if resp.changed()
                             && let Some(ref db) = self.db
@@ -568,18 +501,10 @@ impl ViewerApp {
                                 .set_report_template(&self.report_template);
                         }
                         if ui
-                            .small_button(if es_s {
-                                "Insertar plantilla estándar"
-                            } else {
-                                "Insert standard template"
-                            })
+                            .small_button(crate::i18n::l("Insert standard template", "Insertar plantilla estándar"))
                             .clicked()
                         {
-                            self.report_template = if es_s {
-                                "ANTECEDENTES:\n\nTÉCNICA:\n\nHALLAZGOS:\n\nIMPRESIÓN:\n".to_string()
-                            } else {
-                                "CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n".to_string()
-                            };
+                            self.report_template = crate::i18n::l("CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n", "ANTECEDENTES:\n\nTÉCNICA:\n\nHALLAZGOS:\n\nIMPRESIÓN:\n").to_string();
                             if let Some(ref db) = self.db {
                                 crate::settings::AppSettings::new(db)
                                     .set_report_template(&self.report_template);
@@ -589,11 +514,7 @@ impl ViewerApp {
                 );
 
                 ui.collapsing(
-                    if es_s {
-                        "Atajos de teclado personalizados"
-                    } else {
-                        "Custom keyboard shortcuts"
-                    },
+                    crate::i18n::l("Custom keyboard shortcuts", "Atajos de teclado personalizados"),
                     |ui| {
                         let mut changed = false;
                         for (id, lbl_en, lbl_es, def_key) in [
@@ -631,11 +552,7 @@ impl ViewerApp {
                             });
                         }
                         if ui
-                            .small_button(if es_s {
-                                "Restablecer atajos por defecto"
-                            } else {
-                                "Reset default shortcuts"
-                            })
+                            .small_button(crate::i18n::l("Reset default shortcuts", "Restablecer atajos por defecto"))
                             .clicked()
                         {
                             self.custom_shortcuts.clear();
@@ -650,20 +567,7 @@ impl ViewerApp {
                     },
                 );
 
-                let (upd_hdr, lbl_auto, lbl_manual, lbl_check_now) = match self.lang {
-                    crate::i18n::Lang::Es => (
-                        "Actualizaciones",
-                        "Buscar al iniciar",
-                        "Solo manual",
-                        "Buscar ahora",
-                    ),
-                    crate::i18n::Lang::En => (
-                        "Updates",
-                        "Check on startup",
-                        "Manual only",
-                        "Check now",
-                    ),
-                };
+                let (upd_hdr, lbl_auto, lbl_manual, lbl_check_now) = (crate::i18n::l("Updates", "Actualizaciones"), crate::i18n::l("Check on startup", "Buscar al iniciar"), crate::i18n::l("Manual only", "Solo manual"), crate::i18n::l("Check now", "Buscar ahora"));
                 crate::ui::icons::section_title(ui, upd_hdr);
                 ui.horizontal(|ui| {
                     if crate::ui::icons::choice(ui, self.check_updates_on_startup, lbl_auto)
@@ -701,16 +605,10 @@ impl ViewerApp {
                         ui.horizontal(|ui| {
                             ui.colored_label(
                                 crate::ui::theme::ok_color(ui),
-                                match self.lang {
-                                    crate::i18n::Lang::Es => format!("{} disponible", info.tag_name),
-                                    crate::i18n::Lang::En => format!("{} available", info.tag_name),
-                                },
+                                crate::i18n::lf("{v0} available", "{v0} disponible", &[("v0", &info.tag_name)]),
                             );
                             if ui
-                                .small_button(match self.lang {
-                                    crate::i18n::Lang::Es => "Instalar…",
-                                    crate::i18n::Lang::En => "Install…",
-                                })
+                                .small_button(crate::i18n::l("Install…", "Instalar…"))
                                 .clicked()
                             {
                                 self.show_update_modal = true;
@@ -721,16 +619,10 @@ impl ViewerApp {
                         ui.horizontal(|ui| {
                             ui.colored_label(
                                 crate::ui::theme::ok_color(ui),
-                                match self.lang {
-                                    crate::i18n::Lang::Es => format!("{tag} instalada"),
-                                    crate::i18n::Lang::En => format!("{tag} installed"),
-                                },
+                                crate::i18n::lf("{tag} installed", "{tag} instalada", &[("tag", &tag)]),
                             );
                             if ui
-                                .small_button(match self.lang {
-                                    crate::i18n::Lang::Es => "Reiniciar…",
-                                    crate::i18n::Lang::En => "Restart…",
-                                })
+                                .small_button(crate::i18n::l("Restart…", "Reiniciar…"))
                                 .clicked()
                             {
                                 self.show_update_modal = true;
@@ -738,22 +630,13 @@ impl ViewerApp {
                         });
                     }
                     crate::updater::UpdateStatus::UpToDate(tag) => {
-                        ui.small(match self.lang {
-                            crate::i18n::Lang::Es => format!("Al día: v{} ({tag})", env!("CARGO_PKG_VERSION")),
-                            crate::i18n::Lang::En => format!("Up to date: v{} ({tag})", env!("CARGO_PKG_VERSION")),
-                        });
+                        ui.small(crate::i18n::lf("Up to date: v{v0} ({tag})", "Al día: v{v0} ({tag})", &[("v0", &env!("CARGO_PKG_VERSION")), ("tag", &tag)]));
                     }
                     crate::updater::UpdateStatus::Checking => {
-                        ui.small(match self.lang {
-                            crate::i18n::Lang::Es => "Buscando actualizaciones en GitHub…",
-                            crate::i18n::Lang::En => "Checking GitHub for updates…",
-                        });
+                        ui.small(crate::i18n::l("Checking GitHub for updates…", "Buscando actualizaciones en GitHub…"));
                     }
                     crate::updater::UpdateStatus::Installing => {
-                        ui.small(match self.lang {
-                            crate::i18n::Lang::Es => "Descargando e instalando la actualización…",
-                            crate::i18n::Lang::En => "Downloading and installing update…",
-                        });
+                        ui.small(crate::i18n::l("Downloading and installing update…", "Descargando e instalando la actualización…"));
                     }
                     crate::updater::UpdateStatus::Error(err) => {
                         ui.colored_label(crate::ui::theme::error_color(ui), err);
@@ -764,10 +647,7 @@ impl ViewerApp {
                 }
                 ui.add_space(4.0);
 
-                let crash_opt_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Permitir reportes de fallos (revisados antes de enviar)",
-                    crate::i18n::Lang::En => "Enable crash reporting (user-reviewed before submit)",
-                };
+                let crash_opt_lbl = crate::i18n::l("Enable crash reporting (user-reviewed before submit)", "Permitir reportes de fallos (revisados antes de enviar)");
                 if ui
                     .checkbox(&mut self.crash_report_opt_in, crash_opt_lbl)
                     .changed()
@@ -777,48 +657,30 @@ impl ViewerApp {
                         .set_crash_report_opt_in(self.crash_report_opt_in);
                 }
 
-                let data_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Datos locales (base de datos y registros)",
-                    crate::i18n::Lang::En => "Local data (database and logs)",
-                };
+                let data_lbl = crate::i18n::l("Local data (database and logs)", "Datos locales (base de datos y registros)");
                 crate::ui::icons::section_title(ui, data_lbl);
                 let data_dir = crate::crash_log::app_data_dir();
                 crate::ui::icons::path_box(ui, &data_dir.display().to_string());
                 ui.horizontal(|ui| {
-                    let open_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Abrir carpeta",
-                        crate::i18n::Lang::En => "Open folder",
-                    };
+                    let open_lbl = crate::i18n::l("Open folder", "Abrir carpeta");
                     if ui.button(open_lbl).clicked() {
                         open_in_file_manager(&data_dir);
                     }
-                    let del_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Eliminar todos los datos locales…",
-                        crate::i18n::Lang::En => "Delete all local data…",
-                    };
+                    let del_lbl = crate::i18n::l("Delete all local data…", "Eliminar todos los datos locales…");
                     if ui.button(del_lbl).clicked() {
                         self.confirm_delete_local_data = true;
                     }
-                    let notice_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Aviso de seguridad y privacidad…",
-                        crate::i18n::Lang::En => "Safety & privacy notice…",
-                    };
+                    let notice_lbl = crate::i18n::l("Safety & privacy notice…", "Aviso de seguridad y privacidad…");
                     if ui.button(notice_lbl).clicked() {
                         self.show_first_run_notice = true;
                     }
                 });
                 if self.confirm_delete_local_data {
                     ui.add_space(4.0);
-                    let confirm_msg = match self.lang {
-                        crate::i18n::Lang::Es => "¿Eliminar la base de datos, los estudios administrados y los registros?",
-                        crate::i18n::Lang::En => "Delete the database, managed studies and logs?",
-                    };
+                    let confirm_msg = crate::i18n::l("Delete the database, managed studies and logs?", "¿Eliminar la base de datos, los estudios administrados y los registros?");
                     ui.colored_label(crate::ui::theme::error_color(ui), confirm_msg);
                     ui.horizontal(|ui| {
-                        let yes_lbl = match self.lang {
-                            crate::i18n::Lang::Es => "Confirmar eliminación",
-                            crate::i18n::Lang::En => "Confirm delete",
-                        };
+                        let yes_lbl = crate::i18n::l("Confirm delete", "Confirmar eliminación");
                         if ui.button(yes_lbl).clicked() {
                             self.confirm_delete_local_data = false;
                             let _ = self.db.take();
@@ -829,10 +691,7 @@ impl ViewerApp {
                             let _ = std::fs::create_dir_all(&data_dir);
                             self.db = crate::db::Database::open_default().ok();
                         }
-                        let cancel_lbl = match self.lang {
-                            crate::i18n::Lang::Es => "Cancelar",
-                            crate::i18n::Lang::En => "Cancel",
-                        };
+                        let cancel_lbl = crate::i18n::l("Cancel", "Cancelar");
                         if ui.button(cancel_lbl).clicked() {
                             self.confirm_delete_local_data = false;
                         }
@@ -841,10 +700,7 @@ impl ViewerApp {
                 // A faint "⋯" in the corner, for whoever is looking for it: opens the
                 // folder with the settings, library database and log.
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let tip = match self.lang {
-                        crate::i18n::Lang::Es => "Abrir la carpeta de datos del programa (ajustes, biblioteca y registro)",
-                        crate::i18n::Lang::En => "Open the program's data folder (settings, library and log)",
-                    };
+                    let tip = crate::i18n::l("Open the program's data folder (settings, library and log)", "Abrir la carpeta de datos del programa (ajustes, biblioteca y registro)");
                     let dots = egui::RichText::new("⋯")
                         .size(10.0)
                         .color(crate::ui::theme::dim_text(ui).gamma_multiply(0.6));
@@ -872,7 +728,7 @@ impl ViewerApp {
         let mut chosen: Option<Color32> = None;
         let mut tint = theme::tint_chrome();
         ui.horizontal(|ui| {
-            ui.label(if es { "Color de acento:" } else { "Accent colour:" });
+            ui.label(crate::i18n::l("Accent colour:", "Color de acento:"));
             for (en, es_name, color) in theme::ACCENT_PRESETS {
                 let (rect, resp) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
                 let selected = current == color;
@@ -898,14 +754,14 @@ impl ViewerApp {
             let mut custom = current;
             if ui
                 .color_edit_button_srgba(&mut custom)
-                .on_hover_text(if es { "Color personalizado" } else { "Custom colour" })
+                .on_hover_text(crate::i18n::l("Custom colour", "Color personalizado"))
                 .changed()
             {
                 chosen = Some(Color32::from_rgb(custom.r(), custom.g(), custom.b()));
             }
             if current != theme::DEFAULT_ACCENT
                 && ui
-                    .small_button(if es { "Restablecer" } else { "Reset" })
+                    .small_button(crate::i18n::l("Reset", "Restablecer"))
                     .clicked()
             {
                 chosen = Some(theme::DEFAULT_ACCENT);
@@ -914,11 +770,7 @@ impl ViewerApp {
         let tint_changed = ui
             .checkbox(
                 &mut tint,
-                if es {
-                    "Teñir la barra de herramientas y la barra de estado con el color de acento"
-                } else {
-                    "Tint the toolbar and status bar with the accent colour"
-                },
+                crate::i18n::l("Tint the toolbar and status bar with the accent colour", "Teñir la barra de herramientas y la barra de estado con el color de acento"),
             )
             .changed();
         if chosen.is_some() || tint_changed {
@@ -950,10 +802,7 @@ impl ViewerApp {
         if !self.show_first_run_notice {
             return;
         }
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Aviso importante — SekhmetX",
-            crate::i18n::Lang::En => "Important Notice — SekhmetX",
-        };
+        let title = crate::i18n::l("Important Notice — SekhmetX", "Aviso importante — SekhmetX");
         let data_dir = crate::crash_log::app_data_dir();
         egui::Window::new(title)
             .collapsible(false)
@@ -962,34 +811,16 @@ impl ViewerApp {
             .anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    let lang_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Idioma / Language:",
-                        crate::i18n::Lang::En => "Language / Idioma:",
-                    };
-                    ui.strong(lang_lbl);
-                    if crate::ui::icons::choice(ui, self.lang == crate::i18n::Lang::En, "English")
-                        .clicked()
-                    {
-                        self.lang = crate::i18n::Lang::En;
-                        if let Some(ref db) = self.db {
-                            crate::settings::AppSettings::new(db).set_language(crate::i18n::Lang::En);
-                        }
-                    }
-                    if crate::ui::icons::choice(ui, self.lang == crate::i18n::Lang::Es, "Español")
-                        .clicked()
-                    {
-                        self.lang = crate::i18n::Lang::Es;
-                        if let Some(ref db) = self.db {
-                            crate::settings::AppSettings::new(db).set_language(crate::i18n::Lang::Es);
-                        }
-                    }
+                    ui.strong(if self.lang == crate::i18n::Lang::En {
+                        "Language:".to_string()
+                    } else {
+                        format!("{} / Language:", crate::i18n::l("Language", "Idioma"))
+                    });
+                    self.language_picker(ui);
                 });
 
                 ui.horizontal(|ui| {
-                    let (theme_lbl, lbl_dark, lbl_light, lbl_sys) = match self.lang {
-                        crate::i18n::Lang::Es => ("Tema:", "Oscuro", "Claro", "Sistema"),
-                        crate::i18n::Lang::En => ("Theme:", "Dark", "Light", "System"),
-                    };
+                    let (theme_lbl, lbl_dark, lbl_light, lbl_sys) = (crate::i18n::l("Theme:", "Tema:"), crate::i18n::l("Dark", "Oscuro"), crate::i18n::l("Light", "Claro"), crate::i18n::l("System", "Sistema"));
                     ui.label(theme_lbl);
                     for (mode, lbl) in [
                         (super::ThemeMode::Dark, lbl_dark),
@@ -1012,7 +843,7 @@ impl ViewerApp {
                         "• SekhmetX NO es un dispositivo médico certificado ni sustituye la evaluación diagnóstica clínica.",
                         "• Los reportes de fallos enviados a GitHub son públicos (revise la vista previa antes de enviar).",
                     ],
-                    crate::i18n::Lang::En => &[
+                    _ => &[
                         "• SekhmetX is NOT a certified medical device and is not intended for primary diagnostic use.",
                         "• Crash reports submitted to GitHub are public (review the scrubbed preview before submitting).",
                     ],
@@ -1021,17 +852,11 @@ impl ViewerApp {
                     ui.label(*b);
                     ui.add_space(4.0);
                 }
-                let loc_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "• Los datos locales de pacientes se guardan en:",
-                    crate::i18n::Lang::En => "• Local patient data is stored at:",
-                };
+                let loc_lbl = crate::i18n::l("• Local patient data is stored at:", "• Los datos locales de pacientes se guardan en:");
                 ui.label(loc_lbl);
                 crate::ui::icons::path_box(ui, &data_dir.display().to_string());
                 ui.add_space(6.0);
-                let studies_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "• Carpeta de la biblioteca de estudios (donde se guardan sus estudios):",
-                    crate::i18n::Lang::En => "• Studies library folder (where your studies are kept):",
-                };
+                let studies_lbl = crate::i18n::l("• Studies library folder (where your studies are kept):", "• Carpeta de la biblioteca de estudios (donde se guardan sus estudios):");
                 ui.label(studies_lbl);
                 let tr = crate::i18n::tr(self.lang);
                 ui.horizontal(|ui| {
@@ -1044,10 +869,7 @@ impl ViewerApp {
                     }
                 });
                 ui.add_space(8.0);
-                let ack_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Entendido",
-                    crate::i18n::Lang::En => "I understand",
-                };
+                let ack_lbl = crate::i18n::l("I understand", "Entendido");
                 if ui.button(ack_lbl).clicked() {
                     if let Some(ref db) = self.db {
                         crate::settings::AppSettings::new(db).set_first_run_notice_ack(true);
@@ -1105,10 +927,7 @@ impl ViewerApp {
         }
 
         let mut open = self.show_vr_tf_editor;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Función de transferencia 3D (LUT 1D)",
-            crate::i18n::Lang::En => "3D transfer function editor (1D LUT)",
-        };
+        let title = crate::i18n::l("3D transfer function editor (1D LUT)", "Función de transferencia 3D (LUT 1D)");
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(true)
@@ -1341,21 +1160,14 @@ impl ViewerApp {
                     if sel_idx > 0
                         && sel_idx + 1 < stops.len()
                         && crate::ui::icons::small_tool_button(ui, crate::ui::icons::Icon::Trash, false)
-                            .on_hover_text(if self.lang == crate::i18n::Lang::Es { "Quitar punto" } else { "Remove stop" })
+                            .on_hover_text(crate::i18n::l("Remove stop", "Quitar punto"))
                             .clicked()
                     {
                         stops.remove(sel_idx);
                         self.vr_tf_selected_stop = sel_idx.saturating_sub(1);
                     }
                 });
-                let hint = match self.lang {
-                    crate::i18n::Lang::Es => {
-                        "Arrastrar punto · Doble clic para agregar · Clic derecho para quitar"
-                    }
-                    crate::i18n::Lang::En => {
-                        "Drag point · Double-click to add · Right-click to remove"
-                    }
-                };
+                let hint = crate::i18n::l("Drag point · Double-click to add · Right-click to remove", "Arrastrar punto · Doble clic para agregar · Clic derecho para quitar");
                 ui.small(egui::RichText::new(hint).color(crate::ui::theme::dim_text(ui)));
             });
         self.show_vr_tf_editor = open;
@@ -1367,31 +1179,18 @@ impl ViewerApp {
         }
         let mut open = self.show_calibrate_modal;
         let mut should_close = false;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Calibrar espaciado de píxeles",
-            crate::i18n::Lang::En => "Calibrate Pixel Spacing",
-        };
+        let title = crate::i18n::l("Calibrate Pixel Spacing", "Calibrar espaciado de píxeles");
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
             .show(ctx, |ui| {
-                let measured_lbl = match self.lang {
-                    crate::i18n::Lang::Es => {
-                        format!("Longitud medida: {:.1} px", self.calibrate_last_len_px)
-                    }
-                    crate::i18n::Lang::En => {
-                        format!("Measured length: {:.1} px", self.calibrate_last_len_px)
-                    }
-                };
+                let measured_lbl = crate::i18n::lf("Measured length: {v0} px", "Longitud medida: {v0} px", &[("v0", &format!("{:.1}", self.calibrate_last_len_px))]);
                 ui.label(measured_lbl);
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    let known_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Longitud conocida (mm):",
-                        crate::i18n::Lang::En => "Known length (mm):",
-                    };
+                    let known_lbl = crate::i18n::l("Known length (mm):", "Longitud conocida (mm):");
                     ui.label(known_lbl);
                     ui.add(
                         egui::TextEdit::singleline(&mut self.calibrate_known_mm).desired_width(90.0),
@@ -1415,14 +1214,8 @@ impl ViewerApp {
                 }
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    let apply_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Aplicar",
-                        crate::i18n::Lang::En => "Apply",
-                    };
-                    let cancel_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Cancelar",
-                        crate::i18n::Lang::En => "Cancel",
-                    };
+                    let apply_lbl = crate::i18n::l("Apply", "Aplicar");
+                    let cancel_lbl = crate::i18n::l("Cancel", "Cancelar");
                     let valid = parsed_mm.is_some() && self.calibrate_last_len_px > 0.0;
                     if ui
                         .add_enabled(valid, egui::Button::new(apply_lbl))
@@ -1450,10 +1243,7 @@ impl ViewerApp {
         let mut open = true;
         let mut save = false;
         let mut cancel = false;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Texto de flecha",
-            crate::i18n::Lang::En => "Arrow Annotation Text",
-        };
+        let title = crate::i18n::l("Arrow Annotation Text", "Texto de flecha");
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(false)
@@ -1469,14 +1259,8 @@ impl ViewerApp {
                 }
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    let save_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Guardar",
-                        crate::i18n::Lang::En => "Save",
-                    };
-                    let cancel_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Cancelar",
-                        crate::i18n::Lang::En => "Cancel",
-                    };
+                    let save_lbl = crate::i18n::l("Save", "Guardar");
+                    let cancel_lbl = crate::i18n::l("Cancel", "Cancelar");
                     if ui.button(save_lbl).clicked() {
                         save = true;
                     }
@@ -1510,10 +1294,7 @@ impl ViewerApp {
         }
         let vp_idx = self.active_viewport;
         let mut open = self.show_roi_histogram;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Histograma / Perfil ROI",
-            crate::i18n::Lang::En => "ROI Histogram / Profile",
-        };
+        let title = crate::i18n::l("ROI Histogram / Profile", "Histograma / Perfil ROI");
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(true)
@@ -1522,11 +1303,11 @@ impl ViewerApp {
             .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-14.0, -34.0))
             .show(ctx, |ui| {
                 let Some(k) = self.viewport_measure_key(vp_idx) else {
-                    ui.small(if self.lang == crate::i18n::Lang::Es { "No hay imagen activa." } else { "No active slice." });
+                    ui.small(crate::i18n::l("No active slice.", "No hay imagen activa."));
                     return;
                 };
                 let Some(frame) = self.viewport_frame(vp_idx) else {
-                    ui.small(if self.lang == crate::i18n::Lang::Es { "Imagen aún no cargada." } else { "Frame not loaded." });
+                    ui.small(crate::i18n::l("Frame not loaded.", "Imagen aún no cargada."));
                     return;
                 };
                 let list = self.measures.get(&k);
@@ -1550,10 +1331,7 @@ impl ViewerApp {
                     })
                 });
                 let Some(m) = target else {
-                    let hint = match self.lang {
-                        crate::i18n::Lang::Es => "Selecciona o dibuja un ROI de longitud o área.",
-                        crate::i18n::Lang::En => "Select or draw a Length or Area ROI.",
-                    };
+                    let hint = crate::i18n::l("Select or draw a Length or Area ROI.", "Selecciona o dibuja un ROI de longitud o área.");
                     ui.small(hint);
                     return;
                 };
@@ -1568,7 +1346,7 @@ impl ViewerApp {
                             96,
                         );
                         if samples.len() < 2 {
-                            ui.small(if self.lang == crate::i18n::Lang::Es { "Sin muestras." } else { "No samples." });
+                            ui.small(crate::i18n::l("No samples.", "Sin muestras."));
                             return;
                         }
                         let (min_v, max_v, mean_v) = summarize_samples(&samples);
@@ -1610,14 +1388,14 @@ impl ViewerApp {
                         } else {
                             crate::roi::RoiPlanarGeometry::outline_of_rectangle(r).to_vec()
                         };
-                        draw_histogram_bars(ui, frame, &outline, unit, self.lang);
+                        draw_histogram_bars(ui, frame, &outline, unit);
                     }
                     crate::app::Measure::Polygon(pts) => {
                         let outline: Vec<crate::roi::RoiPoint> = pts
                             .iter()
                             .map(|p| crate::roi::RoiPoint::new(p.x as f64, p.y as f64))
                             .collect();
-                        draw_histogram_bars(ui, frame, &outline, unit, self.lang);
+                        draw_histogram_bars(ui, frame, &outline, unit);
                     }
                     crate::app::Measure::Pencil(pts) => {
                         let raw: Vec<crate::roi::RoiPoint> = pts
@@ -1626,10 +1404,10 @@ impl ViewerApp {
                             .collect();
                         let (smoothed, _) = crate::roi::RoiSpline::smooth(&raw, 1.5);
                         let outline = if smoothed.len() >= 3 { &smoothed } else { &raw };
-                        draw_histogram_bars(ui, frame, outline, unit, self.lang);
+                        draw_histogram_bars(ui, frame, outline, unit);
                     }
                     _ => {
-                        ui.small(if self.lang == crate::i18n::Lang::Es { "Histograma disponible para ROI de longitud o de área." } else { "Histogram available for Length / Area ROIs." });
+                        ui.small(crate::i18n::l("Histogram available for Length / Area ROIs.", "Histograma disponible para ROI de longitud o de área."));
                     }
                 }
             });
@@ -1646,14 +1424,9 @@ impl ViewerApp {
         let mut open = true;
         let mut action: Option<bool> = None; // Some(false) = library only, Some(true) = also delete files
         let mut cancel = false;
-        let es = self.lang == crate::i18n::Lang::Es;
         let title = if count == 1 {
-            if es { "Eliminar estudio".to_string() } else { "Remove Study".to_string() }
-        } else if es {
-            format!("Eliminar {count} estudios")
-        } else {
-            format!("Remove {count} Studies")
-        };
+            crate::i18n::l("Remove Study", "Eliminar estudio").to_string()
+        } else { crate::i18n::lf("Remove {count} Studies", "Eliminar {count} estudios", &[("count", &count)]) };
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(false)
@@ -1666,41 +1439,21 @@ impl ViewerApp {
                 if count > 6 {
                     let more = count - 6;
                     ui.label(
-                        egui::RichText::new(if es {
-                            format!("… y {more} estudio(s) más")
-                        } else {
-                            format!("… and {more} more study(ies)")
-                        })
+                        egui::RichText::new(crate::i18n::lf("… and {more} more study(ies)", "… y {more} estudio(s) más", &[("more", &more)]))
                         .small()
                         .color(crate::ui::theme::dim_text(ui)),
                     );
                 }
                 ui.add_space(4.0);
                 let msg = if count == 1 {
-                    if es {
-                        format!(
-                            "¿Deseas eliminar este estudio solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?"
-                        )
-                    } else {
-                        format!(
-                            "Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?"
-                        )
-                    }
-                } else if es {
-                    format!(
-                        "¿Deseas eliminar estos {count} estudios solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?"
-                    )
-                } else {
-                    format!(
-                        "Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?"
-                    )
-                };
+                    crate::i18n::lf("Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?", "¿Deseas eliminar este estudio solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?", &[("file_count", &file_count)])
+                } else { crate::i18n::lf("Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?", "¿Deseas eliminar estos {count} estudios solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?", &[("count", &count), ("file_count", &file_count)]) };
                 ui.label(msg);
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    let lib_lbl = if es { "Solo de la biblioteca" } else { "Library Only" };
-                    let disk_lbl = if es { "Enviar a la papelera" } else { "Move to Recycle Bin" };
-                    let cancel_lbl = if es { "Cancelar" } else { "Cancel" };
+                    let lib_lbl = crate::i18n::l("Library Only", "Solo de la biblioteca");
+                    let disk_lbl = crate::i18n::l("Move to Recycle Bin", "Enviar a la papelera");
+                    let cancel_lbl = crate::i18n::l("Cancel", "Cancelar");
                     if ui.button(lib_lbl).clicked() {
                         action = Some(false);
                     }
@@ -1734,35 +1487,19 @@ impl ViewerApp {
         let mut open = true;
         let mut confirm = false;
         let mut cancel = false;
-        let title = match self.lang {
-            crate::i18n::Lang::Es => "Limpiar biblioteca",
-            crate::i18n::Lang::En => "Clear Library",
-        };
+        let title = crate::i18n::l("Clear Library", "Limpiar biblioteca");
         egui::Window::new(title)
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
             .show(ctx, |ui| {
-                let msg = match self.lang {
-                    crate::i18n::Lang::Es => {
-                        "¿Limpiar todos los estudios y ROIs de la biblioteca de SekhmetX?\nTus archivos y carpetas en el equipo NO se eliminarán."
-                    }
-                    crate::i18n::Lang::En => {
-                        "Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted."
-                    }
-                };
+                let msg = crate::i18n::l("Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.", "¿Limpiar todos los estudios y ROIs de la biblioteca de SekhmetX?\nTus archivos y carpetas en el equipo NO se eliminarán.");
                 ui.label(msg);
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    let yes_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Limpiar biblioteca",
-                        crate::i18n::Lang::En => "Clear Library",
-                    };
-                    let cancel_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Cancelar",
-                        crate::i18n::Lang::En => "Cancel",
-                    };
+                    let yes_lbl = crate::i18n::l("Clear Library", "Limpiar biblioteca");
+                    let cancel_lbl = crate::i18n::l("Cancel", "Cancelar");
                     if ui.button(yes_lbl).clicked() {
                         confirm = true;
                     }
@@ -1795,12 +1532,7 @@ impl ViewerApp {
         if !self.show_pacs_modal {
             return;
         }
-        let es = self.lang == crate::i18n::Lang::Es;
-        let title = if es {
-            "PACS / DICOMweb — Consulta y Descarga"
-        } else {
-            "PACS / DICOMweb — Query & Retrieve"
-        };
+        let title = crate::i18n::l("PACS / DICOMweb — Query & Retrieve", "PACS / DICOMweb — Consulta y Descarga");
         let mut open = self.show_pacs_modal;
         egui::Window::new(title)
             .open(&mut open)
@@ -1825,16 +1557,16 @@ impl ViewerApp {
                 ui.separator();
 
                 if !self.pacs_tab_dimse {
-                    self.draw_dicomweb_tab(ui, ctx, es);
+                    self.draw_dicomweb_tab(ui, ctx);
                 } else {
-                    self.draw_dimse_tab(ui, ctx, es);
+                    self.draw_dimse_tab(ui, ctx);
                 }
 
                 ui.separator();
                 ui.horizontal(|ui| {
                     if self.pacs_busy {
                         ui.spinner();
-                        ui.label(if es { "Conectando…" } else { "Connecting…" });
+                        ui.label(crate::i18n::l("Connecting…", "Conectando…"));
                     } else if let Some(ref st) = self.pacs_status {
                         ui.label(st);
                     }
@@ -1843,23 +1575,19 @@ impl ViewerApp {
         self.show_pacs_modal = open;
     }
 
-    fn draw_dicomweb_tab(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, es: bool) {
+    fn draw_dicomweb_tab(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         if !self.dicomweb_servers.is_empty() && self.selected_dicomweb >= self.dicomweb_servers.len()
         {
             self.selected_dicomweb = 0;
         }
         ui.horizontal(|ui| {
-            ui.label(if es { "Servidor:" } else { "Server:" });
+            ui.label(crate::i18n::l("Server:", "Servidor:"));
             let cur_label = self
                 .dicomweb_servers
                 .get(self.selected_dicomweb)
                 .map(|s| format!("{} ({})", s.name, s.base_url))
                 .unwrap_or_else(|| {
-                    if es {
-                        "Ninguno configurado".to_string()
-                    } else {
-                        "None configured".to_string()
-                    }
+                    crate::i18n::l("None configured", "Ninguno configurado").to_string()
                 });
             egui::ComboBox::from_id_salt("dicomweb_server_combo")
                 .selected_text(cur_label)
@@ -1872,7 +1600,7 @@ impl ViewerApp {
                 });
             if !self.dicomweb_servers.is_empty()
                 && ui
-                    .button(if es { "Eliminar" } else { "Remove" })
+                    .button(crate::i18n::l("Remove", "Eliminar"))
                     .clicked()
             {
                 self.dicomweb_servers.remove(self.selected_dicomweb);
@@ -1892,11 +1620,7 @@ impl ViewerApp {
             .is_some_and(|s| s.auth != crate::net::DicomWebAuth::None);
         if needs_secret {
             ui.horizontal(|ui| {
-                ui.label(if es {
-                    "Token / Credencial (solo sesión):"
-                } else {
-                    "Token / Credential (session only):"
-                });
+                ui.label(crate::i18n::l("Token / Credential (session only):", "Token / Credencial (solo sesión):"));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.dicomweb_secret)
                         .password(true)
@@ -1906,14 +1630,10 @@ impl ViewerApp {
         }
 
         ui.collapsing(
-            if es {
-                "Agregar servidor DICOMweb"
-            } else {
-                "Add DICOMweb Server"
-            },
+            crate::i18n::l("Add DICOMweb Server", "Agregar servidor DICOMweb"),
             |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(if es { "Nombre:" } else { "Name:" });
+                    ui.label(crate::i18n::l("Name:", "Nombre:"));
                     ui.add(
                         egui::TextEdit::singleline(&mut self.new_dw_name)
                             .desired_width(120.0)
@@ -1927,9 +1647,9 @@ impl ViewerApp {
                     );
                 });
                 ui.horizontal(|ui| {
-                    ui.label(if es { "Autenticación:" } else { "Auth:" });
+                    ui.label(crate::i18n::l("Auth:", "Autenticación:"));
                     for (auth, lbl) in [
-                        (crate::net::DicomWebAuth::None, if es { "Ninguna" } else { "None" }),
+                        (crate::net::DicomWebAuth::None, crate::i18n::l("None", "Ninguna")),
                         (crate::net::DicomWebAuth::BearerToken, "Bearer"),
                         (crate::net::DicomWebAuth::Basic, "Basic"),
                     ] {
@@ -1940,7 +1660,7 @@ impl ViewerApp {
                     let can_add = !self.new_dw_name.trim().is_empty()
                         && !self.new_dw_url.trim().is_empty();
                     if ui
-                        .add_enabled(can_add, egui::Button::new(if es { "Agregar" } else { "Add" }))
+                        .add_enabled(can_add, egui::Button::new(crate::i18n::l("Add", "Agregar")))
                         .clicked()
                     {
                         self.dicomweb_servers.push(crate::net::DicomWebServer {
@@ -1962,7 +1682,7 @@ impl ViewerApp {
 
         ui.separator();
         ui.horizontal(|ui| {
-            ui.label(if es { "Paciente:" } else { "Patient:" });
+            ui.label(crate::i18n::l("Patient:", "Paciente:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.pacs_filter.patient_name)
                     .desired_width(120.0)
@@ -1978,7 +1698,7 @@ impl ViewerApp {
                     .desired_width(48.0)
                     .hint_text("CT"),
             );
-            ui.label(if es { "Fecha:" } else { "Date:" });
+            ui.label(crate::i18n::l("Date:", "Fecha:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.pacs_filter.study_date)
                     .desired_width(90.0)
@@ -1988,7 +1708,7 @@ impl ViewerApp {
             if ui
                 .add_enabled(
                     can_search,
-                    egui::Button::new(if es { "Buscar" } else { "Search" }),
+                    egui::Button::new(crate::i18n::l("Search", "Buscar")),
                 )
                 .clicked()
             {
@@ -2019,7 +1739,7 @@ impl ViewerApp {
             if ui
                 .add_enabled(
                     can_stow,
-                    egui::Button::new(if es { "Enviar (STOW)" } else { "Send (STOW)" }),
+                    egui::Button::new(crate::i18n::l("Send (STOW)", "Enviar (STOW)")),
                 )
                 .clicked()
             {
@@ -2032,11 +1752,7 @@ impl ViewerApp {
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
                 self.pacs_busy = true;
-                self.pacs_status = Some(if es {
-                    format!("Enviando {} archivos por STOW-RS…", study_files.len())
-                } else {
-                    format!("Uploading {} file(s) via STOW-RS…", study_files.len())
-                });
+                self.pacs_status = Some(crate::i18n::lf("Uploading {v0} file(s) via STOW-RS…", "Enviando {v0} archivos por STOW-RS…", &[("v0", &study_files.len())]));
                 std::thread::spawn(move || {
                     let res = crate::net::dicomweb::stow_store_files(
                         &srv,
@@ -2058,11 +1774,7 @@ impl ViewerApp {
             .show(ui, |ui| {
                 if self.pacs_results.is_empty() {
                     ui.label(
-                        egui::RichText::new(if es {
-                            "Sin resultados. Use Buscar para consultar estudios por QIDO-RS."
-                        } else {
-                            "No results yet. Click Search to query studies via QIDO-RS."
-                        })
+                        egui::RichText::new(crate::i18n::l("No results yet. Click Search to query studies via QIDO-RS.", "Sin resultados. Use Buscar para consultar estudios por QIDO-RS."))
                         .weak(),
                     );
                 } else {
@@ -2086,11 +1798,7 @@ impl ViewerApp {
                                     if ui
                                         .add_enabled(
                                             !self.pacs_busy,
-                                            egui::Button::new(if es {
-                                                "Descargar y Abrir"
-                                            } else {
-                                                "Retrieve & Open"
-                                            }),
+                                            egui::Button::new(crate::i18n::l("Retrieve & Open", "Descargar y Abrir")),
                                         )
                                         .clicked()
                                     {
@@ -2122,11 +1830,7 @@ impl ViewerApp {
             let tx = self.pacs_tx.clone();
             let ctx_c = ctx.clone();
             self.pacs_busy = true;
-            self.pacs_status = Some(if es {
-                "Descargando estudio por WADO-RS…".to_string()
-            } else {
-                "Retrieving study via WADO-RS…".to_string()
-            });
+            self.pacs_status = Some(crate::i18n::l("Retrieving study via WADO-RS…", "Descargando estudio por WADO-RS…").to_string());
             std::thread::spawn(move || {
                 let res = crate::net::dicomweb::wado_retrieve_study(
                     &srv,
@@ -2142,22 +1846,18 @@ impl ViewerApp {
         }
     }
 
-    fn draw_dimse_tab(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, es: bool) {
+    fn draw_dimse_tab(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         if !self.pacs_nodes.is_empty() && self.selected_pacs_node >= self.pacs_nodes.len() {
             self.selected_pacs_node = 0;
         }
         ui.horizontal(|ui| {
-            ui.label(if es { "Nodo PACS:" } else { "PACS Node:" });
+            ui.label(crate::i18n::l("PACS Node:", "Nodo PACS:"));
             let cur_label = self
                 .pacs_nodes
                 .get(self.selected_pacs_node)
                 .map(|n| format!("{} ({}@{}:{})", n.name, n.ae_title, n.host, n.port))
                 .unwrap_or_else(|| {
-                    if es {
-                        "Ninguno configurado".to_string()
-                    } else {
-                        "None configured".to_string()
-                    }
+                    crate::i18n::l("None configured", "Ninguno configurado").to_string()
                 });
             egui::ComboBox::from_id_salt("pacs_node_combo")
                 .selected_text(cur_label)
@@ -2172,11 +1872,7 @@ impl ViewerApp {
             if ui
                 .add_enabled(
                     can_echo,
-                    egui::Button::new(if es {
-                        "Probar (C-ECHO)"
-                    } else {
-                        "Test (C-ECHO)"
-                    }),
+                    egui::Button::new(crate::i18n::l("Test (C-ECHO)", "Probar (C-ECHO)")),
                 )
                 .clicked()
             {
@@ -2193,7 +1889,7 @@ impl ViewerApp {
             }
             if !self.pacs_nodes.is_empty()
                 && ui
-                    .button(if es { "Eliminar" } else { "Remove" })
+                    .button(crate::i18n::l("Remove", "Eliminar"))
                     .clicked()
             {
                 self.pacs_nodes.remove(self.selected_pacs_node);
@@ -2207,7 +1903,7 @@ impl ViewerApp {
         });
 
         ui.horizontal(|ui| {
-            ui.label(if es { "Paciente:" } else { "Patient:" });
+            ui.label(crate::i18n::l("Patient:", "Paciente:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.pacs_filter.patient_name)
                     .desired_width(110.0)
@@ -2219,7 +1915,7 @@ impl ViewerApp {
                     .desired_width(48.0)
                     .hint_text("CT"),
             );
-            ui.label(if es { "Fecha:" } else { "Date:" });
+            ui.label(crate::i18n::l("Date:", "Fecha:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.pacs_filter.study_date)
                     .desired_width(90.0)
@@ -2229,7 +1925,7 @@ impl ViewerApp {
             if ui
                 .add_enabled(
                     can_find,
-                    egui::Button::new(if es { "Buscar (C-FIND)" } else { "Search (C-FIND)" }),
+                    egui::Button::new(crate::i18n::l("Search (C-FIND)", "Buscar (C-FIND)")),
                 )
                 .clicked()
             {
@@ -2251,7 +1947,7 @@ impl ViewerApp {
             if ui
                 .add_enabled(
                     can_store,
-                    egui::Button::new(if es { "Enviar (C-STORE)" } else { "Send (C-STORE)" }),
+                    egui::Button::new(crate::i18n::l("Send (C-STORE)", "Enviar (C-STORE)")),
                 )
                 .clicked()
             {
@@ -2259,11 +1955,7 @@ impl ViewerApp {
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
                 self.pacs_busy = true;
-                self.pacs_status = Some(if es {
-                    format!("Enviando {} archivos por C-STORE…", study_files.len())
-                } else {
-                    format!("Sending {} file(s) via C-STORE…", study_files.len())
-                });
+                self.pacs_status = Some(crate::i18n::lf("Sending {v0} file(s) via C-STORE…", "Enviando {v0} archivos por C-STORE…", &[("v0", &study_files.len())]));
                 std::thread::spawn(move || {
                     let res = crate::net::dimse::c_store_files(&node, &study_files)
                         .map_err(|e| format!("{e:#}"));
@@ -2298,11 +1990,7 @@ impl ViewerApp {
                                     if ui
                                         .add_enabled(
                                             !self.pacs_busy && !self.pacs_nodes.is_empty(),
-                                            egui::Button::new(if es {
-                                                "Traer (C-MOVE)"
-                                            } else {
-                                                "Retrieve (C-MOVE)"
-                                            }),
+                                            egui::Button::new(crate::i18n::l("Retrieve (C-MOVE)", "Traer (C-MOVE)")),
                                         )
                                         .clicked()
                                     {
@@ -2320,11 +2008,7 @@ impl ViewerApp {
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
                 self.pacs_busy = true;
-                self.pacs_status = Some(if es {
-                    "Solicitando estudio por C-MOVE…".to_string()
-                } else {
-                    "Requesting study via C-MOVE…".to_string()
-                });
+                self.pacs_status = Some(crate::i18n::l("Requesting study via C-MOVE…", "Solicitando estudio por C-MOVE…").to_string());
                 std::thread::spawn(move || {
                     let res = crate::net::dimse::c_move_study(&node, &uid, &dest_ae)
                         .map_err(|e| format!("{e:#}"));
@@ -2337,33 +2021,25 @@ impl ViewerApp {
         ui.separator();
         ui.horizontal(|ui| {
             let listening = self.scp_stop.is_some();
-            ui.label(if es {
-                "Receptor local C-STORE SCP (puerto):"
-            } else {
-                "Local C-STORE SCP Receiver (port):"
-            });
+            ui.label(crate::i18n::l("Local C-STORE SCP Receiver (port):", "Receptor local C-STORE SCP (puerto):"));
             ui.add_enabled(
                 !listening,
                 egui::TextEdit::singleline(&mut self.scp_port).desired_width(60.0),
             );
             if listening {
                 if ui
-                    .button(if es { "Detener receptor" } else { "Stop Listener" })
+                    .button(crate::i18n::l("Stop Listener", "Detener receptor"))
                     .clicked()
                 {
                     if let Some(flag) = self.scp_stop.take() {
                         flag.store(true, std::sync::atomic::Ordering::Relaxed);
                     }
-                    self.pacs_status = Some(if es {
-                        "Receptor C-STORE detenido.".into()
-                    } else {
-                        "C-STORE listener stopped.".into()
-                    });
+                    self.pacs_status = Some(crate::i18n::l("C-STORE listener stopped.", "Receptor C-STORE detenido.").into());
                 }
             } else if let Ok(port) = self.scp_port.trim().parse::<u16>()
                 && port > 0
                 && ui
-                    .button(if es { "Iniciar receptor" } else { "Start Listener" })
+                    .button(crate::i18n::l("Start Listener", "Iniciar receptor"))
                     .clicked()
             {
                 match std::net::TcpListener::bind(("0.0.0.0", port)) {
@@ -2374,11 +2050,7 @@ impl ViewerApp {
                         let tx = self.pacs_tx.clone();
                         let ctx_c = ctx.clone();
                         let base_dir = crate::db::managed_studies_dir().join("pacs_scp_incoming");
-                        self.pacs_status = Some(if es {
-                            format!("Escuchando C-STORE SCP en puerto {port}…")
-                        } else {
-                            format!("Listening for C-STORE SCP on port {port}…")
-                        });
+                        self.pacs_status = Some(crate::i18n::lf("Listening for C-STORE SCP on port {port}…", "Escuchando C-STORE SCP en puerto {port}…", &[("port", &port)]));
                         std::thread::spawn(move || {
                             let mut batch = 0usize;
                             while !stop.load(std::sync::atomic::Ordering::Relaxed) {
@@ -2414,15 +2086,11 @@ impl ViewerApp {
 
         ui.separator();
         ui.label(
-            egui::RichText::new(if es {
-                "Agregar nodo DICOM (DIMSE)"
-            } else {
-                "Add DICOM (DIMSE) Node"
-            })
+            egui::RichText::new(crate::i18n::l("Add DICOM (DIMSE) Node", "Agregar nodo DICOM (DIMSE)"))
             .strong(),
         );
         ui.horizontal(|ui| {
-            ui.label(if es { "Nombre:" } else { "Name:" });
+            ui.label(crate::i18n::l("Name:", "Nombre:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.new_pacs_name)
                     .desired_width(110.0)
@@ -2446,7 +2114,7 @@ impl ViewerApp {
                     .desired_width(180.0)
                     .hint_text("127.0.0.1"),
             );
-            ui.label(if es { "Puerto:" } else { "Port:" });
+            ui.label(crate::i18n::l("Port:", "Puerto:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.new_pacs_port).desired_width(60.0),
             );
@@ -2465,7 +2133,7 @@ impl ViewerApp {
                 .as_ref()
                 .is_some_and(|n| !n.name.is_empty() && n.is_valid());
             if ui
-                .add_enabled(valid, egui::Button::new(if es { "Agregar" } else { "Add" }))
+                .add_enabled(valid, egui::Button::new(crate::i18n::l("Add", "Agregar")))
                 .clicked()
                 && let Some(node) = candidate
             {
@@ -2485,12 +2153,7 @@ impl ViewerApp {
         let Some((study_uid, zip_path)) = self.rename_zip_target.clone() else {
             return;
         };
-        let es = self.lang == crate::i18n::Lang::Es;
-        let title = if es {
-            "Renombrar archivo .zip"
-        } else {
-            "Rename .zip file"
-        };
+        let title = crate::i18n::l("Rename .zip file", "Renombrar archivo .zip");
         let mut open = true;
         let mut do_rename = false;
         let mut cancel = false;
@@ -2507,14 +2170,10 @@ impl ViewerApp {
                     .unwrap_or("archive.zip");
                 ui.label(format!(
                     "{} {cur_name}",
-                    if es { "Archivo actual:" } else { "Current file:" }
+                    crate::i18n::l("Current file:", "Archivo actual:")
                 ));
                 ui.add_space(4.0);
-                ui.label(if es {
-                    "Nuevo nombre (sin .zip):"
-                } else {
-                    "New name (without .zip):"
-                });
+                ui.label(crate::i18n::l("New name (without .zip):", "Nuevo nombre (sin .zip):"));
                 let resp = ui.add(
                     egui::TextEdit::singleline(&mut self.rename_zip_text)
                         .desired_width(f32::INFINITY),
@@ -2523,24 +2182,20 @@ impl ViewerApp {
                     do_rename = true;
                 }
                 ui.add_space(4.0);
-                ui.small(if es {
-                    "Renombrar manualmente evita que el renombrado automático sobrescriba este archivo."
-                } else {
-                    "Manual renaming prevents auto-rename from overwriting this file's name."
-                });
+                ui.small(crate::i18n::l("Manual renaming prevents auto-rename from overwriting this file's name.", "Renombrar manualmente evita que el renombrado automático sobrescriba este archivo."));
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     if ui
                         .add_enabled(
                             !self.rename_zip_text.trim().is_empty(),
-                            egui::Button::new(if es { "Renombrar" } else { "Rename" }),
+                            egui::Button::new(crate::i18n::l("Rename", "Renombrar")),
                         )
                         .clicked()
                     {
                         do_rename = true;
                     }
                     if ui
-                        .button(if es { "Cancelar" } else { "Cancel" })
+                        .button(crate::i18n::l("Cancel", "Cancelar"))
                         .clicked()
                     {
                         cancel = true;
@@ -2560,11 +2215,7 @@ impl ViewerApp {
                         .file_name()
                         .and_then(|n| n.to_str())
                         .unwrap_or("archive.zip");
-                    self.message = Some(if es {
-                        format!("ZIP renombrado manualmente a: {fname}")
-                    } else {
-                        format!("Renamed ZIP to: {fname}")
-                    });
+                    self.message = Some(crate::i18n::lf("Renamed ZIP to: {fname}", "ZIP renombrado manualmente a: {fname}", &[("fname", &fname)]));
                     self.rename_zip_target = None;
                 }
                 Err(e) => {
@@ -2583,8 +2234,7 @@ impl ViewerApp {
         if !self.show_slides_modal {
             return;
         }
-        let es = self.lang == crate::i18n::Lang::Es;
-        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let t = crate::i18n::l;
         let vp_idx = self.active_viewport;
         let total_slices = self
             .viewport_series(vp_idx)
@@ -2846,35 +2496,15 @@ impl ViewerApp {
                         .slices
                         .first()
                         .is_some_and(|sl| crate::export::has_likely_burned_in_text(&sl.path));
-                    let mut msg = if es {
-                        format!(
-                            "Diapositivas interactivas guardadas ({} imágenes · {planes_list}): {}",
-                            summary.total_frames,
-                            out_path.display()
-                        )
-                    } else {
-                        format!(
-                            "Saved interactive slides ({} images · {planes_list}): {}",
-                            summary.total_frames,
-                            out_path.display()
-                        )
-                    };
+                    let mut msg = crate::i18n::lf("Saved interactive slides ({v0} images · {planes_list}): {v1}", "Diapositivas interactivas guardadas ({v0} imágenes · {planes_list}): {v1}", &[("v0", &summary.total_frames), ("planes_list", &planes_list), ("v1", &out_path.display())]);
                     if burned_in {
-                        msg.push_str(if es {
-                            " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir."
-                        } else {
-                            " · Warning: patient text may be burned into the pixels; check the images before sharing."
-                        });
+                        msg.push_str(crate::i18n::l(" · Warning: patient text may be burned into the pixels; check the images before sharing.", " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir."));
                     }
                     self.message = Some(msg);
                     self.show_slides_modal = false;
                 }
                 Err(e) => {
-                    self.message = Some(if es {
-                        format!("Error al exportar diapositivas: {e:#}")
-                    } else {
-                        format!("Slides export failed: {e:#}")
-                    });
+                    self.message = Some(crate::i18n::lf("Slides export failed: {e}", "Error al exportar diapositivas: {e}", &[("e", &format!("{:#}", e))]));
                 }
             }
         }
@@ -2888,7 +2518,7 @@ impl ViewerApp {
             return;
         }
         let es = self.lang == crate::i18n::Lang::Es;
-        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let t = crate::i18n::l;
         let vp_idx = self.active_viewport;
         let active_sel = self.viewports[vp_idx].selected;
         let exe_found = self
@@ -3070,7 +2700,7 @@ impl ViewerApp {
                         ui.add(
                             egui::TextEdit::singleline(&mut self.grow3d_name)
                                 .desired_width(130.0)
-                                .hint_text(if es { "Lesión 1" } else { "Lesion 1" }),
+                                .hint_text(crate::i18n::l("Lesion 1", "Lesión 1")),
                         );
                         if ui
                             .add(
@@ -3234,11 +2864,7 @@ impl ViewerApp {
                                     .or_default()
                                     .push(path.clone());
                             }
-                            self.totalseg_status = Some(if es {
-                                format!("Exportado NIfTI: {}", path.display())
-                            } else {
-                                format!("Exported NIfTI: {}", path.display())
-                            });
+                            self.totalseg_status = Some(crate::i18n::lf("Exported NIfTI: {v0}", "Exportado NIfTI: {v0}", &[("v0", &path.display())]));
                         }
                         Err(e) => self.totalseg_status = Some(format!("{e:#}")),
                     }
@@ -3256,11 +2882,7 @@ impl ViewerApp {
                                 .or_default()
                                 .push(path.clone());
                         }
-                        self.totalseg_status = Some(if es {
-                            format!("Exportado NRRD (3D Slicer): {}", path.display())
-                        } else {
-                            format!("Exported NRRD (3D Slicer): {}", path.display())
-                        });
+                        self.totalseg_status = Some(crate::i18n::lf("Exported NRRD (3D Slicer): {v0}", "Exportado NRRD (3D Slicer): {v0}", &[("v0", &path.display())]));
                     }
                     Err(e) => self.totalseg_status = Some(format!("{e:#}")),
                 }
@@ -3344,11 +2966,7 @@ impl ViewerApp {
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
                     self.anatomy_slice_tex.clear();
-                    self.totalseg_status = Some(if es {
-                        format!("Cargadas {n} estructura(s) desde {}", path.display())
-                    } else {
-                        format!("Loaded {n} structure(s) from {}", path.display())
-                    });
+                    self.totalseg_status = Some(crate::i18n::lf("Loaded {n} structure(s) from {v0}", "Cargadas {n} estructura(s) desde {v0}", &[("n", &n), ("v0", &path.display())]));
                 }
                 Err(e) => {
                     self.totalseg_status = Some(format!("{e:#}"));
@@ -3366,11 +2984,7 @@ impl ViewerApp {
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
                     self.anatomy_slice_tex.clear();
-                    self.totalseg_status = Some(if es {
-                        format!("Cargadas {n} estructura(s) desde {}", dir.display())
-                    } else {
-                        format!("Loaded {n} structure(s) from {}", dir.display())
-                    });
+                    self.totalseg_status = Some(crate::i18n::lf("Loaded {n} structure(s) from {v0}", "Cargadas {n} estructura(s) desde {v0}", &[("n", &n), ("v0", &dir.display())]));
                 }
                 Err(e) => {
                     self.totalseg_status = Some(format!("{e:#}"));
@@ -3385,8 +2999,7 @@ impl ViewerApp {
         if !self.show_markups_modal {
             return;
         }
-        let es = self.lang == crate::i18n::Lang::Es;
-        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let t = crate::i18n::l;
         let vp_idx = self.active_viewport;
         let active_study_uid = self
             .viewports
@@ -3531,11 +3144,10 @@ fn draw_histogram_bars(
     frame: &crate::frame::Frame,
     outline: &[crate::roi::RoiPoint],
     unit: &str,
-    lang: crate::i18n::Lang,
 ) {
     let samples = crate::roi::sample_region_values(frame, outline);
     if samples.is_empty() {
-        ui.small(if lang == crate::i18n::Lang::Es { "Sin píxeles dentro de la ROI." } else { "No interior pixels." });
+        ui.small(crate::i18n::l("No interior pixels.", "Sin píxeles dentro de la ROI."));
         return;
     }
     let (min_v, max_v, mean_v) = summarize_samples(&samples);
@@ -3569,3 +3181,32 @@ fn draw_histogram_bars(
     }
 }
 
+impl ViewerApp {
+    /// The interface language menu (Settings and the first-run window). Languages
+    /// other than English and Spanish are machine translations, marked as such.
+    pub(super) fn language_picker(&mut self, ui: &mut egui::Ui) {
+        use crate::i18n::Lang;
+        let label = |l: Lang| match l {
+            Lang::En | Lang::Es => l.native_name().to_string(),
+            _ => format!("{} — {} (beta)", l.native_name(), l.english_name()),
+        };
+        egui::ComboBox::from_id_salt("language_picker")
+            .selected_text(label(self.lang))
+            .width(230.0)
+            .show_ui(ui, |ui| {
+                for lang in Lang::ALL {
+                    if ui.selectable_label(self.lang == lang, label(lang)).clicked() && self.lang != lang {
+                        self.set_language(lang);
+                    }
+                }
+            });
+    }
+
+    pub(super) fn set_language(&mut self, lang: crate::i18n::Lang) {
+        self.lang = lang;
+        crate::i18n::set_current(lang);
+        if let Some(ref db) = self.db {
+            crate::settings::AppSettings::new(db).set_language(lang);
+        }
+    }
+}

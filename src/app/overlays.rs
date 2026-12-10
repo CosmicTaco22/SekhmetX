@@ -482,11 +482,7 @@ impl ViewerApp {
                 .viewport_volume(vp_idx)
                 .is_some_and(|v| !v.geometry_verified);
         let approx_tag = if unverified_geom {
-            if self.lang == crate::i18n::Lang::Es {
-                " (~aprox.)"
-            } else {
-                " (~approx.)"
-            }
+            crate::i18n::l(" (~approx.)", " (~aprox.)")
         } else {
             ""
         };
@@ -1171,7 +1167,7 @@ impl ViewerApp {
                         .is_some_and(|lead| lead != sel && self.locked_pairs.contains(&(lead, sel)))
                 });
             if locked {
-                let lbl = if self.lang == crate::i18n::Lang::Es { "fijado" } else { "locked" };
+                let lbl = crate::i18n::l("locked", "fijado");
                 bl.push(format!("3D MPR{slab_info} · {lbl}"));
             } else {
                 bl.push(format!("3D MPR{slab_info}"));

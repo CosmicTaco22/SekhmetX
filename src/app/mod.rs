@@ -760,6 +760,7 @@ impl ViewerApp {
             .as_ref()
             .map(|s| s.language())
             .unwrap_or(crate::i18n::Lang::En);
+        crate::i18n::set_current(saved_lang);
         let saved_bilinear = db
             .as_ref()
             .and_then(|d| d.get_setting("gpu_bilinear"))
@@ -1296,11 +1297,7 @@ impl ViewerApp {
                 &path,
             ) {
                 Ok(n) => {
-                    self.message = Some(if self.lang == crate::i18n::Lang::Es {
-                        format!("GIF exportado ({n} cortes): {}", path.display())
-                    } else {
-                        format!("Exported GIF ({n} frames): {}", path.display())
-                    });
+                    self.message = Some(crate::i18n::lf("Exported GIF ({n} frames): {v0}", "GIF exportado ({n} cortes): {v0}", &[("n", &n), ("v0", &path.display())]));
                 }
                 Err(e) => {
                     self.message = Some(format!("GIF export failed: {e}"));
@@ -1312,7 +1309,6 @@ impl ViewerApp {
     /// Splits a multi-b-value MR DWI series into separate sub-series (one per b-value)
     /// using IsiX's `BValueSplit` tag priority and grouping rules.
     pub(crate) fn split_dwi_series(&mut self, si: usize, ri: usize) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some(ref mut idx) = self.index else {
             return;
         };
@@ -1330,11 +1326,7 @@ impl ViewerApp {
         let groups = crate::imaging::mr_maps::BValueSplit::groups(&b_vals);
         if groups.is_empty() {
             self.message = Some(
-                if es {
-                    "Esta serie no tiene múltiples valores b para separar"
-                } else {
-                    "This series does not contain multiple b-values to split"
-                }
+                crate::i18n::l("This series does not contain multiple b-values to split", "Esta serie no tiene múltiples valores b para separar")
                 .to_string(),
             );
             return;
@@ -1356,11 +1348,7 @@ impl ViewerApp {
             study.series.push(sub);
         }
         study.refresh_derived();
-        self.message = Some(if es {
-            format!("Serie DWI separada en {n_groups} grupos de valor b")
-        } else {
-            format!("Split DWI series into {n_groups} b-value groups")
-        });
+        self.message = Some(crate::i18n::lf("Split DWI series into {n_groups} b-value groups", "Serie DWI separada en {n_groups} grupos de valor b", &[("n_groups", &n_groups)]));
     }
 
     /// Snapshots the current ROI list for `key` onto the undo stack (capped at 32 entries).
@@ -1385,11 +1373,7 @@ impl ViewerApp {
         self.persist_measures_for(&key);
         self.selected_roi = None;
         self.message = Some(
-            if self.lang == crate::i18n::Lang::Es {
-                "Último cambio de ROI deshecho"
-            } else {
-                "Undid last ROI change"
-            }
+            crate::i18n::l("Undid last ROI change", "Último cambio de ROI deshecho")
             .to_string(),
         );
     }
@@ -1397,7 +1381,6 @@ impl ViewerApp {
     /// Generates an in-memory ADC (`is_adc = true`, in `10⁻⁶ mm²/s`) or T2 (`is_adc = false`, in `ms`)
     /// parametric map series from a multi-b DWI or multi-echo MR series and selects it.
     pub(crate) fn generate_mr_map(&mut self, si: usize, ri: usize, is_adc: bool) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let base = match self
             .index
             .as_ref()
@@ -1506,16 +1489,8 @@ impl ViewerApp {
         if map_frames.is_empty() {
             self.message = Some(
                 if is_adc {
-                    if es {
-                        "No se encontraron cortes con múltiples valores b en la misma posición para ADC"
-                    } else {
-                        "No slices with multiple b-values at the same position found for ADC"
-                    }
-                } else if es {
-                    "No se encontraron cortes con múltiples tiempos de eco (TE) para mapa T2"
-                } else {
-                    "No slices with multiple echo times (TE) found for T2 map"
-                }
+                    crate::i18n::l("No slices with multiple b-values at the same position found for ADC", "No se encontraron cortes con múltiples valores b en la misma posición para ADC")
+                } else { crate::i18n::l("No slices with multiple echo times (TE) found for T2 map", "No se encontraron cortes con múltiples tiempos de eco (TE) para mapa T2") }
                 .to_string(),
             );
             return;
@@ -1553,12 +1528,8 @@ impl ViewerApp {
         let vp = self.active_viewport;
         self.assign_series_to_viewport(vp, Some((si, new_ri)));
         self.message = Some(if is_adc {
-            if es { "Mapa ADC generado" } else { "Generated ADC Map" }.to_string()
-        } else if es {
-            "Mapa T2 generado".to_string()
-        } else {
-            "Generated T2 Map".to_string()
-        });
+            crate::i18n::l("Generated ADC Map", "Mapa ADC generado").to_string()
+        } else { crate::i18n::l("Generated T2 Map", "Mapa T2 generado").to_string() });
     }
 
     /// Collects unique on-disk `.dcm` paths for the currently active study (for C-STORE / STOW-RS).
@@ -1585,7 +1556,6 @@ impl ViewerApp {
     /// and a mask series (either another viewport's series in the same study, or the
     /// preceding series in the study).
     pub(crate) fn subtract_active_series(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some((si, post_ri)) = self.active_cell().selected else {
             return;
         };
@@ -1603,11 +1573,7 @@ impl ViewerApp {
         }
         let mask_ri = mask_ri.or_else(|| post_ri.checked_sub(1));
         let Some(mask_ri) = mask_ri else {
-            self.message = Some(if es {
-                "Abra o seleccione otra serie del mismo estudio como máscara para sustraer.".into()
-            } else {
-                "Open another series from the same study (or select a post-contrast series) as mask.".into()
-            });
+            self.message = Some(crate::i18n::l("Open another series from the same study (or select a post-contrast series) as mask.", "Abra o seleccione otra serie del mismo estudio como máscara para sustraer.").into());
             return;
         };
         let (post_series, mask_series) = match self
@@ -1642,11 +1608,7 @@ impl ViewerApp {
             }
         }
         if sub_frames.is_empty() {
-            self.message = Some(if es {
-                "Las series no tienen las mismas dimensiones en escala de grises.".into()
-            } else {
-                "Series dimensions or pixel formats do not match for subtraction.".into()
-            });
+            self.message = Some(crate::i18n::l("Series dimensions or pixel formats do not match for subtraction.", "Las series no tienen las mismas dimensiones en escala de grises.").into());
             return;
         }
         let new_ri = if let Some(study) = self.index.as_mut().and_then(|i| i.studies.get_mut(si)) {
@@ -1678,16 +1640,11 @@ impl ViewerApp {
         }
         let vp = self.active_viewport;
         self.assign_series_to_viewport(vp, Some((si, new_ri)));
-        self.message = Some(if es {
-            "Serie de sustracción [SUB] generada".into()
-        } else {
-            "Subtraction series [SUB] generated".into()
-        });
+        self.message = Some(crate::i18n::l("Subtraction series [SUB] generated", "Serie de sustracción [SUB] generada").into());
     }
 
     /// Computes total Agatston Calcium Score across all closed ROIs on the active CT series (≥ 130 HU).
     pub(crate) fn compute_active_calcium_score(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some((si, ri)) = self.active_cell().selected else {
             return;
         };
@@ -1756,36 +1713,17 @@ impl ViewerApp {
             }
         }
         if roi_count == 0 {
-            self.message = Some(if es {
-                "Dibuje una o más ROIs cerradas sobre calcificaciones (≥ 130 HU) primero.".into()
-            } else {
-                "Draw one or more closed ROIs over calcifications (≥ 130 HU) first.".into()
-            });
+            self.message = Some(crate::i18n::l("Draw one or more closed ROIs over calcifications (≥ 130 HU) first.", "Dibuje una o más ROIs cerradas sobre calcificaciones (≥ 130 HU) primero.").into());
         } else {
-            self.message = Some(if es {
-                format!(
-                    "Calcio Agatston: {:.1}  ·  Volumen: {:.1} mm³  ·  Masa: {:.1} mg ({roi_count} ROIs)",
-                    total.score, total.volume, total.mass
-                )
-            } else {
-                format!(
-                    "Agatston Score: {:.1}  ·  Volume: {:.1} mm³  ·  Mass: {:.1} mg ({roi_count} ROIs)",
-                    total.score, total.volume, total.mass
-                )
-            });
+            self.message = Some(crate::i18n::lf("Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)", "Calcio Agatston: {v0}  ·  Volumen: {v1} mm³  ·  Masa: {v2} mg ({roi_count} ROIs)", &[("v0", &format!("{:.1}", total.score)), ("v1", &format!("{:.1}", total.volume)), ("v2", &format!("{:.1}", total.mass)), ("roi_count", &roi_count)]));
         }
     }
 
     /// Extracts an iso-surface from the active 3D volume and saves it as a binary `.stl` mesh.
     pub(crate) fn export_active_3d_stl(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp_idx = self.active_viewport;
         let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
-            self.message = Some(if es {
-                "Active una serie 3D / volumen primero para exportar superficie STL.".into()
-            } else {
-                "Open a 3D volume series first to export a 3D STL surface.".into()
-            });
+            self.message = Some(crate::i18n::l("Open a 3D volume series first to export a 3D STL surface.", "Active una serie 3D / volumen primero para exportar superficie STL.").into());
             return;
         };
         let threshold = self.viewports[vp_idx]
@@ -1801,26 +1739,12 @@ impl ViewerApp {
         };
         let tris = crate::imaging::stl::extract_isosurface_triangles(&vol, threshold, 128);
         if tris.is_empty() {
-            self.message = Some(if es {
-                format!("No se encontró superficie en el umbral {threshold:.0} HU.")
-            } else {
-                format!("No iso-surface found at threshold {threshold:.0} HU.")
-            });
+            self.message = Some(crate::i18n::lf("No iso-surface found at threshold {threshold} HU.", "No se encontró superficie en el umbral {threshold} HU.", &[("threshold", &format!("{:.0}", threshold))]));
             return;
         }
         match crate::imaging::stl::write_binary_stl(&path, &tris) {
             Ok(()) => {
-                self.message = Some(if es {
-                    format!(
-                        "Superficie 3D exportada: {} triángulos ({threshold:.0} HU)",
-                        tris.len()
-                    )
-                } else {
-                    format!(
-                        "Exported 3D STL surface: {} triangles ({threshold:.0} HU)",
-                        tris.len()
-                    )
-                });
+                self.message = Some(crate::i18n::lf("Exported 3D STL surface: {v0} triangles ({threshold} HU)", "Superficie 3D exportada: {v0} triángulos ({threshold} HU)", &[("v0", &tris.len()), ("threshold", &format!("{:.0}", threshold))]));
             }
             Err(e) => {
                 self.message = Some(format!("STL export failed: {e}"));
@@ -1831,7 +1755,6 @@ impl ViewerApp {
     /// Runs 2D Region Growing seeded at the last Point/Probe ROI on the active slice
     /// (or image center if none), creating a closed `Measure::Polygon` ROI.
     pub(crate) fn grow_region_at_active_point(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp = self.active_viewport;
         let Some(frame) = self.viewport_frame(vp).cloned() else {
             return;
@@ -1849,11 +1772,7 @@ impl ViewerApp {
                 })
             });
         let Some(seed_pt) = seed else {
-            self.message = Some(if es {
-                "Coloque primero un Punto/Sonda sobre la lesión y vuelva a ejecutar Crecer Región.".into()
-            } else {
-                "Place a Point/Probe ROI on the lesion first, then run Grow Region.".into()
-            });
+            self.message = Some(crate::i18n::l("Place a Point/Probe ROI on the lesion first, then run Grow Region.", "Coloque primero un Punto/Sonda sobre la lesión y vuelva a ejecutar Crecer Región.").into());
             return;
         };
         let sx = (seed_pt.x.round() as isize).clamp(0, frame.width as isize - 1) as usize;
@@ -1862,11 +1781,7 @@ impl ViewerApp {
         let tol = (win.width * 0.12).clamp(20.0, 180.0);
         let poly = crate::roi::grow_region_polygon(&frame, sx, sy, tol);
         if poly.len() < 3 {
-            self.message = Some(if es {
-                "Región demasiado pequeña para generar contorno.".into()
-            } else {
-                "Grown region was too small to form a contour.".into()
-            });
+            self.message = Some(crate::i18n::l("Grown region was too small to form a contour.", "Región demasiado pequeña para generar contorno.").into());
             return;
         }
         let pts: Vec<Pos2> = poly.into_iter().map(|(x, y)| pos2(x, y)).collect();
@@ -1876,16 +1791,11 @@ impl ViewerApp {
             .or_default()
             .push(Measure::Polygon(pts));
         self.persist_measures_for(&key);
-        self.message = Some(if es {
-            format!("Región segmentada (±{tol:.0} {})", frame.value_unit)
-        } else {
-            format!("Region grown (±{tol:.0} {})", frame.value_unit)
-        });
+        self.message = Some(crate::i18n::lf("Region grown (±{tol} {v0})", "Región segmentada (±{tol} {v0})", &[("tol", &format!("{:.0}", tol)), ("v0", &frame.value_unit)]));
     }
 
     /// Linearly interpolates closed ROIs across intermediate empty slices of the active series.
     pub(crate) fn interpolate_active_series_rois(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some((si, ri)) = self.active_cell().selected else {
             return;
         };
@@ -1932,11 +1842,7 @@ impl ViewerApp {
             }
         }
         if annotated.len() < 2 {
-            self.message = Some(if es {
-                "Dibuje una ROI cerrada en al menos dos cortes distintos para interpolar.".into()
-            } else {
-                "Draw a closed ROI on at least two separate slices to interpolate.".into()
-            });
+            self.message = Some(crate::i18n::l("Draw a closed ROI on at least two separate slices to interpolate.", "Dibuje una ROI cerrada en al menos dos cortes distintos para interpolar.").into());
             return;
         }
         let mut added = 0usize;
@@ -1962,16 +1868,11 @@ impl ViewerApp {
                 }
             }
         }
-        self.message = Some(if es {
-            format!("ROIs interpoladas en {added} corte(s) intermedio(s).")
-        } else {
-            format!("Interpolated ROIs across {added} intermediate slice(s).")
-        });
+        self.message = Some(crate::i18n::lf("Interpolated ROIs across {added} intermediate slice(s).", "ROIs interpoladas en {added} corte(s) intermedio(s).", &[("added", &added)]));
     }
 
     /// Exports all ROI measurements in the active study to a CSV spreadsheet.
     pub(crate) fn export_active_rois_csv(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some((si, _)) = self.active_cell().selected else {
             return;
         };
@@ -2115,11 +2016,7 @@ impl ViewerApp {
         }
         match std::fs::write(&path, csv) {
             Ok(()) => {
-                self.message = Some(if es {
-                    format!("Exportadas {rows} ROI(s) a CSV.")
-                } else {
-                    format!("Exported {rows} ROI(s) to CSV.")
-                });
+                self.message = Some(crate::i18n::lf("Exported {rows} ROI(s) to CSV.", "Exportadas {rows} ROI(s) a CSV.", &[("rows", &rows)]));
             }
             Err(e) => {
                 self.message = Some(format!("CSV export failed: {e}"));
@@ -2129,7 +2026,6 @@ impl ViewerApp {
 
     /// Exports the active series as an `.mp4` (via `ffmpeg` if installed) or pure-Rust `.avi` movie.
     pub(crate) fn export_active_series_video(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp_idx = self.active_viewport;
         let Some(series) = self.viewport_series(vp_idx).cloned() else {
             return;
@@ -2152,11 +2048,7 @@ impl ViewerApp {
             &path,
         ) {
             Ok(n) => {
-                self.message = Some(if es {
-                    format!("Video exportado ({n} fotogramas).")
-                } else {
-                    format!("Exported video ({n} frames).")
-                });
+                self.message = Some(crate::i18n::lf("Exported video ({n} frames).", "Video exportado ({n} fotogramas).", &[("n", &n)]));
             }
             Err(e) => {
                 self.message = Some(format!("Video export failed: {e}"));
@@ -2263,7 +2155,6 @@ impl ViewerApp {
 
     /// Computes total 3D volume (cm³) of closed ROIs drawn across slices of the active series.
     pub(crate) fn compute_active_series_roi_volume(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp_idx = self.active_viewport;
         let Some((si, ri)) = self.viewports[vp_idx].selected else {
             return;
@@ -2323,19 +2214,11 @@ impl ViewerApp {
         match crate::roi::compute_roi_volume_cm3(&slice_areas, fallback_thick) {
             Some(vol_cm3) => {
                 let n = slice_areas.len();
-                self.message = Some(if es {
-                    format!("Volumen ROI: {vol_cm3:.2} cm³ ({n} cortes)")
-                } else {
-                    format!("ROI Volume: {vol_cm3:.2} cm³ ({n} slices)")
-                });
+                self.message = Some(crate::i18n::lf("ROI Volume: {vol_cm3} cm³ ({n} slices)", "Volumen ROI: {vol_cm3} cm³ ({n} cortes)", &[("vol_cm3", &format!("{:.2}", vol_cm3)), ("n", &n)]));
             }
             None => {
                 self.message = Some(
-                    if es {
-                        "Dibuje al menos una ROI cerrada (Óvalo, Rect, Polígono o Lápiz) para calcular el volumen"
-                    } else {
-                        "Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume"
-                    }
+                    crate::i18n::l("Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume", "Dibuje al menos una ROI cerrada (Óvalo, Rect, Polígono o Lápiz) para calcular el volumen")
                     .to_string(),
                 );
             }
@@ -2493,105 +2376,52 @@ impl ViewerApp {
 
         while let Ok(ev) = self.pacs_rx.try_recv() {
             self.pacs_busy = false;
-            let es = self.lang == crate::i18n::Lang::Es;
             match ev {
                 PacsBgResult::Qido(Ok(studies)) => {
                     let n = studies.len();
                     self.pacs_results = studies;
-                    self.pacs_status = Some(if es {
-                        format!("{n} estudio(s) encontrados.")
-                    } else {
-                        format!("Found {n} study(ies).")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("Found {n} study(ies).", "{n} estudio(s) encontrados.", &[("n", &n)]));
                 }
                 PacsBgResult::Qido(Err(e)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Error QIDO-RS: {e}")
-                    } else {
-                        format!("QIDO-RS error: {e}")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("QIDO-RS error: {e}", "Error QIDO-RS: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::Wado(Ok((dir, count))) => {
-                    self.pacs_status = Some(if es {
-                        format!("{count} archivos descargados. Abriendo estudio…")
-                    } else {
-                        format!("Retrieved {count} file(s). Opening study…")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("Retrieved {count} file(s). Opening study…", "{count} archivos descargados. Abriendo estudio…", &[("count", &count)]));
                     self.show_pacs_modal = false;
                     self.show_database_view = false;
                     self.start_scan(vec![dir]);
                 }
                 PacsBgResult::Wado(Err(e)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Error WADO-RS: {e}")
-                    } else {
-                        format!("WADO-RS error: {e}")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("WADO-RS error: {e}", "Error WADO-RS: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::Echo(Ok(ms)) => {
-                    self.pacs_status = Some(if es {
-                        format!("C-ECHO exitoso ({ms} ms).")
-                    } else {
-                        format!("C-ECHO succeeded ({ms} ms).")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("C-ECHO succeeded ({ms} ms).", "C-ECHO exitoso ({ms} ms).", &[("ms", &ms)]));
                 }
                 PacsBgResult::Echo(Err(e)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Error C-ECHO: {e}")
-                    } else {
-                        format!("C-ECHO failed: {e}")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("C-ECHO failed: {e}", "Error C-ECHO: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::Find(Ok(studies)) => {
                     let n = studies.len();
                     self.pacs_results = studies;
-                    self.pacs_status = Some(if es {
-                        format!("C-FIND: {n} estudio(s) encontrados.")
-                    } else {
-                        format!("C-FIND: found {n} study(ies).")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("C-FIND: found {n} study(ies).", "C-FIND: {n} estudio(s) encontrados.", &[("n", &n)]));
                 }
                 PacsBgResult::Find(Err(e)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Error C-FIND: {e}")
-                    } else {
-                        format!("C-FIND failed: {e}")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("C-FIND failed: {e}", "Error C-FIND: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::Store(Ok(count)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Enviados {count} archivo(s) DICOM exitosamente.")
-                    } else {
-                        format!("Sent {count} DICOM file(s) successfully.")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("Sent {count} DICOM file(s) successfully.", "Enviados {count} archivo(s) DICOM exitosamente.", &[("count", &count)]));
                 }
                 PacsBgResult::Store(Err(e)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Error al enviar: {e}")
-                    } else {
-                        format!("Send failed: {e}")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("Send failed: {e}", "Error al enviar: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::Move(Ok(_)) => {
-                    self.pacs_status = Some(if es {
-                        "C-MOVE completado. Revise los archivos recibidos.".into()
-                    } else {
-                        "C-MOVE completed. Check received study.".into()
-                    });
+                    self.pacs_status = Some(crate::i18n::l("C-MOVE completed. Check received study.", "C-MOVE completado. Revise los archivos recibidos.").into());
                 }
                 PacsBgResult::Move(Err(e)) => {
-                    self.pacs_status = Some(if es {
-                        format!("Error C-MOVE: {e}")
-                    } else {
-                        format!("C-MOVE failed: {e}")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("C-MOVE failed: {e}", "Error C-MOVE: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::ScpReceived(dir, count) => {
-                    self.pacs_status = Some(if es {
-                        format!("Recibidos {count} archivo(s) DICOM por C-STORE SCP. Abriendo…")
-                    } else {
-                        format!("Received {count} DICOM file(s) via C-STORE SCP. Opening…")
-                    });
+                    self.pacs_status = Some(crate::i18n::lf("Received {count} DICOM file(s) via C-STORE SCP. Opening…", "Recibidos {count} archivo(s) DICOM por C-STORE SCP. Abriendo…", &[("count", &count)]));
                     self.show_database_view = false;
                     self.start_scan(vec![dir]);
                 }
@@ -2599,7 +2429,6 @@ impl ViewerApp {
         }
 
         while let Ok(ev) = self.totalseg_rx.try_recv() {
-            let es = self.lang == crate::i18n::Lang::Es;
             match ev {
                 TotalSegBgResult::Progress(line) => {
                     self.totalseg_status = Some(line.clone());
@@ -2611,20 +2440,12 @@ impl ViewerApp {
                 TotalSegBgResult::Installed(Ok(exe)) => {
                     self.totalseg_busy = false;
                     self.totalseg_exe_cache = Some(Some(exe.clone()));
-                    self.totalseg_status = Some(if es {
-                        format!("TotalSegmentator instalado correctamente: {}", exe.display())
-                    } else {
-                        format!("TotalSegmentator installed successfully: {}", exe.display())
-                    });
+                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator installed successfully: {v0}", "TotalSegmentator instalado correctamente: {v0}", &[("v0", &exe.display())]));
                 }
                 TotalSegBgResult::Installed(Err(e)) => {
                     self.totalseg_busy = false;
                     self.totalseg_exe_cache = None;
-                    self.totalseg_status = Some(if es {
-                        format!("Error al instalar TotalSegmentator: {e}")
-                    } else {
-                        format!("TotalSegmentator install failed: {e}")
-                    });
+                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator install failed: {e}", "Error al instalar TotalSegmentator: {e}", &[("e", &e)]));
                 }
                 TotalSegBgResult::Segmented(Ok(ov)) => {
                     self.totalseg_busy = false;
@@ -2633,21 +2454,13 @@ impl ViewerApp {
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
                     self.anatomy_slice_tex.clear();
-                    let msg = if es {
-                        format!("Modo Estudio listo: {n} estructura(s) anatómica(s) cargadas.")
-                    } else {
-                        format!("Study Mode ready: {n} anatomical structure(s) loaded.")
-                    };
+                    let msg = crate::i18n::lf("Study Mode ready: {n} anatomical structure(s) loaded.", "Modo Estudio listo: {n} estructura(s) anatómica(s) cargadas.", &[("n", &n)]);
                     self.totalseg_status = Some(msg.clone());
                     self.message = Some(msg);
                 }
                 TotalSegBgResult::Segmented(Err(e)) => {
                     self.totalseg_busy = false;
-                    self.totalseg_status = Some(if es {
-                        format!("Error en TotalSegmentator: {e}")
-                    } else {
-                        format!("TotalSegmentator error: {e}")
-                    });
+                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator error: {e}", "Error en TotalSegmentator: {e}", &[("e", &e)]));
                 }
             }
         }
@@ -2711,11 +2524,7 @@ impl ViewerApp {
                                 }
                             }
                             if let Some(fname) = last_renamed {
-                                self.message = Some(if self.lang == crate::i18n::Lang::Es {
-                                    format!("ZIP renombrado a: {fname}")
-                                } else {
-                                    format!("Renamed ZIP to: {fname}")
-                                });
+                                self.message = Some(crate::i18n::lf("Renamed ZIP to: {fname}", "ZIP renombrado a: {fname}", &[("fname", &fname)]));
                             }
                         }
                     }
@@ -3687,40 +3496,28 @@ impl ViewerApp {
                 );
                 match &self.update_status {
                     crate::updater::UpdateStatus::Available(info) => {
-                        let lbl = match self.lang {
-                            crate::i18n::Lang::Es => format!("Actualizar a {}", info.tag_name),
-                            crate::i18n::Lang::En => format!("Update to {}", info.tag_name),
-                        };
+                        let lbl = crate::i18n::lf("Update to {v0}", "Actualizar a {v0}", &[("v0", &info.tag_name)]);
                         if ui
                             .small_button(
                                 egui::RichText::new(lbl)
                                     .strong()
                                     .color(crate::ui::theme::ok_color(ui)),
                             )
-                            .on_hover_text(match self.lang {
-                                crate::i18n::Lang::Es => format!("Hay una actualización ({}): clic para instalar", info.tag_name),
-                                crate::i18n::Lang::En => format!("Update {} available: click to install", info.tag_name),
-                            })
+                            .on_hover_text(crate::i18n::lf("Update {v0} available: click to install", "Hay una actualización ({v0}): clic para instalar", &[("v0", &info.tag_name)]))
                             .clicked()
                         {
                             self.show_update_modal = true;
                         }
                     }
                     crate::updater::UpdateStatus::Installed(tag) => {
-                        let lbl = match self.lang {
-                            crate::i18n::Lang::Es => format!("{tag} instalada: reiniciar"),
-                            crate::i18n::Lang::En => format!("{tag} installed: restart"),
-                        };
+                        let lbl = crate::i18n::lf("{tag} installed: restart", "{tag} instalada: reiniciar", &[("tag", &tag)]);
                         if ui
                             .small_button(
                                 egui::RichText::new(lbl)
                                     .strong()
                                     .color(crate::ui::theme::ok_color(ui)),
                             )
-                            .on_hover_text(match self.lang {
-                                crate::i18n::Lang::Es => "Actualización instalada: clic para reiniciar SekhmetX",
-                                crate::i18n::Lang::En => "Update installed: click to restart SekhmetX",
-                            })
+                            .on_hover_text(crate::i18n::l("Update installed: click to restart SekhmetX", "Actualización instalada: clic para reiniciar SekhmetX"))
                             .clicked()
                         {
                             self.show_update_modal = true;
@@ -3729,10 +3526,7 @@ impl ViewerApp {
                     _ => {}
                 }
                 if self.previous_crash_pending {
-                    let lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Registro de fallo",
-                        crate::i18n::Lang::En => "Crash log",
-                    };
+                    let lbl = crate::i18n::l("Crash log", "Registro de fallo");
                     if ui
                         .add(
                             egui::Button::new(
@@ -3848,12 +3642,7 @@ impl ViewerApp {
         if self.key_images_only && !now_key && self.series_key_image_indices(vp_idx).is_empty() {
             self.key_images_only = false;
         }
-        self.message = Some(match (self.lang, now_key) {
-            (crate::i18n::Lang::Es, true) => "★ Imagen marcada como clave".into(),
-            (crate::i18n::Lang::Es, false) => "Imagen clave quitada".into(),
-            (crate::i18n::Lang::En, true) => "★ Marked as Key Image".into(),
-            (crate::i18n::Lang::En, false) => "Key Image unmarked".into(),
-        });
+        self.message = Some(if now_key { crate::i18n::l("★ Marked as Key Image", "★ Imagen marcada como clave").into() } else { crate::i18n::l("Key Image unmarked", "Imagen clave quitada").into() });
     }
 
     pub(crate) fn series_key_image_indices(&self, vp_idx: usize) -> Vec<usize> {
@@ -4015,11 +3804,7 @@ impl ViewerApp {
         let vp = &self.viewports[vp_idx];
         let snap_dir = key_image_dir();
         let mut cards = Vec::new();
-        let mut summary = String::from(if es {
-            "SekhmetX — Resumen anonimizado de imágenes clave\n"
-        } else {
-            "SekhmetX — Anonymized key images summary\n"
-        });
+        let mut summary = String::from(crate::i18n::l("SekhmetX — Anonymized key images summary\n", "SekhmetX — Resumen anonimizado de imágenes clave\n"));
         summary.push_str("========================================\n\n");
         for (i, e) in entries.iter().enumerate() {
             let file = format!("key_{:02}.png", i + 1);
@@ -4055,10 +3840,10 @@ impl ViewerApp {
             let measurements: Vec<String> = meta.iter().skip(2).cloned().collect();
             summary.push_str(&format!(
                 "{} #{:02} | {} | {} {}\n",
-                if es { "Imagen clave" } else { "Key image" },
+                crate::i18n::l("Key image", "Imagen clave"),
                 i + 1,
                 e.label,
-                if es { "Imagen" } else { "Image" },
+                crate::i18n::l("Image", "Imagen"),
                 e.image_no
             ));
             for m in &measurements {
@@ -4067,7 +3852,7 @@ impl ViewerApp {
             if measurements.is_empty() && e.measure_count > 0 {
                 summary.push_str(&format!(
                     "  {}: {}\n",
-                    if es { "Mediciones" } else { "Measurements" },
+                    crate::i18n::l("Measurements", "Mediciones"),
                     e.measure_count
                 ));
             }
@@ -4157,14 +3942,7 @@ impl ViewerApp {
                         })
                     }) {
                         Ok(()) => {
-                            self.message = Some(match self.lang {
-                                crate::i18n::Lang::Es => {
-                                    format!("Imagen HD anonimizada copiada ({cw}×{ch})")
-                                }
-                                crate::i18n::Lang::En => {
-                                    format!("Copied anonymized HD image ({cw}×{ch})")
-                                }
-                            });
+                            self.message = Some(crate::i18n::lf("Copied anonymized HD image ({cw}×{ch})", "Imagen HD anonimizada copiada ({cw}×{ch})", &[("cw", &cw), ("ch", &ch)]));
                         }
                         Err(err) => {
                             self.message = Some(format!("Clipboard error: {err}"));
@@ -4296,7 +4074,6 @@ impl ViewerApp {
 
     /// Drops a persistent 3D Markup at the hovered pixel (or last Point ROI / image center) of `vp_idx`.
     pub(crate) fn add_3d_landmark_at_viewport(&mut self, vp_idx: usize) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let Some((si, _)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
             return;
         };
@@ -4311,11 +4088,7 @@ impl ViewerApp {
             .unwrap_or_else(|| pos2(frame.width as f32 * 0.5, frame.height as f32 * 0.5));
         let Some(lps) = frame.patient_coords_at(px.x as f64, px.y as f64) else {
             self.message = Some(
-                if es {
-                    "Esta imagen no tiene coordenadas 3D del paciente para colocar un marcador 3D."
-                } else {
-                    "This image has no 3D patient coordinates to place a 3D landmark."
-                }
+                crate::i18n::l("This image has no 3D patient coordinates to place a 3D landmark.", "Esta imagen no tiene coordenadas 3D del paciente para colocar un marcador 3D.")
                 .into(),
             );
             return;
@@ -4338,17 +4111,7 @@ impl ViewerApp {
             color,
         });
         self.persist_markups_3d();
-        self.message = Some(if es {
-            format!(
-                "Marcador 3D '{label}' añadido en ({:.1}, {:.1}, {:.1}) mm",
-                lps[0], lps[1], lps[2]
-            )
-        } else {
-            format!(
-                "Added 3D Landmark '{label}' at ({:.1}, {:.1}, {:.1}) mm",
-                lps[0], lps[1], lps[2]
-            )
-        });
+        self.message = Some(crate::i18n::lf("Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm", "Marcador 3D '{label}' añadido en ({v0}, {v1}, {v2}) mm", &[("label", &label), ("v0", &format!("{:.1}", lps[0])), ("v1", &format!("{:.1}", lps[1])), ("v2", &format!("{:.1}", lps[2]))]));
     }
 
     /// Scrolls all open 2D and MPR viewports straight to the given 3D patient LPS point.
@@ -4394,18 +4157,13 @@ impl ViewerApp {
     /// last Point/Arrow ROI placed on the active slice (or active 3D Landmark), loading the
     /// resulting 3D lesion mask into Study Mode with exact `cm³` volume & HU stats.
     pub(crate) fn grow_3d_lesion_at_active_point(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
         let vp_idx = self.active_viewport;
         let Some(sel) = self.viewports[vp_idx].selected else {
             return;
         };
         let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
             self.grow3d_last_summary = Some(
-                if es {
-                    "Esta serie no tiene volumen 3D cargado todavía."
-                } else {
-                    "Active series does not have a 3D volume loaded yet."
-                }
+                crate::i18n::l("Active series does not have a 3D volume loaded yet.", "Esta serie no tiene volumen 3D cargado todavía.")
                 .into(),
             );
             return;
@@ -4439,11 +4197,7 @@ impl ViewerApp {
             });
         let Some(seed) = seed_vox else {
             self.grow3d_last_summary = Some(
-                if es {
-                    "Coloque primero un Punto (T) o Flecha (Y) dentro de la lesión y vuelva a pulsar Crecer."
-                } else {
-                    "Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow."
-                }
+                crate::i18n::l("Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.", "Coloque primero un Punto (T) o Flecha (Y) dentro de la lesión y vuelva a pulsar Crecer.")
                 .into(),
             );
             return;
@@ -4457,29 +4211,7 @@ impl ViewerApp {
             &self.grow3d_name,
         ) {
             Some(res) => {
-                let summary = if es {
-                    format!(
-                        "Vol: {:.2} cm³  ·  Media: {:.1} HU ({:.0}..{:.0})  ·  {:.1} × {:.1} × {:.1} mm",
-                        res.volume_cm3,
-                        res.mean_hu,
-                        res.min_hu,
-                        res.max_hu,
-                        res.bbox_mm[0],
-                        res.bbox_mm[1],
-                        res.bbox_mm[2],
-                    )
-                } else {
-                    format!(
-                        "Vol: {:.2} cm³  ·  Mean: {:.1} HU ({:.0}..{:.0})  ·  {:.1} × {:.1} × {:.1} mm",
-                        res.volume_cm3,
-                        res.mean_hu,
-                        res.min_hu,
-                        res.max_hu,
-                        res.bbox_mm[0],
-                        res.bbox_mm[1],
-                        res.bbox_mm[2],
-                    )
-                };
+                let summary = crate::i18n::lf("Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm", "Vol: {v0} cm³  ·  Media: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm", &[("v0", &format!("{:.2}", res.volume_cm3)), ("v1", &format!("{:.1}", res.mean_hu)), ("v2", &format!("{:.0}", res.min_hu)), ("v3", &format!("{:.0}", res.max_hu)), ("v4", &format!("{:.1}", res.bbox_mm[0])), ("v5", &format!("{:.1}", res.bbox_mm[1])), ("v6", &format!("{:.1}", res.bbox_mm[2]))]);
                 self.anatomy_overlay = Some(res.overlay);
                 self.anatomy_visible = true;
                 self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
@@ -4489,11 +4221,7 @@ impl ViewerApp {
             }
             None => {
                 self.grow3d_last_summary = Some(
-                    if es {
-                        "No se pudo segmentar la lesión en el punto seleccionado."
-                    } else {
-                        "Could not segment lesion at the selected point."
-                    }
+                    crate::i18n::l("Could not segment lesion at the selected point.", "No se pudo segmentar la lesión en el punto seleccionado.")
                     .into(),
                 );
             }
@@ -4593,16 +4321,11 @@ impl eframe::App for ViewerApp {
         self.draw_first_run_notice_modal(&ctx);
 
         if self.show_detached_library {
-            let es = self.lang == crate::i18n::Lang::Es;
             let mut keep_open = true;
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("sekhmetx_detached_library"),
                 egui::ViewportBuilder::default()
-                    .with_title(if es {
-                        "SekhmetX — Biblioteca (Multi-Monitor)"
-                    } else {
-                        "SekhmetX — Library (Multi-Monitor)"
-                    })
+                    .with_title(crate::i18n::l("SekhmetX — Library (Multi-Monitor)", "SekhmetX — Biblioteca (Multi-Monitor)"))
                     .with_inner_size([1080.0, 680.0]),
                 |vp_ui, _class| {
                     if vp_ui.ctx().input(|i| i.viewport().close_requested()) {
@@ -4695,7 +4418,7 @@ pub(crate) fn report_html(study_desc: &str, cards: &[ReportCard], es: bool, temp
     let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
     let mut h = String::new();
     h.push_str("<!doctype html>\n<html lang=\"");
-    h.push_str(if es { "es" } else { "en" });
+    h.push_str(crate::i18n::l("en", "es"));
     h.push_str("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>");
     h.push_str(t("Key images report", "Informe de imágenes clave"));
     h.push_str("</title>\n<style>\n\

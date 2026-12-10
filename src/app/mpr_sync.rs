@@ -699,10 +699,7 @@ impl ViewerApp {
             self.registrations_in_flight.remove(&pair);
             self.registrations.insert(pair, reg);
         }
-        self.message = Some(match self.lang {
-            crate::i18n::Lang::Es => "Alineación fijada: posición y ángulo actuales de cada visor se mantienen al desplazar o rotar.".into(),
-            crate::i18n::Lang::En => "Alignment locked: each viewport keeps its current position and angle relative to the others.".into(),
-        });
+        self.message = Some(crate::i18n::l("Alignment locked: each viewport keeps its current position and angle relative to the others.", "Alineación fijada: posición y ángulo actuales de cada visor se mantienen al desplazar o rotar.").into());
     }
 
     /// Optimal side-by-side comparison mode: links Zoom (`= mm` same physical size), Cut,
@@ -886,14 +883,7 @@ impl ViewerApp {
         }
 
         self.apply_same_size_zoom_from(leader_idx);
-        self.message = Some(match self.lang {
-            crate::i18n::Lang::Es => {
-                "Comparación activa: Zoom (= mm), Corte y planos XYZ sincronizados".into()
-            }
-            crate::i18n::Lang::En => {
-                "Compare active: Zoom (= mm), Cut & XYZ planes synchronized".into()
-            }
-        });
+        self.message = Some(crate::i18n::l("Compare active: Zoom (= mm), Cut & XYZ planes synchronized", "Comparación activa: Zoom (= mm), Corte y planos XYZ sincronizados").into());
     }
 
     pub(super) fn assign_series_to_viewport(&mut self, vp_idx: usize, sel: Option<(usize, usize)>) {
@@ -1186,11 +1176,7 @@ impl ViewerApp {
                     (crate::dicom_index::DominantPlane::Sagittal, false) => "Sagittal",
                     _ => "MPR",
                 };
-                self.message = Some(if es {
-                    format!("Cargando volumen 3D para vista {pname}…")
-                } else {
-                    format!("Loading 3D volume for {pname} view…")
-                });
+                self.message = Some(crate::i18n::lf("Loading 3D volume for {pname} view…", "Cargando volumen 3D para vista {pname}…", &[("pname", &pname)]));
             } else if self.volume_errors.contains_key(&cur_sel) && !forced {
                 self.pending_force_mpr = Some(super::PendingForceMpr {
                     vp_idx,

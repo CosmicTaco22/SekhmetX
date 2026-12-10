@@ -587,11 +587,7 @@ impl ViewerApp {
                 .viewport_volume(vp_idx)
                 .is_some_and(|v| !v.geometry_verified);
         if unverified_geom {
-            let warn = if self.lang == crate::i18n::Lang::Es {
-                "⚠ Geometría 3D irregular — mediciones aproximadas"
-            } else {
-                "⚠ Irregular 3D geometry — measurements are approximate"
-            };
+            let warn = crate::i18n::l("⚠ Irregular 3D geometry — measurements are approximate", "⚠ Geometría 3D irregular — mediciones aproximadas");
             painter.text(
                 pos2(view.center().x, view.max.y - 26.0),
                 Align2::CENTER_BOTTOM,
@@ -607,16 +603,15 @@ impl ViewerApp {
                 self.viewports[vp_idx].selected,
             )
                 && leader_sel != cur_sel {
-                    let es = self.lang == crate::i18n::Lang::Es;
                     let align_text = if self.locked_pairs.contains(&(leader_sel, cur_sel)) {
                         Some((
-                            if es { "Alineación fijada a mano" } else { "Alignment locked by hand" }.to_string(),
+                            crate::i18n::l("Alignment locked by hand", "Alineación fijada a mano").to_string(),
                             Color32::from_rgb(130, 220, 155),
                         ))
                     } else if self.registrations_in_flight.contains(&(leader_sel, cur_sel))
                     {
                         Some((
-                            if es { "Alineando…" } else { "Aligning…" }.to_string(),
+                            crate::i18n::l("Aligning…", "Alineando…").to_string(),
                             Color32::from_rgb(130, 210, 255),
                         ))
                     } else if let Some(reg) = self.registrations.get(&(leader_sel, cur_sel)) {
@@ -629,34 +624,22 @@ impl ViewerApp {
                         );
                         if same_for {
                             Some((
-                                if es { "Mismo marco de referencia" } else { "Same frame of reference" }.to_string(),
+                                crate::i18n::l("Same frame of reference", "Mismo marco de referencia").to_string(),
                                 Color32::from_rgb(130, 220, 155),
                             ))
                         } else if reg.outline_based {
                             Some((
-                                if es {
-                                    "Alineado por el contorno del cuerpo (aprox.)".to_string()
-                                } else {
-                                    "Aligned by the body outline (approximate)".to_string()
-                                },
+                                crate::i18n::l("Aligned by the body outline (approximate)", "Alineado por el contorno del cuerpo (aprox.)").to_string(),
                                 Color32::from_rgb(130, 220, 155),
                             ))
                         } else if reg.is_reliable() {
                             Some((
-                                if es {
-                                    format!("Alineado automáticamente (aprox.) · {:.2}", reg.correlation)
-                                } else {
-                                    format!("Auto-aligned (approximate) · score {:.2}", reg.correlation)
-                                },
+                                crate::i18n::lf("Auto-aligned (approximate) · score {v0}", "Alineado automáticamente (aprox.) · {v0}", &[("v0", &format!("{:.2}", reg.correlation))]),
                                 Color32::from_rgb(130, 220, 155),
                             ))
                         } else {
                             Some((
-                                if es {
-                                    "Sin alineación automática: Ctrl+rotar esta imagen hasta que coincida y pulsar Fijar Sincr. 3D"
-                                } else {
-                                    "Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync"
-                                }
+                                crate::i18n::l("Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync", "Sin alineación automática: Ctrl+rotar esta imagen hasta que coincida y pulsar Fijar Sincr. 3D")
                                 .to_string(),
                                 Color32::from_rgb(255, 200, 80),
                             ))
@@ -1113,11 +1096,11 @@ impl ViewerApp {
                 if resp.clicked() {
                     self.viewports[vp_idx].link_group = (raw_group + 1) % 5;
                 }
-                resp.on_hover_text(if self.lang == crate::i18n::Lang::Es { "Clic para cambiar de grupo de vínculo (1–4 o ninguno)" } else { "Click to cycle Link Group (1–4 or Off)" });
+                resp.on_hover_text(crate::i18n::l("Click to cycle Link Group (1–4 or Off)", "Clic para cambiar de grupo de vínculo (1–4 o ninguno)"));
             }
         } else if cell_count > 2 && any_link {
             let col = Color32::from_gray(145);
-            let label = if self.lang == crate::i18n::Lang::Es { "○ Vincular" } else { "○ Link" }.to_string();
+            let label = crate::i18n::l("○ Link", "○ Vincular").to_string();
             let font = FontId::proportional(10.5);
             let galley = painter.layout_no_wrap(label.clone(), font.clone(), col);
             let pill_size = galley.size() + vec2(12.0, 4.0);
@@ -1136,7 +1119,7 @@ impl ViewerApp {
             if resp.clicked() {
                 self.viewports[vp_idx].link_group = 1;
             }
-            resp.on_hover_text(if self.lang == crate::i18n::Lang::Es { "Clic para asignar este visor a un grupo de vínculo" } else { "Click to assign this viewport to a Link Group" });
+            resp.on_hover_text(crate::i18n::l("Click to assign this viewport to a Link Group", "Clic para asignar este visor a un grupo de vínculo"));
         }
     }
 
@@ -1479,10 +1462,7 @@ impl ViewerApp {
             Stroke::new(3.0, Color32::from_rgb(80, 200, 255)),
             egui::StrokeKind::Inside,
         );
-        let drop_lbl = match self.lang {
-            crate::i18n::Lang::Es => "Soltar para cargar serie",
-            crate::i18n::Lang::En => "Drop to load series",
-        };
+        let drop_lbl = crate::i18n::l("Drop to load series", "Soltar para cargar serie");
         let pill = Rect::from_center_size(view.center(), vec2(170.0, 28.0));
         painter.rect_filled(pill, 6.0, Color32::from_rgba_unmultiplied(20, 65, 110, 225));
         painter.rect_stroke(
@@ -1558,10 +1538,7 @@ impl ViewerApp {
                 ui.separator();
             }
 
-            let copy_lbl = match self.lang {
-                crate::i18n::Lang::Es => "Copiar imagen anonimizada (Ctrl+C)",
-                crate::i18n::Lang::En => "Copy anonymized image (Ctrl+C)",
-            };
+            let copy_lbl = crate::i18n::l("Copy anonymized image (Ctrl+C)", "Copiar imagen anonimizada (Ctrl+C)");
             if ui.button(copy_lbl).clicked() {
                 self.request_copy_active_viewport(ui.ctx());
                 ui.close();
@@ -1569,28 +1546,17 @@ impl ViewerApp {
 
             if !self.viewports[vp_idx].vr_enabled && self.viewports[vp_idx].selected.is_some() {
                 let is_key = self.is_viewport_key_image(vp_idx);
-                let key_lbl = match (self.lang, is_key) {
-                    (crate::i18n::Lang::Es, false) => "★ Marcar como imagen clave (K)",
-                    (crate::i18n::Lang::Es, true) => "☆ Quitar de imágenes clave (K)",
-                    (crate::i18n::Lang::En, false) => "★ Mark as Key Image (K)",
-                    (crate::i18n::Lang::En, true) => "☆ Unmark Key Image (K)",
-                };
+                let key_lbl = if is_key { crate::i18n::l("☆ Unmark Key Image (K)", "☆ Quitar de imágenes clave (K)") } else { crate::i18n::l("★ Mark as Key Image (K)", "★ Marcar como imagen clave (K)") };
                 if ui.button(key_lbl).clicked() {
                     self.toggle_viewport_key_image(vp_idx);
                     ui.close();
                 }
-                let lm_add_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Agregar marcador 3D aquí",
-                    crate::i18n::Lang::En => "Add 3D Landmark here",
-                };
+                let lm_add_lbl = crate::i18n::l("Add 3D Landmark here", "Agregar marcador 3D aquí");
                 if ui.button(lm_add_lbl).clicked() {
                     self.add_3d_landmark_at_viewport(vp_idx);
                     ui.close();
                 }
-                let lm_list_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Marcadores 3D (2D · MPR · VR 3D)…",
-                    crate::i18n::Lang::En => "3D Landmarks (2D · MPR · 3D VR)…",
-                };
+                let lm_list_lbl = crate::i18n::l("3D Landmarks (2D · MPR · 3D VR)…", "Marcadores 3D (2D · MPR · VR 3D)…");
                 if ui.button(lm_list_lbl).clicked() {
                     self.show_markups_modal = true;
                     ui.close();
@@ -1624,10 +1590,7 @@ impl ViewerApp {
                         )
                     })
                     .collect();
-                let switch_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Cambiar serie",
-                    crate::i18n::Lang::En => "Switch series",
-                };
+                let switch_lbl = crate::i18n::l("Switch series", "Cambiar serie");
                 ui.menu_button(switch_lbl, |ui| {
                     for (ri, lbl) in &series_items {
                         if ui.selectable_label(*ri == cur_ri, lbl).clicked() {
@@ -1649,10 +1612,7 @@ impl ViewerApp {
                 }
                 if self.viewports[vp_idx].selected.is_some() {
                     ui.separator();
-                    let report_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Escribir informe…",
-                        crate::i18n::Lang::En => "Write Report…",
-                    };
+                    let report_lbl = crate::i18n::l("Write Report…", "Escribir informe…");
                     if ui.button(report_lbl).clicked() {
                         self.open_report_editor();
                         ui.close();
@@ -1662,14 +1622,7 @@ impl ViewerApp {
                     let key_cnt = self.study_key_image_count(si);
                     if key_cnt > 0 {
                         ui.separator();
-                        let exp_key_lbl = match self.lang {
-                            crate::i18n::Lang::Es => {
-                                format!("★ Exportar informe de imágenes clave ({key_cnt})…")
-                            }
-                            crate::i18n::Lang::En => {
-                                format!("★ Export key images report ({key_cnt})…")
-                            }
-                        };
+                        let exp_key_lbl = crate::i18n::lf("★ Export key images report ({key_cnt})…", "★ Exportar informe de imágenes clave ({key_cnt})…", &[("key_cnt", &key_cnt)]);
                         if ui.button(exp_key_lbl).clicked() {
                             self.export_key_images_png();
                             ui.close();
@@ -1760,10 +1713,7 @@ impl ViewerApp {
                 });
             }
 
-            let transform_lbl = match self.lang {
-                crate::i18n::Lang::Es => "Transformar",
-                crate::i18n::Lang::En => "Transform",
-            };
+            let transform_lbl = crate::i18n::l("Transform", "Transformar");
             ui.menu_button(transform_lbl, |ui| {
                 if ui.button(tr.rotate_ccw).clicked() {
                     let next_rot = (self.viewports[vp_idx].rotation - 90.0).rem_euclid(360.0);
@@ -1811,10 +1761,7 @@ impl ViewerApp {
                     })
                     && len_px > 0.0
                 {
-                    let cal_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Calibrar desde última longitud…",
-                        crate::i18n::Lang::En => "Calibrate from last length…",
-                    };
+                    let cal_lbl = crate::i18n::l("Calibrate from last length…", "Calibrar desde última longitud…");
                     if ui.button(cal_lbl).clicked() {
                         self.calibrate_last_len_px = len_px;
                         self.show_calibrate_modal = true;
@@ -1824,10 +1771,7 @@ impl ViewerApp {
                 if let Some(sel) = self.viewports[vp_idx].selected
                     && self.series_spacing_override.contains_key(&sel)
                 {
-                    let rst_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Restablecer calibración",
-                        crate::i18n::Lang::En => "Reset calibration",
-                    };
+                    let rst_lbl = crate::i18n::l("Reset calibration", "Restablecer calibración");
                     if ui.button(rst_lbl).clicked() {
                         self.series_spacing_override.remove(&sel);
                         ui.close();
@@ -1840,20 +1784,14 @@ impl ViewerApp {
                     && let Some(sel_m) = self.measures.get(mk).and_then(|v| v.get(idx))
                 {
                     if let crate::app::Measure::Arrow { text, .. } = sel_m {
-                        let edit_lbl = match self.lang {
-                            crate::i18n::Lang::Es => "Editar texto de flecha…",
-                            crate::i18n::Lang::En => "Edit Arrow text…",
-                        };
+                        let edit_lbl = crate::i18n::l("Edit Arrow text…", "Editar texto de flecha…");
                         if ui.button(edit_lbl).clicked() {
                             self.arrow_edit_target = Some((sp.clone(), sfr, idx));
                             self.arrow_edit_text = text.clone();
                             ui.close();
                         }
                     }
-                    let del_lbl = match self.lang {
-                        crate::i18n::Lang::Es => "Eliminar ROI seleccionado",
-                        crate::i18n::Lang::En => "Delete selected ROI",
-                    };
+                    let del_lbl = crate::i18n::l("Delete selected ROI", "Eliminar ROI seleccionado");
                     if ui.button(del_lbl).clicked() {
                         self.delete_selected_or_last_roi(vp_idx);
                         ui.close();
@@ -1864,12 +1802,7 @@ impl ViewerApp {
                     .and_then(|mk| self.measures.get(mk))
                     .is_some_and(|v| !v.is_empty())
                 {
-                    let hist_lbl = match (self.lang, self.show_roi_histogram) {
-                        (crate::i18n::Lang::Es, false) => "Mostrar histograma / perfil ROI",
-                        (crate::i18n::Lang::Es, true) => "Ocultar histograma / perfil ROI",
-                        (crate::i18n::Lang::En, false) => "Show ROI Histogram / Profile",
-                        (crate::i18n::Lang::En, true) => "Hide ROI Histogram / Profile",
-                    };
+                    let hist_lbl = if self.show_roi_histogram { crate::i18n::l("Hide ROI Histogram / Profile", "Ocultar histograma / perfil ROI") } else { crate::i18n::l("Show ROI Histogram / Profile", "Mostrar histograma / perfil ROI") };
                     if ui.button(hist_lbl).clicked() {
                         self.show_roi_histogram = !self.show_roi_histogram;
                         ui.close();
@@ -1885,10 +1818,7 @@ impl ViewerApp {
                     ui.close();
                 }
             }
-            let recenter_lbl = match self.lang {
-                crate::i18n::Lang::Es => "Centrar imagen",
-                crate::i18n::Lang::En => "Recenter image",
-            };
+            let recenter_lbl = crate::i18n::l("Recenter image", "Centrar imagen");
             if ui.button(recenter_lbl).clicked() {
                 self.viewports[vp_idx].pan = Vec2::ZERO;
                 ui.close();
@@ -1897,30 +1827,19 @@ impl ViewerApp {
             ui.separator();
             if self.tiling.cell_count() > 1 {
                 let is_max = self.maximized_viewport == Some(vp_idx);
-                let max_lbl = match (self.lang, is_max) {
-                    (crate::i18n::Lang::Es, false) => "Maximizar visor",
-                    (crate::i18n::Lang::Es, true) => "Restaurar cuadrícula",
-                    (crate::i18n::Lang::En, false) => "Maximize viewport",
-                    (crate::i18n::Lang::En, true) => "Restore grid",
-                };
+                let max_lbl = if is_max { crate::i18n::l("Restore grid", "Restaurar cuadrícula") } else { crate::i18n::l("Maximize viewport", "Maximizar visor") };
                 if ui.button(max_lbl).clicked() {
                     self.maximized_viewport = if is_max { None } else { Some(vp_idx) };
                     ui.close();
                 }
             }
             let mut images_only = !self.show_annotations;
-            let img_only_lbl = match self.lang {
-                crate::i18n::Lang::Es => "Solo imágenes (ocultar HUD)",
-                crate::i18n::Lang::En => "Images only (hide HUD)",
-            };
+            let img_only_lbl = crate::i18n::l("Images only (hide HUD)", "Solo imágenes (ocultar HUD)");
             if ui.toggle_value(&mut images_only, img_only_lbl).changed() {
                 self.show_annotations = !images_only;
             }
             if self.viewports[vp_idx].link_group != 0 {
-                let unlink_lbl = match self.lang {
-                    crate::i18n::Lang::Es => "Desenlazar grupo",
-                    crate::i18n::Lang::En => "Unlink group",
-                };
+                let unlink_lbl = crate::i18n::l("Unlink group", "Desenlazar grupo");
                 if ui.button(unlink_lbl).clicked() {
                     self.viewports[vp_idx].link_group = 0;
                     ui.close();
@@ -3172,8 +3091,7 @@ impl ViewerApp {
             return false;
         };
 
-        let es = self.lang == crate::i18n::Lang::Es;
-        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let t = crate::i18n::l;
         let title = if gsps_opt.is_some() {
             t("Presentation State (GSPS)", "Estado de Presentación (GSPS)")
         } else if modality.eq_ignore_ascii_case("SR") {
