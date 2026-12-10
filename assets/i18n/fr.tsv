@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Comparer les f
 Link WL/WW	Lier F/N
 Viewports to compare:	Fenêtres à comparer :
 Compare selected	Comparer la sélection
+Magnifier while placing measurements (hold Alt to preview it)	Loupe pendant la pose des mesures (maintenir Alt pour l’afficher)
+Scale: hand calibration	Échelle : calibration manuelle
+Scale: ultrasound region	Échelle : région échographique
+Scale: calibrated (geometry or fiducial)	Échelle : calibrée (géométrie ou repère)
+Scale: calibration not stated	Échelle : calibration non précisée
+Scale: at the detector (lengths read ~5–15% large)	Échelle : au détecteur (longueurs ~5–15 % trop grandes)

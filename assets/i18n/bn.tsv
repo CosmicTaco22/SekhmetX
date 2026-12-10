@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	নির্�
 Link WL/WW	WL/WW লিংক করুন
 Viewports to compare:	তুলনার জন্য ভিউপোর্ট:
 Compare selected	নির্বাচিতগুলো তুলনা করুন
+Magnifier while placing measurements (hold Alt to preview it)	পরিমাপ বসানোর সময় ম্যাগনিফায়ার (দেখতে Alt চেপে রাখুন)
+Scale: hand calibration	স্কেল: হাতে ক্যালিব্রেশন
+Scale: ultrasound region	স্কেল: আল্ট্রাসাউন্ড অঞ্চল
+Scale: calibrated (geometry or fiducial)	স্কেল: ক্যালিব্রেটেড (জ্যামিতি বা ফিডুশিয়াল)
+Scale: calibration not stated	স্কেল: ক্যালিব্রেশন উল্লেখ নেই
+Scale: at the detector (lengths read ~5–15% large)	স্কেল: ডিটেক্টরে (দৈর্ঘ্য ~৫–১৫% বেশি)

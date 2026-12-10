@@ -412,6 +412,9 @@ impl ViewerApp {
         let mut new_hit_rects: Vec<((PathBuf, u32, usize), Rect)> = Vec::new();
         // The texts drawn here, kept for the case report's key-image snapshot.
         let mut shown_texts: Vec<String> = Vec::new();
+        // Values resting on the detector or an unstated calibration get a mark
+        // (Ruthos `SpacingBasis::marker`); the corner says what it means.
+        let scale_marker = self.effective_scale_basis(vp_idx, f).marker();
         let mut draw_callout =
             |anchor_scr: Pos2,
              lines: &[String],
@@ -420,6 +423,18 @@ impl ViewerApp {
                 if lines.is_empty() {
                     return;
                 }
+                let marked: Vec<String> = lines
+                    .iter()
+                    .map(|l| {
+                        let physical = !l.starts_with('(') && (l.contains(" mm") || l.contains(" cm"));
+                        if physical && !scale_marker.is_empty() {
+                            format!("{l}{scale_marker}")
+                        } else {
+                            l.clone()
+                        }
+                    })
+                    .collect();
+                let lines = &marked[..];
                 shown_texts.push(lines.join("  ·  "));
                 let text = lines.join("\n");
                 let font = FontId::monospace(11.0);
@@ -1188,6 +1203,9 @@ impl ViewerApp {
             }
             if !geom_parts.is_empty() {
                 bl.push(geom_parts.join("  "));
+            }
+            if let Some(scale) = self.effective_scale_basis(vp_idx, f).corner_text() {
+                bl.push(scale);
             }
         }
         let mut view_flags = vec![format!("Zoom: {:.0}%", vp.zoom * 100.0)];

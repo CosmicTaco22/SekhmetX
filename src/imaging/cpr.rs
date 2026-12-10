@@ -247,6 +247,7 @@ impl Straightened {
             slice_location: None,
             value_unit: vol.value_unit,
             suv_factor: vol.suv_factor,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         }))
     }
 }
@@ -414,6 +415,7 @@ pub fn straighten_slab(
         slice_location: None,
         value_unit: vol.value_unit,
         suv_factor: vol.suv_factor,
+        scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
     };
     let length_mm = polyline_length(&path);
     Some(Straightened {

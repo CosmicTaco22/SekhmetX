@@ -5,6 +5,7 @@ mod app;
 mod cli_mcp;
 mod crash_log;
 mod db;
+mod decode_guard;
 mod dicom_index;
 mod export;
 mod export_slides;
@@ -21,6 +22,7 @@ mod net;
 mod report;
 mod legacy_cleanup;
 mod roi;
+mod scale_basis;
 mod sculpt;
 mod settings;
 mod ui;
@@ -595,6 +597,7 @@ mod cli_tests {
             slice_location: None,
             value_unit: "HU",
             suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         };
         let rect_out = evaluate_cli_roi(&f, "rect", 10.0, 10.0, 20.0, 20.0).unwrap();
         assert!(rect_out.contains("shape=rect"), "{rect_out}");

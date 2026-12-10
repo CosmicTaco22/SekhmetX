@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Bandingkan vie
 Link WL/WW	Tautkan WL/WW
 Viewports to compare:	Viewport untuk dibandingkan:
 Compare selected	Bandingkan yang dipilih
+Magnifier while placing measurements (hold Alt to preview it)	Kaca pembesar saat menempatkan pengukuran (tahan Alt untuk melihat)
+Scale: hand calibration	Skala: kalibrasi manual
+Scale: ultrasound region	Skala: wilayah ultrasonografi
+Scale: calibrated (geometry or fiducial)	Skala: terkalibrasi (geometri atau fidusial)
+Scale: calibration not stated	Skala: kalibrasi tidak dinyatakan
+Scale: at the detector (lengths read ~5–15% large)	Skala: di detektor (panjang ~5–15% lebih besar)

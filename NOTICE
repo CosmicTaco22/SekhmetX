@@ -91,6 +91,10 @@ only (LGPL-3.0-only):
                         and pixels.rs)
   src/app/viewport.rs   the measurement magnifier (draw_loupe,
                         loupe_placement; Ruthos crates/ruthos-ui/src/loupe.rs)
+  src/decode_guard.rs   checks of pixel data before decoding (Ruthos
+                        crates/ruthos-dicom/src/guard.rs)
+  src/scale_basis.rs    the scale basis of measurements (Ruthos
+                        crates/ruthos-dicom/src/scale.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

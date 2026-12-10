@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Gewählte Ansi
 Link WL/WW	F/Z koppeln
 Viewports to compare:	Zu vergleichende Ansichten:
 Compare selected	Auswahl vergleichen
+Magnifier while placing measurements (hold Alt to preview it)	Lupe beim Setzen von Messungen (Alt gedrückt halten zur Vorschau)
+Scale: hand calibration	Maßstab: manuelle Kalibrierung
+Scale: ultrasound region	Maßstab: Ultraschallregion
+Scale: calibrated (geometry or fiducial)	Maßstab: kalibriert (Geometrie oder Referenzmarke)
+Scale: calibration not stated	Maßstab: Kalibrierung nicht angegeben
+Scale: at the detector (lengths read ~5–15% large)	Maßstab: am Detektor (Längen ~5–15 % zu groß)

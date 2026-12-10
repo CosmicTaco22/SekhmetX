@@ -16,17 +16,19 @@ comment) and are listed in `NOTICE`.
 | `crates/ruthos-dicom/src/jpeg.rs`, `pixels.rs` (`decode_jpeg_frame`) | `src/jpeg_turbo.rs`, fallback in `src/frame.rs` | 12-bit JPEG Extended and repaired sequential scan headers through libjpeg-turbo 3 (feature `jpeg12`, default). Tests ported, plus `jpeg_12bit_extended_decodes`. |
 | `crates/ruthos-ui/src/loupe.rs` | `draw_loupe`, `loupe_placement` in `src/app/viewport.rs` | Measurement magnifier (4x, pixel grid, Alt to preview, Settings switch). Placement test ported. Fixed 4x / 160 pt; Ruthos also offers 2-8x and three sizes. |
 
+## Ported in 0.9.18
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-dicom/src/guard.rs` | `src/decode_guard.rs`, called first in `load_frame` | Size, layout, length and codec-header checks before decoding. Tests ported. Accepts over-long native data, any bits allocated, and JPEG precision below Bits Stored (Ruthos refuses these), so no image that opened before is refused; fixed limits. |
+| `crates/ruthos-dicom/src/scale.rs` (`SpacingBasis`) | `src/scale_basis.rs`, `Frame::scale_basis`, `effective_scale_basis` | Basis of the spacing SekhmetX uses, mark on callout values, corner line. Values not changed (no magnification correction); see `DEVIATIONS.md`. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
 
-1. **Measurement scale basis** (`ruthos-dicom/src/scale.rs`): every value says
-   what its scale rests on (ultrasound region, calibrated spacing, patient
-   plane, estimated magnification, detector plane, hand calibration,
-   uncalibrated).
-2. **Decode guard** (`ruthos-dicom/src/guard.rs`): checks a file's description
-   (size, frames, bits) and memory budget before any decoder runs; protects
-   against crashes on damaged files.
+1. Magnification correction of radiograph lengths (Ruthos rule 5): would
+   change values from Horos's; for the owner to decide.
 3. **Horos/OsiriX library import** (`ruthos-core/src/horos.rs`,
    `ruthos-ui/src/horos_import.rs`): albums, smart albums, comments, status
    and key images from a Horos database.

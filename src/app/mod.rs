@@ -1489,6 +1489,7 @@ impl ViewerApp {
                 slice_location: template.slice_location,
                 value_unit: if is_adc { "×10⁻⁶ mm²/s" } else { "ms" },
                 suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
             });
             map_slices.push(base.slices[valid_items[0].1].clone());
             map_frames.push(frame);
@@ -3762,6 +3763,17 @@ impl ViewerApp {
             .and_then(|v| v.selected)
             .and_then(|sel| self.series_spacing_override.get(&sel).copied())
             .or(f.spacing)
+    }
+
+    /// What the viewport's measurements rest on: a hand calibration of its
+    /// series, else the image's own basis (see `crate::scale_basis`).
+    pub(crate) fn effective_scale_basis(&self, vp_idx: usize, f: &Frame) -> crate::scale_basis::ScaleBasis {
+        let hand = self
+            .viewports
+            .get(vp_idx)
+            .and_then(|v| v.selected)
+            .is_some_and(|sel| self.series_spacing_override.contains_key(&sel));
+        if hand { crate::scale_basis::ScaleBasis::Hand } else { f.scale_basis }
     }
 
     /// "CT Se 2 (Axial 2.5mm)" for the series shown in `vp_idx`.

@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	चुने �
 Link WL/WW	WL/WW लिंक करें
 Viewports to compare:	तुलना के लिए व्यूपोर्ट:
 Compare selected	चुने गए की तुलना करें
+Magnifier while placing measurements (hold Alt to preview it)	माप रखते समय आवर्धक (देखने के लिए Alt दबाए रखें)
+Scale: hand calibration	पैमाना: हाथ से कैलिब्रेशन
+Scale: ultrasound region	पैमाना: अल्ट्रासाउंड क्षेत्र
+Scale: calibrated (geometry or fiducial)	पैमाना: कैलिब्रेटेड (ज्यामिति या फ़िड्यूशियल)
+Scale: calibration not stated	पैमाना: कैलिब्रेशन नहीं बताया गया
+Scale: at the detector (lengths read ~5–15% large)	पैमाना: डिटेक्टर पर (लंबाई ~5–15% अधिक)

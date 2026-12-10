@@ -4162,12 +4162,13 @@ dependencies = [
 
 [[package]]
 name = "sekhmetx"
-version = "0.9.17"
+version = "0.9.18"
 dependencies = [
  "anyhow",
  "arboard",
  "dicom-core",
  "dicom-dictionary-std",
+ "dicom-encoding",
  "dicom-object",
  "dicom-pixeldata",
  "eframe",

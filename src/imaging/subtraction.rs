@@ -50,6 +50,7 @@ pub fn subtract_frames(post: &Frame, mask: &Frame) -> Option<Frame> {
         slice_location: post.slice_location,
         value_unit: "Δ",
         suv_factor: None,
+        scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
     })
 }
 
@@ -78,6 +79,7 @@ mod tests {
             slice_location: Some(0.0),
             value_unit: "HU",
             suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         }
     }
 

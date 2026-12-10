@@ -57,6 +57,8 @@ pub struct Frame {
     pub value_unit: &'static str,
     /// PET-to-SUV multiplication factor (when the frame has valid SUV metadata).
     pub suv_factor: Option<f64>,
+    /// What `spacing` rests on (detector, patient plane, …), from Ruthos.
+    pub scale_basis: crate::scale_basis::ScaleBasis,
 }
 
 impl Frame {
@@ -231,6 +233,7 @@ impl Frame {
             slice_location: self.slice_location,
             value_unit: self.value_unit,
             suv_factor: self.suv_factor,
+            scale_basis: self.scale_basis,
         }
     }
 
@@ -471,6 +474,9 @@ fn open_dicom_cached(path: &Path) -> Result<Arc<DefaultDicomObject>> {
 
 pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
     let obj = open_dicom_cached(path)?;
+    // Refuse damaged or impossible pixel data before any decoder (some are C
+    // libraries that would take the whole program down) reads it.
+    crate::decode_guard::check_frame(&obj, frame).context("this image was not opened")?;
 
     // JPEG the pure-Rust decoder refuses (12-bit Extended, a bad scan header)
     // goes through libjpeg-turbo, which hands back an uncompressed one-frame
@@ -507,11 +513,23 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
         false,
     );
 
-    let raw_spacing = get_f64s(&obj, tags::PIXEL_SPACING)
-        .or_else(|| get_f64s(&obj, tags::IMAGER_PIXEL_SPACING))
-        .filter(|v| v.len() >= 2 && v[0] > 0.0 && v[1] > 0.0)
-        .map(|v| (v[0], v[1]))
-        .or_else(|| UsRegion::primary_spacing_row_col_mm(&read_us_regions(&obj)));
+    let spacing_pair = |tag| {
+        get_f64s(&obj, tag)
+            .filter(|v| v.len() >= 2 && v[0] > 0.0 && v[1] > 0.0)
+            .map(|v| (v[0], v[1]))
+    };
+    let pixel_spacing = spacing_pair(tags::PIXEL_SPACING);
+    let imager_spacing = spacing_pair(tags::IMAGER_PIXEL_SPACING);
+    let us_spacing = UsRegion::primary_spacing_row_col_mm(&read_us_regions(&obj));
+    let raw_spacing = pixel_spacing.or(imager_spacing).or(us_spacing);
+    let scale_basis = crate::scale_basis::ScaleBasis::resolve(
+        &modality,
+        pixel_spacing.is_some(),
+        imager_spacing,
+        pixel_spacing,
+        &get_str(&obj, tags::PIXEL_SPACING_CALIBRATION_TYPE).unwrap_or_default(),
+        us_spacing.is_some(),
+    );
     let (spacing, pixel_ratio) = match raw_spacing {
         Some((row_sp, col_sp)) => {
             let settled = ImagePlaneGeometry::settled_pixel_spacing(
@@ -636,6 +654,7 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
         slice_location,
         value_unit,
         suv_factor,
+        scale_basis,
     })
 }
 
@@ -668,6 +687,7 @@ mod tests {
             slice_location: None,
             value_unit: "HU",
             suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         };
         let conv = FACTORY_CONVOLUTIONS[0].to_convolution();
         let presentation = source.with_convolution(&conv);

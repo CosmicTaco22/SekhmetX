@@ -1,6 +1,6 @@
 [package]
 name = "sekhmetx"
-version = "0.9.17"
+version = "0.9.18"
 edition = "2024"
 description = "SekhmetX: a fast, native cross-platform DICOM viewer in Rust (modeled on IsiX / Horos / OsiriX)"
 license = "LGPL-3.0-or-later"
@@ -41,6 +41,7 @@ rusqlite = { version = "0.42", features = ["bundled"] }
 dicom-object = "0.10"
 dicom-dictionary-std = "0.10"
 dicom-core = "0.10"
+dicom-encoding = "0.10"
 # native = JPEG baseline/lossless, RLE, deflate; openjpeg-sys = JPEG 2000 via the reference OpenJPEG C library (built from source, no install needed)
 dicom-pixeldata = { version = "0.10", default-features = false, features = ["rayon", "native", "openjpeg-sys", "image"] }
 # libjpeg-turbo 3 (built from source with CMake) for the JPEG images the pure-Rust

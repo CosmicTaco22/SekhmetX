@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Comparar os vi
 Link WL/WW	Vincular J/N
 Viewports to compare:	Visores para comparar:
 Compare selected	Comparar selecionados
+Magnifier while placing measurements (hold Alt to preview it)	Lupa ao posicionar medidas (segure Alt para vê-la)
+Scale: hand calibration	Escala: calibração manual
+Scale: ultrasound region	Escala: região de ultrassom
+Scale: calibrated (geometry or fiducial)	Escala: calibrada (geometria ou fiducial)
+Scale: calibration not stated	Escala: calibração não informada
+Scale: at the detector (lengths read ~5–15% large)	Escala: no detector (comprimentos ~5–15% maiores)

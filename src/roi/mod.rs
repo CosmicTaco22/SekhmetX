@@ -788,6 +788,7 @@ mod tests {
             slice_location: None,
             value_unit: "HU",
             suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         };
         let poly = grow_region_polygon(&f, 10, 10, 40.0);
         assert!(poly.len() >= 12, "expected contour polygon, got {}", poly.len());

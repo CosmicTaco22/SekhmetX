@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.18] - 2026-12-10
+
+### Added: more from Ruthos
+- **Damaged files can no longer crash the viewer.** Before any image is decoded, SekhmetX checks that its size, frame count and bit layout make sense, that uncompressed data is long enough, and that the compressed data (JPEG, JPEG 2000, JPEG-LS, RLE) describes the same image as the file. A file that fails is not shown and the message says why; the rest of the study opens normally. Some decoders are C libraries, and a mismatch inside one used to close the whole program. All 976 test images still open; three deliberately damaged files are refused. Ported from Ruthos with its tests.
+- **Measurements say what their millimetres rest on.** On a radiograph whose only pixel size is the detector's, lengths read typically 5–15% larger than the structure; such values are now marked `†`, and the bottom-left corner says "Scale: at the detector (lengths read ~5–15% large)". A pixel spacing with no stated calibration is marked `?`; hand calibration, ultrasound regions and declared calibration are named too. CT, MR and PET show nothing new. The values themselves are unchanged (Horos's), unlike Ruthos, which also corrects for magnification.
+
 ## [0.9.17] - 2026-12-10
 
 ### Added: from Ruthos

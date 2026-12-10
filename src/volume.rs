@@ -815,6 +815,7 @@ impl Volume3D {
             slice_location: geom.slice_location,
             value_unit: self.value_unit,
             suv_factor: self.suv_factor,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         }
     }
 
@@ -2183,6 +2184,7 @@ mod tests {
             slice_location: Some(0.0),
             value_unit: "HU",
             suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         });
         let series = Series {
             uid: "1.2.3".into(),
@@ -2245,6 +2247,7 @@ mod tests {
             slice_location: Some(0.0),
             value_unit: "",
             suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
         });
         let slice = crate::dicom_index::SliceRef {
             path: std::path::PathBuf::from("cine.dcm"),
@@ -2311,6 +2314,7 @@ mod tests {
                 slice_location: Some(z as f64 * 1.5),
                 value_unit: "HU",
                 suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
             })
         };
         let frames: Vec<Arc<Frame>> = (0..4).map(|z| make_frame(z, 0.0)).collect();
@@ -2398,6 +2402,7 @@ mod tests {
                 slice_location: None,
                 value_unit: "HU",
                 suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
             })
         };
         let make_series = |fs: &[Arc<Frame>], dp: crate::dicom_index::DominantPlane| Series {
@@ -2593,6 +2598,7 @@ mod tests {
                     slice_location: None,
                     value_unit: "HU",
                     suv_factor: None,
+                    scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
                 }));
                 slices.push(crate::dicom_index::SliceRef {
                     path: std::path::PathBuf::from(format!("b_{later}_{k}.dcm")),
@@ -2852,6 +2858,7 @@ mod tests {
                     slice_location: None,
                     value_unit: "HU",
                     suv_factor: None,
+                    scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
                 }));
                 slices.push(crate::dicom_index::SliceRef {
                     path: std::path::PathBuf::from(format!("r_{z}.dcm")),
@@ -2932,6 +2939,7 @@ mod tests {
                 slice_location: Some(orig[2]),
                 value_unit: "HU",
                 suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
             }));
             slices.push(crate::dicom_index::SliceRef {
                 path: std::path::PathBuf::from(format!("tilt_{i}.dcm")),

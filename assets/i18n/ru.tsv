@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Сравнит
 Link WL/WW	Связать О/У
 Viewports to compare:	Окна для сравнения:
 Compare selected	Сравнить выбранные
+Magnifier while placing measurements (hold Alt to preview it)	Лупа при установке измерений (удерживайте Alt для просмотра)
+Scale: hand calibration	Масштаб: ручная калибровка
+Scale: ultrasound region	Масштаб: область УЗИ
+Scale: calibrated (geometry or fiducial)	Масштаб: откалиброван (геометрия или метка)
+Scale: calibration not stated	Масштаб: калибровка не указана
+Scale: at the detector (lengths read ~5–15% large)	Масштаб: на детекторе (длины завышены на ~5–15%)

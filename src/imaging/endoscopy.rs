@@ -158,6 +158,7 @@ mod tests {
                 slice_location: Some(z as f64),
                 value_unit: "HU",
                 suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
             }));
             slices.push(SliceRef {
                 path: PathBuf::from(format!("t{z}.dcm")),

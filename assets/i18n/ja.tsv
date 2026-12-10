@@ -645,3 +645,9 @@ Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	選択した�
 Link WL/WW	WL/WW をリンク
 Viewports to compare:	比較するビューポート：
 Compare selected	選択項目を比較
+Magnifier while placing measurements (hold Alt to preview it)	計測の配置中に拡大鏡を表示（Alt を押したままでプレビュー）
+Scale: hand calibration	スケール：手動キャリブレーション
+Scale: ultrasound region	スケール：超音波領域
+Scale: calibrated (geometry or fiducial)	スケール：校正済み（幾何学的または基準マーカー）
+Scale: calibration not stated	スケール：校正方法の記載なし
+Scale: at the detector (lengths read ~5–15% large)	スケール：検出器面（長さは約5～15%大きく表示）
