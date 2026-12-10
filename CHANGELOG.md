@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toolbar button groups take their fill from the theme (`theme::recessed_fill`) instead of fixed colours; the lumen-area curve in the curved MPR window uses the accent colour.
 - The lesion-name hint in the TotalSegmentator window is translated to Spanish.
 - **Library:** the study shown in the preview under the list is now highlighted in the list, also before you click one (it used to show the first study's series with no row marked).
+- **Series list:** a small triangle before the MPR-A/C/S and AX/COR/SAG chips shows they can be clicked to show the reconstructions (▸ folded, ▾ open).
+- **Toolbar:** captions under the buttons and groups are one size larger and brighter; the **Library** button in the viewer is a plain button (it looked pressed, like the Sidebar toggle beside it).
+- **Selection** in lists (library rows, albums) is a little stronger, easier to see in a dark room.
 - Removed `docs/ui-reference/`: OsiriX demo screenshots that showed real clinic names and demo patient details.
 
 ### Fixed: review of the 0.9.8–0.9.12 integrations

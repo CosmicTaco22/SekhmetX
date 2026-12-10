@@ -495,8 +495,8 @@ pub fn captioned_button(
     tint: Option<Color32>,
     menu: bool,
 ) -> Response {
-    let font = FontId::proportional(10.0);
-    let caption_color = theme::dim_text(ui);
+    let font = FontId::proportional(11.0);
+    let caption_color = theme::caption_text(ui);
     let galley = ui
         .painter()
         .layout_no_wrap(caption.to_owned(), font, caption_color);
@@ -566,7 +566,7 @@ pub fn captioned_button(
             pos2(tile.center().x, tile.max.y - 3.0),
             Align2::CENTER_BOTTOM,
             caption,
-            FontId::proportional(10.0),
+            FontId::proportional(11.0),
             text_color,
         );
     }

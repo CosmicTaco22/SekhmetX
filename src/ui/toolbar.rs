@@ -186,13 +186,13 @@ impl ViewerApp {
                             });
                             let group_w = row_resp.response.rect.width().max(48.0);
                             let (cap_rect, _) =
-                                ui.allocate_exact_size(vec2(group_w, 11.0), Sense::hover());
+                                ui.allocate_exact_size(vec2(group_w, 12.0), Sense::hover());
                             ui.painter().text(
                                 pos2(cap_rect.center().x, cap_rect.max.y - 1.0),
                                 egui::Align2::CENTER_BOTTOM,
                                 caption,
-                                egui::FontId::proportional(9.5),
-                                theme::dim_text(ui),
+                                egui::FontId::proportional(10.5),
+                                theme::caption_text(ui),
                             );
                         }
                     });
@@ -234,14 +234,8 @@ impl ViewerApp {
                     } else {
                         ("Library", "Return to Library and unload current study")
                     };
-                    if icons::captioned_button(
-                        ui,
-                        Icon::Library,
-                        back_lbl,
-                        false,
-                        Some(theme::accent()),
-                        false,
-                    )
+                    // A plain button: it is an action, not a toggle like the Sidebar beside it.
+                    if icons::captioned_button(ui, Icon::Library, back_lbl, false, None, false)
                     .on_hover_text(back_hover)
                     .clicked()
                     {

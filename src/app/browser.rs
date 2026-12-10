@@ -611,8 +611,13 @@ impl ViewerApp {
                                         .collect();
                                     let total: f32 = galleys.iter().map(|(g, _)| tag_size(g, 3.0).x).sum::<f32>()
                                         + 4.0 * galleys.len().saturating_sub(1) as f32;
-                                    let mut x = row_rect.max.x - 7.0 - total;
+                                    // A small triangle before the chips says they open: ▸ folded, ▾ open.
+                                    const ARROW_W: f32 = 9.0;
+                                    let mut x = row_rect.max.x - 7.0 - total - ARROW_W;
                                     let y = row_rect.max.y - 18.0;
+                                    let tag_h = galleys.first().map_or(12.0, |(g, _)| tag_size(g, 3.0).y);
+                                    let arrow_rect = Rect::from_min_size(pos2(x, y), vec2(ARROW_W, tag_h));
+                                    x += ARROW_W;
                                     let mut chips = Vec::new();
                                     for (g, color) in galleys {
                                         let r = Rect::from_min_size(pos2(x, y), tag_size(&g, 3.0));
@@ -621,7 +626,7 @@ impl ViewerApp {
                                     }
                                     let all = chips
                                         .iter()
-                                        .fold(Rect::NOTHING, |acc, (r, _, _)| acc.union(*r))
+                                        .fold(arrow_rect, |acc, (r, _, _)| acc.union(*r))
                                         .expand(2.0);
                                     let chip_resp = ui
                                         .interact(all, egui::Id::unique(("reformats_chips", &study.uid, ri)), Sense::click())
@@ -632,6 +637,18 @@ impl ViewerApp {
                                     }
                                     if ui.is_rect_visible(all) {
                                         let lit = open || chip_resp.hovered();
+                                        let c = arrow_rect.center() - vec2(1.0, 0.0);
+                                        let pts = if open {
+                                            vec![c + vec2(-3.0, -1.5), c + vec2(3.0, -1.5), c + vec2(0.0, 2.5)]
+                                        } else {
+                                            vec![c + vec2(-1.5, -3.0), c + vec2(2.5, 0.0), c + vec2(-1.5, 3.0)]
+                                        };
+                                        let arrow_color = if lit {
+                                            ui.visuals().strong_text_color()
+                                        } else {
+                                            theme::dim_text(ui)
+                                        };
+                                        ui.painter().add(egui::Shape::convex_polygon(pts, arrow_color, Stroke::NONE));
                                         for (r, g, color) in chips {
                                             if lit {
                                                 ui.painter().rect_filled(r, 3.0, color.gamma_multiply(0.18));

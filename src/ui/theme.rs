@@ -105,10 +105,16 @@ pub fn hairline(ui: &egui::Ui) -> Color32 {
 pub fn selection_fill(ui: &egui::Ui) -> Color32 {
     if is_dark(ui) {
         let base = if oled_mode() { Color32::from_rgb(8, 10, 14) } else { CHROME };
-        mix(base, accent(), 0.24)
+        mix(base, accent(), 0.34)
     } else {
-        mix(Color32::WHITE, accent(), 0.14)
+        mix(Color32::WHITE, accent(), 0.2)
     }
+}
+
+/// Captions under toolbar buttons and groups: quieter than body text, but
+/// readable on a dimmed reading-room screen (half-way from `dim_text`).
+pub fn caption_text(ui: &egui::Ui) -> Color32 {
+    mix(dim_text(ui), ui.visuals().text_color(), 0.45)
 }
 
 /// Crisp subtle border for active/selected controls.
