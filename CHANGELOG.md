@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed: housekeeping
 - Toolbar button groups take their fill from the theme (`theme::recessed_fill`) instead of fixed colours; the lumen-area curve in the curved MPR window uses the accent colour.
 - The lesion-name hint in the TotalSegmentator window is translated to Spanish.
+- **Library:** the study shown in the preview under the list is now highlighted in the list, also before you click one (it used to show the first study's series with no row marked).
+- Removed `docs/ui-reference/`: OsiriX demo screenshots that showed real clinic names and demo patient details.
+
+### Fixed: review of the 0.9.8–0.9.12 integrations
+- **3D Slicer presets now use Slicer's real curves.** "CT Bone", "CT AAA", "CT Chest" and "MR Angio (Slicer)" were look-alike curves; they now carry the colour and opacity points of 3D Slicer's `presets.xml` (`CT-Bone`, `CT-AAA`, `CT-Chest-Contrast-Enhanced`, `MR-Angio`), mapped onto each preset's window. "CT Bone (Slicer HQ)" is renamed "CT Bone (Slicer)".
+- **Vessel stenosis is labelled an estimate.** It was described as a port of IsiX, but IsiX's method (`StenosisMeasurement`: calcium exclusion, coronary reference, NASCET grades) was not ported; the tool takes everything above one HU threshold as lumen, so calcium counts as lumen. A note under the result says so, and `DEVIATIONS.md` records the port still to do.
+- **Teaching slides warn about burned-in text** (ultrasound, screen captures), like the anonymized DICOM export: the slides carry no patient details from the header, but text drawn into the pixels stays.
 - Checked after 0.9.8–0.9.12: clippy clean on Linux, tests and Windows; 179 tests pass; every IsiX file is in the porting map; the MCP server only talks over standard input/output (no network port); the C-STORE receiver opens a port only when started by hand.
 
 ## [0.9.12] - 2026-12-05

@@ -156,7 +156,7 @@ These were set over the course of the project and are not all in `AGENTS.md`.
 | `src/ui/` | Theme and accent colour, drawn icons, toolbar |
 | `src/legacy_cleanup.rs` | One-time removal of the old portal login's keychain entries and settings |
 | `src/export.rs`, `src/updater.rs`, `src/crash_log.rs`, `src/i18n.rs` | Export/anonymize, updater, crash log and data folder, strings |
-| `docs/UI_SPEC.md`, `docs/ui-reference/` | UI spec and 16 OsiriX reference screenshots from the owner |
+| `docs/UI_SPEC.md` | UI spec (the OsiriX reference screenshots were removed in 0.9.13: third-party images with real clinic names) |
 | `porting/map.toml` → `PORTING_MAP.md` | Every IsiX file assigned to an area with progress |
 
 Local data lives in `%LOCALAPPDATA%\SekhmetX` (or beside the exe when a

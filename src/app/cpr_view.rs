@@ -530,7 +530,8 @@ impl ViewerApp {
                     }
                 }
 
-                // Vessel Stenosis Analysis & Interactive Area Chart (ported from IsiX StenosisChart)
+                // Vessel stenosis estimate & area chart. A simplified rebuild, NOT yet IsiX's
+                // `StenosisMeasurement` (calcium exclusion, NASCET, coronary reference): see DEVIATIONS.md.
                 if view.show_stenosis
                     && let Some(ref v_ref) = vol
                 {
@@ -583,6 +584,14 @@ impl ViewerApp {
                                 jump_col = Some(prof.min_col);
                             }
                         });
+                        ui.label(
+                            egui::RichText::new(t(
+                                "Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.",
+                                "Estimación: la luz es todo lo que supera el umbral de HU, así que el calcio cuenta como luz y puede ocultar una estenosis. Compruébelo a mano.",
+                            ))
+                            .small()
+                            .color(theme::dim_text(ui)),
+                        );
                         let plot_w = ui.available_width().max(200.0);
                         let (prect, presp) = ui.allocate_exact_size(vec2(plot_w, 86.0), Sense::click_and_drag());
                         let pp = ui.painter_at(prect);

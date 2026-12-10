@@ -1770,9 +1770,15 @@ impl ViewerApp {
                                     ui.label(tr.no_studies);
                                 });
                             }
+                            // The study shown in the preview below (the clicked one, else the
+                            // first in the list) is the one highlighted.
+                            let preview_si = self
+                                .selected_db_study
+                                .filter(|&i| i < index.studies.len())
+                                .or_else(|| matching_studies.first().copied());
                             for (row_i, &si) in matching_studies.iter().enumerate() {
                                 let st = &index.studies[si];
-                                let is_selected = self.selected_db_study == Some(si);
+                                let is_selected = preview_si == Some(si);
                                 let is_checked = self.selected_db_studies.contains(&st.uid);
                                 let im_total: usize = st.series.iter().map(|s| s.slices.len()).sum();
                                 let mods: Vec<&str> = {

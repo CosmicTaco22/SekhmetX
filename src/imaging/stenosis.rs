@@ -1,8 +1,12 @@
 //! Vessel lumen & stenosis profile analysis along a Curved MPR centerline.
 //!
-//! Ported from IsiX 6.0.4 (`Horos/Sources/StenosisChart.swift`) so the Curved MPR
-//! window can plot cross-sectional lumen area (mm²), minimum lumen area (MLA),
-//! reference area, and % area / % diameter stenosis along any vessel path.
+//! A simplified rebuild, not a port: it plots cross-sectional lumen area (mm²),
+//! minimum lumen area (MLA), reference area, and % area / % diameter stenosis along
+//! any vessel path, with the lumen taken as everything above one HU threshold.
+//! IsiX's real method (`Modules/IsiXImaging/Sources/ViewerReconstruction/
+//! StenosisMeasurement.swift`, `StenosisPlaque.swift`, with `StenosisMeasurementTests`)
+//! excludes calcium, interpolates a coronary reference and grades NASCET; it is
+//! still to be ported (DEVIATIONS.md).
 
 use crate::frame::Pixels;
 use crate::imaging::cpr::Straightened;

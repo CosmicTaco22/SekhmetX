@@ -2840,7 +2840,13 @@ impl ViewerApp {
             ) {
                 Ok(summary) => {
                     let planes_list = summary.planes.join(" + ");
-                    self.message = Some(if es {
+                    // The slides carry only pixels, but text burned into them (ultrasound,
+                    // screen captures) stays: warn as the anonymized DICOM export does.
+                    let burned_in = series
+                        .slices
+                        .first()
+                        .is_some_and(|sl| crate::export::has_likely_burned_in_text(&sl.path));
+                    let mut msg = if es {
                         format!(
                             "Diapositivas interactivas guardadas ({} imágenes · {planes_list}): {}",
                             summary.total_frames,
@@ -2852,7 +2858,15 @@ impl ViewerApp {
                             summary.total_frames,
                             out_path.display()
                         )
-                    });
+                    };
+                    if burned_in {
+                        msg.push_str(if es {
+                            " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir."
+                        } else {
+                            " · Warning: patient text may be burned into the pixels; check the images before sharing."
+                        });
+                    }
+                    self.message = Some(msg);
                     self.show_slides_modal = false;
                 }
                 Err(e) => {

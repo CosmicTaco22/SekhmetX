@@ -1,6 +1,9 @@
 //! 1D Transfer Function LUTs & clinical 3D Volume Rendering presets.
 //!
-//! Includes presets inspired by Horos/OsiriX and 3D Slicer (`https://www.slicer.org`, BSD-3-Clause).
+//! Includes presets inspired by Horos/OsiriX, and the four "(Slicer)" presets carry 3D Slicer's
+//! colour and opacity curves from `Modules/Loadable/VolumeRendering/Resources/presets.xml`
+//! (`https://www.slicer.org`, 3D Slicer License, BSD-style; see NOTICE). Slicer's shading
+//! and gradient-opacity settings are not carried over.
 
 use super::clut::ColorLookupTable;
 use super::Window;
@@ -57,7 +60,7 @@ impl VrPreset {
         match self {
             Self::Default => "Default",
             Self::Bone => "Bone",
-            Self::CtBoneHq => "CT Bone (Slicer HQ)",
+            Self::CtBoneHq => "CT Bone (Slicer)",
             Self::Vascular => "Angio / Vascular",
             Self::CtAaa => "CT AAA (Slicer)",
             Self::CoronaryCta => "Coronary CTA",
@@ -75,15 +78,15 @@ impl VrPreset {
         match self {
             Self::Default => Window::new(300.0, 1200.0),
             Self::Bone => Window::new(500.0, 1400.0),
-            Self::CtBoneHq => Window::new(620.0, 1100.0),
+            Self::CtBoneHq => Window::new(270.0, 740.0),
             Self::Vascular => Window::new(220.0, 520.0),
-            Self::CtAaa => Window::new(260.0, 600.0),
+            Self::CtAaa => Window::new(260.0, 320.0),
             Self::CoronaryCta => Window::new(280.0, 620.0),
-            Self::CtChestVessels => Window::new(180.0, 750.0),
+            Self::CtChestVessels => Window::new(220.0, 440.0),
             Self::SoftTissue => Window::new(60.0, 380.0),
             Self::MuscleSkin => Window::new(40.0, 420.0),
             Self::Lung => Window::new(-550.0, 950.0),
-            Self::MrAngio => Window::new(350.0, 650.0),
+            Self::MrAngio => Window::new(155.0, 110.0),
             Self::Colon => Window::new(-400.0, 1000.0),
             Self::Endoscopy => Window::new(-300.0, 800.0),
         }
@@ -160,37 +163,36 @@ impl VrPreset {
             stop(0.75, 0.98, 0.80, 0.70, 0.90),
             stop(1.00, 1.00, 0.96, 0.92, 0.98),
         ];
+        // 3D Slicer `CT-Bone` (presets.xml), HU -100..641 mapped onto the default window.
         const CT_BONE_HQ_STOPS: &[TfStop] = &[
-            stop(0.00, 0.00, 0.00, 0.00, 0.00),
-            stop(0.16, 0.55, 0.52, 0.48, 0.00),
-            stop(0.24, 0.84, 0.82, 0.78, 0.35),
-            stop(0.42, 0.94, 0.93, 0.90, 0.88),
-            stop(0.75, 0.98, 0.98, 0.97, 0.98),
-            stop(1.00, 1.00, 1.00, 1.00, 1.00),
+            stop(0.000, 0.709, 0.248, 0.294, 0.000),
+            stop(0.113, 0.729, 0.255, 0.302, 0.000),
+            stop(1.000, 0.906, 0.816, 0.553, 0.716),
         ];
+        // 3D Slicer `CT-AAA` (presets.xml), HU 100..420 mapped onto the default window.
         const CT_AAA_STOPS: &[TfStop] = &[
-            stop(0.00, 0.00, 0.00, 0.00, 0.00),
-            stop(0.22, 0.48, 0.04, 0.03, 0.00),
-            stop(0.36, 0.82, 0.14, 0.06, 0.28),
-            stop(0.56, 0.96, 0.42, 0.14, 0.72),
-            stop(0.80, 0.99, 0.86, 0.64, 0.94),
-            stop(1.00, 1.00, 0.98, 0.94, 1.00),
+            stop(0.000, 0.607, 0.352, 0.182, 0.000),
+            stop(0.136, 0.616, 0.357, 0.184, 0.000),
+            stop(0.207, 0.882, 0.604, 0.290, 0.686),
+            stop(0.357, 1.000, 1.000, 1.000, 0.696),
+            stop(1.000, 1.000, 0.937, 0.955, 0.833),
         ];
+        // 3D Slicer `CT-Chest-Contrast-Enhanced` (presets.xml), HU 0..440 mapped onto the default window.
         const CT_CHEST_STOPS: &[TfStop] = &[
-            stop(0.00, 0.00, 0.00, 0.00, 0.00),
-            stop(0.24, 0.55, 0.18, 0.12, 0.00),
-            stop(0.42, 0.86, 0.34, 0.22, 0.22),
-            stop(0.66, 0.95, 0.74, 0.56, 0.62),
-            stop(0.88, 0.98, 0.95, 0.90, 0.90),
-            stop(1.00, 1.00, 1.00, 0.98, 0.98),
+            stop(0.000, 0.537, 0.246, 0.146, 0.000),
+            stop(0.152, 0.549, 0.251, 0.149, 0.000),
+            stop(0.571, 0.882, 0.604, 0.290, 0.446),
+            stop(1.000, 1.000, 0.937, 0.955, 0.625),
         ];
+        // 3D Slicer `MR-Angio` (presets.xml), signal 100..210 mapped onto the default window
+        // (MR signal has no fixed scale: use the Shift slider to fit a study).
         const MR_ANGIO_STOPS: &[TfStop] = &[
-            stop(0.00, 0.00, 0.00, 0.00, 0.00),
-            stop(0.28, 0.40, 0.10, 0.12, 0.00),
-            stop(0.46, 0.88, 0.26, 0.18, 0.32),
-            stop(0.72, 1.00, 0.72, 0.34, 0.78),
-            stop(0.92, 1.00, 0.96, 0.82, 0.96),
-            stop(1.00, 1.00, 1.00, 1.00, 1.00),
+            stop(0.000, 0.000, 0.000, 0.000, 0.000),
+            stop(0.467, 0.000, 0.000, 0.000, 0.000),
+            stop(0.530, 0.749, 0.376, 0.000, 0.438),
+            stop(0.819, 1.000, 0.867, 0.733, 0.580),
+            stop(0.917, 0.937, 0.937, 0.937, 0.732),
+            stop(1.000, 0.937, 0.937, 0.937, 0.732),
         ];
         match self {
             Self::Default => DEFAULT_STOPS,
@@ -278,8 +280,10 @@ mod tests {
         for preset in VrPreset::ALL {
             let lut = build_lut_from_stops(&preset.default_stops(), None);
             assert_eq!(lut[3], 0, "{:?} should start transparent", preset);
+            // Opacity per sample is accumulated along the ray, so 0.6 is already near
+            // solid; 3D Slicer's `CT-Chest-Contrast-Enhanced` ends at 0.625.
             assert!(
-                lut[255 * 4 + 3] > 180,
+                lut[255 * 4 + 3] >= 150,
                 "{:?} should end opaque at high density",
                 preset
             );
