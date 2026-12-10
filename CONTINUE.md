@@ -3,8 +3,8 @@
 Done: report editor (0.9.14), HTJ2K (0.9.15), translations (0.9.16), Ruthos
 pieces: 12-bit JPEG and magnifier (0.9.17), decode guard and scale basis
 (0.9.18), Horos library import, open polygon and translated corner text
-(0.9.19). Released: v0.9.18 (10 Dec). 0.9.19 is on master and the work branch
-`claude/fervent-johnson-ekq5ps`, not released yet: 208 tests, clippy (Linux,
+(0.9.19). Released: v0.9.18 (10 Dec). 0.9.19 is only on the work branch
+`claude/fervent-johnson-ekq5ps` (not on master, not released): 208 tests, clippy (Linux,
 tests, Windows) and build green, cargo audit clean.
 
 ## Next (owner, 10 Dec: "I'll do 1 and 3 tomorrow")
