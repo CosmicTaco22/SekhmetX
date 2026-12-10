@@ -38,7 +38,7 @@ These were set over the course of the project and are not all in `AGENTS.md`.
 - Before pushing, check that the previous GitHub Actions run passed.
 
 **Every change**
-- Any new or changed UI text gets its Spanish translation immediately
+- Any new or changed UI text gets its Spanish translation immediately (other languages: `tools/i18n.py missing <code>`)
   (`src/i18n.rs`; a test checks EN/ES parity).
 - Update `README.md` Key Features on every push so it describes what exists
   now, without version numbers. Update `CHANGELOG.md` and `BUGS.md` too.
@@ -241,10 +241,18 @@ priority over the adapted ones.
 Done in `v0.9.15`: HTJ2K decoding confirmed (OpenJPEG 2.5.3 already decodes
 it; test `htj2k_lossless_decodes_exactly` in `src/frame.rs`).
 
-Approved and next (10 Dec 2026): a translation project for the
-~10 most-spoken languages (a key-based string table replacing the inline
-`if es` sites; egui lacks complex-script shaping, so check Arabic/Hindi/Bengali/
-Urdu, and CJK needs system fonts); review Ruthos (LGPL Rust viewer) for useful
+Done in `v0.9.16`: **translations**. `src/i18n.rs` has a global current
+language and `l(en, es)` / `lf(en, es, &[(name, &val)])`; English is the key,
+Spanish stays inline, and Portuguese, French, German, Russian, Chinese,
+Japanese, Hindi, Bengali and Indonesian come from `assets/i18n/<code>.tsv`
+(machine translations by Claude, labelled beta in the language picker).
+`tools/i18n.py status|missing|stale|keys` checks coverage. egui 0.37 shapes
+Devanagari/Bengali and eframe falls back to system fonts for CJK, so no font
+code is needed. Arabic and Urdu wait for right-to-left layout in egui.
+Some texts are still plain English in every language (e.g. "No CLUT", "Image
+size" in the corner overlay): they were never paired with Spanish.
+
+Next (approved 10 Dec 2026): review Ruthos (LGPL Rust viewer) for useful
 pieces, with credit. Deferred by the owner: TotalSegmentator without Python
 (explain ONNX to the owner first), PACS ideas, a plugin template. The dictation
 project AZIG Speak waits for its author to add a licence.

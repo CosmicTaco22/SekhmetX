@@ -39,7 +39,11 @@ programmer: explain results in plain language.
 - Never ship a real institution's name, address or credentials, and never put
   patient data in the repository. Screenshots use the synthetic phantom only.
 - Every new or changed piece of interface text gets its Spanish translation in
-  the same change (`src/i18n.rs`, or an `es`/`Lang` match beside the English).
+  the same change: write it as `crate::i18n::l("English", "Español")` (or
+  `lf(..)` with `{name}` placeholders). The other languages live in
+  `assets/i18n/<code>.tsv` (English<TAB>translation); after changing text, run
+  `python3 tools/i18n.py missing <code>` and add the new lines (machine
+  translations are marked beta; native speakers may correct them).
 - Colours come from `src/ui/theme.rs` (use `theme::accent()` for highlights, not
   a fixed blue), so the user's accent colour and the light theme keep working.
 
@@ -104,6 +108,7 @@ python3 tools/upstream.py mark-reviewed isix     # record the review point
 python3 tools/upstream.py coverage isix --strict # every IsiX file is in the map
 python3 tools/upstream.py render-map isix        # regenerate PORTING_MAP.md
 python3 tools/test_map.py                        # map regression test
+python3 tools/i18n.py status                     # translation coverage per language
 python3 tools/testdata/makect.py DIR/phantom_ct  # synthetic test series (needs pydicom, numpy)
 python3 tools/testdata/makecr.py DIR             # run after makect.py: adds DIR/cr and DIR/ct_edges
 ```
@@ -145,6 +150,7 @@ profile is separate.
 | `src/export.rs`, `src/updater.rs`, `src/crash_log.rs`, `src/i18n.rs` | Export/anonymize, updater, crash log and data folder, strings |
 | `src/report/`, `src/app/report_view.rs` | Report templates, Word/RTF import, PDF writer; the report editor window |
 | `assets/templates/` | Built-in report templates (English, Spanish) |
+| `assets/i18n/` | Interface translations beyond English and Spanish (one TSV per language) |
 | `src/legacy_cleanup.rs` | One-time removal of data left by the removed web-portal login |
 | `porting/` | Porting map, upstream review state, review reports |
 | `assets/icon/`, `packaging/` | App icon (own drawing); Windows installer script, Linux desktop entry |

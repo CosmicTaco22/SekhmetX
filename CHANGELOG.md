@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.16] - 2026-12-10
+
+### Added: more languages
+- The interface can now be shown in **Portuguese, French, German, Russian, Chinese, Japanese, Hindi, Bengali and Indonesian**, besides English and Spanish (Settings → Language, or the first-run window). These are machine translations, marked "beta" in the list; corrections from native speakers are welcome (`assets/i18n/<code>.tsv`, one line per text).
+- Chinese, Japanese, Hindi and Bengali use the fonts already on the computer. Arabic and Urdu are not offered yet: the interface library cannot lay out right-to-left text.
+
+### Changed
+- Interface texts are looked up through one translation function instead of an English/Spanish choice at each place; `tools/i18n.py` reports which texts a language still lacks.
+
 ## [0.9.15] - 2026-12-10
 
 ### Added: HTJ2K

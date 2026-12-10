@@ -1,1 +1,647 @@
-# SekhmetX interface texts: English<TAB>translation. See tools/i18n.py.
+# SekhmetX interface texts in hi: English<TAB>translation.
+# Machine translation by Claude, to be reviewed by native speakers.
+# Edit the right-hand side only; see tools/i18n.py.
+Compact sidebar to thumbnail strip	साइडबार को थंबनेल पट्टी में छोटा करें
+Delete current study…	वर्तमान स्टडी हटाएँ…
+Clear studies from the local library (files on disk are untouched)	स्थानीय लाइब्रेरी से स्टडी हटाएँ (डिस्क पर फ़ाइलें नहीं बदलतीं)
+⚠ [files missing] {desc} — {v0}	⚠ [फ़ाइलें गायब] {desc} — {v0}
+Open in Viewport {v0}	व्यूपोर्ट {v0} में खोलें
+Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.	समूहित एक्सियल / कोरोनल / सैजिटल पुनर्निर्माण। 3D MPR में खोलने के लिए क्लिक करें।
+Extras: scouts, dose and single images ({v0})	अतिरिक्त: स्काउट, डोज़ और एकल छवियाँ ({v0})
+Expand sidebar	साइडबार फैलाएँ
+Refresh	रीफ़्रेश
+Clear selection	चयन हटाएँ
+Delete Selected ({n_sel})	चयनित हटाएँ ({n_sel})
+ALBUMS	एल्बम
+SMART ALBUMS	स्मार्ट एल्बम
+Today	आज
+Last 7 Days	पिछले 7 दिन
+Last 30 Days	पिछले 30 दिन
+Key Images	मुख्य छवियाँ
+Patient name	रोगी का नाम
+Ser.	सीरीज़
+Images	छवियाँ
+Study description	स्टडी विवरण
+Modality	मोडैलिटी
+Date	तारीख
+Patient ID	रोगी ID
+Select / deselect all visible studies	सभी दिखाई देने वाली स्टडी चुनें / हटाएँ
+(Unnamed)	(बिना नाम)
+Remove from Library	लाइब्रेरी से हटाएँ
+Open all series tiled	सभी सीरीज़ टाइल में खोलें
+Open in viewer	व्यूअर में खोलें
+Open study	स्टडी खोलें
+Open tiled	टाइल में खोलें
+Study removed from library (original disk path was not recorded for this older import).	स्टडी लाइब्रेरी से हटाई गई (इस पुराने आयात में डिस्क का मूल पथ दर्ज नहीं था)।
+{n_studies} studies removed from library.	{n_studies} स्टडी लाइब्रेरी से हटाई गईं।
+{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.	{n_studies} स्टडी हटाई गईं और {deleted} फ़ाइलें रीसायकल बिन में भेजी गईं।
+{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.	{n_studies} स्टडी हटाई गईं: {deleted} फ़ाइलें रीसायकल बिन में, {failed} विफल।
+Curved MPR: this series has no 3D volume (switch on 3D MPR)	वक्र MPR: इस सीरीज़ में 3D वॉल्यूम नहीं है (3D MPR चालू करें)
+Curved MPR: place at least 3 points	वक्र MPR: कम से कम 3 बिंदु रखें
+Curved MPR not possible	वक्र MPR संभव नहीं
+Curved MPR	वक्र MPR
+Turn	घुमाव
+Turns the cut about the path: 0° across the plane you drew on, 90° within it	पथ के चारों ओर कट को घुमाता है: 0° आपके बनाए तल के आर-पार, 90° उसी तल में
+Width	चौड़ाई
+How far the image reaches to each side of the path	पथ के दोनों ओर छवि कितनी दूर तक जाती है
+Path	पथ
+(the path crosses itself)	(पथ स्वयं को काटता है)
+Slab	स्लैब
+Thin	पतला
+Mean	औसत
+Cross-section	अनुप्रस्थ काट
+Fly-through	फ़्लाई-थ्रू
+Virtual endoscopy perspective camera flying along the centerline	केंद्र रेखा के साथ उड़ता वर्चुअल एंडोस्कोपी कैमरा
+Stenosis	स्टेनोसिस
+Vessel lumen area & % stenosis profile along the centerline (CTA)	केंद्र रेखा के साथ वाहिका ल्यूमेन क्षेत्रफल और % स्टेनोसिस प्रोफ़ाइल (CTA)
+Contrast lumen HU threshold for stenosis measurement	स्टेनोसिस मापने के लिए कॉन्ट्रास्ट ल्यूमेन की HU सीमा
+Slide along the path to inspect perpendicular cross-sections	लंबवत अनुप्रस्थ काट देखने के लिए पथ पर खिसकाएँ
+Path name	पथ का नाम
+Save	सहेजें
+Saved CPR path	CPR पथ सहेजा गया
+Saved…	सहेजे गए…
+Drag on the image to measure a length. The path runs along the middle row.	लंबाई मापने के लिए छवि पर खींचें। पथ बीच की पंक्ति के साथ चलता है।
+along the path	पथ के साथ
+across	आर-पार
+Area Stenosis	क्षेत्रफल स्टेनोसिस
+Diam	व्यास
+Jump to MLA	MLA पर जाएँ
+Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.	अनुमान: ल्यूमेन = HU सीमा से ऊपर सब कुछ, इसलिए कैल्शियम भी ल्यूमेन गिना जाता है और स्टेनोसिस छिपा सकता है। स्वयं जाँचें।
+No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.	इस HU सीमा पर कोई कॉन्ट्रास्ट ल्यूमेन नहीं मिला — सीमा घटाएँ या देखें कि पथ वाहिका के अंदर है।
+Scissors: the loop does not cover the volume	कैंची: लूप वॉल्यूम को नहीं ढकता
+Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)	कैंची: वॉल्यूम का {pct} % काटा गया (कैंची मेनू में पूर्ववत करें)
+No disconnected islands found to remove	हटाने के लिए कोई अलग द्वीप नहीं मिला
+Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)	टेबल / अलग द्वीप हटाए गए: {pct} % काटा गया (कैंची मेनू में पूर्ववत करें)
+No active series	कोई सक्रिय सीरीज़ नहीं
+Meta-Data	मेटाडेटा
+Export text	टेक्स्ट निर्यात करें
+Search tag, field name or value…	टैग, फ़ील्ड नाम या मान खोजें…
+Clear	साफ़ करें
+Select an image to inspect its DICOM tags.	DICOM टैग देखने के लिए एक छवि चुनें।
+Edit DICOM Tag	DICOM टैग संपादित करें
+New value…	नया मान…
+tags	टैग
+Field name	फ़ील्ड नाम
+Tag	टैग
+Size	आकार
+Content	सामग्री
+Click to copy this line	इस पंक्ति को कॉपी करने के लिए क्लिक करें
+Saved DICOM tag to file.	DICOM टैग फ़ाइल में सहेजा गया।
+Exported GIF ({n} frames): {v0}	GIF निर्यात हुआ ({n} फ़्रेम): {v0}
+This series does not contain multiple b-values to split	इस सीरीज़ में बाँटने के लिए कई b-मान नहीं हैं
+Split DWI series into {n_groups} b-value groups	DWI सीरीज़ को {n_groups} b-मान समूहों में बाँटा गया
+Undid last ROI change	पिछला ROI बदलाव पूर्ववत किया
+No slices with multiple b-values at the same position found for ADC	ADC के लिए एक ही स्थान पर कई b-मान वाले स्लाइस नहीं मिले
+No slices with multiple echo times (TE) found for T2 map	T2 मैप के लिए कई इको टाइम (TE) वाले स्लाइस नहीं मिले
+Generated ADC Map	ADC मैप बनाया गया
+Generated T2 Map	T2 मैप बनाया गया
+Open another series from the same study (or select a post-contrast series) as mask.	उसी स्टडी की कोई दूसरी सीरीज़ (या कॉन्ट्रास्ट के बाद की सीरीज़) मास्क के रूप में खोलें।
+Series dimensions or pixel formats do not match for subtraction.	सबट्रैक्शन के लिए सीरीज़ के आयाम या पिक्सेल प्रारूप मेल नहीं खाते।
+Subtraction series [SUB] generated	सबट्रैक्शन सीरीज़ [SUB] बनाई गई
+Draw one or more closed ROIs over calcifications (≥ 130 HU) first.	पहले कैल्सिफ़िकेशन (≥ 130 HU) पर एक या अधिक बंद ROI बनाएँ।
+Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)	Agatston स्कोर: {v0}  ·  वॉल्यूम: {v1} mm³  ·  द्रव्यमान: {v2} mg ({roi_count} ROI)
+Open a 3D volume series first to export a 3D STL surface.	3D STL सतह निर्यात करने के लिए पहले 3D वॉल्यूम वाली सीरीज़ खोलें।
+No iso-surface found at threshold {threshold} HU.	{threshold} HU सीमा पर कोई आइसो-सतह नहीं मिली।
+Exported 3D STL surface: {v0} triangles ({threshold} HU)	3D STL सतह निर्यात हुई: {v0} त्रिभुज ({threshold} HU)
+Place a Point/Probe ROI on the lesion first, then run Grow Region.	पहले घाव पर पॉइंट ROI रखें, फिर Grow Region चलाएँ।
+Grown region was too small to form a contour.	बढ़ा हुआ क्षेत्र रूपरेखा बनाने के लिए बहुत छोटा था।
+Region grown (±{tol} {v0})	क्षेत्र बढ़ाया गया (±{tol} {v0})
+Draw a closed ROI on at least two separate slices to interpolate.	इंटरपोलेट करने के लिए कम से कम दो अलग स्लाइस पर बंद ROI बनाएँ।
+Interpolated ROIs across {added} intermediate slice(s).	{added} बीच के स्लाइस पर ROI इंटरपोलेट किए गए।
+Exported {rows} ROI(s) to CSV.	{rows} ROI CSV में निर्यात हुए।
+Exported video ({n} frames).	वीडियो निर्यात हुआ ({n} फ़्रेम)।
+ROI Volume: {vol_cm3} cm³ ({n} slices)	ROI वॉल्यूम: {vol_cm3} cm³ ({n} स्लाइस)
+Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume	वॉल्यूम निकालने के लिए कम से कम एक बंद ROI (अंडाकार, आयत, बहुभुज या पेंसिल) बनाएँ
+Found {n} study(ies).	{n} स्टडी मिलीं।
+QIDO-RS error: {e}	QIDO-RS त्रुटि: {e}
+Retrieved {count} file(s). Opening study…	{count} फ़ाइलें प्राप्त हुईं। स्टडी खुल रही है…
+WADO-RS error: {e}	WADO-RS त्रुटि: {e}
+C-ECHO succeeded ({ms} ms).	C-ECHO सफल ({ms} ms)।
+C-ECHO failed: {e}	C-ECHO विफल: {e}
+C-FIND: found {n} study(ies).	C-FIND: {n} स्टडी मिलीं।
+C-FIND failed: {e}	C-FIND विफल: {e}
+Sent {count} DICOM file(s) successfully.	{count} DICOM फ़ाइलें सफलतापूर्वक भेजी गईं।
+Send failed: {e}	भेजना विफल: {e}
+C-MOVE completed. Check received study.	C-MOVE पूरा हुआ। प्राप्त स्टडी जाँचें।
+C-MOVE failed: {e}	C-MOVE विफल: {e}
+Received {count} DICOM file(s) via C-STORE SCP. Opening…	C-STORE SCP से {count} DICOM फ़ाइलें प्राप्त हुईं। खुल रही हैं…
+TotalSegmentator installed successfully: {v0}	TotalSegmentator सफलतापूर्वक इंस्टॉल हुआ: {v0}
+TotalSegmentator install failed: {e}	TotalSegmentator इंस्टॉल विफल: {e}
+Study Mode ready: {n} anatomical structure(s) loaded.	स्टडी मोड तैयार: {n} शारीरिक संरचनाएँ लोड हुईं।
+TotalSegmentator error: {e}	TotalSegmentator त्रुटि: {e}
+Renamed ZIP to: {fname}	ZIP का नाम बदला गया: {fname}
+Update to {v0}	{v0} पर अपडेट करें
+Update {v0} available: click to install	अपडेट {v0} उपलब्ध: इंस्टॉल करने के लिए क्लिक करें
+{tag} installed: restart	{tag} इंस्टॉल हुआ: पुनः आरंभ करें
+Update installed: click to restart SekhmetX	अपडेट इंस्टॉल हुआ: SekhmetX पुनः आरंभ करने के लिए क्लिक करें
+Crash log	क्रैश लॉग
+★ Marked as Key Image	★ मुख्य छवि के रूप में चिह्नित
+Key Image unmarked	मुख्य छवि का चिह्न हटाया
+SekhmetX — Anonymized key images summary\n	SekhmetX — मुख्य छवियों का अनामित सारांश\n
+Key image	मुख्य छवि
+Image	छवि
+Measurements	माप
+Copied anonymized HD image ({cw}×{ch})	अनामित HD छवि कॉपी हुई ({cw}×{ch})
+This image has no 3D patient coordinates to place a 3D landmark.	इस छवि में 3D लैंडमार्क रखने के लिए रोगी के 3D निर्देशांक नहीं हैं।
+Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm	3D लैंडमार्क '{label}' ({v0}, {v1}, {v2}) mm पर जोड़ा गया
+Active series does not have a 3D volume loaded yet.	सक्रिय सीरीज़ का 3D वॉल्यूम अभी लोड नहीं हुआ है।
+Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.	पहले घाव के अंदर पॉइंट (T) या तीर (Y) ROI रखें, फिर Grow पर क्लिक करें।
+Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm	वॉल्यूम: {v0} cm³  ·  औसत: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm
+Could not segment lesion at the selected point.	चुने गए बिंदु पर घाव को सेगमेंट नहीं किया जा सका।
+SekhmetX — Library (Multi-Monitor)	SekhmetX — लाइब्रेरी (मल्टी-मॉनिटर)
+en	hi
+Key images report	मुख्य छवियों की रिपोर्ट
+key images	मुख्य छवियाँ
+Print / save as PDF	प्रिंट करें / PDF के रूप में सहेजें
+image	छवि
+Findings	निष्कर्ष
+Type your findings here before printing…	प्रिंट करने से पहले अपने निष्कर्ष यहाँ लिखें…
+Made with SekhmetX. Anonymized: no patient name, ID or dates. Not a medical device; not for primary diagnosis.	SekhmetX से बनाया गया। अनामित: रोगी का नाम, ID या तारीखें नहीं। यह चिकित्सा उपकरण नहीं है; प्राथमिक निदान के लिए नहीं।
+Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.	नोट: जारी की गई प्रोग्राम फ़ाइलें हस्ताक्षरित नहीं हैं; अखंडता SHA256SUMS से जाँची जाती है।
+SekhmetX {tag} installed! Restart to launch the new version.	SekhmetX {tag} इंस्टॉल हुआ! नया संस्करण चलाने के लिए पुनः आरंभ करें।
+Update check failed: {err}	अपडेट जाँच विफल: {err}
+Check for updates on startup	शुरू होने पर अपडेट जाँचें
+Previous Crash Log	पिछला क्रैश लॉग
+SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.	पिछली बार SekhmetX अचानक बंद हो गया था। जाँचने या साझा करने के लिए क्रैश लॉग सहेजें; उसके बाद यह अपने-आप हट जाएगा।
+Notice: submitting on GitHub makes the exact text above public.	सूचना: GitHub पर भेजने से ऊपर का पूरा टेक्स्ट सार्वजनिक हो जाता है।
+Save Crash Log & Delete…	क्रैश लॉग सहेजें और हटाएँ…
+Dismiss & Delete	खारिज करें और हटाएँ
+Theme:	थीम:
+Dark	गहरा
+Light	हल्का
+System	सिस्टम
+Auto-rename opened .zip files (Patient - ID - Study - Date.zip)	खोली गई .zip फ़ाइलों का नाम अपने-आप बदलें (रोगी - ID - स्टडी - तारीख.zip)
+Custom Window / Level Presets	कस्टम विंडो / लेवल प्रीसेट
+Name	नाम
+Add	जोड़ें
+Hanging Protocols (layout by modality)	हैंगिंग प्रोटोकॉल (मोडैलिटी के अनुसार लेआउट)
+Report template (Key Images)	रिपोर्ट टेम्पलेट (मुख्य छवियाँ)
+CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:	नैदानिक इतिहास:\nतकनीक:\nनिष्कर्ष:\nराय:
+Insert standard template	मानक टेम्पलेट डालें
+CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n	नैदानिक इतिहास:\n\nतकनीक:\n\nनिष्कर्ष:\n\nराय:\n
+Custom keyboard shortcuts	कस्टम कीबोर्ड शॉर्टकट
+Reset default shortcuts	डिफ़ॉल्ट शॉर्टकट वापस लाएँ
+Updates	अपडेट
+Check on startup	शुरू होने पर जाँचें
+Manual only	केवल मैन्युअल
+Check now	अभी जाँचें
+{v0} available	{v0} उपलब्ध
+Install…	इंस्टॉल करें…
+{tag} installed	{tag} इंस्टॉल हुआ
+Restart…	पुनः आरंभ…
+Up to date: v{v0} ({tag})	अद्यतित: v{v0} ({tag})
+Checking GitHub for updates…	GitHub पर अपडेट जाँचे जा रहे हैं…
+Downloading and installing update…	अपडेट डाउनलोड और इंस्टॉल हो रहा है…
+Enable crash reporting (user-reviewed before submit)	क्रैश रिपोर्टिंग चालू करें (भेजने से पहले आप देखते हैं)
+Local data (database and logs)	स्थानीय डेटा (डेटाबेस और लॉग)
+Open folder	फ़ोल्डर खोलें
+Delete all local data…	सारा स्थानीय डेटा हटाएँ…
+Safety & privacy notice…	सुरक्षा और गोपनीयता सूचना…
+Delete the database, managed studies and logs?	डेटाबेस, प्रबंधित स्टडी और लॉग हटाएँ?
+Confirm delete	हटाने की पुष्टि करें
+Cancel	रद्द करें
+Open the program's data folder (settings, library and log)	प्रोग्राम का डेटा फ़ोल्डर खोलें (सेटिंग्स, लाइब्रेरी और लॉग)
+Accent colour:	एक्सेंट रंग:
+Custom colour	कस्टम रंग
+Reset	रीसेट
+Tint the toolbar and status bar with the accent colour	टूलबार और स्टेटस बार को एक्सेंट रंग से रंगें
+Important Notice — SekhmetX	महत्वपूर्ण सूचना — SekhmetX
+Language	भाषा
+• Local patient data is stored at:	• स्थानीय रोगी डेटा यहाँ संग्रहित है:
+• Studies library folder (where your studies are kept):	• स्टडी लाइब्रेरी फ़ोल्डर (जहाँ आपकी स्टडी रखी जाती हैं):
+I understand	मैं समझ गया
+3D transfer function editor (1D LUT)	3D ट्रांसफ़र फ़ंक्शन संपादक (1D LUT)
+Remove stop	बिंदु हटाएँ
+Drag point · Double-click to add · Right-click to remove	बिंदु खींचें · जोड़ने के लिए डबल-क्लिक · हटाने के लिए राइट-क्लिक
+Calibrate Pixel Spacing	पिक्सेल स्पेसिंग कैलिब्रेट करें
+Measured length: {v0} px	मापी गई लंबाई: {v0} px
+Known length (mm):	ज्ञात लंबाई (mm):
+Apply	लागू करें
+Arrow Annotation Text	तीर का टेक्स्ट
+ROI Histogram / Profile	ROI हिस्टोग्राम / प्रोफ़ाइल
+No active slice.	कोई सक्रिय स्लाइस नहीं।
+Frame not loaded.	छवि अभी लोड नहीं हुई।
+Select or draw a Length or Area ROI.	लंबाई या क्षेत्र ROI चुनें या बनाएँ।
+No samples.	कोई नमूना नहीं।
+Histogram available for Length / Area ROIs.	हिस्टोग्राम लंबाई / क्षेत्र ROI के लिए उपलब्ध है।
+Remove Study	स्टडी हटाएँ
+Remove {count} Studies	{count} स्टडी हटाएँ
+… and {more} more study(ies)	… और {more} स्टडी
+Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?	क्या आप इस स्टडी को केवल लाइब्रेरी से हटाना चाहते हैं, या इसकी {file_count} फ़ाइलें भी रीसायकल बिन में भेजना चाहते हैं?
+Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?	क्या आप इन {count} स्टडी को केवल लाइब्रेरी से हटाना चाहते हैं, या इनकी {file_count} फ़ाइलें भी रीसायकल बिन में भेजना चाहते हैं?
+Library Only	केवल लाइब्रेरी
+Move to Recycle Bin	रीसायकल बिन में भेजें
+Clear Library	लाइब्रेरी खाली करें
+Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.	SekhmetX लाइब्रेरी से सभी स्टडी और ROI हटाएँ?\nडिस्क पर आपकी फ़ाइलें और फ़ोल्डर नहीं हटेंगे।
+PACS / DICOMweb — Query & Retrieve	PACS / DICOMweb — खोज और प्राप्ति
+Connecting…	कनेक्ट हो रहा है…
+Server:	सर्वर:
+None configured	कोई कॉन्फ़िगर नहीं
+Remove	हटाएँ
+Token / Credential (session only):	टोकन / क्रेडेंशियल (केवल इस सत्र के लिए):
+Add DICOMweb Server	DICOMweb सर्वर जोड़ें
+Name:	नाम:
+Auth:	प्रमाणीकरण:
+None	कोई नहीं
+Patient:	रोगी:
+Date:	तारीख:
+Search	खोजें
+Send (STOW)	भेजें (STOW)
+Uploading {v0} file(s) via STOW-RS…	STOW-RS से {v0} फ़ाइलें अपलोड हो रही हैं…
+No results yet. Click Search to query studies via QIDO-RS.	अभी कोई परिणाम नहीं। QIDO-RS से स्टडी खोजने के लिए खोजें पर क्लिक करें।
+Retrieve & Open	प्राप्त करें और खोलें
+Retrieving study via WADO-RS…	WADO-RS से स्टडी प्राप्त हो रही है…
+PACS Node:	PACS नोड:
+Test (C-ECHO)	परीक्षण (C-ECHO)
+Search (C-FIND)	खोजें (C-FIND)
+Send (C-STORE)	भेजें (C-STORE)
+Sending {v0} file(s) via C-STORE…	C-STORE से {v0} फ़ाइलें भेजी जा रही हैं…
+Retrieve (C-MOVE)	प्राप्त करें (C-MOVE)
+Requesting study via C-MOVE…	C-MOVE से स्टडी का अनुरोध हो रहा है…
+Local C-STORE SCP Receiver (port):	स्थानीय C-STORE SCP रिसीवर (पोर्ट):
+Stop Listener	लिसनर रोकें
+C-STORE listener stopped.	C-STORE लिसनर रुका।
+Start Listener	लिसनर शुरू करें
+Listening for C-STORE SCP on port {port}…	पोर्ट {port} पर C-STORE SCP की प्रतीक्षा…
+Add DICOM (DIMSE) Node	DICOM (DIMSE) नोड जोड़ें
+Port:	पोर्ट:
+Rename .zip file	.zip फ़ाइल का नाम बदलें
+Current file:	वर्तमान फ़ाइल:
+New name (without .zip):	नया नाम (.zip के बिना):
+Manual renaming prevents auto-rename from overwriting this file's name.	मैन्युअल नाम बदलने से स्वतः नाम-परिवर्तन इस फ़ाइल का नाम नहीं बदलेगा।
+Rename	नाम बदलें
+Export Interactive Teaching Slides (.html)	इंटरैक्टिव शिक्षण स्लाइड निर्यात करें (.html)
+Open a series first to export interactive slides.	इंटरैक्टिव स्लाइड निर्यात करने के लिए पहले एक सीरीज़ खोलें।
+Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.	लाइव विंडो/लेवल, प्रीसेट, स्क्रॉल, सिने और ज़ूम के साथ एक स्वतंत्र, ऑफ़लाइन, अनामित HTML स्लाइड व्यूअर बनाता है।
+Slide Title:	स्लाइड का शीर्षक:
+Teaching Case (anonymized)	शिक्षण केस (अनामित)
+What to export:	क्या निर्यात करें:
+Current Image Only	केवल वर्तमान छवि
+Slice Range	स्लाइस सीमा
+Full Series	पूरी सीरीज़
+Exports slice	निर्यात होगा स्लाइस
+(full 16-bit precision for live W/L adjustments).	(लाइव W/L समायोजन के लिए पूरी 16-बिट सटीकता)।
+From slice:	स्लाइस से:
+Set = Current	= वर्तमान
+To slice:	स्लाइस तक:
+Selected range	चुनी गई सीमा
+images	छवियाँ
+Exports all slices in the active series	सक्रिय सीरीज़ के सभी स्लाइस निर्यात करता है
+Multi-planar planes (for selected region):	बहु-तलीय तल (चुने गए क्षेत्र के लिए):
+Include Coronal MPR	कोरोनल MPR शामिल करें
+Include Sagittal MPR	सैजिटल MPR शामिल करें
+3D volume still loading or unavailable — only the native plane will be exported.	3D वॉल्यूम अभी लोड हो रहा है या उपलब्ध नहीं — केवल मूल तल निर्यात होगा।
+Export Interactive Slides (.html)…	इंटरैक्टिव स्लाइड निर्यात करें (.html)…
+Saved interactive slides ({v0} images · {planes_list}): {v1}	इंटरैक्टिव स्लाइड सहेजी गईं ({v0} छवियाँ · {planes_list}): {v1}
+ · Warning: patient text may be burned into the pixels; check the images before sharing.	 · चेतावनी: पिक्सेल में रोगी का टेक्स्ट छपा हो सकता है; साझा करने से पहले छवियाँ जाँचें।
+Slides export failed: {e}	स्लाइड निर्यात विफल: {e}
+AI Anatomy / Study Mode (TotalSegmentator)	AI शरीर-रचना / स्टडी मोड (TotalSegmentator)
+Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).	2D व्यूपोर्ट में किसी हाइलाइट की गई संरचना पर माउस रखें, उसे पहचानें और उसका वॉल्यूम (cm³) देखें।
+✓ TotalSegmentator ready	✓ TotalSegmentator तैयार
+Setup / Update GPU	GPU सेटअप / अपडेट
+Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support	NVIDIA CUDA, AMD ROCm या Intel Arc XPU अपने-आप पहचानता है और मेल खाता PyTorch GPU सपोर्ट इंस्टॉल करता है
+TotalSegmentator not installed yet	TotalSegmentator अभी इंस्टॉल नहीं है
+Install Environment (Python venv + GPU)	वातावरण इंस्टॉल करें (Python venv + GPU)
+Task:	कार्य:
+Fast mode (3 mm)	तेज़ मोड (3 mm)
+Use GPU (CUDA / ROCm / XPU / Metal)	GPU उपयोग करें (CUDA / ROCm / XPU / Metal)
+Run TotalSegmentator	TotalSegmentator चलाएँ
+Import NIfTI / NRRD…	NIfTI / NRRD आयात करें…
+Import Mask Folder…	मास्क फ़ोल्डर आयात करें…
+Running in background… (you can keep viewing images)	पृष्ठभूमि में चल रहा है… (आप छवियाँ देखते रह सकते हैं)
+3D Lesion Volume (Grow from Point ROI)	घाव का 3D वॉल्यूम (पॉइंट ROI से बढ़ाएँ)
+Lesion 1	घाव 1
+Grow 3D Volume	3D वॉल्यूम बढ़ाएँ
+Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)	पहले घाव के अंदर एक पॉइंट (T) रखें, फिर उसका 3D वॉल्यूम (cm³) निकालने के लिए क्लिक करें
+± Tol.	± सहनशीलता
+Max R	अधिकतम R
+Show Overlay (Study Mode)	ओवरले दिखाएँ (स्टडी मोड)
+Opacity:	अपारदर्शिता:
+All	सभी
+Clear Overlay	ओवरले हटाएँ
+Export .nii.gz	.nii.gz निर्यात करें
+Export .nrrd	.nrrd निर्यात करें
+structures	संरचनाएँ
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.	अभी कोई शरीर-रचना मास्क लोड नहीं है। CT/MR सीरीज़ पर TotalSegmentator चलाएँ या कोई NIfTI (.nii / .nii.gz) सेगमेंटेशन मास्क आयात करें।
+Exported NIfTI: {v0}	NIfTI निर्यात हुआ: {v0}
+Exported NRRD (3D Slicer): {v0}	NRRD निर्यात हुआ (3D Slicer): {v0}
+Installing isolated Python venv + TotalSegmentator…	अलग Python venv + TotalSegmentator इंस्टॉल हो रहा है…
+Running TotalSegmentator on active series…	सक्रिय सीरीज़ पर TotalSegmentator चल रहा है…
+Loaded {n} structure(s) from {v0}	{v0} से {n} संरचनाएँ लोड हुईं
+3D Landmarks (2D · MPR · 3D VR)	3D लैंडमार्क (2D · MPR · 3D VR)
+Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.	किसी भी 2D/MPR छवि पर राइट-क्लिक करें → 'यहाँ 3D लैंडमार्क जोड़ें', या नीचे जोड़ें। लैंडमार्क 2D, MPR और 3D VR में एक साथ दिखते हैं।
+Label:	लेबल:
+Fracture / Nodule 1	फ्रैक्चर / नोड्यूल 1
+Add Landmark	लैंडमार्क जोड़ें
+Open a study first.	पहले एक स्टडी खोलें।
+Jump	जाएँ
+No 3D landmarks in this study yet.	इस स्टडी में अभी कोई 3D लैंडमार्क नहीं है।
+No interior pixels.	ROI के अंदर कोई पिक्सेल नहीं।
+Alignment locked: each viewport keeps its current position and angle relative to the others.	संरेखण लॉक: हर व्यूपोर्ट दूसरों के सापेक्ष अपनी वर्तमान स्थिति और कोण रखता है।
+Compare active: Zoom (= mm), Cut & XYZ planes synchronized	तुलना सक्रिय: ज़ूम (= mm), कट और XYZ तल सिंक्रनाइज़
+Loading 3D volume for {pname} view…	{pname} दृश्य के लिए 3D वॉल्यूम लोड हो रहा है…
+ (~approx.)	 (~लगभग)
+locked	लॉक
+Report	रिपोर्ट
+Templates	टेम्पलेट
+Search…	खोजें…
+Replace the report text with this template	रिपोर्ट के टेक्स्ट को इस टेम्पलेट से बदलें
+Delete template	टेम्पलेट हटाएँ
+Open templates folder	टेम्पलेट फ़ोल्डर खोलें
+Patient details	रोगी विवरण
+Key images ({key_count})	मुख्य छवियाँ ({key_count})
+Mark key images (★) in the viewer to add them	जोड़ने के लिए व्यूअर में मुख्य छवियाँ (★) चिह्नित करें
+Export PDF…	PDF निर्यात करें…
+Copy text	टेक्स्ट कॉपी करें
+Import Word/RTF…	Word/RTF आयात करें…
+Add a .docx, .rtf or .txt file to your templates (text only)	अपने टेम्पलेट में .docx, .rtf या .txt फ़ाइल जोड़ें (केवल टेक्स्ट)
+Template name	टेम्पलेट का नाम
+Save as template	टेम्पलेट के रूप में सहेजें
+Patient	रोगी
+Birth date	जन्म तिथि
+Study date	स्टडी की तारीख
+Study	स्टडी
+Accession	एक्सेशन संख्या
+**bold**   ·   # heading   ·   first line in ** = title   ·   *note*	**बोल्ड**   ·   # शीर्षक   ·   ** में पहली पंक्ति = शीर्षक   ·   *नोट*
+Pick a template on the left, or start typing.	बाईं ओर से टेम्पलेट चुनें या लिखना शुरू करें।
+Template deleted: {name}	टेम्पलेट हटाया गया: {name}
+Could not delete	हटाया नहीं जा सका
+Copied to the clipboard	क्लिपबोर्ड पर कॉपी हुआ
+Saved to My templates: {name}	मेरे टेम्पलेट में सहेजा गया: {name}
+Could not save	सहेजा नहीं जा सका
+Imported to My templates: {name}	मेरे टेम्पलेट में आयात हुआ: {name}
+Could not import: {e}	आयात नहीं हो सका: {e}
+PDF saved: {v0}	PDF सहेजा गया: {v0}
+Could not create the PDF: {e}	PDF नहीं बन सका: {e}
+⚠ Irregular 3D geometry — measurements are approximate	⚠ अनियमित 3D ज्यामिति — माप अनुमानित हैं
+Alignment locked by hand	संरेखण हाथ से लॉक किया गया
+Aligning…	संरेखित हो रहा है…
+Same frame of reference	एक ही संदर्भ फ़्रेम
+Aligned by the body outline (approximate)	शरीर की रूपरेखा से संरेखित (अनुमानित)
+Auto-aligned (approximate) · score {v0}	स्वतः संरेखित (अनुमानित) · स्कोर {v0}
+Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync	स्वतः संरेखित नहीं: मिलाने के लिए Ctrl के साथ यह छवि घुमाएँ, फिर 3D सिंक लॉक करें
+Click to cycle Link Group (1–4 or Off)	लिंक समूह बदलने के लिए क्लिक करें (1–4 या बंद)
+○ Link	○ लिंक
+Click to assign this viewport to a Link Group	इस व्यूपोर्ट को लिंक समूह में डालने के लिए क्लिक करें
+Drop to load series	सीरीज़ लोड करने के लिए छोड़ें
+Copy anonymized image (Ctrl+C)	अनामित छवि कॉपी करें (Ctrl+C)
+☆ Unmark Key Image (K)	☆ मुख्य छवि का चिह्न हटाएँ (K)
+★ Mark as Key Image (K)	★ मुख्य छवि के रूप में चिह्नित करें (K)
+Add 3D Landmark here	यहाँ 3D लैंडमार्क जोड़ें
+3D Landmarks (2D · MPR · 3D VR)…	3D लैंडमार्क (2D · MPR · 3D VR)…
+Switch series	सीरीज़ बदलें
+Write Report…	रिपोर्ट लिखें…
+★ Export key images report ({key_cnt})…	★ मुख्य छवियों की रिपोर्ट निर्यात करें ({key_cnt})…
+Transform	रूपांतरण
+Calibrate from last length…	पिछली लंबाई से कैलिब्रेट करें…
+Reset calibration	कैलिब्रेशन रीसेट करें
+Edit Arrow text…	तीर का टेक्स्ट संपादित करें…
+Delete selected ROI	चयनित ROI हटाएँ
+Hide ROI Histogram / Profile	ROI हिस्टोग्राम / प्रोफ़ाइल छिपाएँ
+Show ROI Histogram / Profile	ROI हिस्टोग्राम / प्रोफ़ाइल दिखाएँ
+Recenter image	छवि को केंद्र में लाएँ
+Restore grid	ग्रिड वापस लाएँ
+Maximize viewport	व्यूपोर्ट बड़ा करें
+Images only (hide HUD)	केवल छवियाँ (HUD छिपाएँ)
+Unlink group	समूह का लिंक हटाएँ
+Presentation State (GSPS)	प्रेज़ेंटेशन स्टेट (GSPS)
+Structured Report (DICOM SR)	संरचित रिपोर्ट (DICOM SR)
+DICOM Document	DICOM दस्तावेज़
+Apply to other viewports	दूसरे व्यूपोर्ट पर लागू करें
+Open	खोलें
+Open folder, DICOM files, or .zip archive (Ctrl+O)	फ़ोल्डर, DICOM फ़ाइलें या .zip संग्रह खोलें (Ctrl+O)
+Show / Hide Study Browser	स्टडी ब्राउज़र दिखाएँ / छिपाएँ
+WL	WL
+Scroll	स्क्रॉल
+Pan	पैन
+Zoom	ज़ूम
+Rot	घुमाएँ
+3D	3D
+ROI	ROI
+Clear ROIs	ROI हटाएँ
+Ax·Cor·Sag	Ax·Cor·Sag
+3D MPR	3D MPR
+View	दृश्य
+Search patient, ID, study, series…	रोगी, ID, स्टडी, सीरीज़ खोजें…
+No studies loaded.	कोई स्टडी लोड नहीं है।
+Use “Open” or drop a folder / .zip onto the window.	“खोलें” का उपयोग करें या विंडो पर फ़ोल्डर / .zip छोड़ें।
+Library	लाइब्रेरी
+studies	स्टडी
+Compare:	तुलना:
+Also included as separate reconstructions (axial, coronal or sagittal series made from this volume). Click to show or hide them.	अलग पुनर्निर्माणों के रूप में भी शामिल (इस वॉल्यूम से बनी एक्सियल, कोरोनल या सैजिटल सीरीज़)। दिखाने या छिपाने के लिए क्लिक करें।
+ · complete volume: axial, coronal and sagittal without losing detail	 · पूरा वॉल्यूम: एक्सियल, कोरोनल और सैजिटल बिना विवरण खोए
+Low-Quality 3D Reconstruction Warning	कम गुणवत्ता 3D पुनर्निर्माण चेतावनी
+This acquisition does not have enough slices or 3D orientation data for standard multiplanar reconstruction.	इस अधिग्रहण में मानक बहु-तलीय पुनर्निर्माण के लिए पर्याप्त स्लाइस या 3D अभिविन्यास डेटा नहीं है।
+Forcing 3D slicing on this series may produce a blurry, stretched, or low-quality image.\n\nAre you sure you want to continue?	इस सीरीज़ पर ज़बरदस्ती 3D स्लाइसिंग से धुंधली, खिंची हुई या कम गुणवत्ता की छवि बन सकती है।\n\nक्या आप जारी रखना चाहते हैं?
+Yes, Force 3D	हाँ, 3D ज़बरदस्ती करें
+No, Cancel	नहीं, रद्द करें
+SekhmetX Updates	SekhmetX अपडेट
+Current version	वर्तमान संस्करण
+Checking GitHub Releases for updates…	GitHub Releases पर अपडेट जाँचे जा रहे हैं…
+You are running the latest version	आप नवीनतम संस्करण चला रहे हैं
+Check Again	फिर से जाँचें
+New version available	नया संस्करण उपलब्ध
+Download & Install	डाउनलोड और इंस्टॉल करें
+Open GitHub Release	GitHub रिलीज़ खोलें
+Restart SekhmetX	SekhmetX पुनः आरंभ करें
+Retry	फिर कोशिश करें
+Reset Viewport (R)	व्यूपोर्ट रीसेट करें (R)
+Flip Horizontal (H)	क्षैतिज पलटें (H)
+Flip Vertical (V)	लंबवत पलटें (V)
+Invert (I)	उलटें (I)
+Reference Lines	संदर्भ रेखाएँ
+Annotations / HUD	एनोटेशन / HUD
+Sync:	सिंक:
+Copy opened ZIP study into library?	खोली गई ZIP स्टडी को लाइब्रेरी में कॉपी करें?
+Copy	कॉपी करें
+Always	हमेशा
+No	नहीं
+Never	कभी नहीं
+Export	निर्यात
+Export Image (PNG)…	छवि निर्यात करें (PNG)…
+Export Series (PNGs)…	सीरीज़ निर्यात करें (PNG)…
+Export Series (Animated GIF)…	सीरीज़ निर्यात करें (एनिमेटेड GIF)…
+Export Anonymized DICOM…	अनामित DICOM निर्यात करें…
+Window / Level (W)	विंडो / लेवल (W)
+Stack scroll (S)	स्टैक स्क्रॉल (S)
+Pan (Middle mouse button)	पैन (माउस का बीच वाला बटन)
+Zoom (Right mouse button / Ctrl+wheel) (Z)	ज़ूम (माउस का दायाँ बटन / Ctrl+व्हील) (Z)
+In-plane 2D rotation	तल में 2D घुमाव
+3D Trackball orbit rotation (O)	3D ट्रैकबॉल घुमाव (O)
+Length (mm) (L / M)	लंबाई (mm) (L / M)
+Oval / Ellipse ROI (E)	अंडाकार / दीर्घवृत्त ROI (E)
+Rectangle ROI (B)	आयत ROI (B)
+Measurement & ROI tools	माप और ROI उपकरण
+Length (L)	लंबाई (L)
+Angle	कोण
+Cobb Angle	Cobb कोण
+Arrow (Y)	तीर (Y)
+Oval ROI (E)	अंडाकार ROI (E)
+Rect ROI (B)	आयत ROI (B)
+Polygon ROI (G)	बहुभुज ROI (G)
+Pencil ROI (F)	पेंसिल ROI (F)
+Curved MPR path (U): click along a structure, Enter to finish	वक्र MPR पथ (U): संरचना के साथ क्लिक करें, समाप्त करने के लिए Enter
+Point Probe (T)	पॉइंट प्रोब (T)
+WL/WW Presets	WL/WW प्रीसेट
+WL/WW:	WL/WW:
+0   Default	0   डिफ़ॉल्ट
+Full dynamic	पूरी डायनेमिक रेंज
+Filter	फ़िल्टर
+No Filter	कोई फ़िल्टर नहीं
+Classic Horos 3-pane Orthogonal MPR (Axial | Coronal | Sagittal) with interactive crosshairs	इंटरैक्टिव क्रॉसहेयर के साथ क्लासिक 3-पैन ऑर्थोगोनल MPR (एक्सियल | कोरोनल | सैजिटल)
+In-place 3D volume slicing inside active viewport	सक्रिय व्यूपोर्ट के अंदर 3D वॉल्यूम स्लाइसिंग
+Rotate 90° CCW	90° वामावर्त घुमाएँ
+Rotate 90° CW	90° दक्षिणावर्त घुमाएँ
+Smooth Interpolation (Bilinear)	सहज इंटरपोलेशन (बाइलीनियर)
+Orientation, Invert, Reference Lines, HUD, Sync & Reset	अभिविन्यास, उलटना, संदर्भ रेखाएँ, HUD, सिंक और रीसेट
+Play / pause cine loop (Space / P)	सिने चलाएँ / रोकें (Space / P)
+Cine playback speed	सिने की गति
+Viewport grid layout	व्यूपोर्ट ग्रिड लेआउट
+viewport	व्यूपोर्ट
+viewports	व्यूपोर्ट
+Database	डेटाबेस
+Windows	विंडो
+Mouse function	माउस कार्य
+WL/WW & CLUT	WL/WW और CLUT
+2D / 3D	2D / 3D
+Cine	सिने
+Previous series ([)	पिछली सीरीज़ ([)
+Next series (])	अगली सीरीज़ (])
+First slice (Home)	पहला स्लाइस (Home)
+Previous slice	पिछला स्लाइस
+Slice	स्लाइस
+Next slice	अगला स्लाइस
+Last slice (End)	अंतिम स्लाइस (End)
+Axial plane (A) — uses native Axial series if in MPR group	एक्सियल तल (A) — MPR समूह में हो तो मूल एक्सियल सीरीज़ उपयोग करता है
+Coronal plane (C) — uses native Coronal series if in MPR group	कोरोनल तल (C) — MPR समूह में हो तो मूल कोरोनल सीरीज़ उपयोग करता है
+Sagittal plane (S) — uses native Sagittal series if in MPR group	सैजिटल तल (S) — MPR समूह में हो तो मूल सैजिटल सीरीज़ उपयोग करता है
+Native orientation	मूल अभिविन्यास
+Slab:	स्लैब:
+Blend Siblings	पड़ोसी सीरीज़ मिलाएँ
+Sample neighboring series to fill gaps in oblique MPR (disables ROI stats)	तिरछे MPR में खाली जगह भरने के लिए पड़ोसी सीरीज़ से नमूने लें (ROI आँकड़े बंद होते हैं)
+Blended from	मिलाया गया
+series (ROI stats disabled)	सीरीज़ से (ROI आँकड़े बंद)
+Lock 3D Sync	3D सिंक लॉक करें
+Keep the viewports aligned as they are now. To correct a patient lying rotated on one date, first turn that image alone with Ctrl+drag (Cmd on Mac) using Rotate or 3D Rotate, then lock.	व्यूपोर्ट को अभी जैसे संरेखित रखें। किसी तारीख पर घूमे हुए लेटे रोगी को ठीक करने के लिए पहले केवल उस छवि को Ctrl+खींचकर (Mac पर Cmd) घुमाएँ या 3D घुमाएँ, फिर लॉक करें।
+Indexing…	इंडेक्स हो रहा है…
+Right-click a series in the browser to assign to this viewport	इस व्यूपोर्ट में डालने के लिए ब्राउज़र में किसी सीरीज़ पर राइट-क्लिक करें
+Looking for files…	फ़ाइलें खोजी जा रही हैं…
+Indexing	इंडेक्स हो रहा है
+files	फ़ाइलें
+other files skipped	अन्य फ़ाइलें छोड़ी गईं
+pipeline	पाइपलाइन
+Choose Folder…	फ़ोल्डर चुनें…
+Report Crash on GitHub & Delete…	GitHub पर क्रैश रिपोर्ट करें और हटाएँ…
+Refreshing database…	डेटाबेस रीफ़्रेश हो रहा है…
+Link to Another Patient…	दूसरे रोगी से लिंक करें…
+Link Here	यहाँ लिंक करें
+Unlink Study	स्टडी का लिंक हटाएँ
+Select target patient to link:	लिंक करने के लिए लक्ष्य रोगी चुनें:
+Settings	सेटिंग्स
+Language:	भाषा:
+Local Studies Folder:	स्थानीय स्टडी फ़ोल्डर:
+Reset Default	डिफ़ॉल्ट पर लौटें
+When Opening Studies:	स्टडी खोलते समय:
+Add to Local Database:	स्थानीय डेटाबेस में जोड़ें:
+Ask	पूछें
+Library Storage Format:	लाइब्रेरी संग्रहण प्रारूप:
+Unzipped (DICOM files)	अनज़िप (DICOM फ़ाइलें)
+Compressed (.zip)	संपीड़ित (.zip)
+Fusion	फ़्यूज़न
+PET-CT / multi-modality 2D fusion overlay	PET-CT / बहु-मोडैलिटी 2D फ़्यूज़न ओवरले
+Enable Fusion Overlay	फ़्यूज़न ओवरले चालू करें
+Overlay Series:	ओवरले सीरीज़:
+Alpha Curve:	अल्फ़ा वक्र:
+Fusion CLUT:	फ़्यूज़न CLUT:
+No other series in this study	इस स्टडी में कोई अन्य सीरीज़ नहीं
+Key images	मुख्य छवियाँ
+Return to Library and unload current study	लाइब्रेरी पर लौटें और वर्तमान स्टडी बंद करें
+Sidebar	साइडबार
+Open Folder…	फ़ोल्डर खोलें…
+Open Files / ZIP…	फ़ाइलें / ZIP खोलें…
+Compute ROI Volume (cm³)	ROI वॉल्यूम निकालें (cm³)
+Undo ROI (Ctrl+Z)	ROI पूर्ववत करें (Ctrl+Z)
+Grow Region (from Point ROI)	क्षेत्र बढ़ाएँ (पॉइंट ROI से)
+3D Lesion Volume (Grow from Point)…	घाव का 3D वॉल्यूम (बिंदु से बढ़ाएँ)…
+Interpolate ROIs Between Slices	स्लाइस के बीच ROI इंटरपोलेट करें
+Export ROIs (.csv)…	ROI निर्यात करें (.csv)…
+Agatston Calcium Score (≥ 130 HU)	Agatston कैल्शियम स्कोर (≥ 130 HU)
+3D VR	3D VR
+3D volume rendering (ray-casting and 3D MIP)	3D वॉल्यूम रेंडरिंग (रे-कास्टिंग और 3D MIP)
+Study Mode	स्टडी मोड
+TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)	TotalSegmentator AI शरीर-रचना सेगमेंटेशन और स्टडी मोड (संरचना पहचानने के लिए माउस रखें)
+Linear	रैखिक
+High-Low-High	उच्च-निम्न-उच्च
+Low-High-Low	निम्न-उच्च-निम्न
+Logarithmic	लघुगणकीय
+Inverse Log	व्युत्क्रम लॉग
+Flat	समतल
+Export Series (MP4 / AVI Video)…	सीरीज़ निर्यात करें (MP4 / AVI वीडियो)…
+Export 3D Surface (.stl)…	3D सतह निर्यात करें (.stl)…
+Write Report (PDF)…	रिपोर्ट लिखें (PDF)…
+Subtract Series (Mask)	सीरीज़ घटाएँ (मास्क)
+4D Phase {v0}/{num_phases}	4D चरण {v0}/{num_phases}
+Split DWI by b-value	DWI को b-मान से बाँटें
+Generate ADC Map	ADC मैप बनाएँ
+Generate T2 Map	T2 मैप बनाएँ
+PACS / DICOMweb Query & Retrieve…	PACS / DICOMweb खोज और प्राप्ति…
+Close Second Library Window	दूसरी लाइब्रेरी विंडो बंद करें
+Detach Library Window (Multi-Monitor)	लाइब्रेरी विंडो अलग करें (मल्टी-मॉनिटर)
+Rename Study .zip File…	स्टडी की .zip फ़ाइल का नाम बदलें…
+Show the DICOM meta-data inspector beside the image	छवि के पास DICOM मेटाडेटा निरीक्षक दिखाएँ
+Toggle Key Image (K)	मुख्य छवि टॉगल करें (K)
+Jump to next Key Image in this series	इस सीरीज़ की अगली मुख्य छवि पर जाएँ
+★ Only	★ केवल
+When scrolling/stepping, scrub through Key Images only	स्क्रॉल करते समय केवल मुख्य छवियों से गुज़रें
+Volume rendering (shaded, semi-transparent)	वॉल्यूम रेंडरिंग (छायांकित, अर्ध-पारदर्शी)
+3D maximum intensity projection	3D अधिकतम तीव्रता प्रक्षेपण
+Shift	खिसकाएँ
+Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table	कोमल ऊतक या टेबल हटाने के लिए पूरे प्रीसेट ट्रांसफ़र फ़ंक्शन को HU में ऊपर/नीचे खिसकाएँ (3D Slicer शैली)
+Reset Shift	खिसकाव रीसेट करें
+Curve	वक्र
+Histogram and transfer-function curve editor	हिस्टोग्राम और ट्रांसफ़र फ़ंक्शन वक्र संपादक
+Shading	छायांकन
+Light the surface from its gradient	सतह को उसके ग्रेडिएंट से रोशन करें
+Light ▾	प्रकाश ▾
+Ambient	परिवेशी
+Diffuse	विसरित
+Specular	स्पेक्युलर
+Reset lighting	प्रकाश रीसेट करें
+Adjust ambient, diffuse and specular light	परिवेशी, विसरित और स्पेक्युलर प्रकाश समायोजित करें
+Front	सामने
+Left	बाएँ
+Top	ऊपर
+Clip ▾	क्लिप ▾
+Reset clip	क्लिप रीसेट करें
+Crop the volume along X, Y and Z	वॉल्यूम को X, Y और Z में काटें
+Remove Table (Keep Largest Island)	टेबल हटाएँ (सबसे बड़ा द्वीप रखें)
+Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient	रोगी को रखते हुए अलग CT टेबल, हेडरेस्ट और तैरती कलाकृतियाँ अपने-आप हटाता है
+Undo last cut	पिछला कट पूर्ववत करें
+Restore everything	सब वापस लाएँ
+{pct} % cut away	{pct} % काटा गया
+Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)	3D दृश्य पर लूप बनाएँ ताकि वह जो ढकता है पूरी गहराई तक हट जाए (Esc से बाहर)
+Background ▾	पृष्ठभूमि ▾
+Black	काला
+Dark slate	गहरा स्लेटी
+Deep navy	गहरा नीला
+White	सफ़ेद
+Custom:	कस्टम:
+Background colour of the 3D view	3D दृश्य का पृष्ठभूमि रंग
+WL/WW	WL/WW
+Cut	कट
+Link	लिंक
+Link zoom and pan across linked viewports	लिंक किए गए व्यूपोर्ट में ज़ूम और पैन जोड़ें
+= mm	= mm
+Rel	सापेक्ष
+Same physical size (match mm/px across viewports)	समान भौतिक आकार (सभी व्यूपोर्ट में समान mm/px)
+Preserve current zoom ratio at moment of link	लिंक करते समय वर्तमान ज़ूम अनुपात बनाए रखें
+Link window level / width: the other viewports take the active viewport's window	विंडो लेवल / चौड़ाई लिंक करें: दूसरे व्यूपोर्ट सक्रिय व्यूपोर्ट की विंडो लेते हैं
+Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.	कट लिंक करें: दूसरे व्यूपोर्ट सक्रिय व्यूपोर्ट का तल, स्थिति और घुमाव लेते हैं। Ctrl+खींचना (Mac पर Cmd) एक व्यूपोर्ट को अकेले खिसकाता या घुमाता है, और वह उस अंतर के साथ लिंक रहता है।
+Group	समूह
+Unlink active viewport	सक्रिय व्यूपोर्ट का लिंक हटाएँ
+Assign active viewport to link group {g}	सक्रिय व्यूपोर्ट को लिंक समूह {g} में डालें
+Compare ▾	तुलना ▾
+Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	चुने गए व्यूपोर्ट की तुलना करें (ज़ूम = mm, कट और XYZ तल संरेखण)
+Link WL/WW	WL/WW लिंक करें
+Viewports to compare:	तुलना के लिए व्यूपोर्ट:
+Compare selected	चुने गए की तुलना करें

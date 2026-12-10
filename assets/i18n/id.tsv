@@ -1,1 +1,647 @@
-# SekhmetX interface texts: English<TAB>translation. See tools/i18n.py.
+# SekhmetX interface texts in id: English<TAB>translation.
+# Machine translation by Claude, to be reviewed by native speakers.
+# Edit the right-hand side only; see tools/i18n.py.
+Compact sidebar to thumbnail strip	Ciutkan bilah samping menjadi strip gambar mini
+Delete current study…	Hapus studi saat ini…
+Clear studies from the local library (files on disk are untouched)	Hapus studi dari pustaka lokal (berkas di disk tidak diubah)
+⚠ [files missing] {desc} — {v0}	⚠ [BERKAS HILANG] {desc} — {v0}
+Open in Viewport {v0}	Buka di viewport {v0}
+Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.	Rekonstruksi aksial / koronal / sagital yang dikelompokkan. Klik untuk membuka di MPR 3D.
+Extras: scouts, dose and single images ({v0})	Tambahan: scout, dosis, dan gambar tunggal ({v0})
+Expand sidebar	Perluas bilah samping
+Refresh	Segarkan
+Clear selection	Hapus pilihan
+Delete Selected ({n_sel})	Hapus yang dipilih ({n_sel})
+ALBUMS	ALBUM
+SMART ALBUMS	ALBUM PINTAR
+Today	Hari ini
+Last 7 Days	7 hari terakhir
+Last 30 Days	30 hari terakhir
+Key Images	Gambar kunci
+Patient name	Nama pasien
+Ser.	Seri
+Images	Gambar
+Study description	Deskripsi studi
+Modality	Modalitas
+Date	Tanggal
+Patient ID	ID pasien
+Select / deselect all visible studies	Pilih / batalkan semua studi yang terlihat
+(Unnamed)	(tanpa nama)
+Remove from Library	Hapus dari pustaka
+Open all series tiled	Buka semua seri dalam ubin
+Open in viewer	Buka di penampil
+Open study	Buka studi
+Open tiled	Buka dalam ubin
+Study removed from library (original disk path was not recorded for this older import).	Studi dihapus dari pustaka (impor lama ini tidak menyimpan jalur aslinya di disk).
+{n_studies} studies removed from library.	{n_studies} studi dihapus dari pustaka.
+{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.	{n_studies} studi dihapus dan {deleted} berkas dipindahkan ke Tempat Sampah.
+{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.	{n_studies} studi dihapus: {deleted} berkas ke Tempat Sampah, {failed} gagal.
+Curved MPR: this series has no 3D volume (switch on 3D MPR)	MPR melengkung: seri ini tidak memiliki volume 3D (aktifkan MPR 3D)
+Curved MPR: place at least 3 points	MPR melengkung: tempatkan minimal 3 titik
+Curved MPR not possible	MPR melengkung tidak memungkinkan
+Curved MPR	MPR melengkung
+Turn	Rotasi
+Turns the cut about the path: 0° across the plane you drew on, 90° within it	Memutar potongan di sekitar jalur: 0° melintang bidang tempat Anda menggambar, 90° di dalam bidang itu
+Width	Lebar
+How far the image reaches to each side of the path	Seberapa jauh gambar meluas di setiap sisi jalur
+Path	Jalur
+(the path crosses itself)	(jalur memotong dirinya sendiri)
+Slab	Slab
+Thin	Tipis
+Mean	Rata-rata
+Cross-section	Penampang
+Fly-through	Fly-through
+Virtual endoscopy perspective camera flying along the centerline	Kamera endoskopi virtual yang terbang menyusuri garis tengah
+Stenosis	Stenosis
+Vessel lumen area & % stenosis profile along the centerline (CTA)	Profil luas lumen pembuluh dan % stenosis menyusuri garis tengah (CTA)
+Contrast lumen HU threshold for stenosis measurement	Ambang HU lumen kontras untuk mengukur stenosis
+Slide along the path to inspect perpendicular cross-sections	Geser sepanjang jalur untuk melihat penampang tegak lurus
+Path name	Nama jalur
+Save	Simpan
+Saved CPR path	Jalur CPR disimpan
+Saved…	Tersimpan…
+Drag on the image to measure a length. The path runs along the middle row.	Seret pada gambar untuk mengukur panjang. Jalur mengikuti baris tengah.
+along the path	sepanjang jalur
+across	melintang
+Area Stenosis	Stenosis luas
+Diam	Diameter
+Jump to MLA	Ke MLA
+Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.	Perkiraan: lumen = semua di atas ambang HU, sehingga kalsium ikut dihitung sebagai lumen dan dapat menyembunyikan stenosis. Periksa sendiri.
+No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.	Tidak ditemukan lumen kontras pada ambang HU ini — turunkan ambang atau periksa apakah jalur berada di dalam pembuluh.
+Scissors: the loop does not cover the volume	Gunting: loop tidak menutupi volume
+Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)	Gunting: {pct} % volume dipotong (urungkan di menu gunting)
+No disconnected islands found to remove	Tidak ditemukan pulau terpisah untuk dihapus
+Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)	Meja / pulau terpisah dihapus: {pct} % dipotong (urungkan di menu gunting)
+No active series	Tidak ada seri aktif
+Meta-Data	Metadata
+Export text	Ekspor Teks
+Search tag, field name or value…	Cari tag, nama bidang, atau nilai…
+Clear	Bersihkan
+Select an image to inspect its DICOM tags.	Pilih gambar untuk melihat tag DICOM-nya.
+Edit DICOM Tag	Edit tag DICOM
+New value…	Nilai baru…
+tags	Tag
+Field name	Nama bidang
+Tag	Tag
+Size	Ukuran
+Content	Konten
+Click to copy this line	Klik untuk menyalin baris ini
+Saved DICOM tag to file.	Tag DICOM disimpan ke berkas.
+Exported GIF ({n} frames): {v0}	GIF diekspor ({n} bingkai): {v0}
+This series does not contain multiple b-values to split	Seri ini tidak memiliki beberapa nilai b untuk dipisahkan
+Split DWI series into {n_groups} b-value groups	Seri DWI dipisahkan menjadi {n_groups} kelompok nilai b
+Undid last ROI change	Perubahan ROI terakhir diurungkan
+No slices with multiple b-values at the same position found for ADC	Tidak ditemukan irisan dengan beberapa nilai b pada posisi yang sama untuk ADC
+No slices with multiple echo times (TE) found for T2 map	Tidak ditemukan irisan dengan beberapa waktu gema (TE) untuk peta T2
+Generated ADC Map	Peta ADC dibuat
+Generated T2 Map	Peta T2 dibuat
+Open another series from the same study (or select a post-contrast series) as mask.	Buka seri lain dari studi yang sama (atau seri pascakontras) sebagai masker.
+Series dimensions or pixel formats do not match for subtraction.	Dimensi atau format piksel seri tidak cocok untuk pengurangan.
+Subtraction series [SUB] generated	Seri pengurangan [SUB] dibuat
+Draw one or more closed ROIs over calcifications (≥ 130 HU) first.	Gambar dulu satu atau lebih ROI tertutup pada kalsifikasi (≥ 130 HU).
+Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)	Skor Agatston: {v0}  ·  Volume: {v1} mm³  ·  Massa: {v2} mg ({roi_count} ROI)
+Open a 3D volume series first to export a 3D STL surface.	Untuk mengekspor permukaan STL 3D, buka dulu seri dengan volume 3D.
+No iso-surface found at threshold {threshold} HU.	Tidak ditemukan isosurface pada ambang {threshold} HU.
+Exported 3D STL surface: {v0} triangles ({threshold} HU)	Permukaan STL 3D diekspor: {v0} segitiga ({threshold} HU)
+Place a Point/Probe ROI on the lesion first, then run Grow Region.	Tempatkan dulu ROI titik pada lesi, lalu jalankan Grow Region.
+Grown region was too small to form a contour.	Wilayah yang ditumbuhkan terlalu kecil untuk dibuat kontur.
+Region grown (±{tol} {v0})	Wilayah ditumbuhkan (±{tol} {v0})
+Draw a closed ROI on at least two separate slices to interpolate.	Gambar ROI tertutup pada minimal dua irisan berbeda untuk interpolasi.
+Interpolated ROIs across {added} intermediate slice(s).	ROI diinterpolasi pada {added} irisan perantara.
+Exported {rows} ROI(s) to CSV.	{rows} ROI diekspor ke CSV.
+Exported video ({n} frames).	Video diekspor ({n} bingkai).
+ROI Volume: {vol_cm3} cm³ ({n} slices)	Volume ROI: {vol_cm3} cm³ ({n} irisan)
+Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume	Gambar minimal satu ROI tertutup (elips, persegi panjang, poligon, atau pensil) untuk menghitung volume
+Found {n} study(ies).	Ditemukan {n} studi.
+QIDO-RS error: {e}	Kesalahan QIDO-RS: {e}
+Retrieved {count} file(s). Opening study…	{count} berkas diterima. Membuka studi…
+WADO-RS error: {e}	Kesalahan WADO-RS: {e}
+C-ECHO succeeded ({ms} ms).	C-ECHO berhasil ({ms} ms).
+C-ECHO failed: {e}	C-ECHO gagal: {e}
+C-FIND: found {n} study(ies).	C-FIND: ditemukan {n} studi.
+C-FIND failed: {e}	C-FIND gagal: {e}
+Sent {count} DICOM file(s) successfully.	{count} berkas DICOM berhasil dikirim.
+Send failed: {e}	Pengiriman gagal: {e}
+C-MOVE completed. Check received study.	C-MOVE selesai. Periksa studi yang diterima.
+C-MOVE failed: {e}	C-MOVE gagal: {e}
+Received {count} DICOM file(s) via C-STORE SCP. Opening…	{count} berkas DICOM diterima dari C-STORE SCP. Membuka…
+TotalSegmentator installed successfully: {v0}	TotalSegmentator berhasil dipasang: {v0}
+TotalSegmentator install failed: {e}	Pemasangan TotalSegmentator gagal: {e}
+Study Mode ready: {n} anatomical structure(s) loaded.	Mode Studi siap: {n} struktur anatomi dimuat.
+TotalSegmentator error: {e}	Kesalahan TotalSegmentator: {e}
+Renamed ZIP to: {fname}	ZIP diganti nama: {fname}
+Update to {v0}	Perbarui ke {v0}
+Update {v0} available: click to install	Pembaruan {v0} tersedia: klik untuk memasang
+{tag} installed: restart	{tag} terpasang: mulai ulang
+Update installed: click to restart SekhmetX	Pembaruan terpasang: klik untuk memulai ulang SekhmetX
+Crash log	Log kerusakan
+★ Marked as Key Image	★ Ditandai sebagai gambar kunci
+Key Image unmarked	Tanda gambar kunci dihapus
+SekhmetX — Anonymized key images summary\n	SekhmetX — ringkasan anonim gambar kunci\n
+Key image	Gambar kunci
+Image	Gambar
+Measurements	Pengukuran
+Copied anonymized HD image ({cw}×{ch})	Gambar HD anonim disalin ({cw}×{ch})
+This image has no 3D patient coordinates to place a 3D landmark.	Gambar ini tidak memiliki koordinat 3D pasien untuk menempatkan penanda 3D.
+Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm	Penanda 3D '{label}' ditambahkan di ({v0}, {v1}, {v2}) mm
+Active series does not have a 3D volume loaded yet.	Volume 3D seri aktif belum dimuat.
+Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.	Tempatkan dulu ROI titik (T) atau panah (Y) di dalam lesi, lalu klik Tumbuhkan.
+Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm	Volume: {v0} cm³  ·  rata-rata: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm
+Could not segment lesion at the selected point.	Lesi tidak dapat disegmentasi pada titik yang dipilih.
+SekhmetX — Library (Multi-Monitor)	SekhmetX — Pustaka (multi-monitor)
+en	id
+Key images report	Laporan gambar kunci
+key images	Gambar kunci
+Print / save as PDF	Cetak / Simpan sebagai PDF
+image	Gambar
+Findings	Temuan
+Type your findings here before printing…	Tulis temuan Anda di sini sebelum mencetak…
+Made with SekhmetX. Anonymized: no patient name, ID or dates. Not a medical device; not for primary diagnosis.	Dibuat dengan SekhmetX. Anonim: tanpa nama pasien, ID, atau tanggal. Bukan perangkat medis; tidak untuk diagnosis primer.
+Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.	Catatan: berkas program yang dirilis tidak ditandatangani; integritas diperiksa dengan SHA256SUMS.
+SekhmetX {tag} installed! Restart to launch the new version.	SekhmetX {tag} terpasang! Mulai ulang untuk menjalankan versi baru.
+Update check failed: {err}	Pemeriksaan pembaruan gagal: {err}
+Check for updates on startup	Periksa pembaruan saat memulai
+Previous Crash Log	Log kerusakan sebelumnya
+SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.	SekhmetX tertutup tiba-tiba terakhir kali. Simpan log kerusakan untuk diperiksa atau dibagikan; setelah itu akan dihapus otomatis.
+Notice: submitting on GitHub makes the exact text above public.	Peringatan: mengirim ke GitHub membuat seluruh teks di atas menjadi publik.
+Save Crash Log & Delete…	Simpan log kerusakan dan hapus…
+Dismiss & Delete	Abaikan dan hapus
+Theme:	Tema:
+Dark	Gelap
+Light	Terang
+System	Sistem
+Auto-rename opened .zip files (Patient - ID - Study - Date.zip)	Ganti nama otomatis berkas .zip yang dibuka (Pasien - ID - Studi - Tanggal.zip)
+Custom Window / Level Presets	Preset window / level khusus
+Name	Nama
+Add	Tambah
+Hanging Protocols (layout by modality)	Hanging protocol (tata letak per modalitas)
+Report template (Key Images)	Templat laporan (gambar kunci)
+CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:	Riwayat klinis:\nTeknik:\nTemuan:\nKesan:
+Insert standard template	Sisipkan templat standar
+CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n	Riwayat klinis:\n\nTeknik:\n\nTemuan:\n\nKesan:\n
+Custom keyboard shortcuts	Pintasan keyboard khusus
+Reset default shortcuts	Kembalikan pintasan bawaan
+Updates	Pembaruan
+Check on startup	Periksa saat memulai
+Manual only	Hanya manual
+Check now	Periksa sekarang
+{v0} available	{v0} tersedia
+Install…	Pasang…
+{tag} installed	{tag} terpasang
+Restart…	Mulai ulang…
+Up to date: v{v0} ({tag})	Terbaru: v{v0} ({tag})
+Checking GitHub for updates…	Memeriksa pembaruan di GitHub…
+Downloading and installing update…	Mengunduh dan memasang pembaruan…
+Enable crash reporting (user-reviewed before submit)	Aktifkan pelaporan kerusakan (Anda meninjau sebelum mengirim)
+Local data (database and logs)	Data lokal (basis data dan log)
+Open folder	Buka folder
+Delete all local data…	Hapus semua data lokal…
+Safety & privacy notice…	Pemberitahuan keamanan dan privasi…
+Delete the database, managed studies and logs?	Hapus basis data, studi terkelola, dan log?
+Confirm delete	Konfirmasi penghapusan
+Cancel	Batal
+Open the program's data folder (settings, library and log)	Buka folder data program (pengaturan, pustaka, dan log)
+Accent colour:	Warna aksen:
+Custom colour	Warna khusus
+Reset	Atur ulang
+Tint the toolbar and status bar with the accent colour	Warnai bilah alat dan bilah status dengan warna aksen
+Important Notice — SekhmetX	Pemberitahuan penting — SekhmetX
+Language	Bahasa
+• Local patient data is stored at:	• Data pasien lokal disimpan di:
+• Studies library folder (where your studies are kept):	• Folder pustaka studi (tempat studi Anda disimpan):
+I understand	Saya mengerti
+3D transfer function editor (1D LUT)	Editor fungsi transfer 3D (LUT 1D)
+Remove stop	Hapus titik
+Drag point · Double-click to add · Right-click to remove	Seret titik · klik ganda untuk menambah · klik kanan untuk menghapus
+Calibrate Pixel Spacing	Kalibrasi jarak piksel
+Measured length: {v0} px	Panjang terukur: {v0} px
+Known length (mm):	Panjang diketahui (mm):
+Apply	Terapkan
+Arrow Annotation Text	Teks panah
+ROI Histogram / Profile	Histogram / profil ROI
+No active slice.	Tidak ada irisan aktif.
+Frame not loaded.	Gambar belum dimuat.
+Select or draw a Length or Area ROI.	Pilih atau gambar ROI panjang atau area.
+No samples.	Tidak ada sampel.
+Histogram available for Length / Area ROIs.	Histogram tersedia untuk ROI panjang / area.
+Remove Study	Hapus studi
+Remove {count} Studies	Hapus {count} studi
+… and {more} more study(ies)	… dan {more} studi lagi
+Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?	Apakah Anda ingin menghapus studi ini dari pustaka saja, atau juga memindahkan {file_count} berkasnya ke Tempat Sampah?
+Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?	Apakah Anda ingin menghapus {count} studi ini dari pustaka saja, atau juga memindahkan {file_count} berkasnya ke Tempat Sampah?
+Library Only	Hanya pustaka
+Move to Recycle Bin	Pindahkan ke Tempat Sampah
+Clear Library	Kosongkan pustaka
+Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.	Hapus semua studi dan ROI dari pustaka SekhmetX?\nBerkas dan folder Anda di disk tidak akan dihapus.
+PACS / DICOMweb — Query & Retrieve	PACS / DICOMweb — Kueri dan Pengambilan
+Connecting…	Menghubungkan…
+Server:	Server:
+None configured	Belum dikonfigurasi
+Remove	Hapus
+Token / Credential (session only):	Token / kredensial (hanya untuk sesi ini):
+Add DICOMweb Server	Tambah server DICOMweb
+Name:	Nama:
+Auth:	Autentikasi:
+None	Tidak ada
+Patient:	Pasien:
+Date:	Tanggal:
+Search	Cari
+Send (STOW)	Kirim (STOW)
+Uploading {v0} file(s) via STOW-RS…	Mengunggah {v0} berkas melalui STOW-RS…
+No results yet. Click Search to query studies via QIDO-RS.	Belum ada hasil. Klik Cari untuk mencari studi lewat QIDO-RS.
+Retrieve & Open	Ambil dan buka
+Retrieving study via WADO-RS…	Mengambil studi lewat WADO-RS…
+PACS Node:	Node PACS:
+Test (C-ECHO)	Uji (C-ECHO)
+Search (C-FIND)	Cari (C-FIND)
+Send (C-STORE)	Kirim (C-STORE)
+Sending {v0} file(s) via C-STORE…	Mengirim {v0} berkas lewat C-STORE…
+Retrieve (C-MOVE)	Ambil (C-MOVE)
+Requesting study via C-MOVE…	Meminta studi lewat C-MOVE…
+Local C-STORE SCP Receiver (port):	Penerima C-STORE SCP lokal (port):
+Stop Listener	Hentikan listener
+C-STORE listener stopped.	Listener C-STORE dihentikan.
+Start Listener	Mulai listener
+Listening for C-STORE SCP on port {port}…	C-STORE SCP menunggu di port {port}…
+Add DICOM (DIMSE) Node	Tambah node DICOM (DIMSE)
+Port:	Port:
+Rename .zip file	Ganti nama berkas .zip
+Current file:	Berkas saat ini:
+New name (without .zip):	Nama baru (tanpa .zip):
+Manual renaming prevents auto-rename from overwriting this file's name.	Mengganti nama secara manual mencegah penggantian nama otomatis mengubah berkas ini.
+Rename	Ganti nama
+Export Interactive Teaching Slides (.html)	Ekspor slide pengajaran interaktif (.html)
+Open a series first to export interactive slides.	Buka dulu sebuah seri untuk mengekspor slide interaktif.
+Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.	Membuat penampil slide HTML mandiri, luring, dan anonim dengan window/level langsung, preset, gulir, cine, dan zoom.
+Slide Title:	Judul slide:
+Teaching Case (anonymized)	Kasus pengajaran (anonim)
+What to export:	Yang diekspor:
+Current Image Only	Hanya gambar saat ini
+Slice Range	Rentang irisan
+Full Series	Seluruh seri
+Exports slice	Akan mengekspor irisan
+(full 16-bit precision for live W/L adjustments).	(presisi penuh 16-bit untuk penyesuaian W/L langsung).
+From slice:	Dari irisan:
+Set = Current	= saat ini
+To slice:	Sampai irisan:
+Selected range	Rentang terpilih
+images	gambar
+Exports all slices in the active series	Mengekspor semua irisan seri aktif
+Multi-planar planes (for selected region):	Bidang multiplanar (untuk wilayah yang dipilih):
+Include Coronal MPR	Sertakan MPR koronal
+Include Sagittal MPR	Sertakan MPR sagital
+3D volume still loading or unavailable — only the native plane will be exported.	Volume 3D masih dimuat atau tidak tersedia — hanya bidang asli yang akan diekspor.
+Export Interactive Slides (.html)…	Ekspor slide interaktif (.html)…
+Saved interactive slides ({v0} images · {planes_list}): {v1}	Slide interaktif disimpan ({v0} gambar · {planes_list}): {v1}
+ · Warning: patient text may be burned into the pixels; check the images before sharing.	 · Peringatan: piksel mungkin berisi teks pasien yang tercetak; periksa gambar sebelum membagikan.
+Slides export failed: {e}	Ekspor slide gagal: {e}
+AI Anatomy / Study Mode (TotalSegmentator)	Anatomi AI / Mode Studi (TotalSegmentator)
+Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).	Arahkan kursor ke struktur yang disorot di viewport 2D untuk mengenalinya dan melihat volumenya (cm³).
+✓ TotalSegmentator ready	✓ TotalSegmentator siap
+Setup / Update GPU	Penyiapan / pembaruan GPU
+Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support	Mendeteksi NVIDIA CUDA, AMD ROCm, atau Intel Arc XPU secara otomatis dan memasang dukungan GPU PyTorch yang sesuai
+TotalSegmentator not installed yet	TotalSegmentator belum terpasang
+Install Environment (Python venv + GPU)	Pasang lingkungan (Python venv + GPU)
+Task:	Tugas:
+Fast mode (3 mm)	Mode cepat (3 mm)
+Use GPU (CUDA / ROCm / XPU / Metal)	Gunakan GPU (CUDA / ROCm / XPU / Metal)
+Run TotalSegmentator	Jalankan TotalSegmentator
+Import NIfTI / NRRD…	Impor NIfTI / NRRD…
+Import Mask Folder…	Impor folder masker…
+Running in background… (you can keep viewing images)	Berjalan di latar belakang… (Anda dapat terus melihat gambar)
+3D Lesion Volume (Grow from Point ROI)	Volume 3D lesi (tumbuhkan dari ROI titik)
+Lesion 1	Lesi 1
+Grow 3D Volume	Tumbuhkan volume 3D
+Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)	Tempatkan dulu titik (T) di dalam lesi, lalu klik untuk menghitung volume 3D-nya (cm³)
+± Tol.	± toleransi
+Max R	R maks
+Show Overlay (Study Mode)	Tampilkan overlay (Mode Studi)
+Opacity:	Opasitas:
+All	Semua
+Clear Overlay	Hapus overlay
+Export .nii.gz	Ekspor .nii.gz
+Export .nrrd	Ekspor .nrrd
+structures	Struktur
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.	Belum ada masker anatomi yang dimuat. Jalankan TotalSegmentator pada seri CT/MR atau impor masker segmentasi NIfTI (.nii / .nii.gz).
+Exported NIfTI: {v0}	NIfTI diekspor: {v0}
+Exported NRRD (3D Slicer): {v0}	NRRD diekspor (3D Slicer): {v0}
+Installing isolated Python venv + TotalSegmentator…	Memasang Python venv terpisah + TotalSegmentator…
+Running TotalSegmentator on active series…	Menjalankan TotalSegmentator pada seri aktif…
+Loaded {n} structure(s) from {v0}	{n} struktur dimuat dari {v0}
+3D Landmarks (2D · MPR · 3D VR)	Penanda 3D (2D · MPR · VR 3D)
+Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.	Klik kanan pada gambar 2D/MPR mana pun → 'Tambah penanda 3D di sini', atau tambahkan di bawah. Penanda tampil bersamaan di 2D, MPR, dan VR 3D.
+Label:	Label:
+Fracture / Nodule 1	Fraktur / nodul 1
+Add Landmark	Tambah penanda
+Open a study first.	Buka dulu sebuah studi.
+Jump	Ke
+No 3D landmarks in this study yet.	Belum ada penanda 3D dalam studi ini.
+No interior pixels.	Tidak ada piksel di dalam ROI.
+Alignment locked: each viewport keeps its current position and angle relative to the others.	Kunci penjajaran: setiap viewport mempertahankan posisi dan sudutnya saat ini relatif terhadap yang lain.
+Compare active: Zoom (= mm), Cut & XYZ planes synchronized	Perbandingan aktif: zoom (= mm), potongan, dan bidang XYZ tersinkron
+Loading 3D volume for {pname} view…	Memuat volume 3D untuk tampilan {pname}…
+ (~approx.)	 (~perkiraan)
+locked	Kunci
+Report	Laporan
+Templates	Templat
+Search…	Cari…
+Replace the report text with this template	Ganti teks laporan dengan templat ini
+Delete template	Hapus templat
+Open templates folder	Buka folder templat
+Patient details	Data pasien
+Key images ({key_count})	Gambar kunci ({key_count})
+Mark key images (★) in the viewer to add them	Tandai gambar kunci (★) di penampil untuk menambahkannya
+Export PDF…	Ekspor PDF…
+Copy text	Salin teks
+Import Word/RTF…	Impor Word/RTF…
+Add a .docx, .rtf or .txt file to your templates (text only)	Tambahkan berkas .docx, .rtf, atau .txt ke templat Anda (hanya teks)
+Template name	Nama templat
+Save as template	Simpan sebagai templat
+Patient	Pasien
+Birth date	Tanggal lahir
+Study date	Tanggal studi
+Study	Studi
+Accession	Nomor aksesi
+**bold**   ·   # heading   ·   first line in ** = title   ·   *note*	**tebal**   ·   # judul   ·   baris pertama dalam ** = judul   ·   *catatan*
+Pick a template on the left, or start typing.	Pilih templat di sebelah kiri atau mulai menulis.
+Template deleted: {name}	Templat dihapus: {name}
+Could not delete	Tidak dapat dihapus
+Copied to the clipboard	Disalin ke papan klip
+Saved to My templates: {name}	Disimpan ke templat saya: {name}
+Could not save	Tidak dapat disimpan
+Imported to My templates: {name}	Diimpor ke templat saya: {name}
+Could not import: {e}	Tidak dapat diimpor: {e}
+PDF saved: {v0}	PDF disimpan: {v0}
+Could not create the PDF: {e}	PDF tidak dapat dibuat: {e}
+⚠ Irregular 3D geometry — measurements are approximate	⚠ Geometri 3D tidak teratur — pengukuran adalah perkiraan
+Alignment locked by hand	Penjajaran dikunci manual
+Aligning…	Menjajarkan…
+Same frame of reference	Kerangka acuan yang sama
+Aligned by the body outline (approximate)	Dijajarkan menurut kontur tubuh (perkiraan)
+Auto-aligned (approximate) · score {v0}	Dijajarkan otomatis (perkiraan) · skor {v0}
+Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync	Tidak dijajarkan otomatis: putar gambar ini dengan Ctrl untuk mencocokkan, lalu kunci sinkronisasi 3D
+Click to cycle Link Group (1–4 or Off)	Klik untuk mengganti grup tautan (1–4 atau mati)
+○ Link	○ Tautan
+Click to assign this viewport to a Link Group	Klik untuk memasukkan viewport ini ke grup tautan
+Drop to load series	Lepaskan untuk memuat seri
+Copy anonymized image (Ctrl+C)	Salin gambar anonim (Ctrl+C)
+☆ Unmark Key Image (K)	☆ Hapus tanda gambar kunci (K)
+★ Mark as Key Image (K)	★ Tandai sebagai gambar kunci (K)
+Add 3D Landmark here	Tambah penanda 3D di sini
+3D Landmarks (2D · MPR · 3D VR)…	Penanda 3D (2D · MPR · VR 3D)…
+Switch series	Ganti seri
+Write Report…	Tulis laporan…
+★ Export key images report ({key_cnt})…	★ Ekspor laporan gambar kunci ({key_cnt})…
+Transform	Transformasi
+Calibrate from last length…	Kalibrasi dari panjang terakhir…
+Reset calibration	Atur ulang kalibrasi
+Edit Arrow text…	Edit teks panah…
+Delete selected ROI	Hapus ROI terpilih
+Hide ROI Histogram / Profile	Sembunyikan histogram / profil ROI
+Show ROI Histogram / Profile	Tampilkan histogram / profil ROI
+Recenter image	Pusatkan gambar
+Restore grid	Kembalikan grid
+Maximize viewport	Maksimalkan viewport
+Images only (hide HUD)	Hanya gambar (sembunyikan HUD)
+Unlink group	Lepas tautan grup
+Presentation State (GSPS)	Presentation State (GSPS)
+Structured Report (DICOM SR)	Laporan terstruktur (DICOM SR)
+DICOM Document	Dokumen DICOM
+Apply to other viewports	Terapkan ke viewport lain
+Open	Buka
+Open folder, DICOM files, or .zip archive (Ctrl+O)	Buka folder, berkas DICOM, atau arsip .zip (Ctrl+O)
+Show / Hide Study Browser	Tampilkan / sembunyikan peramban studi
+WL	WL
+Scroll	Gulir
+Pan	Geser
+Zoom	Zoom
+Rot	Putar
+3D	3D
+ROI	ROI
+Clear ROIs	Hapus ROI
+Ax·Cor·Sag	Ax·Cor·Sag
+3D MPR	MPR 3D
+View	Tampilan
+Search patient, ID, study, series…	Cari pasien, ID, studi, seri…
+No studies loaded.	Tidak ada studi yang dimuat.
+Use “Open” or drop a folder / .zip onto the window.	Gunakan “Buka” atau seret folder / .zip ke jendela.
+Library	PUSTAKA
+studies	STUDI
+Compare:	Bandingkan:
+Also included as separate reconstructions (axial, coronal or sagittal series made from this volume). Click to show or hide them.	Juga disertakan sebagai rekonstruksi terpisah (seri aksial, koronal, atau sagital yang dibuat dari volume ini). Klik untuk menampilkan atau menyembunyikan.
+ · complete volume: axial, coronal and sagittal without losing detail	 · Volume penuh: aksial, koronal, dan sagital tanpa kehilangan detail
+Low-Quality 3D Reconstruction Warning	Peringatan rekonstruksi 3D berkualitas rendah
+This acquisition does not have enough slices or 3D orientation data for standard multiplanar reconstruction.	Akuisisi ini tidak memiliki cukup irisan atau data orientasi 3D untuk rekonstruksi multiplanar standar.
+Forcing 3D slicing on this series may produce a blurry, stretched, or low-quality image.\n\nAre you sure you want to continue?	Memaksakan pengirisan 3D pada seri ini dapat menghasilkan gambar kabur, meregang, atau berkualitas rendah.\n\nApakah Anda ingin melanjutkan?
+Yes, Force 3D	Ya, paksa 3D
+No, Cancel	Tidak, batal
+SekhmetX Updates	Pembaruan SekhmetX
+Current version	Versi saat ini
+Checking GitHub Releases for updates…	Memeriksa pembaruan di GitHub Releases…
+You are running the latest version	Anda menjalankan versi terbaru
+Check Again	Periksa lagi
+New version available	Versi baru tersedia
+Download & Install	Unduh dan pasang
+Open GitHub Release	Buka rilis GitHub
+Restart SekhmetX	Mulai ulang SekhmetX
+Retry	Coba lagi
+Reset Viewport (R)	Atur ulang viewport (R)
+Flip Horizontal (H)	Balik horizontal (H)
+Flip Vertical (V)	Balik vertikal (V)
+Invert (I)	Inversi (I)
+Reference Lines	Garis referensi
+Annotations / HUD	Anotasi / HUD
+Sync:	Sinkron:
+Copy opened ZIP study into library?	Salin studi ZIP yang dibuka ke pustaka?
+Copy	Salin
+Always	Selalu
+No	Tidak
+Never	Jangan pernah
+Export	Ekspor
+Export Image (PNG)…	Ekspor gambar (PNG)…
+Export Series (PNGs)…	Ekspor seri (PNG)…
+Export Series (Animated GIF)…	Ekspor seri (GIF animasi)…
+Export Anonymized DICOM…	Ekspor DICOM anonim…
+Window / Level (W)	Window / Level (W)
+Stack scroll (S)	Gulir tumpukan (S)
+Pan (Middle mouse button)	Geser (tombol tengah mouse)
+Zoom (Right mouse button / Ctrl+wheel) (Z)	Zoom (tombol kanan mouse / Ctrl+roda) (Z)
+In-plane 2D rotation	Rotasi 2D di dalam bidang
+3D Trackball orbit rotation (O)	Rotasi trackball 3D (O)
+Length (mm) (L / M)	Panjang (mm) (L / M)
+Oval / Ellipse ROI (E)	ROI oval / elips (E)
+Rectangle ROI (B)	ROI persegi panjang (B)
+Measurement & ROI tools	Alat pengukuran dan ROI
+Length (L)	Panjang (L)
+Angle	Sudut
+Cobb Angle	Sudut Cobb
+Arrow (Y)	Panah (Y)
+Oval ROI (E)	ROI elips (E)
+Rect ROI (B)	ROI persegi panjang (B)
+Polygon ROI (G)	ROI poligon (G)
+Pencil ROI (F)	ROI pensil (F)
+Curved MPR path (U): click along a structure, Enter to finish	Jalur MPR melengkung (U): klik menyusuri struktur, Enter untuk selesai
+Point Probe (T)	Probe titik (T)
+WL/WW Presets	Preset WL/WW
+WL/WW:	WL/WW:
+0   Default	0   Bawaan
+Full dynamic	Rentang dinamis penuh
+Filter	Filter
+No Filter	Tanpa filter
+Classic Horos 3-pane Orthogonal MPR (Axial | Coronal | Sagittal) with interactive crosshairs	MPR ortogonal 3 panel klasik dengan crosshair interaktif (aksial | koronal | sagital)
+In-place 3D volume slicing inside active viewport	Pengirisan volume 3D di dalam viewport aktif
+Rotate 90° CCW	Putar 90° berlawanan arah jarum jam
+Rotate 90° CW	Putar 90° searah jarum jam
+Smooth Interpolation (Bilinear)	Interpolasi halus (bilinear)
+Orientation, Invert, Reference Lines, HUD, Sync & Reset	Orientasi, balik, garis referensi, HUD, sinkronisasi, dan atur ulang
+Play / pause cine loop (Space / P)	Putar / jeda cine (Space / P)
+Cine playback speed	Kecepatan cine
+Viewport grid layout	Tata letak grid viewport
+viewport	Viewport
+viewports	Viewport
+Database	Basis data
+Windows	Window
+Mouse function	Fungsi mouse
+WL/WW & CLUT	WL/WW & CLUT
+2D / 3D	2D / 3D
+Cine	Cine
+Previous series ([)	Seri sebelumnya ([)
+Next series (])	Seri berikutnya (])
+First slice (Home)	Irisan pertama (Home)
+Previous slice	Irisan sebelumnya
+Slice	Irisan
+Next slice	Irisan berikutnya
+Last slice (End)	Irisan terakhir (End)
+Axial plane (A) — uses native Axial series if in MPR group	Bidang aksial (A) — memakai seri aksial asli bila berada dalam grup MPR
+Coronal plane (C) — uses native Coronal series if in MPR group	Bidang koronal (C) — memakai seri koronal asli bila berada dalam grup MPR
+Sagittal plane (S) — uses native Sagittal series if in MPR group	Bidang sagital (S) — memakai seri sagital asli bila berada dalam grup MPR
+Native orientation	Orientasi asli
+Slab:	Slab:
+Blend Siblings	Gabungkan seri tetangga
+Sample neighboring series to fill gaps in oblique MPR (disables ROI stats)	Ambil sampel dari seri tetangga untuk mengisi celah pada MPR miring (statistik ROI dinonaktifkan)
+Blended from	digabung
+series (ROI stats disabled)	dari seri (statistik ROI nonaktif)
+Lock 3D Sync	Kunci sinkronisasi 3D
+Keep the viewports aligned as they are now. To correct a patient lying rotated on one date, first turn that image alone with Ctrl+drag (Cmd on Mac) using Rotate or 3D Rotate, then lock.	Pertahankan viewport tetap sejajar seperti sekarang. Untuk mengoreksi pasien berbaring miring pada suatu tanggal, putar dulu hanya gambar itu dengan Ctrl+seret (Cmd di Mac) atau rotasi 3D, lalu kunci.
+Indexing…	Mengindeks…
+Right-click a series in the browser to assign to this viewport	Klik kanan seri di peramban untuk menaruhnya di viewport ini
+Looking for files…	Memindai berkas…
+Indexing	Mengindeks
+files	berkas
+other files skipped	berkas lain dilewati
+pipeline	Pipeline
+Choose Folder…	Pilih folder…
+Report Crash on GitHub & Delete…	Laporkan kerusakan di GitHub dan hapus…
+Refreshing database…	Menyegarkan basis data…
+Link to Another Patient…	Tautkan ke pasien lain…
+Link Here	Tautkan di sini
+Unlink Study	Lepas tautan studi
+Select target patient to link:	Pilih pasien tujuan untuk ditautkan:
+Settings	Pengaturan
+Language:	Bahasa:
+Local Studies Folder:	Folder studi lokal:
+Reset Default	Kembali ke bawaan
+When Opening Studies:	Saat membuka studi:
+Add to Local Database:	Tambahkan ke basis data lokal:
+Ask	Tanya
+Library Storage Format:	Format penyimpanan pustaka:
+Unzipped (DICOM files)	Tidak dikompres (berkas DICOM)
+Compressed (.zip)	Dikompres (.zip)
+Fusion	Fusi
+PET-CT / multi-modality 2D fusion overlay	Overlay fusi 2D PET-CT / multimodalitas
+Enable Fusion Overlay	Aktifkan overlay fusi
+Overlay Series:	Seri overlay:
+Alpha Curve:	Kurva alfa:
+Fusion CLUT:	CLUT fusi:
+No other series in this study	Tidak ada seri lain dalam studi ini
+Key images	Gambar kunci
+Return to Library and unload current study	Kembali ke pustaka dan tutup studi saat ini
+Sidebar	Bilah samping
+Open Folder…	Buka folder…
+Open Files / ZIP…	Buka berkas / ZIP…
+Compute ROI Volume (cm³)	Hitung volume ROI (cm³)
+Undo ROI (Ctrl+Z)	Urungkan ROI (Ctrl+Z)
+Grow Region (from Point ROI)	Tumbuhkan wilayah (dari ROI titik)
+3D Lesion Volume (Grow from Point)…	Volume 3D lesi (tumbuhkan dari titik)…
+Interpolate ROIs Between Slices	Interpolasi ROI antar irisan
+Export ROIs (.csv)…	Ekspor ROI (.csv)…
+Agatston Calcium Score (≥ 130 HU)	Skor kalsium Agatston (≥ 130 HU)
+3D VR	VR 3D
+3D volume rendering (ray-casting and 3D MIP)	Volume rendering 3D (ray-casting dan MIP 3D)
+Study Mode	Mode Studi
+TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)	Segmentasi anatomi AI TotalSegmentator dan Mode Studi (arahkan kursor untuk mengenali struktur)
+Linear	Linear
+High-Low-High	Tinggi-Rendah-Tinggi
+Low-High-Low	Rendah-Tinggi-Rendah
+Logarithmic	Logaritmik
+Inverse Log	Log terbalik
+Flat	Datar
+Export Series (MP4 / AVI Video)…	Ekspor seri (video MP4 / AVI)…
+Export 3D Surface (.stl)…	Ekspor permukaan 3D (.stl)…
+Write Report (PDF)…	Tulis laporan (PDF)…
+Subtract Series (Mask)	Kurangi seri (masker)
+4D Phase {v0}/{num_phases}	Fase 4D {v0}/{num_phases}
+Split DWI by b-value	Pisahkan DWI per nilai b
+Generate ADC Map	Buat peta ADC
+Generate T2 Map	Buat peta T2
+PACS / DICOMweb Query & Retrieve…	Kueri dan pengambilan PACS / DICOMweb…
+Close Second Library Window	Tutup jendela pustaka kedua
+Detach Library Window (Multi-Monitor)	Lepas jendela pustaka (multi-monitor)
+Rename Study .zip File…	Ganti nama berkas .zip studi…
+Show the DICOM meta-data inspector beside the image	Tampilkan pemeriksa metadata DICOM di sebelah gambar
+Toggle Key Image (K)	Alihkan gambar kunci (K)
+Jump to next Key Image in this series	Ke gambar kunci berikutnya dalam seri ini
+★ Only	★ saja
+When scrolling/stepping, scrub through Key Images only	Hanya melewati gambar kunci saat menggulir
+Volume rendering (shaded, semi-transparent)	Volume rendering (berbayang, semi-transparan)
+3D maximum intensity projection	Proyeksi intensitas maksimum 3D
+Shift	Geser
+Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table	Geser seluruh fungsi transfer preset naik/turun dalam HU untuk menghilangkan jaringan lunak atau meja (gaya 3D Slicer)
+Reset Shift	Atur ulang pergeseran
+Curve	Kurva
+Histogram and transfer-function curve editor	Editor histogram dan kurva fungsi transfer
+Shading	Bayangan
+Light the surface from its gradient	Terangi permukaan berdasarkan gradiennya
+Light ▾	Cahaya ▾
+Ambient	Ambien
+Diffuse	Difus
+Specular	Spekular
+Reset lighting	Atur ulang cahaya
+Adjust ambient, diffuse and specular light	Sesuaikan cahaya ambien, difus, dan spekular
+Front	Depan
+Left	Kiri
+Top	Atas
+Clip ▾	Klip ▾
+Reset clip	Atur ulang klip
+Crop the volume along X, Y and Z	Potong volume pada X, Y, dan Z
+Remove Table (Keep Largest Island)	Hapus meja (simpan pulau terbesar)
+Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient	Secara otomatis menghapus meja CT terpisah, sandaran kepala, dan artefak melayang sambil mempertahankan pasien
+Undo last cut	Urungkan potongan terakhir
+Restore everything	Kembalikan semua
+{pct} % cut away	{pct} % dipotong
+Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)	Gambar loop pada tampilan 3D untuk menghapus yang tertutup hingga seluruh kedalaman (Esc untuk keluar)
+Background ▾	Latar ▾
+Black	Hitam
+Dark slate	Abu-abu gelap
+Deep navy	Biru tua
+White	Putih
+Custom:	Khusus:
+Background colour of the 3D view	Warna latar tampilan 3D
+WL/WW	WL/WW
+Cut	Potongan
+Link	Tautan
+Link zoom and pan across linked viewports	Gabungkan zoom dan geser pada viewport yang ditautkan
+= mm	= mm
+Rel	Relatif
+Same physical size (match mm/px across viewports)	Ukuran fisik sama (mm/px sama di semua viewport)
+Preserve current zoom ratio at moment of link	Pertahankan rasio zoom saat ini ketika menautkan
+Link window level / width: the other viewports take the active viewport's window	Tautkan window level / lebar: viewport lain mengikuti window viewport aktif
+Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.	Tautkan potongan: viewport lain mengikuti bidang, posisi, dan rotasi viewport aktif. Ctrl+seret (Cmd di Mac) menggeser atau memutar satu viewport sendiri, dan ia tetap tertaut dengan selisih itu.
+Group	Grup
+Unlink active viewport	Lepas tautan viewport aktif
+Assign active viewport to link group {g}	Masukkan viewport aktif ke grup tautan {g}
+Compare ▾	Bandingkan ▾
+Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Bandingkan viewport terpilih (zoom = mm, potongan dan bidang XYZ sejajar)
+Link WL/WW	Tautkan WL/WW
+Viewports to compare:	Viewport untuk dibandingkan:
+Compare selected	Bandingkan yang dipilih

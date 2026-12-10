@@ -146,7 +146,9 @@ or Pixmeo. It does not use their names or icons in the application.
   Trash, after asking.
 
 **Application**
-- English and Spanish interface; sleek flat dark carbon-slate, OLED (pure black), light or system
+- Interface in English and Spanish, plus Portuguese, French, German, Russian,
+  Chinese, Japanese, Hindi, Bengali and Indonesian (machine-translated, beta;
+  corrections from native speakers welcome); sleek flat dark carbon-slate, OLED (pure black), light or system
   theme with `1 px` hairline dividers and custom accent colour.
 - In-app updater that checks GitHub Releases and verifies the download's
   SHA-256 before installing.
