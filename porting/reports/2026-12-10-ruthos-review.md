@@ -23,32 +23,37 @@ comment) and are listed in `NOTICE`.
 | `crates/ruthos-dicom/src/guard.rs` | `src/decode_guard.rs`, called first in `load_frame` | Size, layout, length and codec-header checks before decoding. Tests ported. Accepts over-long native data, any bits allocated, and JPEG precision below Bits Stored (Ruthos refuses these), so no image that opened before is refused; fixed limits. |
 | `crates/ruthos-dicom/src/scale.rs` (`SpacingBasis`) | `src/scale_basis.rs`, `Frame::scale_basis`, `effective_scale_basis` | Basis of the spacing SekhmetX uses, mark on callout values, corner line. Values not changed (no magnification correction); see `DEVIATIONS.md`. |
 
+## Ported in 0.9.19
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-core/src/horos.rs` | `src/horos_import.rs`, `import_horos_library` in `src/app/mod.rs` | Locate a Horos/OsiriX library, read a copy of `Database.sql`, resolve image files, mark key images (frame from `ZFRAMEID`). Comments, status and albums are counted only: SekhmetX has no place for them yet. Smart-album predicate conversion not ported. |
+| Open polygon tool (`crates/ruthos-ui/src/roi.rs`) | `Tool::OpenPolygon`, `Measure::OpenPolygon` | Length along a path. "Angle between two lines" and "text" were not added: Cobb angle and arrow-with-text already cover them. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
    change values from Horos's; for the owner to decide.
-3. **Horos/OsiriX library import** (`ruthos-core/src/horos.rs`,
-   `ruthos-ui/src/horos_import.rs`): albums, smart albums, comments, status
-   and key images from a Horos database.
-4. **Measurements saved into the study** as DICOM SR (TID 1500) and key images
+2. Horos/OsiriX comments, study status and albums: the import (0.9.19)
+   counts them, but SekhmetX needs study comments and user albums first.
+3. **Measurements saved into the study** as DICOM SR (TID 1500) and key images
    as KOS (`ruthos-dicom/src/sr.rs`, `ruthos-core/src/structured.rs`), so
    they travel to PACS and other viewers.
-5. **Ultrasound loops**: loop trimming (`ruthos-core/src/trim.rs`), a timeline
+4. **Ultrasound loops**: loop trimming (`ruthos-core/src/trim.rs`), a timeline
    of stills and loops, colour-flow badge, one loop per tile, anatomical M-mode
    (`ruthos-core/src/mmode.rs`).
-6. **More ROI tools**: open polygon, text, angle between two lines, brush,
-   repulsor (`ruthos-ui/src/roi.rs`).
-7. **Share on CD/USB**: DICOMDIR writer and a package with a viewer page
+5. **More ROI tools**: brush, repulsor (open polygon done in 0.9.19) (`ruthos-ui/src/roi.rs`).
+6. **Share on CD/USB**: DICOMDIR writer and a package with a viewer page
    (`ruthos-dicom/src/dicomdir.rs`, `ruthos-core/src/package.rs`).
-8. **Teaching anonymiser** with pixel masking of burned-in text and an
+7. **Teaching anonymiser** with pixel masking of burned-in text and an
    independent verification pass (`ruthos-dicom/src/deid/`, `teaching.rs`).
-9. **3D**: Horos's 29 volume-rendering presets (`vr_presets.rs`), segments as
+8. **3D**: Horos's 29 volume-rendering presets (`vr_presets.rs`), segments as
    DICOM SEG, mesh export OBJ/PLY/3MF with decimation (`ruthos-segment`).
-10. Photos (JPEG/PNG) imported as DICOM; catalogue a drive; watch folders.
-11. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
+9. Photos (JPEG/PNG) imported as DICOM; catalogue a drive; watch folders.
+10. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
     owner's PACS plan.
-12. Surface Dial / ASUS Dial support (Windows hardware).
+11. Surface Dial / ASUS Dial support (Windows hardware).
 
 Not wanted: veterinary calculations (VHS, Teichholz), the guided-review relay.

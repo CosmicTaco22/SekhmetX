@@ -78,6 +78,8 @@ pub(crate) enum Tool {
     Oval,
     Rect,
     Polygon,
+    /// Open polygon: click points along a structure, double-click or Enter to finish.
+    OpenPolygon,
     Pencil,
     Point,
     /// Curved MPR: click points along a structure, then Enter or double-click.
@@ -102,6 +104,8 @@ pub(crate) enum Measure {
     Polygon(Vec<Pos2>),
     /// Closed Freehand / Pencil ROI defined by stroke points in image pixel coordinates.
     Pencil(Vec<Pos2>),
+    /// Open polygon (polyline) whose length is measured along its vertices.
+    OpenPolygon(Vec<Pos2>),
     /// Single-point 2D Probe ROI in image pixel coordinates.
     Point(Pos2),
 }
@@ -129,6 +133,7 @@ impl Measure {
                     twice_area.abs() < 2.0
                 }
             }
+            Measure::OpenPolygon(p) => p.len() < 2 || p.windows(2).map(|w| w[0].distance(w[1])).sum::<f32>() < 1.0,
             Measure::Point(_) => false,
         }
     }
@@ -152,6 +157,9 @@ impl Measure {
             },
             Self::Oval(a, b) => crate::db::PersistedMeasure::Oval([a.x, a.y], [b.x, b.y]),
             Self::Rect(a, b) => crate::db::PersistedMeasure::Rect([a.x, a.y], [b.x, b.y]),
+            Self::OpenPolygon(pts) => {
+                crate::db::PersistedMeasure::OpenPolygon(pts.iter().map(|p| [p.x, p.y]).collect())
+            }
             Self::Polygon(pts) => {
                 crate::db::PersistedMeasure::Polygon(pts.iter().map(|p| [p.x, p.y]).collect())
             }
@@ -189,6 +197,9 @@ impl Measure {
             }
             crate::db::PersistedMeasure::Polygon(pts) => {
                 Self::Polygon(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
+            }
+            crate::db::PersistedMeasure::OpenPolygon(pts) => {
+                Self::OpenPolygon(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
             }
             crate::db::PersistedMeasure::Pencil(pts) => {
                 Self::Pencil(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
@@ -434,6 +445,8 @@ type LeaderSyncInfo = (
 pub(crate) struct ViewerApp {
     index: Option<Index>,
     scan: Option<Scan>,
+    /// A Horos library being read in the background (`crate::horos_import`).
+    horos_rx: Option<std::sync::mpsc::Receiver<Result<crate::horos_import::HorosCatalog, String>>>,
     scan_gen: u64,
     message: Option<String>,
 
@@ -859,6 +872,7 @@ impl ViewerApp {
         let mut app = Self {
             index: None,
             scan: None,
+            horos_rx: None,
             scan_gen: 0,
             message: None,
             tiling: ViewportTiling::default(),
@@ -1109,6 +1123,74 @@ impl ViewerApp {
     }
 
     // ---------------------------------------------------------------- state
+
+    /// Import a Horos or OsiriX library (from Ruthos): read its database in
+    /// the background, then open its images like a folder and mark its key
+    /// images.
+    pub(crate) fn import_horos_library(&mut self) {
+        let Some(dir) = rfd::FileDialog::new().pick_folder() else {
+            return;
+        };
+        let Some(lib) = crate::horos_import::locate(&dir) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "No Horos or OsiriX library here: choose the \"Horos Data\" folder or the folder that holds it.",
+                    "No hay una biblioteca de Horos u OsiriX aquí: elija la carpeta \"Horos Data\" o la que la contiene.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let (tx, rx) = channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(crate::horos_import::read_catalog(&lib).map_err(|e| e.to_string()));
+        });
+        self.horos_rx = Some(rx);
+        self.message = Some(crate::i18n::l("Reading the Horos library…", "Leyendo la biblioteca de Horos…").to_string());
+    }
+
+    fn finish_horos_import(&mut self, result: Result<crate::horos_import::HorosCatalog, String>) {
+        let cat = match result {
+            Ok(c) => c,
+            Err(e) => {
+                self.message = Some(crate::i18n::lf(
+                    "Could not read the Horos library: {e}",
+                    "No se pudo leer la biblioteca de Horos: {e}",
+                    &[("e", &e)],
+                ));
+                return;
+            }
+        };
+        let files = cat.files();
+        if files.is_empty() {
+            self.message = Some(
+                crate::i18n::l("The Horos library has no images on this computer.", "La biblioteca de Horos no tiene imágenes en este equipo.")
+                    .to_string(),
+            );
+            return;
+        }
+        let keys = cat.key_images();
+        for (path, frame) in &keys {
+            if let Some(db) = &self.db {
+                let _ = db.set_key_image(path, *frame, true);
+            }
+            self.key_images.insert((path.clone(), *frame));
+        }
+        let n_files = files.len();
+        self.start_scan(files);
+        self.message = Some(crate::i18n::lf(
+            "Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.",
+            "Biblioteca de Horos ({studies} estudios): abriendo {files} imágenes, {keys} imágenes clave marcadas. No se trajeron: {comments} comentarios de estudios y {albums} álbumes (SekhmetX aún no los tiene); {missing} imágenes no encontradas en este equipo.",
+            &[
+                ("studies", &cat.studies),
+                ("files", &n_files),
+                ("keys", &keys.len()),
+                ("comments", &cat.commented_studies),
+                ("albums", &cat.albums),
+                ("missing", &cat.missing()),
+            ],
+        ));
+    }
 
     pub(crate) fn start_scan(&mut self, paths: Vec<PathBuf>) {
         let done = Arc::new(AtomicUsize::new(0));
@@ -2474,6 +2556,13 @@ impl ViewerApp {
             }
         }
 
+        if let Some(rx) = &self.horos_rx
+            && let Ok(result) = rx.try_recv()
+        {
+            self.horos_rx = None;
+            self.finish_horos_import(result);
+        }
+
         if let Some(scan) = &self.scan {
             match scan.rx.try_recv() {
                 Ok(index) => {
@@ -3357,6 +3446,15 @@ impl ViewerApp {
                                 .entry(k.clone())
                                 .or_default()
                                 .push(Measure::Polygon(pts));
+                            self.persist_measures_for(&k);
+                        }
+                    } else if self.tool == Tool::OpenPolygon && self.drawing.len() >= 2 {
+                        let pts = std::mem::take(&mut self.drawing);
+                        if let Some(k) = self.viewport_measure_key(vp) {
+                            self.measures
+                                .entry(k.clone())
+                                .or_default()
+                                .push(Measure::OpenPolygon(pts));
                             self.persist_measures_for(&k);
                         }
                     }

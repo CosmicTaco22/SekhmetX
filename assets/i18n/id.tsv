@@ -651,3 +651,15 @@ Scale: ultrasound region	Skala: wilayah ultrasonografi
 Scale: calibrated (geometry or fiducial)	Skala: terkalibrasi (geometri atau fidusial)
 Scale: calibration not stated	Skala: kalibrasi tidak dinyatakan
 Scale: at the detector (lengths read ~5–15% large)	Skala: di detektor (panjang ~5–15% lebih besar)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	Tidak ada pustaka Horos atau OsiriX di sini: pilih folder "Horos Data" atau folder yang memuatnya.
+Reading the Horos library…	Membaca pustaka Horos…
+Could not read the Horos library: {e}	Pustaka Horos tidak dapat dibaca: {e}
+The Horos library has no images on this computer.	Pustaka Horos tidak memiliki gambar di komputer ini.
+Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Pustaka Horos ({studies} studi): membuka {files} gambar, {keys} gambar kunci ditandai. Tidak dibawa: {comments} komentar studi dan {albums} album (SekhmetX belum memilikinya); {missing} gambar tidak ditemukan di komputer ini.
+Image size	Ukuran gambar
+KEY IMAGE	GAMBAR KUNCI
+Inverted	Terbalik
+Open polygon (length along a path)	Poligon terbuka (panjang sepanjang jalur)
+No CLUT	Tanpa CLUT
+Import Horos / OsiriX Library…	Impor pustaka Horos / OsiriX…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Pilih folder "Horos Data": gambarnya dibuka di tempatnya dan gambar kuncinya ditandai

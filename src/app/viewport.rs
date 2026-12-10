@@ -1513,7 +1513,7 @@ impl ViewerApp {
                     (Icon::Rotate, Tool::Rotate, tr.rot_hover),
                     (Icon::Orbit, Tool::Orbit3D, tr.orbit_3d_hover),
                 ];
-                let roi_tools: [(Icon, Tool, &str); 10] = [
+                let roi_tools: [(Icon, Tool, &str); 11] = [
                     (Icon::Length, Tool::Length, tr.roi_length),
                     (Icon::Angle, Tool::Angle, tr.roi_angle),
                     (Icon::Cobb, Tool::CobbAngle, tr.roi_cobb),
@@ -1521,6 +1521,7 @@ impl ViewerApp {
                     (Icon::Oval, Tool::Oval, tr.roi_oval),
                     (Icon::Rectangle, Tool::Rect, tr.roi_rect),
                     (Icon::Polygon, Tool::Polygon, tr.roi_polygon),
+                    (Icon::OpenPolygon, Tool::OpenPolygon, crate::i18n::l("Open polygon (length along a path)", "Polígono abierto (longitud de un trazado)")),
                     (Icon::Pencil, Tool::Pencil, tr.roi_pencil),
                     (Icon::Point, Tool::Point, tr.roi_point),
                     (Icon::Curve, Tool::CurvedPath, tr.roi_curve),
@@ -1882,6 +1883,7 @@ impl ViewerApp {
                 | Tool::Oval
                 | Tool::Rect
                 | Tool::Polygon
+                | Tool::OpenPolygon
                 | Tool::Pencil
                 | Tool::Point
                 | Tool::CurvedPath
@@ -2111,6 +2113,16 @@ impl ViewerApp {
                         .entry(k.clone())
                         .or_default()
                         .push(Measure::Polygon(pts));
+                    self.persist_measures_for(&k);
+                }
+            } else if self.tool == Tool::OpenPolygon && self.drawing.len() >= 2 {
+                // The double-click's own first click added a point on the last one.
+                let mut pts = std::mem::take(&mut self.drawing);
+                if pts.len() > 2 && pts[pts.len() - 1].distance(pts[pts.len() - 2]) < 1.0 {
+                    pts.pop();
+                }
+                if let Some(k) = self.viewport_measure_key(vp_idx) {
+                    self.measures.entry(k.clone()).or_default().push(Measure::OpenPolygon(pts));
                     self.persist_measures_for(&k);
                 }
             } else if self.ortho_mpr_active
@@ -2824,6 +2836,12 @@ impl ViewerApp {
                         self.drawing.push(px);
                     }
             }
+            Tool::OpenPolygon => {
+                // Each click adds a point; double-click or Enter finishes.
+                if is_click && let Some(px) = pointer_px.or(self.hover_px) {
+                    self.drawing.push(px);
+                }
+            }
             Tool::Pencil => {
                 let cur_px = pointer_px.or(self.hover_px);
                 if response.drag_started() {
@@ -2883,7 +2901,7 @@ fn measure_center(m: &Measure) -> Pos2 {
             (a1.y + b1.y + a2.y + b2.y) * 0.25,
         ),
         Measure::Arrow { tip, tail, .. } => tip.lerp(*tail, 0.5),
-        Measure::Polygon(pts) | Measure::Pencil(pts) => {
+        Measure::Polygon(pts) | Measure::Pencil(pts) | Measure::OpenPolygon(pts) => {
             if pts.is_empty() {
                 Pos2::ZERO
             } else {
@@ -2901,7 +2919,7 @@ fn measure_handles(m: &Measure) -> Vec<Pos2> {
         Measure::Angle(a, v, b) => vec![*a, *v, *b],
         Measure::Cobb(a1, b1, a2, b2) => vec![*a1, *b1, *a2, *b2],
         Measure::Arrow { tip, tail, .. } => vec![*tip, *tail],
-        Measure::Polygon(pts) => pts.clone(),
+        Measure::Polygon(pts) | Measure::OpenPolygon(pts) => pts.clone(),
         Measure::Pencil(_) => Vec::new(),
         Measure::Point(p) => vec![*p],
     }
@@ -2936,7 +2954,7 @@ fn set_measure_handle(m: &mut Measure, h_idx: usize, px: Pos2) {
                 *tail = px;
             }
         }
-        Measure::Polygon(pts) => {
+        Measure::Polygon(pts) | Measure::OpenPolygon(pts) => {
             if let Some(p) = pts.get_mut(h_idx) {
                 *p = px;
             }
@@ -2995,6 +3013,10 @@ fn measure_screen_distance(m: &Measure, scr: Pos2, to_scr: impl Fn(Pos2) -> Pos2
             }
             best
         }
+        Measure::OpenPolygon(pts) => pts
+            .windows(2)
+            .map(|w| dist_point_to_seg(scr, to_scr(w[0]), to_scr(w[1])))
+            .fold(f32::INFINITY, f32::min),
         Measure::Point(p) => scr.distance(to_scr(*p)),
     }
 }
@@ -3020,7 +3042,7 @@ fn translate_measure(m: &mut Measure, d: Vec2) {
             *tip += d;
             *tail += d;
         }
-        Measure::Polygon(pts) | Measure::Pencil(pts) => {
+        Measure::Polygon(pts) | Measure::Pencil(pts) | Measure::OpenPolygon(pts) => {
             for p in pts {
                 *p += d;
             }

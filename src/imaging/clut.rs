@@ -195,6 +195,16 @@ pub struct ColourTableBook;
 
 impl ColourTableBook {
     pub const NONE_TITLE: &'static str = "No CLUT";
+
+    /// The name shown on screen: "No CLUT" in the interface language; the
+    /// Horos table names are proper names and stay as they are.
+    pub fn display_name(name: &str) -> &str {
+        if name == Self::NONE_TITLE {
+            crate::i18n::l("No CLUT", "Sin CLUT")
+        } else {
+            name
+        }
+    }
     pub const LINEAR_TITLE: &'static str = "Linear";
 
     /// Whether `name` selects identity grey levels rather than a stored table.

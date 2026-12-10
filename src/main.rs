@@ -12,6 +12,7 @@ mod export_slides;
 mod frame;
 mod geometry;
 mod gpu_view;
+mod horos_import;
 mod i18n;
 mod imaging;
 #[cfg(feature = "jpeg12")]

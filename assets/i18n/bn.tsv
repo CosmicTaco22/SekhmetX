@@ -651,3 +651,15 @@ Scale: ultrasound region	স্কেল: আল্ট্রাসাউন্�
 Scale: calibrated (geometry or fiducial)	স্কেল: ক্যালিব্রেটেড (জ্যামিতি বা ফিডুশিয়াল)
 Scale: calibration not stated	স্কেল: ক্যালিব্রেশন উল্লেখ নেই
 Scale: at the detector (lengths read ~5–15% large)	স্কেল: ডিটেক্টরে (দৈর্ঘ্য ~৫–১৫% বেশি)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	এখানে কোনো Horos বা OsiriX লাইব্রেরি নেই: "Horos Data" ফোল্ডার বা যে ফোল্ডারে এটি আছে সেটি বেছে নিন।
+Reading the Horos library…	Horos লাইব্রেরি পড়া হচ্ছে…
+Could not read the Horos library: {e}	Horos লাইব্রেরি পড়া যায়নি: {e}
+The Horos library has no images on this computer.	এই কম্পিউটারে Horos লাইব্রেরিতে কোনো ছবি নেই।
+Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos লাইব্রেরি ({studies}টি স্টাডি): {files}টি ছবি খোলা হচ্ছে, {keys}টি মূল ছবি চিহ্নিত। আনা হয়নি: {comments}টি স্টাডি মন্তব্য ও {albums}টি অ্যালবাম (SekhmetX-এ এখনো নেই); {missing}টি ছবি এই কম্পিউটারে পাওয়া যায়নি।
+Image size	ছবির আকার
+KEY IMAGE	মূল ছবি
+Inverted	বিপরীত
+Open polygon (length along a path)	খোলা বহুভুজ (পথ বরাবর দৈর্ঘ্য)
+No CLUT	কোনো CLUT নেই
+Import Horos / OsiriX Library…	Horos / OsiriX লাইব্রেরি আমদানি…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	"Horos Data" ফোল্ডার বেছে নিন: এর ছবিগুলো যেখানে আছে সেখানেই খোলে এবং মূল ছবিগুলো চিহ্নিত হয়

@@ -51,6 +51,8 @@ pub enum PersistedMeasure {
     Rect([f32; 2], [f32; 2]),
     Polygon(Vec<[f32; 2]>),
     Pencil(Vec<[f32; 2]>),
+    /// Open polygon (polyline): its length along the path.
+    OpenPolygon(Vec<[f32; 2]>),
     Point([f32; 2]),
 }
 

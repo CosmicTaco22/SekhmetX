@@ -59,6 +59,7 @@ or Pixmeo. It does not use their names or icons in the application.
 
 **Library**
 - Opens folders, single DICOM files, `DICOMDIR` media records, and `.zip` / ZIP64 archives (streamed, up to 32 GB).
+- Imports a Horos or OsiriX library folder: its images are opened where they are and its key images marked (Horos's own files are not changed).
 - Reads uncompressed, RLE, JPEG (baseline, 12-bit extended and lossless), JPEG 2000, HTJ2K (High-Throughput JPEG 2000) and JPEG-LS images; JPEG files with a scan header written wrongly by some modalities are repaired on the fly.
 - Damaged or impossibly large images are refused with a message before decoding, instead of crashing the viewer.
 - Local SQLite library that opens instantly on later launches; studies grouped
@@ -111,7 +112,7 @@ or Pixmeo. It does not use their names or icons in the application.
     alone, and it stays linked with that difference.
 
 **Measurements and key images**
-- Length, angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
+- Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
   and point, with area, mean, SD, minimum and maximum from the unfiltered
   pixels (also on reconstructed planes); saved per slice.
 - Measurements can be moved, reshaped by their handles, and deleted; callouts
@@ -320,7 +321,7 @@ Credit for the work SekhmetX ports and draws inspiration from belongs to:
 - **Yves Starreveld**, whose Horos work IsiX incorporates;
 - the **3D Slicer** community ([3D Slicer](https://www.slicer.org) / [Slicer/Slicer](https://github.com/Slicer/Slicer), BSD-style licence), whose Volume Rendering Transfer Function Shift, clinical presets, Keep Largest Island sculpting, 3D seeded lesion volumetry (*Grow from Seeds*), 3D Markups, and NRRD labelmap interoperability inspired SekhmetX's 3D clinical toolkit;
 - **TotalSegmentator** ([wasserth/TotalSegmentator](https://github.com/wasserth/TotalSegmentator)) for multi-organ CT/MR segmentation models used by Study Mode's optional external Python integration;
-- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier and scale-basis labels SekhmetX ports (see [`NOTICE`](NOTICE));
+- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels and Horos library import SekhmetX ports (see [`NOTICE`](NOTICE));
 - **lcd1232** for maintaining the Arch Linux [`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin) AUR package;
 - and everyone else credited in the IsiX, Horos, and 3D Slicer repositories.
 

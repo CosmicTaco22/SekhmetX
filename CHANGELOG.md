@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.19] - 2026-12-10
+
+### Added
+- **Import a Horos or OsiriX library** (Open → Import Horos / OsiriX Library…). Choose the "Horos Data" folder (or the folder that holds it). SekhmetX reads a copy of Horos's database, so Horos's own files are never changed, opens the library's images where they are, and marks the images Horos had as key images. Horos's own measurement and report files are left out. Study comments and albums are counted in the summary but not brought over, because SekhmetX has no comments or user albums yet. Ported from Ruthos, with its tests.
+- **Open polygon** in the measurement menu and the right-click palette: click points along a structure (a ureter, a curved vessel, a spine) and double-click or press Enter to finish; it shows the length along the whole path, with the same scale marks as other lengths.
+
+### Changed
+- The corner text ("Image size", "KEY IMAGE", "Filter", "Zoom", "Inverted") and "No CLUT" now follow the interface language.
+
 ## [0.9.18] - 2026-12-10
 
 ### Added: more from Ruthos

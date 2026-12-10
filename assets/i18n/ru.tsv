@@ -651,3 +651,15 @@ Scale: ultrasound region	Масштаб: область УЗИ
 Scale: calibrated (geometry or fiducial)	Масштаб: откалиброван (геометрия или метка)
 Scale: calibration not stated	Масштаб: калибровка не указана
 Scale: at the detector (lengths read ~5–15% large)	Масштаб: на детекторе (длины завышены на ~5–15%)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	Здесь нет библиотеки Horos или OsiriX: выберите папку «Horos Data» или папку, которая её содержит.
+Reading the Horos library…	Чтение библиотеки Horos…
+Could not read the Horos library: {e}	Не удалось прочитать библиотеку Horos: {e}
+The Horos library has no images on this computer.	В библиотеке Horos нет изображений на этом компьютере.
+Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Библиотека Horos ({studies} исследований): открывается {files} изображений, отмечено {keys} ключевых изображений. Не перенесено: {comments} комментариев к исследованиям и {albums} альбомов (в SekhmetX их пока нет); {missing} изображений не найдено на этом компьютере.
+Image size	Размер изображения
+KEY IMAGE	КЛЮЧЕВОЕ ИЗОБРАЖЕНИЕ
+Inverted	Инвертировано
+Open polygon (length along a path)	Открытый многоугольник (длина вдоль пути)
+No CLUT	Без CLUT
+Import Horos / OsiriX Library…	Импорт библиотеки Horos / OsiriX…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Выберите папку «Horos Data»: её изображения открываются на месте, а ключевые изображения отмечаются

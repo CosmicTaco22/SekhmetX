@@ -651,3 +651,15 @@ Scale: ultrasound region	スケール：超音波領域
 Scale: calibrated (geometry or fiducial)	スケール：校正済み（幾何学的または基準マーカー）
 Scale: calibration not stated	スケール：校正方法の記載なし
 Scale: at the detector (lengths read ~5–15% large)	スケール：検出器面（長さは約5～15%大きく表示）
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	ここには Horos または OsiriX のライブラリがありません：「Horos Data」フォルダーまたはそれを含むフォルダーを選択してください。
+Reading the Horos library…	Horos ライブラリを読み込み中…
+Could not read the Horos library: {e}	Horos ライブラリを読み込めませんでした：{e}
+The Horos library has no images on this computer.	この Horos ライブラリにはこのコンピューター上の画像がありません。
+Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos ライブラリ（{studies} 件の検査）：{files} 枚の画像を開いています、キー画像 {keys} 枚をマーク。取り込まれなかったもの：検査コメント {comments} 件とアルバム {albums} 件（SekhmetX は未対応）；このコンピューターで見つからない画像 {missing} 枚。
+Image size	画像サイズ
+KEY IMAGE	キー画像
+Inverted	反転
+Open polygon (length along a path)	開いた多角形（経路に沿った長さ）
+No CLUT	CLUT なし
+Import Horos / OsiriX Library…	Horos / OsiriX ライブラリをインポート…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	「Horos Data」フォルダーを選択：画像はその場所のまま開かれ、キー画像がマークされます

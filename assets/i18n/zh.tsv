@@ -651,3 +651,15 @@ Scale: ultrasound region	比例：超声区域
 Scale: calibrated (geometry or fiducial)	比例：已校准（几何或基准标记）
 Scale: calibration not stated	比例：未说明校准方式
 Scale: at the detector (lengths read ~5–15% large)	比例：位于探测器平面（长度偏大约 5–15%）
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	此处没有 Horos 或 OsiriX 库：请选择“Horos Data”文件夹或包含它的文件夹。
+Reading the Horos library…	正在读取 Horos 库…
+Could not read the Horos library: {e}	无法读取 Horos 库：{e}
+The Horos library has no images on this computer.	该 Horos 库在此电脑上没有图像。
+Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos 库（{studies} 个检查）：正在打开 {files} 幅图像，已标记 {keys} 幅关键图像。未导入：{comments} 条检查备注和 {albums} 个相册（SekhmetX 暂不支持）；{missing} 幅图像在此电脑上未找到。
+Image size	图像尺寸
+KEY IMAGE	关键图像
+Inverted	已反转
+Open polygon (length along a path)	开放多边形（沿路径的长度）
+No CLUT	无 CLUT
+Import Horos / OsiriX Library…	导入 Horos / OsiriX 库…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	选择“Horos Data”文件夹：其图像将在原位置打开，并标记其关键图像

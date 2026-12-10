@@ -95,6 +95,8 @@ only (LGPL-3.0-only):
                         crates/ruthos-dicom/src/guard.rs)
   src/scale_basis.rs    the scale basis of measurements (Ruthos
                         crates/ruthos-dicom/src/scale.rs)
+  src/horos_import.rs   reading a Horos or OsiriX library (Ruthos
+                        crates/ruthos-core/src/horos.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

@@ -268,6 +268,19 @@ impl ViewerApp {
                         }
                         ui.close();
                     }
+                    ui.separator();
+                    let lbl_horos = crate::i18n::l("Import Horos / OsiriX Library…", "Importar biblioteca de Horos / OsiriX…");
+                    if ui
+                        .button(lbl_horos)
+                        .on_hover_text(crate::i18n::l(
+                            "Choose the \"Horos Data\" folder: its images are opened where they are and its key images marked",
+                            "Elija la carpeta \"Horos Data\": sus imágenes se abren donde están y se marcan sus imágenes clave",
+                        ))
+                        .clicked()
+                    {
+                        self.import_horos_library();
+                        ui.close();
+                    }
                 });
             }
             ToolbarGroup::Tiling => {
@@ -304,6 +317,7 @@ impl ViewerApp {
                     Tool::Angle | Tool::CobbAngle => Icon::Angle,
                     Tool::Arrow => Icon::Length,
                     Tool::Polygon => Icon::Polygon,
+                    Tool::OpenPolygon => Icon::OpenPolygon,
                     Tool::Pencil => Icon::Pencil,
                     Tool::Point => Icon::Point,
                     Tool::CurvedPath => Icon::Curve,
@@ -326,7 +340,7 @@ impl ViewerApp {
                     icons::tool_button(ui, menu_icon, menu_active).on_hover_text(tr.roi_menu_hover)
                 });
                 egui::Popup::menu(&roi_resp).show(|ui| {
-                    let items: [(Tool, &str, &str); 10] = [
+                    let items: [(Tool, &str, &str); 11] = [
                         (Tool::Length, tr.roi_length, "L"),
                         (Tool::Angle, tr.roi_angle, "—"),
                         (Tool::CobbAngle, tr.roi_cobb, "—"),
@@ -334,6 +348,7 @@ impl ViewerApp {
                         (Tool::Oval, tr.roi_oval, "E"),
                         (Tool::Rect, tr.roi_rect, "B"),
                         (Tool::Polygon, tr.roi_polygon, "G"),
+                        (Tool::OpenPolygon, crate::i18n::l("Open polygon (length along a path)", "Polígono abierto (longitud de un trazado)"), "—"),
                         (Tool::Pencil, tr.roi_pencil, "F"),
                         (Tool::Point, tr.roi_point, "T"),
                         (Tool::CurvedPath, tr.roi_curve, "U"),
@@ -581,12 +596,12 @@ impl ViewerApp {
                         let current_clut_name = self.active_cell().clut_name.clone();
                         let mut chosen_clut: Option<String> = None;
                         egui::ComboBox::from_id_salt("clut_selector")
-                            .selected_text(&current_clut_name)
+                            .selected_text(ColourTableBook::display_name(&current_clut_name))
                             .width(106.0)
                             .show_ui(ui, |ui| {
                                 for name in ColourTableBook::menu_names() {
                                     if ui
-                                        .selectable_label(current_clut_name == name, name)
+                                        .selectable_label(current_clut_name == name, ColourTableBook::display_name(name))
                                         .clicked()
                                     {
                                         chosen_clut = Some(name.to_string());
@@ -822,10 +837,10 @@ impl ViewerApp {
                         ui.horizontal(|ui| {
                             ui.label(tr.fusion_clut);
                             egui::ComboBox::from_id_salt("fusion_clut_combo")
-                                .selected_text(&cur_clut)
+                                .selected_text(ColourTableBook::display_name(&cur_clut))
                                 .show_ui(ui, |ui| {
                                     for &cname in FUSION_CLUTS {
-                                        if ui.selectable_label(cur_clut == cname, cname).clicked() {
+                                        if ui.selectable_label(cur_clut == cname, ColourTableBook::display_name(cname)).clicked() {
                                             self.viewports[vp_idx].fusion.clut_name =
                                                 cname.to_string();
                                         }

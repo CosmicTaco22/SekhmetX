@@ -651,3 +651,15 @@ Scale: ultrasound region	Échelle : région échographique
 Scale: calibrated (geometry or fiducial)	Échelle : calibrée (géométrie ou repère)
 Scale: calibration not stated	Échelle : calibration non précisée
 Scale: at the detector (lengths read ~5–15% large)	Échelle : au détecteur (longueurs ~5–15 % trop grandes)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	Aucune bibliothèque Horos ou OsiriX ici : choisissez le dossier « Horos Data » ou le dossier qui le contient.
+Reading the Horos library…	Lecture de la bibliothèque Horos…
+Could not read the Horos library: {e}	Impossible de lire la bibliothèque Horos : {e}
+The Horos library has no images on this computer.	La bibliothèque Horos n’a aucune image sur cet ordinateur.
+Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Bibliothèque Horos ({studies} examens) : ouverture de {files} images, {keys} images clés marquées. Non repris : {comments} commentaires d’examens et {albums} albums (SekhmetX n’en a pas encore) ; {missing} images introuvables sur cet ordinateur.
+Image size	Taille de l’image
+KEY IMAGE	IMAGE CLÉ
+Inverted	Inversée
+Open polygon (length along a path)	Polygone ouvert (longueur le long d’un tracé)
+No CLUT	Pas de CLUT
+Import Horos / OsiriX Library…	Importer la bibliothèque Horos / OsiriX…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Choisissez le dossier « Horos Data » : ses images sont ouvertes sur place et ses images clés marquées

@@ -1,25 +1,33 @@
 # CONTINUE: owner's batch of 10 Dec 2026
 
-Owner approved, in this order:
+Done: report editor (0.9.14), HTJ2K (0.9.15), translations (0.9.16), Ruthos
+pieces: 12-bit JPEG and magnifier (0.9.17), decode guard and scale basis
+(0.9.18), Horos library import, open polygon and translated corner text
+(0.9.19). Released: v0.9.18 (10 Dec). 0.9.19 is on master and the work branch
+`claude/fervent-johnson-ekq5ps`, not released yet: 208 tests, clippy (Linux,
+tests, Windows) and build green, cargo audit clean.
 
-1. **Report editor**: DONE in 0.9.14 (committed on the work branch, not yet
-   on master). Still to come: the owner's own templates (neutralize them, list
-   them first).
-2. **HTJ2K decoding**: DONE in 0.9.15 (already decoded by OpenJPEG 2.5.3; test added).
-3. **Translation project**: DONE in 0.9.16 (9 table languages, beta).
-4. **Ruthos**: DONE so far: 0.9.17 (12-bit JPEG, magnifier), 0.9.18 (decode
-   guard, scale basis). The rest
-   is listed in `porting/reports/2026-12-10-ruthos-review.md`; ask the owner
-   which to port next.
+## Next (owner, 10 Dec: "I'll do 1 and 3 tomorrow")
 
-Later, by the owner's choice: TotalSegmentator without Python (explain ONNX to
-the owner), PACS ideas from rusty-dicom-node, plugin template, OsiriX-Backup and
-dcmtag2table ideas. Dictation (AZIG Speak) waits for its author to add a
-licence.
+1. **Port IsiX StenosisMeasurement** to replace the temporary estimate in the
+   curved MPR (`DEVIATIONS.md`, "Vessel stenosis"), with IsiX's tests.
+2. **IsiX sync**: the bug-first workflow in `AGENTS.md` (BUGS.md, `upstream.py
+   fetch/report isix`, port fixes, report, mark-reviewed, coverage --strict).
 
-Last released: v0.9.13. Master has 0.9.16 (pushed 10 Dec; the release
-dispatch for v0.9.16 was refused by the session's permission check, so the
-owner must start it or allow it). 0.9.17 and 0.9.18 (Ruthos pieces, audit fix) are on
-branch `claude/fervent-johnson-ekq5ps`: 204 tests at 0.9.18, clippy (Linux, tests,
-Windows) and build green, cargo audit clean. Windows ARM64 with libjpeg-turbo
-is untested until CI runs.
+## Left from item 4 ("smaller items") of the same request
+
+- Ultrasound loop tools from Ruthos (loop trimming, timeline, one loop per
+  tile, anatomical M-mode).
+- Measurements and key images saved into the study as DICOM SR / KOS.
+- See `porting/reports/2026-12-10-ruthos-review.md` for the full list.
+
+## Waiting on the owner
+
+- Their own report templates (neutralize, list first).
+- Whether radiograph lengths should be corrected for magnification (Ruthos
+  rule 5); now only marked `†`.
+- ONNX explanation for TotalSegmentator without Python.
+
+Later, by the owner's choice: PACS ideas from rusty-dicom-node, plugin
+template, OsiriX-Backup and dcmtag2table ideas. Dictation (AZIG Speak) waits
+for its author to add a licence.
