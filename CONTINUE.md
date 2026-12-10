@@ -5,7 +5,7 @@ Owner approved, in this order:
 1. **Report editor**: DONE in 0.9.14 (committed on the work branch, not yet
    on master). Still to come: the owner's own templates (neutralize them, list
    them first).
-2. **HTJ2K decoding** (transfer syntaxes 1.2.840.10008.1.2.4.201–203).
+2. **HTJ2K decoding**: DONE in 0.9.15 (already decoded by OpenJPEG 2.5.3; test added).
 3. **Translation project**: the 10 most-spoken languages. About 400 inline
    `if es {…}` sites; plan a lookup keyed by the English text with per-language
    tables, English fallback. egui has no complex text shaping, so Arabic, Hindi,
@@ -22,4 +22,4 @@ licence.
 
 Last released: v0.9.13 (10 Dec 2026). 0.9.14 (report editor) is on branch
 `claude/fervent-johnson-ekq5ps`: 189 tests, clippy (Linux, tests, Windows) and
-build green. Next: HTJ2K.
+build green. 0.9.15 (HTJ2K) also on the branch. Next: translations.

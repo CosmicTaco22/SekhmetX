@@ -662,4 +662,69 @@ mod tests {
         };
         assert_ne!(p_vals[2 * 5 + 2], 1000.0);
     }
+
+    /// HTJ2K (High-Throughput JPEG 2000, transfer syntaxes .201–.203) is decoded by
+    /// OpenJPEG ≥ 2.5. A 16×16 signed CT gradient, value = (y·16 + x)·8 − 1000,
+    /// encoded losslessly with OpenJPH (via imagecodecs), must come back exactly.
+    #[test]
+    fn htj2k_lossless_decodes_exactly() {
+        use dicom_core::value::{PixelFragmentSequence, Value};
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        use dicom_dictionary_std::{tags, uids};
+        use dicom_object::{FileMetaTableBuilder, InMemDicomObject};
+        const HTJ2K_16X16: &str = concat!(
+            "ff4fff5100294000000000100000001000000000000000000000001000000010000000000000000000018f0101ff5000",
+            "0800020000000aff52000c00020001000504044001ff5c00132088909090909090909090909090888888ff6400170001",
+            "4f70656e4a50482056657220302e33332e302eff90000a00000000007b0001ff93c00026f3fe0207740000c00012c000",
+            "1300900107740022f903077400c000134000138008f2008274008e74e400a35400c00015100005584208f1aa70027500",
+            "3efaf0e1e3c04201ecb600c0002ae0001688b66ddbe7c0a7a7a7427800fe7ebfdfeff7fbfd88407bf62101ecba00ffd9",
+        );
+        let bytes: Vec<u8> = (0..HTJ2K_16X16.len() / 2)
+            .map(|i| u8::from_str_radix(&HTJ2K_16X16[2 * i..2 * i + 2], 16).unwrap())
+            .collect();
+        let mut obj = InMemDicomObject::new_empty();
+        let us = |obj: &mut InMemDicomObject, tag, v: u16| {
+            obj.put(DataElement::new(tag, VR::US, PrimitiveValue::from(v)));
+        };
+        for (tag, v) in [
+            (tags::ROWS, 16),
+            (tags::COLUMNS, 16),
+            (tags::BITS_ALLOCATED, 16),
+            (tags::BITS_STORED, 16),
+            (tags::HIGH_BIT, 15),
+            (tags::PIXEL_REPRESENTATION, 1),
+            (tags::SAMPLES_PER_PIXEL, 1),
+        ] {
+            us(&mut obj, tag, v);
+        }
+        obj.put(DataElement::new(tags::PHOTOMETRIC_INTERPRETATION, VR::CS, PrimitiveValue::from("MONOCHROME2")));
+        obj.put(DataElement::new(tags::MODALITY, VR::CS, PrimitiveValue::from("CT")));
+        obj.put(DataElement::new(tags::SOP_CLASS_UID, VR::UI, PrimitiveValue::from(uids::CT_IMAGE_STORAGE)));
+        obj.put(DataElement::new(tags::SOP_INSTANCE_UID, VR::UI, PrimitiveValue::from("2.25.1")));
+        obj.put(DataElement::new(
+            tags::PIXEL_DATA,
+            VR::OB,
+            Value::from(PixelFragmentSequence::new(vec![], vec![bytes])),
+        ));
+        let file = obj
+            .with_meta(
+                FileMetaTableBuilder::new()
+                    .transfer_syntax("1.2.840.10008.1.2.4.201")
+                    .media_storage_sop_class_uid(uids::CT_IMAGE_STORAGE)
+                    .media_storage_sop_instance_uid("2.25.1"),
+            )
+            .unwrap();
+        let path = std::env::temp_dir().join(format!("sekhmetx_htj2k_{}.dcm", std::process::id()));
+        file.write_to_file(&path).unwrap();
+        let frame = load_frame(&path, 0);
+        let _ = std::fs::remove_file(&path);
+        let frame = frame.expect("HTJ2K frame decodes");
+        assert_eq!((frame.width, frame.height), (16, 16));
+        let Pixels::Gray(px) = &frame.pixels else {
+            panic!("expected a grey image");
+        };
+        for (i, v) in px.iter().enumerate() {
+            assert_eq!(*v, (i as f32) * 8.0 - 1000.0, "pixel {i}");
+        }
+    }
 }

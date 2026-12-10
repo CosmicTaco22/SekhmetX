@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.15] - 2026-12-10
+
+### Added: HTJ2K
+- **HTJ2K** (High-Throughput JPEG 2000, transfer syntaxes 1.2.840.10008.1.2.4.201, .202 and .203), the newer, faster JPEG 2000 that some PACS and cloud archives now send, opens like any other image. The OpenJPEG library the app already uses (2.5.3) decodes it; this version checks it: a lossless HTJ2K test image decodes pixel for pixel (new test), and lossless and lossy files made from the phantom open and render. Images received from a PACS in HTJ2K are accepted too.
+
 ## [0.9.14] - 2026-12-10
 
 ### Added: report editor

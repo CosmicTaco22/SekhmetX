@@ -59,6 +59,7 @@ or Pixmeo. It does not use their names or icons in the application.
 
 **Library**
 - Opens folders, single DICOM files, `DICOMDIR` media records, and `.zip` / ZIP64 archives (streamed, up to 32 GB).
+- Reads uncompressed, RLE, JPEG (baseline and lossless), JPEG 2000, HTJ2K (High-Throughput JPEG 2000) and JPEG-LS images.
 - Local SQLite library that opens instantly on later launches; studies grouped
   by patient, with manual linking of the same patient under different name
   spellings.

@@ -1,4 +1,4 @@
-# Handoff: where the project stands (v0.9.14, 10 Dec 2026)
+# Handoff: where the project stands (v0.9.15, 10 Dec 2026)
 
 Written for whoever continues this, human or agent. It records what exists,
 the owner's standing rules, what was verified, what is unfinished, and what
@@ -238,7 +238,10 @@ will send their own templates later: neutralize them (no names, institutions or
 registration numbers; the bundle test checks for these words) and give them
 priority over the adapted ones.
 
-Approved and next (10 Dec 2026): HTJ2K decoding; a translation project for the
+Done in `v0.9.15`: HTJ2K decoding confirmed (OpenJPEG 2.5.3 already decodes
+it; test `htj2k_lossless_decodes_exactly` in `src/frame.rs`).
+
+Approved and next (10 Dec 2026): a translation project for the
 ~10 most-spoken languages (a key-based string table replacing the inline
 `if es` sites; egui lacks complex-script shaping, so check Arabic/Hindi/Bengali/
 Urdu, and CJK needs system fonts); review Ruthos (LGPL Rust viewer) for useful
