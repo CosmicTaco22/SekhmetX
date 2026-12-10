@@ -121,6 +121,11 @@ or Pixmeo. It does not use their names or icons in the application.
   included), filter a series to its key images, and export a case report: an
   HTML page with the images, their measurement values and a findings box, ready
   to print or save as PDF, anonymized.
+- **Report editor:** write a report from a template (CT, ultrasound and X-ray
+  normal templates built in, in English and Spanish, or your own), with the
+  study details filled in and the key images added, then save it as a PDF or
+  copy the text. Word (`.docx`), RTF and text files can be imported as your
+  own templates (text only); your templates are listed first.
 
 **Export, networking and privacy**
 - **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline HTML5 slide viewer with no patient details (it warns when text may be burned into the images) with live Window/Level, presets, scroll, cine, zoom, and invert.
@@ -297,7 +302,9 @@ Credit for the work SekhmetX ports and draws inspiration from belongs to:
   and open-source medical imaging projects (`dicom-slides`,
   `TotalSegmentator-OsiriX-Horos-Plugin`, `dicom-skill`, and
   `dicom-viewer-mcp-app`) that inspired SekhmetX's interactive HTML slides,
-  Study Mode workflow, and MCP server;
+  Study Mode workflow, and MCP server; the built-in report templates and the
+  Word/RTF import are adapted from his `Radiology-Templates` and
+  `reports-to-llm` (MIT);
 - the **Horos Project** and **Nimble Co LLC d/b/a Purview** ([Horos](https://github.com/horosproject/horos));
 - the **OsiriX team** (OsiriX, from which Horos derives);
 - **Yves Starreveld**, whose Horos work IsiX incorporates;

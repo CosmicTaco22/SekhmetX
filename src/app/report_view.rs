@@ -1,0 +1,419 @@
+//! Report editor: write a report from a template, with the study's details and its
+//! key images, and save it as a PDF.
+//!
+//! Not from IsiX (it has no report editor). The templates and the plain-text
+//! approach to Word/RTF files follow ThalesMMS/Radiology-Templates and
+//! ThalesMMS/reports-to-llm (MIT); see `src/report`.
+
+use super::*;
+use crate::report::pdf::Block;
+use crate::report::{self, Source, Template};
+
+/// The report editor window's state.
+#[derive(Default)]
+pub(crate) struct ReportEditor {
+    pub(crate) open: bool,
+    text: String,
+    patient: String,
+    patient_id: String,
+    birth: String,
+    study: String,
+    date: String,
+    accession: String,
+    include_patient: bool,
+    include_keys: bool,
+    study_idx: Option<usize>,
+    templates: Vec<Template>,
+    filter: String,
+    save_name: String,
+    status: Option<String>,
+}
+
+/// Largest side of a key image placed in the PDF, in pixels.
+const KEY_IMAGE_MAX_PX: u32 = 900;
+
+impl ViewerApp {
+    /// Opens the report editor for the active viewport's study, filling in its details.
+    pub(crate) fn open_report_editor(&mut self) {
+        let es = self.lang == crate::i18n::Lang::Es;
+        let si = self.viewports[self.active_viewport].selected.map(|(si, _)| si);
+        let study = si.and_then(|si| self.study_at(si)).map(|st| {
+            (
+                st.patient_name.replace('^', " ").trim().to_string(),
+                st.patient_id.clone(),
+                crate::dicom_index::format_date(&st.birth_date),
+                st.description.clone(),
+                crate::dicom_index::format_date(&st.date),
+                st.accession.clone(),
+            )
+        });
+        let ed = &mut self.report_ed;
+        // Keep the text when it is reopened for the same study.
+        if ed.study_idx != si || ed.text.is_empty() {
+            ed.text.clear();
+            ed.status = None;
+        }
+        if let Some((p, id, b, d, dt, acc)) = study {
+            ed.patient = p;
+            ed.patient_id = id;
+            ed.birth = b;
+            ed.study = d;
+            ed.date = dt;
+            ed.accession = acc;
+        } else if ed.study_idx != si {
+            ed.patient.clear();
+            ed.patient_id.clear();
+            ed.birth.clear();
+            ed.study.clear();
+            ed.date.clear();
+            ed.accession.clear();
+        }
+        if ed.study_idx != si || ed.templates.is_empty() {
+            ed.include_patient = true;
+            ed.include_keys = true;
+        }
+        ed.study_idx = si;
+        ed.templates = report::all_templates(es);
+        ed.open = true;
+    }
+
+    pub(super) fn draw_report_editor(&mut self, ctx: &egui::Context) {
+        if !self.report_ed.open {
+            return;
+        }
+        let es = self.lang == crate::i18n::Lang::Es;
+        let t = |en: &'static str, sp: &'static str| if es { sp } else { en };
+        let key_count = self.report_ed.study_idx.map_or(0, |si| self.study_key_image_count(si));
+        let mut open = true;
+        let mut export_pdf = false;
+        let mut import = false;
+        let mut save_template = false;
+        let mut copy_text = false;
+        let mut pick: Option<usize> = None;
+        let mut delete: Option<usize> = None;
+        let mut open_folder = false;
+        let ed = &mut self.report_ed;
+        egui::Window::new(t("Report", "Informe"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(true)
+            .default_size([900.0, 640.0])
+            .min_width(640.0)
+            .show(ctx, |ui| {
+                egui::Panel::left("report_templates")
+                    .resizable(true)
+                    .default_size(230.0)
+                    .min_size(170.0)
+                    .show(ui, |ui| {
+                        ui.label(egui::RichText::new(t("Templates", "Plantillas")).strong());
+                        ui.add(
+                            egui::TextEdit::singleline(&mut ed.filter)
+                                .hint_text(t("Search…", "Buscar…"))
+                                .desired_width(f32::INFINITY),
+                        );
+                        ui.add_space(4.0);
+                        let filter = ed.filter.to_lowercase();
+                        egui::ScrollArea::vertical().id_salt("report_tpl_list").show(ui, |ui| {
+                            let mut last_group: Option<&str> = None;
+                            for (i, tpl) in ed.templates.iter().enumerate() {
+                                if !filter.is_empty()
+                                    && !tpl.name.to_lowercase().contains(&filter)
+                                    && !tpl.group.to_lowercase().contains(&filter)
+                                {
+                                    continue;
+                                }
+                                if last_group != Some(tpl.group.as_str()) {
+                                    ui.add_space(4.0);
+                                    let mut g = egui::RichText::new(&tpl.group).small().strong();
+                                    if tpl.source == Source::Own {
+                                        g = g.color(crate::ui::theme::accent());
+                                    } else {
+                                        g = g.color(crate::ui::theme::dim_text(ui));
+                                    }
+                                    ui.label(g);
+                                    last_group = Some(tpl.group.as_str());
+                                }
+                                let resp = ui.selectable_label(false, &tpl.name).on_hover_text(t(
+                                    "Replace the report text with this template",
+                                    "Reemplazar el texto del informe por esta plantilla",
+                                ));
+                                if resp.clicked() {
+                                    pick = Some(i);
+                                }
+                                if tpl.path.is_some() {
+                                    resp.context_menu(|ui| {
+                                        if ui.button(t("Delete template", "Eliminar plantilla")).clicked() {
+                                            delete = Some(i);
+                                            ui.close();
+                                        }
+                                        if ui.button(t("Open templates folder", "Abrir carpeta de plantillas")).clicked() {
+                                            open_folder = true;
+                                            ui.close();
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    });
+                egui::Panel::bottom("report_actions").show(ui, |ui| {
+                    ui.add_space(4.0);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.checkbox(&mut ed.include_patient, t("Patient details", "Datos del paciente"));
+                        ui.add_enabled_ui(key_count > 0, |ui| {
+                            ui.checkbox(
+                                &mut ed.include_keys,
+                                if es {
+                                    format!("Imágenes clave ({key_count})")
+                                } else {
+                                    format!("Key images ({key_count})")
+                                },
+                            )
+                            .on_disabled_hover_text(t(
+                                "Mark key images (★) in the viewer to add them",
+                                "Marque imágenes clave (★) en el visor para agregarlas",
+                            ));
+                        });
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(t("Export PDF…", "Exportar PDF…")).clicked() {
+                            export_pdf = true;
+                        }
+                        if ui.button(t("Copy text", "Copiar texto")).clicked() {
+                            copy_text = true;
+                        }
+                        ui.separator();
+                        if ui
+                            .button(t("Import Word/RTF…", "Importar Word/RTF…"))
+                            .on_hover_text(t(
+                                "Add a .docx, .rtf or .txt file to your templates (text only)",
+                                "Agregar un archivo .docx, .rtf o .txt a sus plantillas (solo texto)",
+                            ))
+                            .clicked()
+                        {
+                            import = true;
+                        }
+                        ui.add(
+                            egui::TextEdit::singleline(&mut ed.save_name)
+                                .hint_text(t("Template name", "Nombre de plantilla"))
+                                .desired_width(140.0),
+                        );
+                        if ui
+                            .add_enabled(
+                                !ed.save_name.trim().is_empty() && !ed.text.trim().is_empty(),
+                                egui::Button::new(t("Save as template", "Guardar como plantilla")),
+                            )
+                            .clicked()
+                        {
+                            save_template = true;
+                        }
+                    });
+                    if let Some(s) = &ed.status {
+                        ui.label(egui::RichText::new(s).small().color(crate::ui::theme::dim_text(ui)));
+                    }
+                    ui.add_space(2.0);
+                });
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let field = |ui: &mut egui::Ui, label: &str, v: &mut String| {
+                        ui.add_sized([78.0, 20.0], egui::Label::new(label).truncate());
+                        ui.add(egui::TextEdit::singleline(v).desired_width(200.0));
+                    };
+                    ui.horizontal(|ui| {
+                        field(ui, t("Patient", "Paciente"), &mut ed.patient);
+                        field(ui, "ID", &mut ed.patient_id);
+                    });
+                    ui.horizontal(|ui| {
+                        field(ui, t("Birth date", "Nacimiento"), &mut ed.birth);
+                        field(ui, t("Study date", "Fecha"), &mut ed.date);
+                    });
+                    ui.horizontal(|ui| {
+                        field(ui, t("Study", "Estudio"), &mut ed.study);
+                        field(ui, t("Accession", "Acceso"), &mut ed.accession);
+                    });
+                    ui.add_space(2.0);
+                    ui.label(
+                        egui::RichText::new(t(
+                            "**bold**   ·   # heading   ·   first line in ** = title   ·   *note*",
+                            "**negrita**   ·   # título de sección   ·   primera línea en ** = título   ·   *nota*",
+                        ))
+                        .small()
+                        .color(crate::ui::theme::dim_text(ui)),
+                    );
+                    egui::ScrollArea::vertical().id_salt("report_text").show(ui, |ui| {
+                        ui.add_sized(
+                            [ui.available_width(), ui.available_height().max(300.0)],
+                            egui::TextEdit::multiline(&mut ed.text)
+                                .hint_text(t(
+                                    "Pick a template on the left, or start typing.",
+                                    "Elija una plantilla a la izquierda o empiece a escribir.",
+                                )),
+                        );
+                    });
+                });
+            });
+        self.report_ed.open = open;
+        if let Some(i) = pick
+            && let Some(tpl) = self.report_ed.templates.get(i)
+        {
+            self.report_ed.text = tpl.body.clone();
+            self.report_ed.status = None;
+        }
+        if let Some(i) = delete
+            && let Some(p) = self.report_ed.templates.get(i).and_then(|t| t.path.clone())
+        {
+            let name = self.report_ed.templates[i].name.clone();
+            self.report_ed.status = Some(match std::fs::remove_file(&p) {
+                Ok(()) => {
+                    self.report_ed.templates = report::all_templates(es);
+                    if es { format!("Plantilla eliminada: {name}") } else { format!("Template deleted: {name}") }
+                }
+                Err(e) => format!("{}: {e}", t("Could not delete", "No se pudo eliminar")),
+            });
+        }
+        if open_folder {
+            let dir = report::own_dir();
+            let _ = std::fs::create_dir_all(&dir);
+            super::modals::open_in_file_manager(&dir);
+        }
+        if copy_text {
+            ctx.copy_text(report::plain_text(&self.report_ed.text));
+            self.report_ed.status = Some(t("Copied to the clipboard", "Copiado al portapapeles").into());
+        }
+        if save_template {
+            let name = self.report_ed.save_name.trim().to_string();
+            self.report_ed.status = Some(match report::save_own(&name, &self.report_ed.text) {
+                Ok(_) => {
+                    self.report_ed.templates = report::all_templates(es);
+                    if es { format!("Guardada en Mis plantillas: {name}") } else { format!("Saved to My templates: {name}") }
+                }
+                Err(e) => format!("{}: {e}", t("Could not save", "No se pudo guardar")),
+            });
+        }
+        if import {
+            self.import_report_template(es);
+        }
+        if export_pdf {
+            self.export_report_pdf(es);
+        }
+    }
+
+    fn import_report_template(&mut self, es: bool) {
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("Word / RTF / Text", &["docx", "rtf", "txt", "md"])
+            .pick_file()
+        else {
+            return;
+        };
+        let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("template").to_string();
+        let result = report::import::import_file(&path).and_then(|text| {
+            report::save_own(&name, &text)?;
+            Ok(text)
+        });
+        self.report_ed.status = Some(match result {
+            Ok(text) => {
+                self.report_ed.templates = report::all_templates(es);
+                if self.report_ed.text.trim().is_empty() {
+                    self.report_ed.text = text;
+                }
+                if es { format!("Importada a Mis plantillas: {name}") } else { format!("Imported to My templates: {name}") }
+            }
+            Err(e) => {
+                if es { format!("No se pudo importar: {e}") } else { format!("Could not import: {e}") }
+            }
+        });
+    }
+
+    /// The report as PDF blocks (see `report::assemble`).
+    fn report_blocks(&self, es: bool) -> Vec<Block> {
+        let ed = &self.report_ed;
+        let header = report::Header {
+            patient: ed.patient.clone(),
+            patient_id: ed.patient_id.clone(),
+            birth: ed.birth.clone(),
+            study: ed.study.clone(),
+            date: ed.date.clone(),
+            accession: ed.accession.clone(),
+        };
+        let images = if ed.include_keys { self.report_key_images() } else { Vec::new() };
+        report::assemble(&ed.text, &header, ed.include_patient, images, es)
+    }
+
+    /// The study's key images as shown when marked (snapshot), else rendered from the
+    /// file with the active viewport's window and colour table.
+    fn report_key_images(&self) -> Vec<Block> {
+        let Some(st) = self.report_ed.study_idx.and_then(|si| self.study_at(si)) else {
+            return Vec::new();
+        };
+        let es = self.lang == crate::i18n::Lang::Es;
+        let vp = &self.viewports[self.active_viewport];
+        let snap_dir = key_image_dir();
+        let mut out = Vec::new();
+        for se in &st.series {
+            for (idx, s) in se.slices.iter().enumerate() {
+                if !self.key_images.contains(&(s.path.clone(), s.frame)) {
+                    continue;
+                }
+                let snap = snap_dir.join(format!("{}.png", key_image_stem(&s.path, s.frame)));
+                let rgba = image::open(&snap).ok().map(|im| im.to_rgba8()).or_else(|| {
+                    let f = crate::frame::load_frame(&s.path, s.frame).ok()?;
+                    let w = match vp.window {
+                        Some(req) => f.requested(req).unwrap_or(f.full_window),
+                        None => f.default_window(),
+                    };
+                    let (w, h, px) = crate::export::render_frame_rgba(
+                        &f,
+                        w,
+                        vp.effective_invert(),
+                        &vp.clut_name,
+                        vp.convolution_idx,
+                    );
+                    image::RgbaImage::from_raw(w, h, px)
+                });
+                let Some(mut img) = rgba else { continue };
+                if img.width().max(img.height()) > KEY_IMAGE_MAX_PX {
+                    let scale = KEY_IMAGE_MAX_PX as f32 / img.width().max(img.height()) as f32;
+                    img = image::imageops::resize(
+                        &img,
+                        ((img.width() as f32 * scale).round() as u32).max(1),
+                        ((img.height() as f32 * scale).round() as u32).max(1),
+                        image::imageops::FilterType::Triangle,
+                    );
+                }
+                let (w, h) = img.dimensions();
+                let rgb = image::DynamicImage::ImageRgba8(img).to_rgb8().into_raw();
+                let caption = format!("{} — {} {}", series_label(se), if es { "Imagen" } else { "Image" }, idx + 1);
+                out.push(Block::Image { width: w, height: h, rgb, width_pt: 260.0, caption });
+                out.push(Block::Space(8.0));
+            }
+        }
+        out
+    }
+
+    fn export_report_pdf(&mut self, es: bool) {
+        let ed = &self.report_ed;
+        let base = if ed.study.trim().is_empty() { "report".to_string() } else { ed.study.trim().to_string() };
+        let file_name: String = base
+            .chars()
+            .map(|c| if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' { c } else { '_' })
+            .collect();
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("PDF", &["pdf"])
+            .set_file_name(format!("{}.pdf", file_name.trim()))
+            .save_file()
+        else {
+            return;
+        };
+        let blocks = self.report_blocks(es);
+        let (regular, bold) = report::pdf::report_faces();
+        let title = if es { "Informe" } else { "Report" };
+        let result = report::pdf::render(title, &blocks, &regular, bold.as_ref())
+            .and_then(|bytes| std::fs::write(&path, bytes).map_err(Into::into));
+        self.report_ed.status = Some(match result {
+            Ok(()) => {
+                if es { format!("PDF guardado: {}", path.display()) } else { format!("PDF saved: {}", path.display()) }
+            }
+            Err(e) => {
+                if es { format!("No se pudo crear el PDF: {e}") } else { format!("Could not create the PDF: {e}") }
+            }
+        });
+    }
+}

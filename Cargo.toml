@@ -1,6 +1,6 @@
 [package]
 name = "sekhmetx"
-version = "0.9.13"
+version = "0.9.14"
 edition = "2024"
 description = "SekhmetX: a fast, native cross-platform DICOM viewer in Rust (modeled on IsiX / Horos / OsiriX)"
 license = "LGPL-3.0-or-later"
@@ -17,6 +17,9 @@ image = { version = "0.25", default-features = false, features = ["png", "gif"] 
 eframe = { version = "0.37", default-features = true }
 # Native "Open folder" dialog
 rfd = "0.17"
+# Report PDF: font metrics/glyphs (already in the tree via egui).
+ttf-parser = "0.25"
+epaint_default_fonts = "0.37"
 # Cross-platform clipboard (for Ctrl+C anonymized HD viewport screenshot)
 arboard = "3"
 

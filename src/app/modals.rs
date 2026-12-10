@@ -3503,7 +3503,7 @@ impl ViewerApp {
 }
 
 /// Opens `dir` in the system file manager (Explorer, Finder, or the desktop's own).
-fn open_in_file_manager(dir: &std::path::Path) {
+pub(super) fn open_in_file_manager(dir: &std::path::Path) {
     let _ = std::fs::create_dir_all(dir);
     #[cfg(target_os = "windows")]
     let _ = std::process::Command::new("explorer").arg(dir).spawn();

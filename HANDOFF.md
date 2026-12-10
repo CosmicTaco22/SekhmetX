@@ -1,4 +1,4 @@
-# Handoff: where the project stands (v0.9.13, 10 Dec 2026)
+# Handoff: where the project stands (v0.9.14, 10 Dec 2026)
 
 Written for whoever continues this, human or agent. It records what exists,
 the owner's standing rules, what was verified, what is unfinished, and what
@@ -228,6 +228,23 @@ Done in `v0.7.2`–`v0.9.2` (**168/168** release tests passing, `cargo clippy --
 - **Clinical tools:** `USRegion` ultrasound calibration; DICOM SR & GSPS viewport viewer; DWI b-value splitting and live ADC/T2 parametric maps; Digital Image Subtraction (`[SUB]`); 2D Region Growing, ROI slice interpolation, 3D ROI volume (`cm³`), Agatston Calcium Scoring (`≥ 130 HU`), ROI Undo (`Ctrl+Z`), and CSV export; 4D dynamic/cardiac phase stepping.
 - **Library, export & customization:** Compressed `.zip` library storage; large ZIP (>4 GB, up to 32 GB / 200k entries) extraction; direct `DICOMDIR` opening; Library Smart Albums (Today, Last 7/30 Days, Key Images); Multi-monitor detached Library window; animated GIF and MP4/AVI video export; editable DICOM metadata tags; anonymized DICOM export with burned-in pixel text warning; auto-applied per-modality Hanging Protocols; custom W/L presets, report templates, and custom keyboard shortcuts.
 - **Networking:** Native DICOMweb client (QIDO-RS search, WADO-RS retrieve & open, STOW-RS send) and classic DIMSE PACS client (C-ECHO, C-FIND, C-MOVE, C-STORE SCU, plus built-in local C-STORE SCP listener).
+
+Done in `v0.9.14`: **report editor** (`src/report/`, `src/app/report_view.rs`):
+templates (25 built-in normal studies, CT/US/X-ray, English and Spanish; CT
+adapted from ThalesMMS/Radiology-Templates, MIT), the user's own templates first
+(saved or imported from `.docx`/`.rtf`/`.txt`), study details and key images,
+and the app's own PDF writer (embedded TrueType, no external tool). The owner
+will send their own templates later: neutralize them (no names, institutions or
+registration numbers; the bundle test checks for these words) and give them
+priority over the adapted ones.
+
+Approved and next (10 Dec 2026): HTJ2K decoding; a translation project for the
+~10 most-spoken languages (a key-based string table replacing the inline
+`if es` sites; egui lacks complex-script shaping, so check Arabic/Hindi/Bengali/
+Urdu, and CJK needs system fonts); review Ruthos (LGPL Rust viewer) for useful
+pieces, with credit. Deferred by the owner: TotalSegmentator without Python
+(explain ONNX to the owner first), PACS ideas, a plugin template. The dictation
+project AZIG Speak waits for its author to add a licence.
 
 Still open:
 1. Real-world clinical testing & polish on actual CT/MR/PET/US exams and hospital PACS/DICOMweb servers.

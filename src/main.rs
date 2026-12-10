@@ -16,6 +16,7 @@ mod imaging;
 mod loader;
 mod navigation;
 mod net;
+mod report;
 mod legacy_cleanup;
 mod roi;
 mod sculpt;

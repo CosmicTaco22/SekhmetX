@@ -4162,7 +4162,7 @@ dependencies = [
 
 [[package]]
 name = "sekhmetx"
-version = "0.9.13"
+version = "0.9.14"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4171,6 +4171,7 @@ dependencies = [
  "dicom-object",
  "dicom-pixeldata",
  "eframe",
+ "epaint_default_fonts",
  "flate2",
  "image",
  "keyring",
@@ -4184,6 +4185,7 @@ dependencies = [
  "tar",
  "tempfile",
  "trash",
+ "ttf-parser",
  "ureq",
  "walkdir",
  "winres",

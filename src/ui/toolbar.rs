@@ -1001,6 +1001,14 @@ impl ViewerApp {
                             self.show_slides_modal = true;
                             ui.close();
                         }
+                        let report_lbl = match self.lang {
+                            crate::i18n::Lang::En => "Write Report (PDF)…",
+                            crate::i18n::Lang::Es => "Escribir Informe (PDF)…",
+                        };
+                        if ui.button(report_lbl).clicked() {
+                            self.open_report_editor();
+                            ui.close();
+                        }
                     });
                     let sub_lbl = match self.lang {
                         crate::i18n::Lang::En => "Subtract Series (Mask)",

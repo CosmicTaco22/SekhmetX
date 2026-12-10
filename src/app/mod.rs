@@ -9,6 +9,7 @@ mod metadata;
 mod modals;
 mod mpr_sync;
 mod overlays;
+mod report_view;
 mod viewport;
 
 use std::collections::HashMap;
@@ -619,6 +620,7 @@ pub(crate) struct ViewerApp {
     pub(crate) scp_port: String,
     pub(crate) scp_stop: Option<Arc<std::sync::atomic::AtomicBool>>,
     pub(crate) report_template: String,
+    pub(crate) report_ed: report_view::ReportEditor,
     pub(crate) custom_shortcuts: HashMap<String, String>,
     pub(crate) show_detached_library: bool,
     pub(crate) meta_edit_field: usize,
@@ -1011,6 +1013,7 @@ impl ViewerApp {
             scp_port: "11112".to_string(),
             scp_stop: None,
             report_template: saved_report_template,
+            report_ed: Default::default(),
             custom_shortcuts: saved_custom_shortcuts,
             show_detached_library: false,
             meta_edit_field: 0,
@@ -4575,6 +4578,7 @@ impl eframe::App for ViewerApp {
         self.draw_settings_modal(&ctx);
         self.draw_pacs_modal(&ctx);
         self.draw_slides_export_modal(&ctx);
+        self.draw_report_editor(&ctx);
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);

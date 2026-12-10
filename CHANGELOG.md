@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.14] - 2026-12-10
+
+### Added: report editor
+- **Write Report** (viewer right-click menu → Export, and the toolbar Export menu) opens a report window: pick a template on the left, edit the text, and **Export PDF** or **Copy text**. The patient, ID, birth date, study, date and accession are filled in from the study (editable; patient lines can be left out), and the study's key images are added at the end with their series and image number.
+- 25 normal-study templates built in, in English and Spanish: CT (head, chest, abdomen and pelvis, lumbar spine, sinuses, pulmonary angiography), ultrasound (abdomen, kidneys and bladder, female pelvis, thyroid, breast, scrotum, soft tissue, lower-limb venous and carotid Doppler) and X-ray (chest, abdomen, cervical and lumbar spine, shoulder, hand, pelvis and hips, knee, foot, sinuses). The CT templates are adapted from ThalesMMS/Radiology-Templates (MIT); none names a person or institution.
+- **Your own templates** are listed first: save the current text as a template, or **Import Word/RTF** (`.docx`, `.rtf`, `.txt`; text and bold only, following ThalesMMS/reports-to-llm). Right-click one of your templates to delete it or open its folder.
+- The PDF is written by the app itself (A4, Arial where the system has it, accents and ñ included), with no extra program needed.
+
 ## [0.9.13] - 2026-12-10
 
 ### Changed: housekeeping

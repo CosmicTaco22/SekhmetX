@@ -44,14 +44,27 @@ pub fn export_frame_png(
     conv_idx: Option<usize>,
     out_path: &Path,
 ) -> Result<()> {
+    let (w, h, rgba) = render_frame_rgba(frame, window, invert, clut_name, conv_idx);
+    image::save_buffer(out_path, &rgba, w, h, image::ColorType::Rgba8)
+        .with_context(|| format!("failed to write PNG {}", out_path.display()))
+}
+
+/// Renders `frame` as shown (window, invert, colour table, filter): width, height
+/// and RGBA pixels.
+pub fn render_frame_rgba(
+    frame: &Frame,
+    window: Window,
+    invert: bool,
+    clut_name: &str,
+    conv_idx: Option<usize>,
+) -> (u32, u32, Vec<u8>) {
     let display_frame = conv_idx
         .and_then(|i| FACTORY_CONVOLUTIONS.get(i))
         .map(|k| frame.with_convolution(&k.to_convolution()));
     let src = display_frame.as_ref().unwrap_or(frame);
     let clut = ColourTableBook::table_named(clut_name);
     let rgba = src.render_with_clut(window, invert != src.inverts, clut.as_ref());
-    image::save_buffer(out_path, &rgba, src.width, src.height, image::ColorType::Rgba8)
-        .with_context(|| format!("failed to write PNG {}", out_path.display()))
+    (src.width, src.height, rgba)
 }
 
 /// Exports `slices` as an animated GIF cine movie (`anonymize-export`), downscaling

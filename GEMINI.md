@@ -143,6 +143,8 @@ profile is separate.
 | `src/dicom_index.rs` | Folder/zip scan, study/series grouping, slice sorting |
 | `src/db.rs`, `src/settings.rs` | SQLite library and typed settings |
 | `src/export.rs`, `src/updater.rs`, `src/crash_log.rs`, `src/i18n.rs` | Export/anonymize, updater, crash log and data folder, strings |
+| `src/report/`, `src/app/report_view.rs` | Report templates, Word/RTF import, PDF writer; the report editor window |
+| `assets/templates/` | Built-in report templates (English, Spanish) |
 | `src/legacy_cleanup.rs` | One-time removal of data left by the removed web-portal login |
 | `porting/` | Porting map, upstream review state, review reports |
 | `assets/icon/`, `packaging/` | App icon (own drawing); Windows installer script, Linux desktop entry |

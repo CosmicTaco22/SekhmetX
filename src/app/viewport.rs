@@ -1647,6 +1647,17 @@ impl ViewerApp {
                     self.export_active_anonymized_dicom();
                     ui.close();
                 }
+                if self.viewports[vp_idx].selected.is_some() {
+                    ui.separator();
+                    let report_lbl = match self.lang {
+                        crate::i18n::Lang::Es => "Escribir informe…",
+                        crate::i18n::Lang::En => "Write Report…",
+                    };
+                    if ui.button(report_lbl).clicked() {
+                        self.open_report_editor();
+                        ui.close();
+                    }
+                }
                 if let Some((si, _)) = self.viewports[vp_idx].selected {
                     let key_cnt = self.study_key_image_count(si);
                     if key_cnt > 0 {
