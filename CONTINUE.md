@@ -7,16 +7,18 @@ Owner approved, in this order:
    them first).
 2. **HTJ2K decoding**: DONE in 0.9.15 (already decoded by OpenJPEG 2.5.3; test added).
 3. **Translation project**: DONE in 0.9.16 (9 table languages, beta).
-4. **Ruthos** (github.com/Ruthos/Ruthos64, LGPL-3.0, Rust Horos-like viewer for
-   Windows): list what it has that SekhmetX lacks (colour Doppler loops, …),
-   port with credit.
+4. **Ruthos**: first pieces DONE in 0.9.17 (12-bit JPEG, magnifier). The rest
+   is listed in `porting/reports/2026-12-10-ruthos-review.md`; ask the owner
+   which to port next.
 
 Later, by the owner's choice: TotalSegmentator without Python (explain ONNX to
 the owner), PACS ideas from rusty-dicom-node, plugin template, OsiriX-Backup and
 dcmtag2table ideas. Dictation (AZIG Speak) waits for its author to add a
 licence.
 
-Last released: v0.9.13 (10 Dec 2026). On branch `claude/fervent-johnson-ekq5ps`,
-not yet on master: 0.9.14 (report editor), 0.9.15 (HTJ2K), 0.9.16
-(translations). At 0.9.16: 191 tests, clippy (Linux, tests, Windows) and build
-green. Next: Ruthos review.
+Last released: v0.9.13. Master has 0.9.16 (pushed 10 Dec; the release
+dispatch for v0.9.16 was refused by the session's permission check, so the
+owner must start it or allow it). 0.9.17 (Ruthos pieces, audit fix) is on
+branch `claude/fervent-johnson-ekq5ps`: 196 tests, clippy (Linux, tests,
+Windows) and build green, cargo audit clean. Windows ARM64 with libjpeg-turbo
+is untested until CI runs.

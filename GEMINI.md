@@ -145,6 +145,7 @@ profile is separate.
 | `src/imaging/cpr.rs`, `src/app/cpr_view.rs` | Curved MPR: path checks and straightening (from IsiX), its window |
 | `src/sculpt.rs` | 3D scissors: keep/cut map and the shared 3D camera |
 | `src/frame.rs`, `src/loader.rs` | Decoding one image; background decoding threads |
+| `src/jpeg_turbo.rs` | 12-bit JPEG fallback through libjpeg-turbo (from Ruthos, LGPL-3.0-only) |
 | `src/dicom_index.rs` | Folder/zip scan, study/series grouping, slice sorting |
 | `src/db.rs`, `src/settings.rs` | SQLite library and typed settings |
 | `src/export.rs`, `src/updater.rs`, `src/crash_log.rs`, `src/i18n.rs` | Export/anonymize, updater, crash log and data folder, strings |

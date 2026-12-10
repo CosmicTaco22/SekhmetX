@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.17] - 2026-12-10
+
+### Added: from Ruthos
+- **12-bit JPEG images open.** Some X-ray machines and older CT and angiography systems store images as 12-bit JPEG ("JPEG Extended"), which SekhmetX could not read ("unsupported JPEG feature"). These now go through libjpeg-turbo, and JPEG files whose scan header a modality wrote wrongly are repaired on the fly. The usual decoder is still tried first, so images that already opened are unchanged. Ported from Ruthos, with its tests and a new 12-bit test image.
+- **Measurement magnifier.** While placing a measurement or dragging one of its handles, a square beside the pointer shows the pixels underneath four times larger, with a pixel grid and a crosshair, so a point can be put exactly on an edge. Hold `Alt` with a measuring tool to see it without clicking. It can be turned off in Settings. Ported from Ruthos.
+
+### Fixed
+- The security check on GitHub failed because three newly published problems were found in `serde_json`, a library the app uses to read settings and server replies. It is updated (1.0.157), along with a few libraries their authors had withdrawn (`serde`, `pin-project-lite`, `async-executor`, `clipboard-win`).
+
 ## [0.9.16] - 2026-12-10
 
 ### Added: more languages

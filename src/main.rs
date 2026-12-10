@@ -13,6 +13,8 @@ mod geometry;
 mod gpu_view;
 mod i18n;
 mod imaging;
+#[cfg(feature = "jpeg12")]
+mod jpeg_turbo;
 mod loader;
 mod navigation;
 mod net;

@@ -346,6 +346,7 @@ impl ViewerApp {
                 (screen_per_col > 0.0).then(|| cs as f32 / screen_per_col * zoom)
             });
         }
+        let mut loupe_key = None;
         if let Some((ref gpu_vol, ref gpu_geom, _)) = gpu_mpr {
             painter.add(
                 self.gpu_mpr_callback(ui, vp_idx, gpu_vol.clone(), gpu_geom.clone(), img, window, frame.inverts)
@@ -362,6 +363,7 @@ impl ViewerApp {
                     self.gpu_callback(ui, vp_idx, frame.clone(), key, img, window)
                         .into_shape(view),
                 );
+                loupe_key = Some(key);
                 self.viewports[vp_idx].last_gpu = Some((frame.clone(), key));
             } else if let Some(key) = cur_key {
                 self.draw_on_cpu(ui, vp_idx, &painter, &frame, key, img, window);
@@ -683,6 +685,11 @@ impl ViewerApp {
         };
         self.draw_measures(&painter, vp_idx, view, img, &stats_frame);
         self.draw_cpr_path(&painter, vp_idx, img, &stats_frame);
+        if let Some(key) = loupe_key
+            && self.loupe_wanted(ui, view)
+        {
+            self.draw_loupe(ui, &painter, vp_idx, view, img, &frame, key, window);
+        }
         if self.show_annotations {
             self.draw_scale_bar(&painter, vp_idx, view, img, &frame);
             self.draw_orientation_letters(&painter, vp_idx, view, &frame);
@@ -1857,6 +1864,118 @@ impl ViewerApp {
                 ui.close();
             }
         });
+    }
+
+    /// Whether the magnifier shows: a measuring tool is active and the mouse
+    /// button is down in the viewport, a handle is being dragged, or Alt is
+    /// held while hovering (Ruthos `viewer.rs`).
+    fn loupe_wanted(&self, ui: &egui::Ui, view: Rect) -> bool {
+        if !self.loupe_enabled {
+            return false;
+        }
+        let measuring = matches!(
+            self.tool,
+            Tool::Length
+                | Tool::Angle
+                | Tool::CobbAngle
+                | Tool::Arrow
+                | Tool::Oval
+                | Tool::Rect
+                | Tool::Polygon
+                | Tool::Pencil
+                | Tool::Point
+                | Tool::CurvedPath
+        );
+        let (pos, primary, alt) = ui.input(|i| {
+            (i.pointer.latest_pos(), i.pointer.primary_down(), i.modifiers.alt)
+        });
+        let Some(pos) = pos else { return false };
+        if !view.contains(pos) {
+            return false;
+        }
+        self.dragging_roi_handle.is_some() || (measuring && (primary || alt))
+    }
+
+    /// The magnifier (Ruthos `crates/ruthos-ui/src/loupe.rs`, LGPL-3.0-only):
+    /// the same GPU image painted again, four times larger and without
+    /// smoothing, in a square beside the pointer, with a pixel grid once the
+    /// pixels are big enough to tell apart.
+    #[allow(clippy::too_many_arguments)]
+    fn draw_loupe(
+        &self,
+        ui: &egui::Ui,
+        painter: &egui::Painter,
+        vp_idx: usize,
+        view: Rect,
+        img: Rect,
+        frame: &Arc<Frame>,
+        key: SliceKey,
+        window: Window,
+    ) {
+        const MAGNIFICATION: f32 = 4.0;
+        const SIZE: f32 = 160.0;
+        let Some(pointer) = ui.input(|i| i.pointer.latest_pos()) else {
+            return;
+        };
+        let rect = loupe_placement(view, pointer, SIZE);
+        let c = rect.center();
+        let big = Rect::from_min_max(
+            c + (img.min - pointer) * MAGNIFICATION,
+            c + (img.max - pointer) * MAGNIFICATION,
+        );
+        let p = painter.with_clip_rect(rect.intersect(view));
+        p.rect_filled(rect, 0.0, Color32::BLACK);
+        let mut cb = self.gpu_callback(ui, vp_idx, frame.clone(), key, big, window);
+        cb.viewport_id = LOUPE_GPU_SLOT + vp_idx;
+        cb.bilinear = false;
+        p.add(cb.into_shape(rect.intersect(view)));
+
+        // Pixel grid when one image pixel covers at least six screen points.
+        let px = big.width() / frame.width.max(1) as f32;
+        if px >= 6.0 {
+            let grid = egui::Stroke::new(1.0, Color32::from_white_alpha(40));
+            let corners = [rect.left_top(), rect.right_top(), rect.right_bottom(), rect.left_bottom()]
+                .map(|q| self.screen_to_pixel(vp_idx, big, frame, q));
+            let (x0, x1) = corners.iter().fold((f32::MAX, f32::MIN), |(a, b), q| (a.min(q.x), b.max(q.x)));
+            let (y0, y1) = corners.iter().fold((f32::MAX, f32::MIN), |(a, b), q| (a.min(q.y), b.max(q.y)));
+            let (x0, x1) = (x0.floor().max(0.0), x1.ceil().min(frame.width as f32));
+            let (y0, y1) = (y0.floor().max(0.0), y1.ceil().min(frame.height as f32));
+            let mut x = x0;
+            while x <= x1 {
+                let a = self.pixel_to_screen(vp_idx, big, frame, pos2(x, y0));
+                let b = self.pixel_to_screen(vp_idx, big, frame, pos2(x, y1));
+                p.line_segment([a, b], grid);
+                x += 1.0;
+            }
+            let mut y = y0;
+            while y <= y1 {
+                let a = self.pixel_to_screen(vp_idx, big, frame, pos2(x0, y));
+                let b = self.pixel_to_screen(vp_idx, big, frame, pos2(x1, y));
+                p.line_segment([a, b], grid);
+                y += 1.0;
+            }
+        }
+
+        // Crosshair with a clear centre, the frame and the magnification.
+        let hair = egui::Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 200));
+        for d in [egui::Vec2::X, egui::Vec2::Y] {
+            p.line_segment([c - d * 14.0, c - d * 4.0], hair);
+            p.line_segment([c + d * 4.0, c + d * 14.0], hair);
+        }
+        p.rect_stroke(
+            rect,
+            0.0,
+            egui::Stroke::new(1.5, crate::ui::theme::accent()),
+            egui::StrokeKind::Inside,
+        );
+        p.text(
+            rect.right_bottom() - egui::vec2(4.0, 2.0),
+            egui::Align2::RIGHT_BOTTOM,
+            format!("{}\u{d7}", MAGNIFICATION as u32),
+            egui::FontId::proportional(11.0),
+            Color32::from_white_alpha(200),
+        );
+        ui.ctx().request_repaint();
     }
 
     fn gpu_callback(
@@ -3411,5 +3530,44 @@ impl ViewerApp {
         painter.with_clip_rect(view).add(egui::Shape::mesh(mesh));
 
         Some(f_frame)
+    }
+}
+
+/// GPU slots for the magnifier start here, apart from the viewports' own.
+const LOUPE_GPU_SLOT: usize = 1000;
+
+/// Put the magnifier beside the pointer, below and to the right, flipping to
+/// the other side where it would leave the viewport (Ruthos `loupe::placement`).
+fn loupe_placement(cell: Rect, pointer: Pos2, size: f32) -> Rect {
+    const GAP: f32 = 24.0;
+    let mut x = pointer.x + GAP;
+    if x + size > cell.right() - 4.0 {
+        x = pointer.x - GAP - size;
+    }
+    let mut y = pointer.y + GAP;
+    if y + size > cell.bottom() - 4.0 {
+        y = pointer.y - GAP - size;
+    }
+    let x = x.max(cell.left() + 4.0);
+    let y = y.max(cell.top() + 4.0);
+    Rect::from_min_size(Pos2::new(x, y), egui::Vec2::splat(size))
+}
+
+#[cfg(test)]
+mod loupe_tests {
+    use super::*;
+
+    // From Ruthos loupe.rs tests.
+    #[test]
+    fn placement_flips_near_edges() {
+        let cell = Rect::from_min_size(Pos2::ZERO, egui::Vec2::new(800.0, 600.0));
+        let r = loupe_placement(cell, Pos2::new(100.0, 100.0), 160.0);
+        assert_eq!(r.min, Pos2::new(124.0, 124.0));
+        let r = loupe_placement(cell, Pos2::new(750.0, 100.0), 160.0);
+        assert!(r.right() <= 800.0 && r.left() < 750.0);
+        let r = loupe_placement(cell, Pos2::new(100.0, 580.0), 160.0);
+        assert!(r.bottom() <= 600.0 && r.top() < 580.0);
+        let r = loupe_placement(cell, Pos2::new(790.0, 590.0), 160.0);
+        assert!(cell.contains_rect(r));
     }
 }

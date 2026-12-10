@@ -472,9 +472,25 @@ fn open_dicom_cached(path: &Path) -> Result<Arc<DefaultDicomObject>> {
 pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
     let obj = open_dicom_cached(path)?;
 
-    let decoded = obj
-        .decode_pixel_data_frame(frame)
-        .context("could not decode the pixel data (unsupported compression?)")?;
+    // JPEG the pure-Rust decoder refuses (12-bit Extended, a bad scan header)
+    // goes through libjpeg-turbo, which hands back an uncompressed one-frame
+    // copy of the same header (see `crate::jpeg_turbo`, from Ruthos).
+    #[cfg(feature = "jpeg12")]
+    let turbo_copy: DefaultDicomObject;
+    let decoded = match obj.decode_pixel_data_frame(frame) {
+        Ok(d) => d,
+        #[cfg(feature = "jpeg12")]
+        Err(e) if crate::jpeg_turbo::is_jpeg_transfer_syntax(obj.meta().transfer_syntax()) => {
+            turbo_copy = crate::jpeg_turbo::as_uncompressed(&obj, frame)
+                .with_context(|| format!("could not decode the pixel data ({e})"))?;
+            turbo_copy
+                .decode_pixel_data_frame(0)
+                .context("could not decode the pixel data (unsupported compression?)")?
+        }
+        Err(e) => {
+            return Err(anyhow::Error::new(e).context("could not decode the pixel data (unsupported compression?)"))
+        }
+    };
 
     let width = decoded.columns();
     let height = decoded.rows();
@@ -725,6 +741,70 @@ mod tests {
         };
         for (i, v) in px.iter().enumerate() {
             assert_eq!(*v, (i as f32) * 8.0 - 1000.0, "pixel {i}");
+        }
+    }
+
+    /// 12-bit JPEG Extended (Process 4, .51) is refused by the pure-Rust decoder
+    /// and read through libjpeg-turbo (`crate::jpeg_turbo`, from Ruthos). A 16×16
+    /// unsigned DX gradient, value = (y·16 + x)·15, encoded by libjpeg-turbo at
+    /// quality 100 (via imagecodecs), must come back within rounding.
+    #[cfg(feature = "jpeg12")]
+    #[test]
+    fn jpeg_12bit_extended_decodes() {
+        use dicom_core::value::{PixelFragmentSequence, Value};
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        use dicom_dictionary_std::{tags, uids};
+        use dicom_object::{FileMetaTableBuilder, InMemDicomObject};
+        const JPEG12_16X16: &str = concat!(
+            "ffd8ffe000104a46494600010100000100010000ffdb0043000101010101010101010101010101010101010101010101",
+            "0101010101010101010101010101010101010101010101010101010101010101010101010101010101ffc1000b0c0010",
+            "001001011100ffc4001500010100000000000000000000000000000a0effc4001c100000060300000000000000000000",
+            "000000090d293548546672ffda0008010100003f009be32ed4eea82635c6aedceb81e0176a7754131ae3576e75c17080",
+            "5da9dd504c6b8d5db9d703c02ed4eea82635c6aedceb83ffd9",
+        );
+        let bytes: Vec<u8> = (0..JPEG12_16X16.len() / 2)
+            .map(|i| u8::from_str_radix(&JPEG12_16X16[2 * i..2 * i + 2], 16).unwrap())
+            .collect();
+        let mut obj = InMemDicomObject::new_empty();
+        for (tag, v) in [
+            (tags::ROWS, 16u16),
+            (tags::COLUMNS, 16),
+            (tags::BITS_ALLOCATED, 16),
+            (tags::BITS_STORED, 12),
+            (tags::HIGH_BIT, 11),
+            (tags::PIXEL_REPRESENTATION, 0),
+            (tags::SAMPLES_PER_PIXEL, 1),
+        ] {
+            obj.put(DataElement::new(tag, VR::US, PrimitiveValue::from(v)));
+        }
+        obj.put(DataElement::new(tags::PHOTOMETRIC_INTERPRETATION, VR::CS, PrimitiveValue::from("MONOCHROME2")));
+        obj.put(DataElement::new(tags::MODALITY, VR::CS, PrimitiveValue::from("DX")));
+        obj.put(DataElement::new(tags::SOP_CLASS_UID, VR::UI, PrimitiveValue::from(uids::DIGITAL_X_RAY_IMAGE_STORAGE_FOR_PRESENTATION)));
+        obj.put(DataElement::new(tags::SOP_INSTANCE_UID, VR::UI, PrimitiveValue::from("2.25.2")));
+        obj.put(DataElement::new(
+            tags::PIXEL_DATA,
+            VR::OB,
+            Value::from(PixelFragmentSequence::new(vec![], vec![bytes])),
+        ));
+        let file = obj
+            .with_meta(
+                FileMetaTableBuilder::new()
+                    .transfer_syntax("1.2.840.10008.1.2.4.51")
+                    .media_storage_sop_class_uid(uids::DIGITAL_X_RAY_IMAGE_STORAGE_FOR_PRESENTATION)
+                    .media_storage_sop_instance_uid("2.25.2"),
+            )
+            .unwrap();
+        let path = std::env::temp_dir().join(format!("sekhmetx_jpeg12_{}.dcm", std::process::id()));
+        file.write_to_file(&path).unwrap();
+        let frame = load_frame(&path, 0);
+        let _ = std::fs::remove_file(&path);
+        let frame = frame.expect("12-bit JPEG frame decodes");
+        assert_eq!((frame.width, frame.height), (16, 16));
+        let Pixels::Gray(px) = &frame.pixels else {
+            panic!("expected a grey image");
+        };
+        for (i, v) in px.iter().enumerate() {
+            assert!((*v - i as f32 * 15.0).abs() <= 2.0, "pixel {i}: {v}");
         }
     }
 }

@@ -78,6 +78,25 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
+Code from Ruthos
+-------------------------------------------------------------------------------
+
+Parts of SekhmetX are ported from Ruthos (https://github.com/Ruthos/Ruthos64),
+a free DICOM viewer in Rust inspired by Horos, Copyright (c) The Ruthos
+contributors, licensed under the GNU Lesser General Public License version 3
+only (LGPL-3.0-only):
+
+  src/jpeg_turbo.rs     12-bit JPEG and scan-header repair through
+                        libjpeg-turbo (Ruthos crates/ruthos-dicom/src/jpeg.rs
+                        and pixels.rs)
+  src/app/viewport.rs   the measurement magnifier (draw_loupe,
+                        loupe_placement; Ruthos crates/ruthos-ui/src/loupe.rs)
+
+Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
+LGPL-3.0-or-later; a program that includes these parts may be distributed
+under LGPL-3.0 (the "or later" option does not extend to them).
+
+-------------------------------------------------------------------------------
 Third-party software
 -------------------------------------------------------------------------------
 
@@ -88,9 +107,13 @@ SekhmetX links to open-source libraries, each under its own licence, including:
   wgpu                                                       MIT OR Apache-2.0
   OpenJPEG (via openjpeg-sys)                                BSD-2-Clause
   CharLS (via charls)                                        BSD-3-Clause
+  libjpeg-turbo (via turbojpeg-sys)                          IJG, BSD-3-Clause, zlib
   SQLite (via rusqlite, bundled)                             Public domain
   rusqlite                                                   MIT
   rayon, serde, image, zip, ureq, sha2, keyring, ...         MIT and/or Apache-2.0
+
+This software is based in part on the work of the Independent JPEG Group
+(libjpeg-turbo).
 
 The complete list of Rust dependencies and versions is in Cargo.lock; each
 crate's licence is declared in its own package metadata.

@@ -575,6 +575,8 @@ pub(crate) struct ViewerApp {
     pub(crate) theme_mode: ThemeMode,
     pub(crate) blend_siblings: bool,
     pub(crate) gpu_bilinear: bool,
+    /// Magnifier beside the pointer while placing measurements (from Ruthos).
+    pub(crate) loupe_enabled: bool,
     check_updates_on_startup: bool,
     crash_report_opt_in: bool,
     pub(crate) copy_policy: crate::db::CopyToLibraryPolicy,
@@ -764,6 +766,11 @@ impl ViewerApp {
         let saved_bilinear = db
             .as_ref()
             .and_then(|d| d.get_setting("gpu_bilinear"))
+            .map(|s| s != "0")
+            .unwrap_or(true);
+        let saved_loupe = db
+            .as_ref()
+            .and_then(|d| d.get_setting("loupe"))
             .map(|s| s != "0")
             .unwrap_or(true);
         let saved_startup_updates = settings
@@ -969,6 +976,7 @@ impl ViewerApp {
             theme_mode: saved_theme_mode,
             blend_siblings: false,
             gpu_bilinear: saved_bilinear,
+            loupe_enabled: saved_loupe,
             check_updates_on_startup: saved_startup_updates,
             crash_report_opt_in: saved_crash_opt_in,
             copy_policy: saved_copy_policy,

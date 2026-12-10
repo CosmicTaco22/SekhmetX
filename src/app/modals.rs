@@ -380,6 +380,15 @@ impl ViewerApp {
                     crate::settings::AppSettings::new(db)
                         .set_auto_rename_zips(self.auto_rename_zips);
                 }
+                let loupe_lbl = crate::i18n::l(
+                    "Magnifier while placing measurements (hold Alt to preview it)",
+                    "Lupa al colocar mediciones (mantenga Alt para verla)",
+                );
+                if ui.checkbox(&mut self.loupe_enabled, loupe_lbl).changed()
+                    && let Some(ref db) = self.db
+                {
+                    let _ = db.set_setting("loupe", if self.loupe_enabled { "1" } else { "0" });
+                }
                 ui.add_space(4.0);
                 ui.separator();
                 ui.label(

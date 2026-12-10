@@ -252,10 +252,18 @@ code is needed. Arabic and Urdu wait for right-to-left layout in egui.
 Some texts are still plain English in every language (e.g. "No CLUT", "Image
 size" in the corner overlay): they were never paired with Spanish.
 
-Next (approved 10 Dec 2026): review Ruthos (LGPL Rust viewer) for useful
-pieces, with credit. Deferred by the owner: TotalSegmentator without Python
-(explain ONNX to the owner first), PACS ideas, a plugin template. The dictation
-project AZIG Speak waits for its author to add a licence.
+Done in `v0.9.17`: first pieces from **Ruthos** (github.com/Ruthos/Ruthos64,
+LGPL-3.0-only, same egui/dicom-rs stack): 12-bit JPEG through libjpeg-turbo
+(`src/jpeg_turbo.rs`, feature `jpeg12`, tried only when dicom-rs fails) and
+the measurement magnifier (`draw_loupe` in `src/app/viewport.rs`). Ported
+Ruthos parts stay LGPL-3.0-only (see `NOTICE`). Also fixed the CI security
+audit (serde_json advisories). The full list of what Ruthos has and SekhmetX
+lacks, for the owner to choose from, is in
+`porting/reports/2026-12-10-ruthos-review.md`.
+
+Deferred by the owner: TotalSegmentator without Python (explain ONNX to the
+owner first), PACS ideas, a plugin template. The dictation project AZIG Speak
+waits for its author to add a licence.
 
 Still open:
 1. Real-world clinical testing & polish on actual CT/MR/PET/US exams and hospital PACS/DICOMweb servers.
