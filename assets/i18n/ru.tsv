@@ -1,1 +1,647 @@
-# SekhmetX interface texts: English<TAB>translation. See tools/i18n.py.
+# SekhmetX interface texts in ru: English<TAB>translation.
+# Machine translation by Claude, to be reviewed by native speakers.
+# Edit the right-hand side only; see tools/i18n.py.
+Compact sidebar to thumbnail strip	Свернуть боковую панель в ленту миниатюр
+Delete current study…	Удалить текущее исследование…
+Clear studies from the local library (files on disk are untouched)	Убрать исследования из локальной библиотеки (файлы на диске не затрагиваются)
+⚠ [files missing] {desc} — {v0}	⚠ [нет файлов] {desc} — {v0}
+Open in Viewport {v0}	Открыть в окне {v0}
+Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.	Сгруппированные аксиальные / корональные / сагиттальные реконструкции. Нажмите, чтобы открыть в 3D MPR.
+Extras: scouts, dose and single images ({v0})	Дополнительно: топограммы, доза и одиночные снимки ({v0})
+Expand sidebar	Развернуть боковую панель
+Refresh	Обновить
+Clear selection	Снять выделение
+Delete Selected ({n_sel})	Удалить выбранные ({n_sel})
+ALBUMS	АЛЬБОМЫ
+SMART ALBUMS	УМНЫЕ АЛЬБОМЫ
+Today	Сегодня
+Last 7 Days	Последние 7 дней
+Last 30 Days	Последние 30 дней
+Key Images	Ключевые изображения
+Patient name	Имя пациента
+Ser.	Сер.
+Images	Изображения
+Study description	Описание исследования
+Modality	Модальность
+Date	Дата
+Patient ID	ID пациента
+Select / deselect all visible studies	Выбрать / снять все видимые исследования
+(Unnamed)	(Без имени)
+Remove from Library	Убрать из библиотеки
+Open all series tiled	Открыть все серии мозаикой
+Open in viewer	Открыть в просмотрщике
+Open study	Открыть исследование
+Open tiled	Открыть мозаикой
+Study removed from library (original disk path was not recorded for this older import).	Исследование убрано из библиотеки (исходный путь на диске не был сохранён при этом старом импорте).
+{n_studies} studies removed from library.	Из библиотеки убрано исследований: {n_studies}.
+{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.	Убрано исследований: {n_studies}; в корзину перемещено файлов: {deleted}.
+{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.	Убрано исследований: {n_studies}: в корзину файлов: {deleted}, с ошибкой: {failed}.
+Curved MPR: this series has no 3D volume (switch on 3D MPR)	Криволинейная MPR: у этой серии нет 3D-объёма (включите 3D MPR)
+Curved MPR: place at least 3 points	Криволинейная MPR: поставьте не менее 3 точек
+Curved MPR not possible	Криволинейная MPR невозможна
+Curved MPR	Криволинейная MPR
+Turn	Поворот
+Turns the cut about the path: 0° across the plane you drew on, 90° within it	Поворачивает срез вокруг пути: 0° — поперёк плоскости, где вы рисовали, 90° — в ней
+Width	Ширина
+How far the image reaches to each side of the path	Насколько изображение простирается в каждую сторону от пути
+Path	Путь
+(the path crosses itself)	(путь пересекает сам себя)
+Slab	Толщина
+Thin	Тонкий
+Mean	Среднее
+Cross-section	Поперечный срез
+Fly-through	Пролёт
+Virtual endoscopy perspective camera flying along the centerline	Камера виртуальной эндоскопии, летящая вдоль центральной линии
+Stenosis	Стеноз
+Vessel lumen area & % stenosis profile along the centerline (CTA)	Площадь просвета сосуда и профиль % стеноза вдоль центральной линии (КТА)
+Contrast lumen HU threshold for stenosis measurement	Порог HU контрастированного просвета для измерения стеноза
+Slide along the path to inspect perpendicular cross-sections	Сдвигайте вдоль пути, чтобы смотреть перпендикулярные срезы
+Path name	Имя пути
+Save	Сохранить
+Saved CPR path	Путь CPR сохранён
+Saved…	Сохранённые…
+Drag on the image to measure a length. The path runs along the middle row.	Проведите по изображению, чтобы измерить длину. Путь проходит по средней строке.
+along the path	вдоль пути
+across	поперёк
+Area Stenosis	Стеноз по площади
+Diam	Диам.
+Jump to MLA	К МПП
+Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.	Оценка: просвет = всё выше порога HU, поэтому кальций считается просветом и может скрыть стеноз. Проверьте вручную.
+No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.	При этом пороге HU контрастированный просвет не найден — снизьте порог или убедитесь, что путь идёт внутри сосуда.
+Scissors: the loop does not cover the volume	Ножницы: петля не охватывает объём
+Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)	Ножницы: вырезано {pct} % объёма (Отменить в меню «Ножницы»)
+No disconnected islands found to remove	Не найдено отдельных островков для удаления
+Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)	Стол / отдельные островки удалены: вырезано {pct} % (Отменить в меню «Ножницы»)
+No active series	Нет активной серии
+Meta-Data	Метаданные
+Export text	Экспорт текста
+Search tag, field name or value…	Поиск тега, имени поля или значения…
+Clear	Очистить
+Select an image to inspect its DICOM tags.	Выберите изображение, чтобы посмотреть его теги DICOM.
+Edit DICOM Tag	Изменить тег DICOM
+New value…	Новое значение…
+tags	тегов
+Field name	Имя поля
+Tag	Тег
+Size	Размер
+Content	Содержимое
+Click to copy this line	Нажмите, чтобы скопировать строку
+Saved DICOM tag to file.	Тег DICOM сохранён в файл.
+Exported GIF ({n} frames): {v0}	GIF экспортирован (кадров: {n}): {v0}
+This series does not contain multiple b-values to split	В этой серии нет нескольких b-значений для разделения
+Split DWI series into {n_groups} b-value groups	Серия DWI разделена на групп по b-значению: {n_groups}
+Undid last ROI change	Последнее изменение ROI отменено
+No slices with multiple b-values at the same position found for ADC	Для ADC не найдено срезов с несколькими b-значениями в одной позиции
+No slices with multiple echo times (TE) found for T2 map	Для карты T2 не найдено срезов с несколькими временами эха (TE)
+Generated ADC Map	Карта ADC создана
+Generated T2 Map	Карта T2 создана
+Open another series from the same study (or select a post-contrast series) as mask.	Откройте другую серию того же исследования (или выберите постконтрастную серию) как маску.
+Series dimensions or pixel formats do not match for subtraction.	Размеры или форматы пикселей серий не совпадают для вычитания.
+Subtraction series [SUB] generated	Серия вычитания [SUB] создана
+Draw one or more closed ROIs over calcifications (≥ 130 HU) first.	Сначала нарисуйте одну или несколько замкнутых ROI на кальцинатах (≥ 130 HU).
+Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)	Индекс Агатстона: {v0}  ·  Объём: {v1} мм³  ·  Масса: {v2} мг (ROI: {roi_count})
+Open a 3D volume series first to export a 3D STL surface.	Сначала откройте серию с 3D-объёмом, чтобы экспортировать поверхность 3D STL.
+No iso-surface found at threshold {threshold} HU.	Изоповерхность при пороге {threshold} HU не найдена.
+Exported 3D STL surface: {v0} triangles ({threshold} HU)	Поверхность 3D STL экспортирована: треугольников {v0} ({threshold} HU)
+Place a Point/Probe ROI on the lesion first, then run Grow Region.	Сначала поставьте точечную ROI на очаг, затем запустите «Наращивание области».
+Grown region was too small to form a contour.	Наращённая область слишком мала для контура.
+Region grown (±{tol} {v0})	Область наращена (±{tol} {v0})
+Draw a closed ROI on at least two separate slices to interpolate.	Нарисуйте замкнутую ROI хотя бы на двух разных срезах для интерполяции.
+Interpolated ROIs across {added} intermediate slice(s).	ROI интерполированы на промежуточных срезах: {added}.
+Exported {rows} ROI(s) to CSV.	Экспортировано ROI в CSV: {rows}.
+Exported video ({n} frames).	Видео экспортировано (кадров: {n}).
+ROI Volume: {vol_cm3} cm³ ({n} slices)	Объём ROI: {vol_cm3} см³ (срезов: {n})
+Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume	Нарисуйте хотя бы одну замкнутую ROI (овал, прямоугольник, многоугольник или карандаш), чтобы вычислить объём
+Found {n} study(ies).	Найдено исследований: {n}.
+QIDO-RS error: {e}	Ошибка QIDO-RS: {e}
+Retrieved {count} file(s). Opening study…	Получено файлов: {count}. Открываю исследование…
+WADO-RS error: {e}	Ошибка WADO-RS: {e}
+C-ECHO succeeded ({ms} ms).	C-ECHO успешно ({ms} мс).
+C-ECHO failed: {e}	Ошибка C-ECHO: {e}
+C-FIND: found {n} study(ies).	C-FIND: найдено исследований: {n}.
+C-FIND failed: {e}	Ошибка C-FIND: {e}
+Sent {count} DICOM file(s) successfully.	Успешно отправлено файлов DICOM: {count}.
+Send failed: {e}	Ошибка отправки: {e}
+C-MOVE completed. Check received study.	C-MOVE завершён. Проверьте полученное исследование.
+C-MOVE failed: {e}	Ошибка C-MOVE: {e}
+Received {count} DICOM file(s) via C-STORE SCP. Opening…	Получено файлов DICOM через C-STORE SCP: {count}. Открываю…
+TotalSegmentator installed successfully: {v0}	TotalSegmentator установлен: {v0}
+TotalSegmentator install failed: {e}	Ошибка установки TotalSegmentator: {e}
+Study Mode ready: {n} anatomical structure(s) loaded.	Учебный режим готов: загружено анатомических структур: {n}.
+TotalSegmentator error: {e}	Ошибка TotalSegmentator: {e}
+Renamed ZIP to: {fname}	ZIP переименован в: {fname}
+Update to {v0}	Обновить до {v0}
+Update {v0} available: click to install	Доступно обновление {v0}: нажмите для установки
+{tag} installed: restart	{tag} установлена: перезапустите
+Update installed: click to restart SekhmetX	Обновление установлено: нажмите, чтобы перезапустить SekhmetX
+Crash log	Журнал сбоев
+★ Marked as Key Image	★ Отмечено как ключевое изображение
+Key Image unmarked	Отметка ключевого изображения снята
+SekhmetX — Anonymized key images summary\n	SekhmetX — анонимизированная сводка ключевых изображений\n
+Key image	Ключевое изображение
+Image	Изображение
+Measurements	Измерения
+Copied anonymized HD image ({cw}×{ch})	Скопировано анонимизированное HD-изображение ({cw}×{ch})
+This image has no 3D patient coordinates to place a 3D landmark.	У этого изображения нет 3D-координат пациента для 3D-метки.
+Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm	3D-метка '{label}' добавлена в точке ({v0}, {v1}, {v2}) мм
+Active series does not have a 3D volume loaded yet.	Для активной серии ещё не загружен 3D-объём.
+Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.	Сначала поставьте в очаг точечную ROI (T) или стрелку (Y), затем нажмите «Нарастить».
+Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm	Объём: {v0} см³  ·  Среднее: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} мм
+Could not segment lesion at the selected point.	Не удалось сегментировать очаг в выбранной точке.
+SekhmetX — Library (Multi-Monitor)	SekhmetX — Библиотека (несколько мониторов)
+en	ru
+Key images report	Отчёт по ключевым изображениям
+key images	ключевых изображений
+Print / save as PDF	Печать / сохранить в PDF
+image	изображение
+Findings	Находки
+Type your findings here before printing…	Введите описание здесь перед печатью…
+Made with SekhmetX. Anonymized: no patient name, ID or dates. Not a medical device; not for primary diagnosis.	Сделано в SekhmetX. Анонимизировано: без имени, ID и дат пациента. Не является медицинским изделием; не для первичной диагностики.
+Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.	Примечание: опубликованные программы не подписаны; целостность проверяется по SHA256SUMS.
+SekhmetX {tag} installed! Restart to launch the new version.	SekhmetX {tag} установлен! Перезапустите, чтобы открыть новую версию.
+Update check failed: {err}	Не удалось проверить обновления: {err}
+Check for updates on startup	Проверять обновления при запуске
+Previous Crash Log	Предыдущий журнал сбоев
+SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.	SekhmetX неожиданно закрылся при прошлом запуске. Сохраните журнал сбоев, чтобы изучить его или передать; затем он будет удалён автоматически.
+Notice: submitting on GitHub makes the exact text above public.	Внимание: отправка на GitHub делает текст выше общедоступным.
+Save Crash Log & Delete…	Сохранить журнал сбоев и удалить…
+Dismiss & Delete	Закрыть и удалить
+Theme:	Тема:
+Dark	Тёмная
+Light	Светлая
+System	Системная
+Auto-rename opened .zip files (Patient - ID - Study - Date.zip)	Автоматически переименовывать открытые .zip (Пациент - ID - Исследование - Дата.zip)
+Custom Window / Level Presets	Свои предустановки окна / уровня
+Name	Имя
+Add	Добавить
+Hanging Protocols (layout by modality)	Протоколы раскладки (по модальности)
+Report template (Key Images)	Шаблон заключения (ключевые изображения)
+CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:	АНАМНЕЗ:\nМЕТОДИКА:\nОПИСАНИЕ:\nЗАКЛЮЧЕНИЕ:
+Insert standard template	Вставить стандартный шаблон
+CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n	АНАМНЕЗ:\n\nМЕТОДИКА:\n\nОПИСАНИЕ:\n\nЗАКЛЮЧЕНИЕ:\n
+Custom keyboard shortcuts	Свои сочетания клавиш
+Reset default shortcuts	Восстановить сочетания по умолчанию
+Updates	Обновления
+Check on startup	Проверять при запуске
+Manual only	Только вручную
+Check now	Проверить сейчас
+{v0} available	Доступна {v0}
+Install…	Установить…
+{tag} installed	{tag} установлена
+Restart…	Перезапустить…
+Up to date: v{v0} ({tag})	Актуально: v{v0} ({tag})
+Checking GitHub for updates…	Проверяю обновления на GitHub…
+Downloading and installing update…	Загрузка и установка обновления…
+Enable crash reporting (user-reviewed before submit)	Включить отчёты о сбоях (вы проверяете их перед отправкой)
+Local data (database and logs)	Локальные данные (база данных и журналы)
+Open folder	Открыть папку
+Delete all local data…	Удалить все локальные данные…
+Safety & privacy notice…	Уведомление о безопасности и конфиденциальности…
+Delete the database, managed studies and logs?	Удалить базу данных, управляемые исследования и журналы?
+Confirm delete	Подтвердить удаление
+Cancel	Отмена
+Open the program's data folder (settings, library and log)	Открыть папку данных программы (настройки, библиотека и журнал)
+Accent colour:	Акцентный цвет:
+Custom colour	Свой цвет
+Reset	Сбросить
+Tint the toolbar and status bar with the accent colour	Окрашивать панель инструментов и строку состояния в акцентный цвет
+Important Notice — SekhmetX	Важное уведомление — SekhmetX
+Language	Язык
+• Local patient data is stored at:	• Локальные данные пациентов хранятся в:
+• Studies library folder (where your studies are kept):	• Папка библиотеки исследований (где хранятся ваши исследования):
+I understand	Понятно
+3D transfer function editor (1D LUT)	Редактор 3D-передаточной функции (1D LUT)
+Remove stop	Удалить точку
+Drag point · Double-click to add · Right-click to remove	Перетащить точку · Двойной щелчок — добавить · Правый щелчок — удалить
+Calibrate Pixel Spacing	Калибровка размера пикселя
+Measured length: {v0} px	Измеренная длина: {v0} пикс.
+Known length (mm):	Известная длина (мм):
+Apply	Применить
+Arrow Annotation Text	Текст стрелки
+ROI Histogram / Profile	Гистограмма / профиль ROI
+No active slice.	Нет активного среза.
+Frame not loaded.	Изображение ещё не загружено.
+Select or draw a Length or Area ROI.	Выберите или нарисуйте ROI длины или площади.
+No samples.	Нет отсчётов.
+Histogram available for Length / Area ROIs.	Гистограмма доступна для ROI длины / площади.
+Remove Study	Убрать исследование
+Remove {count} Studies	Убрать исследования ({count})
+… and {more} more study(ies)	… и ещё исследований: {more}
+Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?	Убрать это исследование только из библиотеки или также переместить его файлы ({file_count}) в корзину?
+Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?	Убрать эти исследования ({count}) только из библиотеки или также переместить их файлы ({file_count}) в корзину?
+Library Only	Только из библиотеки
+Move to Recycle Bin	Переместить в корзину
+Clear Library	Очистить библиотеку
+Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.	Убрать все исследования и ROI из библиотеки SekhmetX?\nВаши файлы и папки на диске НЕ будут удалены.
+PACS / DICOMweb — Query & Retrieve	PACS / DICOMweb — запрос и получение
+Connecting…	Подключение…
+Server:	Сервер:
+None configured	Не настроен
+Remove	Удалить
+Token / Credential (session only):	Токен / учётные данные (только на этот сеанс):
+Add DICOMweb Server	Добавить сервер DICOMweb
+Name:	Имя:
+Auth:	Вход:
+None	Нет
+Patient:	Пациент:
+Date:	Дата:
+Search	Поиск
+Send (STOW)	Отправить (STOW)
+Uploading {v0} file(s) via STOW-RS…	Загрузка файлов через STOW-RS: {v0}…
+No results yet. Click Search to query studies via QIDO-RS.	Результатов пока нет. Нажмите «Поиск», чтобы запросить исследования через QIDO-RS.
+Retrieve & Open	Получить и открыть
+Retrieving study via WADO-RS…	Получение исследования через WADO-RS…
+PACS Node:	Узел PACS:
+Test (C-ECHO)	Проверить (C-ECHO)
+Search (C-FIND)	Поиск (C-FIND)
+Send (C-STORE)	Отправить (C-STORE)
+Sending {v0} file(s) via C-STORE…	Отправка файлов через C-STORE: {v0}…
+Retrieve (C-MOVE)	Получить (C-MOVE)
+Requesting study via C-MOVE…	Запрос исследования через C-MOVE…
+Local C-STORE SCP Receiver (port):	Локальный приёмник C-STORE SCP (порт):
+Stop Listener	Остановить приём
+C-STORE listener stopped.	Приём C-STORE остановлен.
+Start Listener	Начать приём
+Listening for C-STORE SCP on port {port}…	Ожидание C-STORE SCP на порту {port}…
+Add DICOM (DIMSE) Node	Добавить узел DICOM (DIMSE)
+Port:	Порт:
+Rename .zip file	Переименовать файл .zip
+Current file:	Текущий файл:
+New name (without .zip):	Новое имя (без .zip):
+Manual renaming prevents auto-rename from overwriting this file's name.	Ручное переименование не даёт автопереименованию изменить имя этого файла.
+Rename	Переименовать
+Export Interactive Teaching Slides (.html)	Экспорт интерактивных учебных слайдов (.html)
+Open a series first to export interactive slides.	Сначала откройте серию, чтобы экспортировать интерактивные слайды.
+Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.	Создаёт один автономный, офлайновый и анонимизированный HTML-просмотрщик слайдов с живым окном/уровнем, предустановками, прокруткой, кинорежимом и масштабом.
+Slide Title:	Заголовок слайда:
+Teaching Case (anonymized)	Учебный случай (анонимизирован)
+What to export:	Что экспортировать:
+Current Image Only	Только текущее изображение
+Slice Range	Диапазон срезов
+Full Series	Вся серия
+Exports slice	Экспортирует срез
+(full 16-bit precision for live W/L adjustments).	(полная 16-битная точность для живой настройки окна).
+From slice:	Со среза:
+Set = Current	= Текущий
+To slice:	По срез:
+Selected range	Выбранный диапазон
+images	изображений
+Exports all slices in the active series	Экспортирует все срезы активной серии
+Multi-planar planes (for selected region):	Мультипланарные плоскости (для выбранной области):
+Include Coronal MPR	Добавить корональную MPR
+Include Sagittal MPR	Добавить сагиттальную MPR
+3D volume still loading or unavailable — only the native plane will be exported.	3D-объём ещё загружается или недоступен — будет экспортирована только исходная плоскость.
+Export Interactive Slides (.html)…	Экспорт интерактивных слайдов (.html)…
+Saved interactive slides ({v0} images · {planes_list}): {v1}	Интерактивные слайды сохранены (изображений {v0} · {planes_list}): {v1}
+ · Warning: patient text may be burned into the pixels; check the images before sharing.	 · Внимание: в пикселях может быть впечатан текст пациента; проверьте изображения перед передачей.
+Slides export failed: {e}	Ошибка экспорта слайдов: {e}
+AI Anatomy / Study Mode (TotalSegmentator)	ИИ-анатомия / Учебный режим (TotalSegmentator)
+Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).	Наведите курсор на любую подсвеченную структуру в 2D-окне, чтобы узнать её и посмотреть объём (см³).
+✓ TotalSegmentator ready	✓ TotalSegmentator готов
+Setup / Update GPU	Настроить / обновить GPU
+Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support	Автоматически определяет NVIDIA CUDA, AMD ROCm или Intel Arc XPU и устанавливает подходящую поддержку GPU для PyTorch
+TotalSegmentator not installed yet	TotalSegmentator ещё не установлен
+Install Environment (Python venv + GPU)	Установить среду (Python venv + GPU)
+Task:	Задача:
+Fast mode (3 mm)	Быстрый режим (3 мм)
+Use GPU (CUDA / ROCm / XPU / Metal)	Использовать GPU (CUDA / ROCm / XPU / Metal)
+Run TotalSegmentator	Запустить TotalSegmentator
+Import NIfTI / NRRD…	Импорт NIfTI / NRRD…
+Import Mask Folder…	Импорт папки масок…
+Running in background… (you can keep viewing images)	Выполняется в фоне… (можно продолжать смотреть изображения)
+3D Lesion Volume (Grow from Point ROI)	3D-объём очага (наращивание от точечной ROI)
+Lesion 1	Очаг 1
+Grow 3D Volume	Нарастить 3D-объём
+Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)	Сначала поставьте точку (T) внутри очага, затем нажмите, чтобы вычислить его 3D-объём (см³)
+± Tol.	± Доп.
+Max R	Макс. R
+Show Overlay (Study Mode)	Показать наложение (Учебный режим)
+Opacity:	Непрозрачность:
+All	Все
+Clear Overlay	Убрать наложение
+Export .nii.gz	Экспорт .nii.gz
+Export .nrrd	Экспорт .nrrd
+structures	структур
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.	Анатомическая маска не загружена. Запустите TotalSegmentator на серии КТ/МРТ или импортируйте маску сегментации NIfTI (.nii / .nii.gz).
+Exported NIfTI: {v0}	NIfTI экспортирован: {v0}
+Exported NRRD (3D Slicer): {v0}	NRRD экспортирован (3D Slicer): {v0}
+Installing isolated Python venv + TotalSegmentator…	Установка изолированного Python venv + TotalSegmentator…
+Running TotalSegmentator on active series…	TotalSegmentator обрабатывает активную серию…
+Loaded {n} structure(s) from {v0}	Загружено структур: {n} из {v0}
+3D Landmarks (2D · MPR · 3D VR)	3D-метки (2D · MPR · 3D VR)
+Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.	Правый щелчок по любому 2D/MPR-изображению → «Добавить 3D-метку здесь», или добавьте ниже. Метки видны одновременно в 2D, MPR и 3D VR.
+Label:	Подпись:
+Fracture / Nodule 1	Перелом / Узел 1
+Add Landmark	Добавить метку
+Open a study first.	Сначала откройте исследование.
+Jump	Перейти
+No 3D landmarks in this study yet.	В этом исследовании пока нет 3D-меток.
+No interior pixels.	Внутри ROI нет пикселей.
+Alignment locked: each viewport keeps its current position and angle relative to the others.	Выравнивание зафиксировано: каждое окно сохраняет текущее положение и угол относительно других.
+Compare active: Zoom (= mm), Cut & XYZ planes synchronized	Сравнение включено: масштаб (= мм), срез и плоскости XYZ синхронизированы
+Loading 3D volume for {pname} view…	Загрузка 3D-объёма для вида {pname}…
+ (~approx.)	 (~прибл.)
+locked	зафиксировано
+Report	Заключение
+Templates	Шаблоны
+Search…	Поиск…
+Replace the report text with this template	Заменить текст заключения этим шаблоном
+Delete template	Удалить шаблон
+Open templates folder	Открыть папку шаблонов
+Patient details	Данные пациента
+Key images ({key_count})	Ключевые изображения ({key_count})
+Mark key images (★) in the viewer to add them	Отметьте ключевые изображения (★) в просмотрщике, чтобы добавить их
+Export PDF…	Экспорт PDF…
+Copy text	Копировать текст
+Import Word/RTF…	Импорт Word/RTF…
+Add a .docx, .rtf or .txt file to your templates (text only)	Добавить файл .docx, .rtf или .txt в свои шаблоны (только текст)
+Template name	Имя шаблона
+Save as template	Сохранить как шаблон
+Patient	Пациент
+Birth date	Дата рождения
+Study date	Дата исследования
+Study	Исследование
+Accession	Номер направления
+**bold**   ·   # heading   ·   first line in ** = title   ·   *note*	**жирный**   ·   # заголовок   ·   первая строка в ** = название   ·   *примечание*
+Pick a template on the left, or start typing.	Выберите шаблон слева или начните печатать.
+Template deleted: {name}	Шаблон удалён: {name}
+Could not delete	Не удалось удалить
+Copied to the clipboard	Скопировано в буфер обмена
+Saved to My templates: {name}	Сохранено в «Мои шаблоны»: {name}
+Could not save	Не удалось сохранить
+Imported to My templates: {name}	Импортировано в «Мои шаблоны»: {name}
+Could not import: {e}	Не удалось импортировать: {e}
+PDF saved: {v0}	PDF сохранён: {v0}
+Could not create the PDF: {e}	Не удалось создать PDF: {e}
+⚠ Irregular 3D geometry — measurements are approximate	⚠ Неравномерная 3D-геометрия — измерения приблизительные
+Alignment locked by hand	Выравнивание зафиксировано вручную
+Aligning…	Выравнивание…
+Same frame of reference	Та же система координат
+Aligned by the body outline (approximate)	Выровнено по контуру тела (приблизительно)
+Auto-aligned (approximate) · score {v0}	Выровнено автоматически (приблизительно) · оценка {v0}
+Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync	Автоматически не выровнено: поверните это изображение с Ctrl до совпадения, затем «Зафиксировать 3D-синхр.»
+Click to cycle Link Group (1–4 or Off)	Нажмите, чтобы сменить группу связи (1–4 или выкл.)
+○ Link	○ Связь
+Click to assign this viewport to a Link Group	Нажмите, чтобы назначить это окно группе связи
+Drop to load series	Отпустите, чтобы загрузить серию
+Copy anonymized image (Ctrl+C)	Копировать анонимизированное изображение (Ctrl+C)
+☆ Unmark Key Image (K)	☆ Снять отметку ключевого изображения (K)
+★ Mark as Key Image (K)	★ Отметить как ключевое изображение (K)
+Add 3D Landmark here	Добавить 3D-метку здесь
+3D Landmarks (2D · MPR · 3D VR)…	3D-метки (2D · MPR · 3D VR)…
+Switch series	Сменить серию
+Write Report…	Написать заключение…
+★ Export key images report ({key_cnt})…	★ Экспорт отчёта по ключевым изображениям ({key_cnt})…
+Transform	Преобразовать
+Calibrate from last length…	Калибровать по последней длине…
+Reset calibration	Сбросить калибровку
+Edit Arrow text…	Изменить текст стрелки…
+Delete selected ROI	Удалить выбранную ROI
+Hide ROI Histogram / Profile	Скрыть гистограмму / профиль ROI
+Show ROI Histogram / Profile	Показать гистограмму / профиль ROI
+Recenter image	Центрировать изображение
+Restore grid	Вернуть сетку
+Maximize viewport	Развернуть окно
+Images only (hide HUD)	Только изображения (скрыть надписи)
+Unlink group	Разорвать связь группы
+Presentation State (GSPS)	Состояние представления (GSPS)
+Structured Report (DICOM SR)	Структурированный отчёт (DICOM SR)
+DICOM Document	Документ DICOM
+Apply to other viewports	Применить к другим окнам
+Open	Открыть
+Open folder, DICOM files, or .zip archive (Ctrl+O)	Открыть папку, файлы DICOM или архив .zip (Ctrl+O)
+Show / Hide Study Browser	Показать / скрыть обозреватель исследований
+WL	О/У
+Scroll	Листать
+Pan	Сдвиг
+Zoom	Масштаб
+Rot	Поворот
+3D	3D
+ROI	ROI
+Clear ROIs	Удалить ROI
+Ax·Cor·Sag	Акс·Кор·Саг
+3D MPR	3D MPR
+View	Вид
+Search patient, ID, study, series…	Поиск пациента, ID, исследования, серии…
+No studies loaded.	Исследования не загружены.
+Use “Open” or drop a folder / .zip onto the window.	Нажмите «Открыть» или перетащите папку / .zip в окно.
+Library	Библиотека
+studies	исследований
+Compare:	Сравнить:
+Also included as separate reconstructions (axial, coronal or sagittal series made from this volume). Click to show or hide them.	Также входят как отдельные реконструкции (аксиальные, корональные или сагиттальные серии из этого объёма). Нажмите, чтобы показать или скрыть их.
+ · complete volume: axial, coronal and sagittal without losing detail	 · полный объём: аксиально, коронально и сагиттально без потери деталей
+Low-Quality 3D Reconstruction Warning	Предупреждение: 3D-реконструкция низкого качества
+This acquisition does not have enough slices or 3D orientation data for standard multiplanar reconstruction.	В этом исследовании недостаточно срезов или данных 3D-ориентации для стандартной мультипланарной реконструкции.
+Forcing 3D slicing on this series may produce a blurry, stretched, or low-quality image.\n\nAre you sure you want to continue?	Принудительная 3D-нарезка этой серии может дать размытое, растянутое или некачественное изображение.\n\nВы уверены, что хотите продолжить?
+Yes, Force 3D	Да, принудительно 3D
+No, Cancel	Нет, отмена
+SekhmetX Updates	Обновления SekhmetX
+Current version	Текущая версия
+Checking GitHub Releases for updates…	Проверяю обновления в релизах GitHub…
+You are running the latest version	У вас последняя версия
+Check Again	Проверить снова
+New version available	Доступна новая версия
+Download & Install	Скачать и установить
+Open GitHub Release	Открыть релиз на GitHub
+Restart SekhmetX	Перезапустить SekhmetX
+Retry	Повторить
+Reset Viewport (R)	Сбросить окно (R)
+Flip Horizontal (H)	Отразить по горизонтали (H)
+Flip Vertical (V)	Отразить по вертикали (V)
+Invert (I)	Инвертировать (I)
+Reference Lines	Опорные линии
+Annotations / HUD	Надписи / HUD
+Sync:	Синхр.:
+Copy opened ZIP study into library?	Скопировать открытое ZIP-исследование в библиотеку?
+Copy	Копировать
+Always	Всегда
+No	Нет
+Never	Никогда
+Export	Экспорт
+Export Image (PNG)…	Экспорт изображения (PNG)…
+Export Series (PNGs)…	Экспорт серии (PNG)…
+Export Series (Animated GIF)…	Экспорт серии (анимированный GIF)…
+Export Anonymized DICOM…	Экспорт анонимизированного DICOM…
+Window / Level (W)	Окно / уровень (W)
+Stack scroll (S)	Листание стека (S)
+Pan (Middle mouse button)	Сдвиг (средняя кнопка мыши)
+Zoom (Right mouse button / Ctrl+wheel) (Z)	Масштаб (правая кнопка мыши / Ctrl+колесо) (Z)
+In-plane 2D rotation	2D-поворот в плоскости
+3D Trackball orbit rotation (O)	3D-вращение трекболом (O)
+Length (mm) (L / M)	Длина (мм) (L / M)
+Oval / Ellipse ROI (E)	Овальная / эллиптическая ROI (E)
+Rectangle ROI (B)	Прямоугольная ROI (B)
+Measurement & ROI tools	Инструменты измерения и ROI
+Length (L)	Длина (L)
+Angle	Угол
+Cobb Angle	Угол Кобба
+Arrow (Y)	Стрелка (Y)
+Oval ROI (E)	Овальная ROI (E)
+Rect ROI (B)	Прямоугольная ROI (B)
+Polygon ROI (G)	Многоугольная ROI (G)
+Pencil ROI (F)	ROI карандашом (F)
+Curved MPR path (U): click along a structure, Enter to finish	Путь криволинейной MPR (U): щёлкайте вдоль структуры, Enter — завершить
+Point Probe (T)	Точечный зонд (T)
+WL/WW Presets	Предустановки О/У
+WL/WW:	О/У:
+0   Default	0   По умолчанию
+Full dynamic	Полный диапазон
+Filter	Фильтр
+No Filter	Без фильтра
+Classic Horos 3-pane Orthogonal MPR (Axial | Coronal | Sagittal) with interactive crosshairs	Классическая ортогональная MPR в 3 панелях (аксиальная | корональная | сагиттальная) с интерактивным перекрестием
+In-place 3D volume slicing inside active viewport	3D-нарезка объёма в активном окне
+Rotate 90° CCW	Повернуть на 90° против часовой
+Rotate 90° CW	Повернуть на 90° по часовой
+Smooth Interpolation (Bilinear)	Сглаженная интерполяция (билинейная)
+Orientation, Invert, Reference Lines, HUD, Sync & Reset	Ориентация, инверсия, опорные линии, HUD, синхронизация и сброс
+Play / pause cine loop (Space / P)	Воспроизвести / пауза кино (Пробел / P)
+Cine playback speed	Скорость кино
+Viewport grid layout	Сетка окон
+viewport	окно
+viewports	окна
+Database	База данных
+Windows	Окна
+Mouse function	Функция мыши
+WL/WW & CLUT	О/У и CLUT
+2D / 3D	2D / 3D
+Cine	Кино
+Previous series ([)	Предыдущая серия ([)
+Next series (])	Следующая серия (])
+First slice (Home)	Первый срез (Home)
+Previous slice	Предыдущий срез
+Slice	Срез
+Next slice	Следующий срез
+Last slice (End)	Последний срез (End)
+Axial plane (A) — uses native Axial series if in MPR group	Аксиальная плоскость (A) — использует исходную аксиальную серию, если она в группе MPR
+Coronal plane (C) — uses native Coronal series if in MPR group	Корональная плоскость (C) — использует исходную корональную серию, если она в группе MPR
+Sagittal plane (S) — uses native Sagittal series if in MPR group	Сагиттальная плоскость (S) — использует исходную сагиттальную серию, если она в группе MPR
+Native orientation	Исходная ориентация
+Slab:	Толщина:
+Blend Siblings	Смешивать соседние серии
+Sample neighboring series to fill gaps in oblique MPR (disables ROI stats)	Брать данные соседних серий, чтобы заполнить пробелы в косой MPR (отключает статистику ROI)
+Blended from	Смешано из
+series (ROI stats disabled)	серий (статистика ROI отключена)
+Lock 3D Sync	Зафиксировать 3D-синхр.
+Keep the viewports aligned as they are now. To correct a patient lying rotated on one date, first turn that image alone with Ctrl+drag (Cmd on Mac) using Rotate or 3D Rotate, then lock.	Сохранить окна выровненными, как сейчас. Чтобы исправить пациента, лежавшего повёрнутым в одну из дат, сначала поверните только это изображение с Ctrl+перетаскиванием (Cmd на Mac) инструментом «Поворот» или «3D-поворот», затем зафиксируйте.
+Indexing…	Индексация…
+Right-click a series in the browser to assign to this viewport	Правый щелчок по серии в обозревателе, чтобы назначить её этому окну
+Looking for files…	Поиск файлов…
+Indexing	Индексация
+files	файлов
+other files skipped	прочих файлов пропущено
+pipeline	конвейер
+Choose Folder…	Выбрать папку…
+Report Crash on GitHub & Delete…	Сообщить о сбое на GitHub и удалить…
+Refreshing database…	Обновление базы данных…
+Link to Another Patient…	Связать с другим пациентом…
+Link Here	Связать здесь
+Unlink Study	Отвязать исследование
+Select target patient to link:	Выберите пациента для связи:
+Settings	Настройки
+Language:	Язык:
+Local Studies Folder:	Локальная папка исследований:
+Reset Default	По умолчанию
+When Opening Studies:	При открытии исследований:
+Add to Local Database:	Добавлять в локальную базу:
+Ask	Спрашивать
+Library Storage Format:	Формат хранения библиотеки:
+Unzipped (DICOM files)	Распакованный (файлы DICOM)
+Compressed (.zip)	Сжатый (.zip)
+Fusion	Слияние
+PET-CT / multi-modality 2D fusion overlay	2D-наложение слияния ПЭТ-КТ / мультимодальное
+Enable Fusion Overlay	Включить наложение слияния
+Overlay Series:	Накладываемая серия:
+Alpha Curve:	Альфа-кривая:
+Fusion CLUT:	CLUT слияния:
+No other series in this study	Других серий в этом исследовании нет
+Key images	Ключевые изображения
+Return to Library and unload current study	Вернуться в библиотеку и закрыть текущее исследование
+Sidebar	Боковая панель
+Open Folder…	Открыть папку…
+Open Files / ZIP…	Открыть файлы / ZIP…
+Compute ROI Volume (cm³)	Вычислить объём ROI (см³)
+Undo ROI (Ctrl+Z)	Отменить ROI (Ctrl+Z)
+Grow Region (from Point ROI)	Наращивание области (от точечной ROI)
+3D Lesion Volume (Grow from Point)…	3D-объём очага (наращивание от точки)…
+Interpolate ROIs Between Slices	Интерполировать ROI между срезами
+Export ROIs (.csv)…	Экспорт ROI (.csv)…
+Agatston Calcium Score (≥ 130 HU)	Кальциевый индекс Агатстона (≥ 130 HU)
+3D VR	3D VR
+3D volume rendering (ray-casting and 3D MIP)	3D-объёмный рендеринг (трассировка лучей и 3D MIP)
+Study Mode	Учебный режим
+TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)	ИИ-сегментация анатомии TotalSegmentator и учебный режим (наведите, чтобы узнать структуры)
+Linear	Линейная
+High-Low-High	Высокая-низкая-высокая
+Low-High-Low	Низкая-высокая-низкая
+Logarithmic	Логарифмическая
+Inverse Log	Обратная логарифмическая
+Flat	Плоская
+Export Series (MP4 / AVI Video)…	Экспорт серии (видео MP4 / AVI)…
+Export 3D Surface (.stl)…	Экспорт 3D-поверхности (.stl)…
+Write Report (PDF)…	Написать заключение (PDF)…
+Subtract Series (Mask)	Вычесть серию (маска)
+4D Phase {v0}/{num_phases}	4D-фаза {v0}/{num_phases}
+Split DWI by b-value	Разделить DWI по b-значению
+Generate ADC Map	Создать карту ADC
+Generate T2 Map	Создать карту T2
+PACS / DICOMweb Query & Retrieve…	PACS / DICOMweb: запрос и получение…
+Close Second Library Window	Закрыть второе окно библиотеки
+Detach Library Window (Multi-Monitor)	Отделить окно библиотеки (несколько мониторов)
+Rename Study .zip File…	Переименовать .zip-файл исследования…
+Show the DICOM meta-data inspector beside the image	Показать инспектор метаданных DICOM рядом с изображением
+Toggle Key Image (K)	Ключевое изображение вкл./выкл. (K)
+Jump to next Key Image in this series	К следующему ключевому изображению этой серии
+★ Only	★ Только
+When scrolling/stepping, scrub through Key Images only	При листании проходить только ключевые изображения
+Volume rendering (shaded, semi-transparent)	Объёмный рендеринг (с затенением, полупрозрачный)
+3D maximum intensity projection	3D-проекция максимальной интенсивности
+Shift	Сдвиг
+Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table	Сдвигает всю предустановленную передаточную функцию вверх/вниз по HU (как в 3D Slicer), чтобы снять мягкие ткани или стол
+Reset Shift	Сбросить сдвиг
+Curve	Кривая
+Histogram and transfer-function curve editor	Редактор гистограммы и кривой передаточной функции
+Shading	Затенение
+Light the surface from its gradient	Освещать поверхность по её градиенту
+Light ▾	Свет ▾
+Ambient	Фоновый
+Diffuse	Рассеянный
+Specular	Бликовый
+Reset lighting	Сбросить освещение
+Adjust ambient, diffuse and specular light	Настроить фоновый, рассеянный и бликовый свет
+Front	Спереди
+Left	Слева
+Top	Сверху
+Clip ▾	Обрезка ▾
+Reset clip	Сбросить обрезку
+Crop the volume along X, Y and Z	Обрезать объём по X, Y и Z
+Remove Table (Keep Largest Island)	Убрать стол (оставить крупнейший островок)
+Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient	Автоматически убирает стол КТ, подголовник и отдельные артефакты, оставляя пациента
+Undo last cut	Отменить последний вырез
+Restore everything	Восстановить всё
+{pct} % cut away	Вырезано {pct} %
+Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)	Нарисуйте петлю на 3D-виде, чтобы убрать охваченное на всю глубину (Esc — выход)
+Background ▾	Фон ▾
+Black	Чёрный
+Dark slate	Тёмный графит
+Deep navy	Тёмно-синий
+White	Белый
+Custom:	Свой:
+Background colour of the 3D view	Цвет фона 3D-вида
+WL/WW	О/У
+Cut	Срез
+Link	Связь
+Link zoom and pan across linked viewports	Связать масштаб и сдвиг между связанными окнами
+= mm	= мм
+Rel	Отн
+Same physical size (match mm/px across viewports)	Одинаковый физический размер (одинаковые мм/пикс. во всех окнах)
+Preserve current zoom ratio at moment of link	Сохранить текущее соотношение масштаба в момент связывания
+Link window level / width: the other viewports take the active viewport's window	Связать окно / уровень: другие окна берут окно активного окна
+Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.	Связать срез: другие окна берут плоскость, положение и поворот активного окна. Ctrl+перетаскивание (Cmd на Mac) сдвигает или поворачивает одно окно отдельно, и оно остаётся связанным с этой разницей.
+Group	Группа
+Unlink active viewport	Отвязать активное окно
+Assign active viewport to link group {g}	Назначить активное окно группе связи {g}
+Compare ▾	Сравнить ▾
+Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	Сравнить выбранные окна (масштаб = мм, выравнивание среза и плоскостей XYZ)
+Link WL/WW	Связать О/У
+Viewports to compare:	Окна для сравнения:
+Compare selected	Сравнить выбранные

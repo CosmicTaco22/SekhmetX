@@ -15,7 +15,7 @@ Owner approved, in this order:
      `tools/i18n.py status|missing|keys|stale`. Fonts: eframe's system-font
      fallback already draws CJK/Devanagari/Bengali (no code needed). Arabic and
      Urdu left out: egui has no right-to-left layout yet.
-   - Tables: pt fr de done (644/644). Still to write: ru zh ja hi bn id.
+   - Tables: pt fr de ru zh ja done (644/644). Still to write: hi bn id.
      Method: `python3 tools/i18n.py keys > keys.tsv`, write numbered
      `N|translation` lines in the scratchpad, build with the zip script
      (checks count, placeholders, \n), or write the TSV directly.

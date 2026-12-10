@@ -1,1 +1,647 @@
-# SekhmetX interface texts: English<TAB>translation. See tools/i18n.py.
+# SekhmetX interface texts in zh: English<TAB>translation.
+# Machine translation by Claude, to be reviewed by native speakers.
+# Edit the right-hand side only; see tools/i18n.py.
+Compact sidebar to thumbnail strip	将侧栏收起为缩略图条
+Delete current study…	删除当前检查…
+Clear studies from the local library (files on disk are untouched)	从本地库中移除检查（磁盘上的文件不受影响）
+⚠ [files missing] {desc} — {v0}	⚠ [文件缺失] {desc} — {v0}
+Open in Viewport {v0}	在视窗 {v0} 中打开
+Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.	已分组的轴位 / 冠状位 / 矢状位重建。点击在 3D MPR 中打开。
+Extras: scouts, dose and single images ({v0})	其他：定位像、剂量和单幅图像（{v0}）
+Expand sidebar	展开侧栏
+Refresh	刷新
+Clear selection	清除选择
+Delete Selected ({n_sel})	删除所选（{n_sel}）
+ALBUMS	相册
+SMART ALBUMS	智能相册
+Today	今天
+Last 7 Days	最近 7 天
+Last 30 Days	最近 30 天
+Key Images	关键图像
+Patient name	患者姓名
+Ser.	序列
+Images	图像
+Study description	检查描述
+Modality	模态
+Date	日期
+Patient ID	患者 ID
+Select / deselect all visible studies	全选 / 取消全选可见检查
+(Unnamed)	（未命名）
+Remove from Library	从库中移除
+Open all series tiled	平铺打开所有序列
+Open in viewer	在查看器中打开
+Open study	打开检查
+Open tiled	平铺打开
+Study removed from library (original disk path was not recorded for this older import).	已从库中移除检查（此旧导入未记录磁盘上的原始路径）。
+{n_studies} studies removed from library.	已从库中移除 {n_studies} 个检查。
+{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.	已移除 {n_studies} 个检查，{deleted} 个文件已移到回收站。
+{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.	已移除 {n_studies} 个检查：{deleted} 个文件移到回收站，{failed} 个失败。
+Curved MPR: this series has no 3D volume (switch on 3D MPR)	曲面 MPR：此序列没有 3D 体数据（请开启 3D MPR）
+Curved MPR: place at least 3 points	曲面 MPR：请至少放置 3 个点
+Curved MPR not possible	无法进行曲面 MPR
+Curved MPR	曲面 MPR
+Turn	旋转
+Turns the cut about the path: 0° across the plane you drew on, 90° within it	绕路径旋转切面：0° 横穿您绘制的平面，90° 位于该平面内
+Width	宽度
+How far the image reaches to each side of the path	图像在路径两侧延伸的范围
+Path	路径
+(the path crosses itself)	（路径自相交）
+Slab	层厚
+Thin	薄层
+Mean	平均
+Cross-section	横截面
+Fly-through	漫游
+Virtual endoscopy perspective camera flying along the centerline	沿中心线飞行的虚拟内镜相机
+Stenosis	狭窄
+Vessel lumen area & % stenosis profile along the centerline (CTA)	沿中心线的血管管腔面积和狭窄百分比曲线（CTA）
+Contrast lumen HU threshold for stenosis measurement	用于狭窄测量的对比剂管腔 HU 阈值
+Slide along the path to inspect perpendicular cross-sections	沿路径滑动查看垂直横截面
+Path name	路径名称
+Save	保存
+Saved CPR path	CPR 路径已保存
+Saved…	已保存…
+Drag on the image to measure a length. The path runs along the middle row.	在图像上拖动以测量长度。路径沿中间一行。
+along the path	沿路径
+across	横向
+Area Stenosis	面积狭窄率
+Diam	直径
+Jump to MLA	跳到最小管腔面积
+Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.	估算：管腔 = 高于 HU 阈值的全部区域，因此钙化会被算作管腔并可能掩盖狭窄。请手动核对。
+No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.	在此 HU 阈值下未检测到对比剂管腔 — 请降低阈值或确认路径位于血管内。
+Scissors: the loop does not cover the volume	剪刀：套索未覆盖体数据
+Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)	剪刀：已切除 {pct} % 的体数据（可在“剪刀”菜单中撤销）
+No disconnected islands found to remove	未找到可移除的孤立区域
+Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)	已移除检查床 / 游离区域：切除 {pct} %（可在“剪刀”菜单中撤销）
+No active series	没有活动序列
+Meta-Data	元数据
+Export text	导出文本
+Search tag, field name or value…	搜索标签、字段名或值…
+Clear	清除
+Select an image to inspect its DICOM tags.	选择一幅图像以查看其 DICOM 标签。
+Edit DICOM Tag	编辑 DICOM 标签
+New value…	新值…
+tags	个标签
+Field name	字段名
+Tag	标签
+Size	大小
+Content	内容
+Click to copy this line	点击复制此行
+Saved DICOM tag to file.	DICOM 标签已保存到文件。
+Exported GIF ({n} frames): {v0}	已导出 GIF（{n} 帧）：{v0}
+This series does not contain multiple b-values to split	此序列不含可拆分的多个 b 值
+Split DWI series into {n_groups} b-value groups	DWI 序列已拆分为 {n_groups} 个 b 值组
+Undid last ROI change	已撤销上一次 ROI 修改
+No slices with multiple b-values at the same position found for ADC	未找到同一位置具有多个 b 值的层面，无法计算 ADC
+No slices with multiple echo times (TE) found for T2 map	未找到具有多个回波时间（TE）的层面，无法生成 T2 图
+Generated ADC Map	已生成 ADC 图
+Generated T2 Map	已生成 T2 图
+Open another series from the same study (or select a post-contrast series) as mask.	请打开同一检查中的另一个序列（或选择增强后序列）作为蒙片。
+Series dimensions or pixel formats do not match for subtraction.	序列尺寸或像素格式不一致，无法减影。
+Subtraction series [SUB] generated	已生成减影序列 [SUB]
+Draw one or more closed ROIs over calcifications (≥ 130 HU) first.	请先在钙化灶（≥ 130 HU）上绘制一个或多个闭合 ROI。
+Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)	Agatston 积分：{v0}  ·  体积：{v1} mm³  ·  质量：{v2} mg（{roi_count} 个 ROI）
+Open a 3D volume series first to export a 3D STL surface.	请先打开具有 3D 体数据的序列，再导出 3D STL 表面。
+No iso-surface found at threshold {threshold} HU.	在阈值 {threshold} HU 处未找到等值面。
+Exported 3D STL surface: {v0} triangles ({threshold} HU)	已导出 3D STL 表面：{v0} 个三角形（{threshold} HU）
+Place a Point/Probe ROI on the lesion first, then run Grow Region.	请先在病灶上放置点 ROI，然后运行“区域生长”。
+Grown region was too small to form a contour.	生长出的区域太小，无法形成轮廓。
+Region grown (±{tol} {v0})	区域已生长（±{tol} {v0}）
+Draw a closed ROI on at least two separate slices to interpolate.	请至少在两个不同层面上绘制闭合 ROI 以进行插值。
+Interpolated ROIs across {added} intermediate slice(s).	已在 {added} 个中间层面插值 ROI。
+Exported {rows} ROI(s) to CSV.	已将 {rows} 个 ROI 导出为 CSV。
+Exported video ({n} frames).	已导出视频（{n} 帧）。
+ROI Volume: {vol_cm3} cm³ ({n} slices)	ROI 体积：{vol_cm3} cm³（{n} 个层面）
+Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume	请至少绘制一个闭合 ROI（椭圆、矩形、多边形或铅笔）以计算体积
+Found {n} study(ies).	找到 {n} 个检查。
+QIDO-RS error: {e}	QIDO-RS 错误：{e}
+Retrieved {count} file(s). Opening study…	已获取 {count} 个文件。正在打开检查…
+WADO-RS error: {e}	WADO-RS 错误：{e}
+C-ECHO succeeded ({ms} ms).	C-ECHO 成功（{ms} 毫秒）。
+C-ECHO failed: {e}	C-ECHO 失败：{e}
+C-FIND: found {n} study(ies).	C-FIND：找到 {n} 个检查。
+C-FIND failed: {e}	C-FIND 失败：{e}
+Sent {count} DICOM file(s) successfully.	已成功发送 {count} 个 DICOM 文件。
+Send failed: {e}	发送失败：{e}
+C-MOVE completed. Check received study.	C-MOVE 已完成。请检查接收到的检查。
+C-MOVE failed: {e}	C-MOVE 失败：{e}
+Received {count} DICOM file(s) via C-STORE SCP. Opening…	已通过 C-STORE SCP 接收 {count} 个 DICOM 文件。正在打开…
+TotalSegmentator installed successfully: {v0}	TotalSegmentator 安装成功：{v0}
+TotalSegmentator install failed: {e}	TotalSegmentator 安装失败：{e}
+Study Mode ready: {n} anatomical structure(s) loaded.	学习模式就绪：已加载 {n} 个解剖结构。
+TotalSegmentator error: {e}	TotalSegmentator 错误：{e}
+Renamed ZIP to: {fname}	ZIP 已重命名为：{fname}
+Update to {v0}	更新到 {v0}
+Update {v0} available: click to install	有可用更新 {v0}：点击安装
+{tag} installed: restart	{tag} 已安装：请重启
+Update installed: click to restart SekhmetX	更新已安装：点击重启 SekhmetX
+Crash log	崩溃日志
+★ Marked as Key Image	★ 已标记为关键图像
+Key Image unmarked	已取消关键图像标记
+SekhmetX — Anonymized key images summary\n	SekhmetX — 关键图像匿名摘要\n
+Key image	关键图像
+Image	图像
+Measurements	测量
+Copied anonymized HD image ({cw}×{ch})	已复制匿名高清图像（{cw}×{ch}）
+This image has no 3D patient coordinates to place a 3D landmark.	此图像没有患者 3D 坐标，无法放置 3D 标记。
+Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm	已在（{v0}, {v1}, {v2}）mm 处添加 3D 标记“{label}”
+Active series does not have a 3D volume loaded yet.	活动序列尚未加载 3D 体数据。
+Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.	请先在病灶内放置点 ROI（T）或箭头 ROI（Y），然后点击“生长”。
+Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm	体积：{v0} cm³  ·  均值：{v1} HU（{v2}..{v3}）  ·  {v4} × {v5} × {v6} mm
+Could not segment lesion at the selected point.	无法在所选点分割病灶。
+SekhmetX — Library (Multi-Monitor)	SekhmetX — 库（多显示器）
+en	zh
+Key images report	关键图像报告
+key images	幅关键图像
+Print / save as PDF	打印 / 另存为 PDF
+image	图像
+Findings	所见
+Type your findings here before printing…	打印前请在此输入所见…
+Made with SekhmetX. Anonymized: no patient name, ID or dates. Not a medical device; not for primary diagnosis.	由 SekhmetX 生成。已匿名：无患者姓名、ID 或日期。非医疗器械；不用于首诊诊断。
+Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.	注意：发布的程序未签名；完整性通过 SHA256SUMS 校验。
+SekhmetX {tag} installed! Restart to launch the new version.	SekhmetX {tag} 已安装！重启以启动新版本。
+Update check failed: {err}	检查更新失败：{err}
+Check for updates on startup	启动时检查更新
+Previous Crash Log	上次的崩溃日志
+SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.	SekhmetX 上次运行时意外关闭。保存崩溃日志以便查看或分享；保存后将自动删除。
+Notice: submitting on GitHub makes the exact text above public.	注意：在 GitHub 上提交会公开上面的全部文本。
+Save Crash Log & Delete…	保存崩溃日志并删除…
+Dismiss & Delete	忽略并删除
+Theme:	主题：
+Dark	深色
+Light	浅色
+System	跟随系统
+Auto-rename opened .zip files (Patient - ID - Study - Date.zip)	自动重命名打开的 .zip 文件（患者 - ID - 检查 - 日期.zip）
+Custom Window / Level Presets	自定义窗宽 / 窗位预设
+Name	名称
+Add	添加
+Hanging Protocols (layout by modality)	挂片协议（按模态布局）
+Report template (Key Images)	报告模板（关键图像）
+CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:	临床病史：\n检查技术：\n影像所见：\n诊断意见：
+Insert standard template	插入标准模板
+CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n	临床病史：\n\n检查技术：\n\n影像所见：\n\n诊断意见：\n
+Custom keyboard shortcuts	自定义快捷键
+Reset default shortcuts	恢复默认快捷键
+Updates	更新
+Check on startup	启动时检查
+Manual only	仅手动
+Check now	立即检查
+{v0} available	{v0} 可用
+Install…	安装…
+{tag} installed	{tag} 已安装
+Restart…	重启…
+Up to date: v{v0} ({tag})	已是最新：v{v0}（{tag}）
+Checking GitHub for updates…	正在从 GitHub 检查更新…
+Downloading and installing update…	正在下载并安装更新…
+Enable crash reporting (user-reviewed before submit)	启用崩溃报告（提交前由您审阅）
+Local data (database and logs)	本地数据（数据库和日志）
+Open folder	打开文件夹
+Delete all local data…	删除所有本地数据…
+Safety & privacy notice…	安全与隐私声明…
+Delete the database, managed studies and logs?	删除数据库、托管的检查和日志？
+Confirm delete	确认删除
+Cancel	取消
+Open the program's data folder (settings, library and log)	打开程序数据文件夹（设置、库和日志）
+Accent colour:	强调色：
+Custom colour	自定义颜色
+Reset	重置
+Tint the toolbar and status bar with the accent colour	用强调色为工具栏和状态栏着色
+Important Notice — SekhmetX	重要声明 — SekhmetX
+Language	语言
+• Local patient data is stored at:	• 本地患者数据存储在：
+• Studies library folder (where your studies are kept):	• 检查库文件夹（存放您的检查的位置）：
+I understand	我已了解
+3D transfer function editor (1D LUT)	3D 传递函数编辑器（1D LUT）
+Remove stop	删除节点
+Drag point · Double-click to add · Right-click to remove	拖动节点 · 双击添加 · 右键删除
+Calibrate Pixel Spacing	校准像素间距
+Measured length: {v0} px	测得长度：{v0} px
+Known length (mm):	已知长度（mm）：
+Apply	应用
+Arrow Annotation Text	箭头文字
+ROI Histogram / Profile	ROI 直方图 / 剖面
+No active slice.	没有活动层面。
+Frame not loaded.	图像尚未加载。
+Select or draw a Length or Area ROI.	请选择或绘制长度 ROI 或面积 ROI。
+No samples.	没有样本。
+Histogram available for Length / Area ROIs.	直方图适用于长度 / 面积 ROI。
+Remove Study	移除检查
+Remove {count} Studies	移除 {count} 个检查
+… and {more} more study(ies)	… 以及另外 {more} 个检查
+Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?	仅从库中移除此检查，还是同时将其 {file_count} 个文件移到回收站？
+Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?	仅从库中移除这 {count} 个检查，还是同时将其 {file_count} 个文件移到回收站？
+Library Only	仅从库中移除
+Move to Recycle Bin	移到回收站
+Clear Library	清空库
+Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.	从 SekhmetX 库中清除所有检查和 ROI？\n您磁盘上的文件和文件夹不会被删除。
+PACS / DICOMweb — Query & Retrieve	PACS / DICOMweb — 查询与获取
+Connecting…	正在连接…
+Server:	服务器：
+None configured	未配置
+Remove	移除
+Token / Credential (session only):	令牌 / 凭据（仅本次会话）：
+Add DICOMweb Server	添加 DICOMweb 服务器
+Name:	名称：
+Auth:	认证：
+None	无
+Patient:	患者：
+Date:	日期：
+Search	搜索
+Send (STOW)	发送（STOW）
+Uploading {v0} file(s) via STOW-RS…	正在通过 STOW-RS 上传 {v0} 个文件…
+No results yet. Click Search to query studies via QIDO-RS.	暂无结果。点击“搜索”通过 QIDO-RS 查询检查。
+Retrieve & Open	获取并打开
+Retrieving study via WADO-RS…	正在通过 WADO-RS 获取检查…
+PACS Node:	PACS 节点：
+Test (C-ECHO)	测试（C-ECHO）
+Search (C-FIND)	搜索（C-FIND）
+Send (C-STORE)	发送（C-STORE）
+Sending {v0} file(s) via C-STORE…	正在通过 C-STORE 发送 {v0} 个文件…
+Retrieve (C-MOVE)	获取（C-MOVE）
+Requesting study via C-MOVE…	正在通过 C-MOVE 请求检查…
+Local C-STORE SCP Receiver (port):	本地 C-STORE SCP 接收器（端口）：
+Stop Listener	停止接收
+C-STORE listener stopped.	C-STORE 接收已停止。
+Start Listener	开始接收
+Listening for C-STORE SCP on port {port}…	正在端口 {port} 上监听 C-STORE SCP…
+Add DICOM (DIMSE) Node	添加 DICOM（DIMSE）节点
+Port:	端口：
+Rename .zip file	重命名 .zip 文件
+Current file:	当前文件：
+New name (without .zip):	新名称（不含 .zip）：
+Manual renaming prevents auto-rename from overwriting this file's name.	手动重命名可防止自动重命名覆盖此文件名。
+Rename	重命名
+Export Interactive Teaching Slides (.html)	导出交互式教学幻灯片（.html）
+Open a series first to export interactive slides.	请先打开一个序列再导出交互式幻灯片。
+Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.	生成一个独立、离线、已匿名的 HTML 幻灯片查看器，支持实时窗宽/窗位、预设、滚动、电影播放和缩放。
+Slide Title:	幻灯片标题：
+Teaching Case (anonymized)	教学病例（已匿名）
+What to export:	导出内容：
+Current Image Only	仅当前图像
+Slice Range	层面范围
+Full Series	整个序列
+Exports slice	导出层面
+(full 16-bit precision for live W/L adjustments).	（完整 16 位精度，便于实时调节窗宽窗位）。
+From slice:	起始层面：
+Set = Current	设为当前
+To slice:	结束层面：
+Selected range	所选范围
+images	幅图像
+Exports all slices in the active series	导出活动序列的全部层面
+Multi-planar planes (for selected region):	多平面（针对所选区域）：
+Include Coronal MPR	包含冠状位 MPR
+Include Sagittal MPR	包含矢状位 MPR
+3D volume still loading or unavailable — only the native plane will be exported.	3D 体数据仍在加载或不可用 — 只会导出原始平面。
+Export Interactive Slides (.html)…	导出交互式幻灯片（.html）…
+Saved interactive slides ({v0} images · {planes_list}): {v1}	已保存交互式幻灯片（{v0} 幅图像 · {planes_list}）：{v1}
+ · Warning: patient text may be burned into the pixels; check the images before sharing.	 · 警告：像素中可能嵌有患者文字；分享前请检查图像。
+Slides export failed: {e}	幻灯片导出失败：{e}
+AI Anatomy / Study Mode (TotalSegmentator)	AI 解剖 / 学习模式（TotalSegmentator）
+Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).	将鼠标悬停在 2D 视窗中任一高亮结构上，即可识别该结构并查看其体积（cm³）。
+✓ TotalSegmentator ready	✓ TotalSegmentator 已就绪
+Setup / Update GPU	设置 / 更新 GPU
+Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support	自动检测 NVIDIA CUDA、AMD ROCm 或 Intel Arc XPU，并安装匹配的 PyTorch GPU 支持
+TotalSegmentator not installed yet	尚未安装 TotalSegmentator
+Install Environment (Python venv + GPU)	安装环境（Python venv + GPU）
+Task:	任务：
+Fast mode (3 mm)	快速模式（3 mm）
+Use GPU (CUDA / ROCm / XPU / Metal)	使用 GPU（CUDA / ROCm / XPU / Metal）
+Run TotalSegmentator	运行 TotalSegmentator
+Import NIfTI / NRRD…	导入 NIfTI / NRRD…
+Import Mask Folder…	导入蒙版文件夹…
+Running in background… (you can keep viewing images)	正在后台运行…（您可以继续看图）
+3D Lesion Volume (Grow from Point ROI)	病灶 3D 体积（从点 ROI 生长）
+Lesion 1	病灶 1
+Grow 3D Volume	生长 3D 体积
+Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)	请先在病灶内放置一个点（T），然后点击计算其 3D 体积（cm³）
+± Tol.	± 容差
+Max R	最大半径
+Show Overlay (Study Mode)	显示叠加（学习模式）
+Opacity:	不透明度：
+All	全部
+Clear Overlay	清除叠加
+Export .nii.gz	导出 .nii.gz
+Export .nrrd	导出 .nrrd
+structures	个结构
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.	尚未加载解剖蒙版。请对 CT/MR 序列运行 TotalSegmentator，或导入任意 NIfTI（.nii / .nii.gz）分割蒙版。
+Exported NIfTI: {v0}	已导出 NIfTI：{v0}
+Exported NRRD (3D Slicer): {v0}	已导出 NRRD（3D Slicer）：{v0}
+Installing isolated Python venv + TotalSegmentator…	正在安装独立的 Python venv + TotalSegmentator…
+Running TotalSegmentator on active series…	正在对活动序列运行 TotalSegmentator…
+Loaded {n} structure(s) from {v0}	已从 {v0} 加载 {n} 个结构
+3D Landmarks (2D · MPR · 3D VR)	3D 标记（2D · MPR · 3D VR）
+Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.	在任一 2D/MPR 图像上右键 →“在此添加 3D 标记”，或在下方添加。标记会同时显示在 2D、MPR 和 3D VR 中。
+Label:	标签：
+Fracture / Nodule 1	骨折 / 结节 1
+Add Landmark	添加标记
+Open a study first.	请先打开一个检查。
+Jump	跳转
+No 3D landmarks in this study yet.	此检查中还没有 3D 标记。
+No interior pixels.	ROI 内没有像素。
+Alignment locked: each viewport keeps its current position and angle relative to the others.	对齐已锁定：每个视窗保持当前相对于其他视窗的位置和角度。
+Compare active: Zoom (= mm), Cut & XYZ planes synchronized	比较已开启：缩放（= mm）、切面和 XYZ 平面已同步
+Loading 3D volume for {pname} view…	正在为 {pname} 视图加载 3D 体数据…
+ (~approx.)	 （~约）
+locked	已锁定
+Report	报告
+Templates	模板
+Search…	搜索…
+Replace the report text with this template	用此模板替换报告文本
+Delete template	删除模板
+Open templates folder	打开模板文件夹
+Patient details	患者信息
+Key images ({key_count})	关键图像（{key_count}）
+Mark key images (★) in the viewer to add them	在查看器中标记关键图像（★）即可添加
+Export PDF…	导出 PDF…
+Copy text	复制文本
+Import Word/RTF…	导入 Word/RTF…
+Add a .docx, .rtf or .txt file to your templates (text only)	将 .docx、.rtf 或 .txt 文件添加到您的模板（仅文本）
+Template name	模板名称
+Save as template	另存为模板
+Patient	患者
+Birth date	出生日期
+Study date	检查日期
+Study	检查
+Accession	检查号
+**bold**   ·   # heading   ·   first line in ** = title   ·   *note*	**粗体**   ·   # 小标题   ·   首行用 ** 包围 = 标题   ·   *备注*
+Pick a template on the left, or start typing.	在左侧选择模板，或直接开始输入。
+Template deleted: {name}	模板已删除：{name}
+Could not delete	无法删除
+Copied to the clipboard	已复制到剪贴板
+Saved to My templates: {name}	已保存到“我的模板”：{name}
+Could not save	无法保存
+Imported to My templates: {name}	已导入到“我的模板”：{name}
+Could not import: {e}	无法导入：{e}
+PDF saved: {v0}	PDF 已保存：{v0}
+Could not create the PDF: {e}	无法创建 PDF：{e}
+⚠ Irregular 3D geometry — measurements are approximate	⚠ 3D 几何不规则 — 测量值为近似值
+Alignment locked by hand	对齐已手动锁定
+Aligning…	正在对齐…
+Same frame of reference	相同参考坐标系
+Aligned by the body outline (approximate)	按体表轮廓对齐（近似）
+Auto-aligned (approximate) · score {v0}	已自动对齐（近似）· 得分 {v0}
+Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync	未能自动对齐：按住 Ctrl 旋转此图像使其吻合，然后点击“锁定 3D 同步”
+Click to cycle Link Group (1–4 or Off)	点击切换联动组（1–4 或关闭）
+○ Link	○ 联动
+Click to assign this viewport to a Link Group	点击将此视窗分配到联动组
+Drop to load series	松开以加载序列
+Copy anonymized image (Ctrl+C)	复制匿名图像（Ctrl+C）
+☆ Unmark Key Image (K)	☆ 取消关键图像（K）
+★ Mark as Key Image (K)	★ 标记为关键图像（K）
+Add 3D Landmark here	在此添加 3D 标记
+3D Landmarks (2D · MPR · 3D VR)…	3D 标记（2D · MPR · 3D VR）…
+Switch series	切换序列
+Write Report…	撰写报告…
+★ Export key images report ({key_cnt})…	★ 导出关键图像报告（{key_cnt}）…
+Transform	变换
+Calibrate from last length…	按上次长度校准…
+Reset calibration	重置校准
+Edit Arrow text…	编辑箭头文字…
+Delete selected ROI	删除所选 ROI
+Hide ROI Histogram / Profile	隐藏 ROI 直方图 / 剖面
+Show ROI Histogram / Profile	显示 ROI 直方图 / 剖面
+Recenter image	图像居中
+Restore grid	恢复网格
+Maximize viewport	最大化视窗
+Images only (hide HUD)	仅显示图像（隐藏叠加信息）
+Unlink group	解除组联动
+Presentation State (GSPS)	呈现状态（GSPS）
+Structured Report (DICOM SR)	结构化报告（DICOM SR）
+DICOM Document	DICOM 文档
+Apply to other viewports	应用到其他视窗
+Open	打开
+Open folder, DICOM files, or .zip archive (Ctrl+O)	打开文件夹、DICOM 文件或 .zip 压缩包（Ctrl+O）
+Show / Hide Study Browser	显示 / 隐藏检查浏览器
+WL	窗宽窗位
+Scroll	翻页
+Pan	平移
+Zoom	缩放
+Rot	旋转
+3D	3D
+ROI	ROI
+Clear ROIs	清除 ROI
+Ax·Cor·Sag	轴·冠·矢
+3D MPR	3D MPR
+View	显示
+Search patient, ID, study, series…	搜索患者、ID、检查、序列…
+No studies loaded.	未加载检查。
+Use “Open” or drop a folder / .zip onto the window.	使用“打开”或将文件夹 / .zip 拖到窗口中。
+Library	库
+studies	个检查
+Compare:	比较：
+Also included as separate reconstructions (axial, coronal or sagittal series made from this volume). Click to show or hide them.	也作为单独的重建包含在内（由此体数据生成的轴位、冠状位或矢状位序列）。点击显示或隐藏。
+ · complete volume: axial, coronal and sagittal without losing detail	 · 完整体数据：轴位、冠状位和矢状位均无细节损失
+Low-Quality 3D Reconstruction Warning	低质量 3D 重建警告
+This acquisition does not have enough slices or 3D orientation data for standard multiplanar reconstruction.	此采集的层面数或 3D 方向数据不足，无法进行标准多平面重建。
+Forcing 3D slicing on this series may produce a blurry, stretched, or low-quality image.\n\nAre you sure you want to continue?	对此序列强制进行 3D 切面可能会产生模糊、拉伸或低质量的图像。\n\n确定要继续吗？
+Yes, Force 3D	是，强制 3D
+No, Cancel	否，取消
+SekhmetX Updates	SekhmetX 更新
+Current version	当前版本
+Checking GitHub Releases for updates…	正在 GitHub Releases 中检查更新…
+You are running the latest version	您使用的是最新版本
+Check Again	再次检查
+New version available	有新版本可用
+Download & Install	下载并安装
+Open GitHub Release	打开 GitHub 发布页
+Restart SekhmetX	重启 SekhmetX
+Retry	重试
+Reset Viewport (R)	重置视窗（R）
+Flip Horizontal (H)	水平翻转（H）
+Flip Vertical (V)	垂直翻转（V）
+Invert (I)	反相（I）
+Reference Lines	参考线
+Annotations / HUD	注释 / HUD
+Sync:	同步：
+Copy opened ZIP study into library?	将打开的 ZIP 检查复制到库中？
+Copy	复制
+Always	总是
+No	否
+Never	从不
+Export	导出
+Export Image (PNG)…	导出图像（PNG）…
+Export Series (PNGs)…	导出序列（PNG）…
+Export Series (Animated GIF)…	导出序列（GIF 动画）…
+Export Anonymized DICOM…	导出匿名 DICOM…
+Window / Level (W)	窗宽 / 窗位（W）
+Stack scroll (S)	翻页浏览（S）
+Pan (Middle mouse button)	平移（鼠标中键）
+Zoom (Right mouse button / Ctrl+wheel) (Z)	缩放（鼠标右键 / Ctrl+滚轮）（Z）
+In-plane 2D rotation	平面内 2D 旋转
+3D Trackball orbit rotation (O)	3D 轨迹球旋转（O）
+Length (mm) (L / M)	长度（mm）（L / M）
+Oval / Ellipse ROI (E)	椭圆 ROI（E）
+Rectangle ROI (B)	矩形 ROI（B）
+Measurement & ROI tools	测量与 ROI 工具
+Length (L)	长度（L）
+Angle	角度
+Cobb Angle	Cobb 角
+Arrow (Y)	箭头（Y）
+Oval ROI (E)	椭圆 ROI（E）
+Rect ROI (B)	矩形 ROI（B）
+Polygon ROI (G)	多边形 ROI（G）
+Pencil ROI (F)	铅笔 ROI（F）
+Curved MPR path (U): click along a structure, Enter to finish	曲面 MPR 路径（U）：沿结构点击，按 Enter 结束
+Point Probe (T)	点探针（T）
+WL/WW Presets	窗宽窗位预设
+WL/WW:	窗宽窗位：
+0   Default	0   默认
+Full dynamic	完整动态范围
+Filter	滤波
+No Filter	无滤波
+Classic Horos 3-pane Orthogonal MPR (Axial | Coronal | Sagittal) with interactive crosshairs	经典三窗格正交 MPR（轴位 | 冠状位 | 矢状位），带交互式十字线
+In-place 3D volume slicing inside active viewport	在活动视窗内进行 3D 体数据切面
+Rotate 90° CCW	逆时针旋转 90°
+Rotate 90° CW	顺时针旋转 90°
+Smooth Interpolation (Bilinear)	平滑插值（双线性）
+Orientation, Invert, Reference Lines, HUD, Sync & Reset	方向、反相、参考线、HUD、同步和重置
+Play / pause cine loop (Space / P)	播放 / 暂停电影（空格 / P）
+Cine playback speed	电影播放速度
+Viewport grid layout	视窗网格布局
+viewport	个视窗
+viewports	个视窗
+Database	数据库
+Windows	窗口
+Mouse function	鼠标功能
+WL/WW & CLUT	窗宽窗位与 CLUT
+2D / 3D	2D / 3D
+Cine	电影
+Previous series ([)	上一序列（[）
+Next series (])	下一序列（]）
+First slice (Home)	第一层（Home）
+Previous slice	上一层
+Slice	层面
+Next slice	下一层
+Last slice (End)	最后一层（End）
+Axial plane (A) — uses native Axial series if in MPR group	轴位平面（A）— 若在 MPR 组中则使用原始轴位序列
+Coronal plane (C) — uses native Coronal series if in MPR group	冠状平面（C）— 若在 MPR 组中则使用原始冠状位序列
+Sagittal plane (S) — uses native Sagittal series if in MPR group	矢状平面（S）— 若在 MPR 组中则使用原始矢状位序列
+Native orientation	原始方向
+Slab:	层厚：
+Blend Siblings	混合相邻序列
+Sample neighboring series to fill gaps in oblique MPR (disables ROI stats)	采样相邻序列以填补斜位 MPR 中的空隙（会禁用 ROI 统计）
+Blended from	混合自
+series (ROI stats disabled)	个序列（ROI 统计已禁用）
+Lock 3D Sync	锁定 3D 同步
+Keep the viewports aligned as they are now. To correct a patient lying rotated on one date, first turn that image alone with Ctrl+drag (Cmd on Mac) using Rotate or 3D Rotate, then lock.	保持各视窗当前的对齐状态。若某次检查患者体位旋转，请先按住 Ctrl 拖动（Mac 上为 Cmd），用“旋转”或“3D 旋转”单独转动该图像，然后锁定。
+Indexing…	正在索引…
+Right-click a series in the browser to assign to this viewport	在浏览器中右键点击序列，可将其分配到此视窗
+Looking for files…	正在查找文件…
+Indexing	正在索引
+files	个文件
+other files skipped	个其他文件已跳过
+pipeline	渲染管线
+Choose Folder…	选择文件夹…
+Report Crash on GitHub & Delete…	在 GitHub 上报告崩溃并删除…
+Refreshing database…	正在刷新数据库…
+Link to Another Patient…	关联到另一位患者…
+Link Here	关联到此处
+Unlink Study	取消关联检查
+Select target patient to link:	选择要关联的目标患者：
+Settings	设置
+Language:	语言：
+Local Studies Folder:	本地检查文件夹：
+Reset Default	恢复默认
+When Opening Studies:	打开检查时：
+Add to Local Database:	添加到本地数据库：
+Ask	询问
+Library Storage Format:	库存储格式：
+Unzipped (DICOM files)	未压缩（DICOM 文件）
+Compressed (.zip)	压缩（.zip）
+Fusion	融合
+PET-CT / multi-modality 2D fusion overlay	PET-CT / 多模态 2D 融合叠加
+Enable Fusion Overlay	启用融合叠加
+Overlay Series:	叠加序列：
+Alpha Curve:	Alpha 曲线：
+Fusion CLUT:	融合 CLUT：
+No other series in this study	此检查中没有其他序列
+Key images	关键图像
+Return to Library and unload current study	返回库并关闭当前检查
+Sidebar	侧栏
+Open Folder…	打开文件夹…
+Open Files / ZIP…	打开文件 / ZIP…
+Compute ROI Volume (cm³)	计算 ROI 体积（cm³）
+Undo ROI (Ctrl+Z)	撤销 ROI（Ctrl+Z）
+Grow Region (from Point ROI)	区域生长（从点 ROI）
+3D Lesion Volume (Grow from Point)…	病灶 3D 体积（从点生长）…
+Interpolate ROIs Between Slices	在层面间插值 ROI
+Export ROIs (.csv)…	导出 ROI（.csv）…
+Agatston Calcium Score (≥ 130 HU)	Agatston 钙化积分（≥ 130 HU）
+3D VR	3D VR
+3D volume rendering (ray-casting and 3D MIP)	3D 容积渲染（光线投射和 3D MIP）
+Study Mode	学习模式
+TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)	TotalSegmentator AI 解剖分割与学习模式（悬停以识别结构）
+Linear	线性
+High-Low-High	高-低-高
+Low-High-Low	低-高-低
+Logarithmic	对数
+Inverse Log	反对数
+Flat	平坦
+Export Series (MP4 / AVI Video)…	导出序列（MP4 / AVI 视频）…
+Export 3D Surface (.stl)…	导出 3D 表面（.stl）…
+Write Report (PDF)…	撰写报告（PDF）…
+Subtract Series (Mask)	减影序列（蒙片）
+4D Phase {v0}/{num_phases}	4D 时相 {v0}/{num_phases}
+Split DWI by b-value	按 b 值拆分 DWI
+Generate ADC Map	生成 ADC 图
+Generate T2 Map	生成 T2 图
+PACS / DICOMweb Query & Retrieve…	PACS / DICOMweb 查询与获取…
+Close Second Library Window	关闭第二个库窗口
+Detach Library Window (Multi-Monitor)	分离库窗口（多显示器）
+Rename Study .zip File…	重命名检查的 .zip 文件…
+Show the DICOM meta-data inspector beside the image	在图像旁显示 DICOM 元数据查看器
+Toggle Key Image (K)	切换关键图像（K）
+Jump to next Key Image in this series	跳到此序列的下一幅关键图像
+★ Only	★ 仅
+When scrolling/stepping, scrub through Key Images only	滚动/步进时只浏览关键图像
+Volume rendering (shaded, semi-transparent)	容积渲染（带阴影、半透明）
+3D maximum intensity projection	3D 最大密度投影
+Shift	偏移
+Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table	将整个预设传递函数按 HU 上下平移（3D Slicer 风格），以剥离软组织或检查床
+Reset Shift	重置偏移
+Curve	曲线
+Histogram and transfer-function curve editor	直方图和传递函数曲线编辑器
+Shading	明暗
+Light the surface from its gradient	按表面梯度进行光照
+Light ▾	光照 ▾
+Ambient	环境光
+Diffuse	漫反射
+Specular	镜面反射
+Reset lighting	重置光照
+Adjust ambient, diffuse and specular light	调整环境光、漫反射和镜面反射
+Front	前
+Left	左
+Top	上
+Clip ▾	裁剪 ▾
+Reset clip	重置裁剪
+Crop the volume along X, Y and Z	沿 X、Y、Z 裁剪体数据
+Remove Table (Keep Largest Island)	移除检查床（保留最大连通区域）
+Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient	自动去除孤立的 CT 检查床、头托和漂浮伪影，保留患者
+Undo last cut	撤销上一次切除
+Restore everything	全部恢复
+{pct} % cut away	已切除 {pct} %
+Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)	在 3D 视图上画一个套索，沿整个深度移除其覆盖的部分（按 Esc 退出）
+Background ▾	背景 ▾
+Black	黑色
+Dark slate	深石板灰
+Deep navy	深海军蓝
+White	白色
+Custom:	自定义：
+Background colour of the 3D view	3D 视图背景色
+WL/WW	窗宽窗位
+Cut	切面
+Link	联动
+Link zoom and pan across linked viewports	在联动视窗之间同步缩放和平移
+= mm	= mm
+Rel	相对
+Same physical size (match mm/px across viewports)	相同物理尺寸（各视窗 mm/px 一致）
+Preserve current zoom ratio at moment of link	保持联动时的当前缩放比例
+Link window level / width: the other viewports take the active viewport's window	联动窗宽 / 窗位：其他视窗采用活动视窗的窗宽窗位
+Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.	联动切面：其他视窗采用活动视窗的平面、位置和旋转。按住 Ctrl 拖动（Mac 上为 Cmd）可单独移动或旋转某个视窗，并保持带此差异的联动。
+Group	组
+Unlink active viewport	解除活动视窗联动
+Assign active viewport to link group {g}	将活动视窗分配到联动组 {g}
+Compare ▾	比较 ▾
+Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	比较所选视窗（缩放 = mm，切面和 XYZ 平面对齐）
+Link WL/WW	联动窗宽窗位
+Viewports to compare:	要比较的视窗：
+Compare selected	比较所选

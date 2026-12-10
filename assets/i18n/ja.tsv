@@ -1,1 +1,647 @@
-# SekhmetX interface texts: English<TAB>translation. See tools/i18n.py.
+# SekhmetX interface texts in ja: English<TAB>translation.
+# Machine translation by Claude, to be reviewed by native speakers.
+# Edit the right-hand side only; see tools/i18n.py.
+Compact sidebar to thumbnail strip	サイドバーをサムネイル列に縮小
+Delete current study…	現在の検査を削除…
+Clear studies from the local library (files on disk are untouched)	ローカルライブラリから検査を除外（ディスク上のファイルはそのまま）
+⚠ [files missing] {desc} — {v0}	⚠ [ファイル欠落] {desc} — {v0}
+Open in Viewport {v0}	ビューポート {v0} で開く
+Grouped Axial / Coronal / Sagittal reconstructions. Click to open in 3D MPR.	まとめられた軸位 / 冠状 / 矢状の再構成。クリックで 3D MPR を開きます。
+Extras: scouts, dose and single images ({v0})	その他：スカウト、線量、単独画像（{v0}）
+Expand sidebar	サイドバーを展開
+Refresh	更新
+Clear selection	選択を解除
+Delete Selected ({n_sel})	選択項目を削除（{n_sel}）
+ALBUMS	アルバム
+SMART ALBUMS	スマートアルバム
+Today	今日
+Last 7 Days	過去 7 日間
+Last 30 Days	過去 30 日間
+Key Images	キー画像
+Patient name	患者名
+Ser.	シリーズ
+Images	画像
+Study description	検査の説明
+Modality	モダリティ
+Date	日付
+Patient ID	患者 ID
+Select / deselect all visible studies	表示中の検査をすべて選択 / 解除
+(Unnamed)	（名前なし）
+Remove from Library	ライブラリから除外
+Open all series tiled	全シリーズを並べて開く
+Open in viewer	ビューアで開く
+Open study	検査を開く
+Open tiled	並べて開く
+Study removed from library (original disk path was not recorded for this older import).	検査をライブラリから除外しました（この古い取り込みではディスク上の元のパスが記録されていません）。
+{n_studies} studies removed from library.	{n_studies} 件の検査をライブラリから除外しました。
+{n_studies} study(ies) removed and {deleted} file(s) moved to Recycle Bin.	{n_studies} 件の検査を除外し、{deleted} 個のファイルをごみ箱に移動しました。
+{n_studies} study(ies) removed: {deleted} file(s) moved to Recycle Bin, {failed} failed.	{n_studies} 件の検査を除外：{deleted} 個のファイルをごみ箱へ、{failed} 個は失敗。
+Curved MPR: this series has no 3D volume (switch on 3D MPR)	曲面 MPR：このシリーズには 3D ボリュームがありません（3D MPR をオンにしてください）
+Curved MPR: place at least 3 points	曲面 MPR：3 点以上置いてください
+Curved MPR not possible	曲面 MPR はできません
+Curved MPR	曲面 MPR
+Turn	回転
+Turns the cut about the path: 0° across the plane you drew on, 90° within it	経路を軸に断面を回転：0° は描いた面を横切る方向、90° はその面内
+Width	幅
+How far the image reaches to each side of the path	経路の両側に画像を広げる範囲
+Path	経路
+(the path crosses itself)	（経路が自身と交差しています）
+Slab	スラブ
+Thin	薄
+Mean	平均
+Cross-section	横断面
+Fly-through	フライスルー
+Virtual endoscopy perspective camera flying along the centerline	中心線に沿って進む仮想内視鏡カメラ
+Stenosis	狭窄
+Vessel lumen area & % stenosis profile along the centerline (CTA)	中心線に沿った血管内腔面積と狭窄率のプロファイル（CTA）
+Contrast lumen HU threshold for stenosis measurement	狭窄測定に用いる造影内腔の HU しきい値
+Slide along the path to inspect perpendicular cross-sections	経路に沿ってスライドし、直交断面を確認
+Path name	経路名
+Save	保存
+Saved CPR path	CPR 経路を保存しました
+Saved…	保存済み…
+Drag on the image to measure a length. The path runs along the middle row.	画像上をドラッグして長さを測定します。経路は中央の行に沿います。
+along the path	経路に沿って
+across	横断
+Area Stenosis	面積狭窄率
+Diam	径
+Jump to MLA	最小内腔面積へ移動
+Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.	推定値：内腔 = HU しきい値を超えるすべて。石灰化も内腔とみなされ、狭窄を隠すことがあります。目視で確認してください。
+No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.	この HU しきい値では造影内腔が検出されません — しきい値を下げるか、経路が血管内を通っているか確認してください。
+Scissors: the loop does not cover the volume	はさみ：ループがボリュームを覆っていません
+Scissors: {pct} % of the volume cut away (Undo in the Scissors menu)	はさみ：ボリュームの {pct} % を切除（はさみメニューで元に戻せます）
+No disconnected islands found to remove	除去できる孤立領域は見つかりません
+Removed table / floating islands: {pct} % cut away (Undo in Scissors menu)	寝台 / 浮遊領域を除去：{pct} % 切除（はさみメニューで元に戻せます）
+No active series	アクティブなシリーズがありません
+Meta-Data	メタデータ
+Export text	テキストを書き出し
+Search tag, field name or value…	タグ、フィールド名、値を検索…
+Clear	クリア
+Select an image to inspect its DICOM tags.	画像を選ぶと DICOM タグを表示します。
+Edit DICOM Tag	DICOM タグを編集
+New value…	新しい値…
+tags	タグ
+Field name	フィールド名
+Tag	タグ
+Size	サイズ
+Content	内容
+Click to copy this line	クリックしてこの行をコピー
+Saved DICOM tag to file.	DICOM タグをファイルに保存しました。
+Exported GIF ({n} frames): {v0}	GIF を書き出しました（{n} フレーム）：{v0}
+This series does not contain multiple b-values to split	このシリーズには分割できる複数の b 値がありません
+Split DWI series into {n_groups} b-value groups	DWI シリーズを {n_groups} 個の b 値グループに分割しました
+Undid last ROI change	最後の ROI の変更を元に戻しました
+No slices with multiple b-values at the same position found for ADC	ADC 用に、同じ位置で複数の b 値を持つスライスが見つかりません
+No slices with multiple echo times (TE) found for T2 map	T2 マップ用に、複数のエコー時間（TE）を持つスライスが見つかりません
+Generated ADC Map	ADC マップを作成しました
+Generated T2 Map	T2 マップを作成しました
+Open another series from the same study (or select a post-contrast series) as mask.	同じ検査の別のシリーズ（または造影後シリーズ）をマスクとして開いてください。
+Series dimensions or pixel formats do not match for subtraction.	シリーズのサイズまたはピクセル形式が一致しないため差分できません。
+Subtraction series [SUB] generated	差分シリーズ [SUB] を作成しました
+Draw one or more closed ROIs over calcifications (≥ 130 HU) first.	まず石灰化（≥ 130 HU）の上に閉じた ROI を 1 つ以上描いてください。
+Agatston Score: {v0}  ·  Volume: {v1} mm³  ·  Mass: {v2} mg ({roi_count} ROIs)	Agatston スコア：{v0}  ·  体積：{v1} mm³  ·  質量：{v2} mg（ROI {roi_count} 個）
+Open a 3D volume series first to export a 3D STL surface.	3D STL サーフェスを書き出すには、まず 3D ボリュームのあるシリーズを開いてください。
+No iso-surface found at threshold {threshold} HU.	しきい値 {threshold} HU で等値面が見つかりません。
+Exported 3D STL surface: {v0} triangles ({threshold} HU)	3D STL サーフェスを書き出しました：{v0} 個の三角形（{threshold} HU）
+Place a Point/Probe ROI on the lesion first, then run Grow Region.	まず病変に点 ROI を置き、それから領域拡張を実行してください。
+Grown region was too small to form a contour.	拡張した領域が小さすぎて輪郭を作れません。
+Region grown (±{tol} {v0})	領域を拡張しました（±{tol} {v0}）
+Draw a closed ROI on at least two separate slices to interpolate.	補間するには、別々の 2 枚以上のスライスに閉じた ROI を描いてください。
+Interpolated ROIs across {added} intermediate slice(s).	{added} 枚の中間スライスに ROI を補間しました。
+Exported {rows} ROI(s) to CSV.	{rows} 個の ROI を CSV に書き出しました。
+Exported video ({n} frames).	動画を書き出しました（{n} フレーム）。
+ROI Volume: {vol_cm3} cm³ ({n} slices)	ROI 体積：{vol_cm3} cm³（{n} スライス）
+Draw at least one closed ROI (Oval, Rect, Polygon, or Pencil) to compute volume	体積を計算するには、閉じた ROI（楕円、矩形、多角形、フリーハンド）を 1 つ以上描いてください
+Found {n} study(ies).	{n} 件の検査が見つかりました。
+QIDO-RS error: {e}	QIDO-RS エラー：{e}
+Retrieved {count} file(s). Opening study…	{count} 個のファイルを取得しました。検査を開いています…
+WADO-RS error: {e}	WADO-RS エラー：{e}
+C-ECHO succeeded ({ms} ms).	C-ECHO 成功（{ms} ms）。
+C-ECHO failed: {e}	C-ECHO 失敗：{e}
+C-FIND: found {n} study(ies).	C-FIND：{n} 件の検査が見つかりました。
+C-FIND failed: {e}	C-FIND 失敗：{e}
+Sent {count} DICOM file(s) successfully.	{count} 個の DICOM ファイルを送信しました。
+Send failed: {e}	送信失敗：{e}
+C-MOVE completed. Check received study.	C-MOVE 完了。受信した検査を確認してください。
+C-MOVE failed: {e}	C-MOVE 失敗：{e}
+Received {count} DICOM file(s) via C-STORE SCP. Opening…	C-STORE SCP で {count} 個の DICOM ファイルを受信しました。開いています…
+TotalSegmentator installed successfully: {v0}	TotalSegmentator をインストールしました：{v0}
+TotalSegmentator install failed: {e}	TotalSegmentator のインストールに失敗：{e}
+Study Mode ready: {n} anatomical structure(s) loaded.	学習モード準備完了：{n} 個の解剖構造を読み込みました。
+TotalSegmentator error: {e}	TotalSegmentator エラー：{e}
+Renamed ZIP to: {fname}	ZIP の名前を変更しました：{fname}
+Update to {v0}	{v0} に更新
+Update {v0} available: click to install	更新 {v0} があります：クリックでインストール
+{tag} installed: restart	{tag} をインストール済み：再起動してください
+Update installed: click to restart SekhmetX	更新をインストールしました：クリックで SekhmetX を再起動
+Crash log	クラッシュログ
+★ Marked as Key Image	★ キー画像に設定しました
+Key Image unmarked	キー画像を解除しました
+SekhmetX — Anonymized key images summary\n	SekhmetX — キー画像の匿名化サマリー\n
+Key image	キー画像
+Image	画像
+Measurements	計測
+Copied anonymized HD image ({cw}×{ch})	匿名化した HD 画像をコピーしました（{cw}×{ch}）
+This image has no 3D patient coordinates to place a 3D landmark.	この画像には 3D ランドマークを置くための患者 3D 座標がありません。
+Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm	3D ランドマーク「{label}」を（{v0}, {v1}, {v2}）mm に追加しました
+Active series does not have a 3D volume loaded yet.	アクティブなシリーズの 3D ボリュームはまだ読み込まれていません。
+Place a Point (T) or Arrow (Y) ROI inside the lesion first, then click Grow.	まず病変内に点 ROI（T）または矢印 ROI（Y）を置き、「拡張」をクリックしてください。
+Vol: {v0} cm³  ·  Mean: {v1} HU ({v2}..{v3})  ·  {v4} × {v5} × {v6} mm	体積：{v0} cm³  ·  平均：{v1} HU（{v2}..{v3}）  ·  {v4} × {v5} × {v6} mm
+Could not segment lesion at the selected point.	選択した点で病変をセグメント化できませんでした。
+SekhmetX — Library (Multi-Monitor)	SekhmetX — ライブラリ（マルチモニター）
+en	ja
+Key images report	キー画像レポート
+key images	キー画像
+Print / save as PDF	印刷 / PDF として保存
+image	画像
+Findings	所見
+Type your findings here before printing…	印刷前にここに所見を入力…
+Made with SekhmetX. Anonymized: no patient name, ID or dates. Not a medical device; not for primary diagnosis.	SekhmetX で作成。匿名化済み：患者名、ID、日付は含みません。医療機器ではなく、一次診断には使用できません。
+Note: Release binaries are unsigned; integrity is verified via SHA256SUMS.	注意：公開されているプログラムは署名されていません。整合性は SHA256SUMS で確認します。
+SekhmetX {tag} installed! Restart to launch the new version.	SekhmetX {tag} をインストールしました！再起動すると新しいバージョンが起動します。
+Update check failed: {err}	更新の確認に失敗：{err}
+Check for updates on startup	起動時に更新を確認
+Previous Crash Log	前回のクラッシュログ
+SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.	SekhmetX は前回の実行中に予期せず終了しました。クラッシュログを保存して確認・共有できます。保存後は自動的に削除されます。
+Notice: submitting on GitHub makes the exact text above public.	注意：GitHub に送信すると上記のテキストがそのまま公開されます。
+Save Crash Log & Delete…	クラッシュログを保存して削除…
+Dismiss & Delete	閉じて削除
+Theme:	テーマ：
+Dark	ダーク
+Light	ライト
+System	システム
+Auto-rename opened .zip files (Patient - ID - Study - Date.zip)	開いた .zip ファイルの名前を自動変更（患者 - ID - 検査 - 日付.zip）
+Custom Window / Level Presets	ウィンドウ / レベルのカスタムプリセット
+Name	名前
+Add	追加
+Hanging Protocols (layout by modality)	ハンギングプロトコル（モダリティ別レイアウト）
+Report template (Key Images)	レポートテンプレート（キー画像）
+CLINICAL HISTORY:\nTECHNIQUE:\nFINDINGS:\nIMPRESSION:	臨床情報：\n撮影方法：\n所見：\n診断：
+Insert standard template	標準テンプレートを挿入
+CLINICAL HISTORY:\n\nTECHNIQUE:\n\nFINDINGS:\n\nIMPRESSION:\n	臨床情報：\n\n撮影方法：\n\n所見：\n\n診断：\n
+Custom keyboard shortcuts	カスタムキーボードショートカット
+Reset default shortcuts	ショートカットを既定に戻す
+Updates	更新
+Check on startup	起動時に確認
+Manual only	手動のみ
+Check now	今すぐ確認
+{v0} available	{v0} があります
+Install…	インストール…
+{tag} installed	{tag} をインストール済み
+Restart…	再起動…
+Up to date: v{v0} ({tag})	最新です：v{v0}（{tag}）
+Checking GitHub for updates…	GitHub で更新を確認しています…
+Downloading and installing update…	更新をダウンロードしてインストールしています…
+Enable crash reporting (user-reviewed before submit)	クラッシュレポートを有効にする（送信前に内容を確認できます）
+Local data (database and logs)	ローカルデータ（データベースとログ）
+Open folder	フォルダーを開く
+Delete all local data…	ローカルデータをすべて削除…
+Safety & privacy notice…	安全とプライバシーに関するお知らせ…
+Delete the database, managed studies and logs?	データベース、管理中の検査、ログを削除しますか？
+Confirm delete	削除を確定
+Cancel	キャンセル
+Open the program's data folder (settings, library and log)	プログラムのデータフォルダーを開く（設定、ライブラリ、ログ）
+Accent colour:	アクセントカラー：
+Custom colour	カスタムカラー
+Reset	リセット
+Tint the toolbar and status bar with the accent colour	ツールバーとステータスバーをアクセントカラーで色付け
+Important Notice — SekhmetX	重要なお知らせ — SekhmetX
+Language	言語
+• Local patient data is stored at:	• ローカルの患者データの保存先：
+• Studies library folder (where your studies are kept):	• 検査ライブラリのフォルダー（検査の保管場所）：
+I understand	了解しました
+3D transfer function editor (1D LUT)	3D 伝達関数エディター（1D LUT）
+Remove stop	点を削除
+Drag point · Double-click to add · Right-click to remove	点をドラッグ · ダブルクリックで追加 · 右クリックで削除
+Calibrate Pixel Spacing	ピクセル間隔を校正
+Measured length: {v0} px	計測した長さ：{v0} px
+Known length (mm):	既知の長さ（mm）：
+Apply	適用
+Arrow Annotation Text	矢印のテキスト
+ROI Histogram / Profile	ROI ヒストグラム / プロファイル
+No active slice.	アクティブなスライスがありません。
+Frame not loaded.	画像はまだ読み込まれていません。
+Select or draw a Length or Area ROI.	長さ ROI または面積 ROI を選択するか描いてください。
+No samples.	サンプルがありません。
+Histogram available for Length / Area ROIs.	ヒストグラムは長さ / 面積 ROI で使えます。
+Remove Study	検査を除外
+Remove {count} Studies	{count} 件の検査を除外
+… and {more} more study(ies)	… ほか {more} 件の検査
+Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?	この検査をライブラリからだけ除外しますか？それとも {file_count} 個のファイルもごみ箱に移動しますか？
+Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?	これら {count} 件の検査をライブラリからだけ除外しますか？それとも {file_count} 個のファイルもごみ箱に移動しますか？
+Library Only	ライブラリのみ
+Move to Recycle Bin	ごみ箱に移動
+Clear Library	ライブラリを空にする
+Clear all studies and ROIs from the SekhmetX library?\nYour files and folders on disk will NOT be deleted.	SekhmetX ライブラリからすべての検査と ROI を消去しますか？\nディスク上のファイルとフォルダーは削除されません。
+PACS / DICOMweb — Query & Retrieve	PACS / DICOMweb — 検索と取得
+Connecting…	接続しています…
+Server:	サーバー：
+None configured	未設定
+Remove	削除
+Token / Credential (session only):	トークン / 認証情報（このセッションのみ）：
+Add DICOMweb Server	DICOMweb サーバーを追加
+Name:	名前：
+Auth:	認証：
+None	なし
+Patient:	患者：
+Date:	日付：
+Search	検索
+Send (STOW)	送信（STOW）
+Uploading {v0} file(s) via STOW-RS…	STOW-RS で {v0} 個のファイルをアップロードしています…
+No results yet. Click Search to query studies via QIDO-RS.	まだ結果がありません。「検索」をクリックすると QIDO-RS で検査を照会します。
+Retrieve & Open	取得して開く
+Retrieving study via WADO-RS…	WADO-RS で検査を取得しています…
+PACS Node:	PACS ノード：
+Test (C-ECHO)	テスト（C-ECHO）
+Search (C-FIND)	検索（C-FIND）
+Send (C-STORE)	送信（C-STORE）
+Sending {v0} file(s) via C-STORE…	C-STORE で {v0} 個のファイルを送信しています…
+Retrieve (C-MOVE)	取得（C-MOVE）
+Requesting study via C-MOVE…	C-MOVE で検査を要求しています…
+Local C-STORE SCP Receiver (port):	ローカル C-STORE SCP 受信（ポート）：
+Stop Listener	受信を停止
+C-STORE listener stopped.	C-STORE の受信を停止しました。
+Start Listener	受信を開始
+Listening for C-STORE SCP on port {port}…	ポート {port} で C-STORE SCP を待ち受けています…
+Add DICOM (DIMSE) Node	DICOM（DIMSE）ノードを追加
+Port:	ポート：
+Rename .zip file	.zip ファイルの名前を変更
+Current file:	現在のファイル：
+New name (without .zip):	新しい名前（.zip なし）：
+Manual renaming prevents auto-rename from overwriting this file's name.	手動で名前を変えると、自動名前変更でこのファイル名が上書きされなくなります。
+Rename	名前を変更
+Export Interactive Teaching Slides (.html)	インタラクティブ教育スライドを書き出し（.html）
+Open a series first to export interactive slides.	インタラクティブスライドを書き出すには、まずシリーズを開いてください。
+Creates one self-contained, offline, anonymized HTML slide viewer with live Window/Level, presets, scrolling, cine playback, and zoom.	ウィンドウ/レベルのリアルタイム調整、プリセット、スクロール、シネ、ズームに対応した、単体でオフライン動作する匿名化 HTML スライドビューアを 1 つ作成します。
+Slide Title:	スライドのタイトル：
+Teaching Case (anonymized)	教育症例（匿名化）
+What to export:	書き出す内容：
+Current Image Only	現在の画像のみ
+Slice Range	スライス範囲
+Full Series	シリーズ全体
+Exports slice	書き出すスライス
+(full 16-bit precision for live W/L adjustments).	（ウィンドウ調整のため 16 ビットの完全な精度）。
+From slice:	開始スライス：
+Set = Current	現在に設定
+To slice:	終了スライス：
+Selected range	選択範囲
+images	画像
+Exports all slices in the active series	アクティブなシリーズの全スライスを書き出します
+Multi-planar planes (for selected region):	多断面（選択範囲について）：
+Include Coronal MPR	冠状 MPR を含める
+Include Sagittal MPR	矢状 MPR を含める
+3D volume still loading or unavailable — only the native plane will be exported.	3D ボリュームは読み込み中か使用できません — 元の断面のみ書き出します。
+Export Interactive Slides (.html)…	インタラクティブスライドを書き出し（.html）…
+Saved interactive slides ({v0} images · {planes_list}): {v1}	インタラクティブスライドを保存しました（{v0} 画像 · {planes_list}）：{v1}
+ · Warning: patient text may be burned into the pixels; check the images before sharing.	 · 注意：ピクセルに患者情報の文字が焼き込まれている可能性があります。共有前に画像を確認してください。
+Slides export failed: {e}	スライドの書き出しに失敗：{e}
+AI Anatomy / Study Mode (TotalSegmentator)	AI 解剖 / 学習モード（TotalSegmentator）
+Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).	2D ビューポートで強調表示された構造にカーソルを合わせると、名前と体積（cm³）を確認できます。
+✓ TotalSegmentator ready	✓ TotalSegmentator 準備完了
+Setup / Update GPU	GPU を設定 / 更新
+Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support	NVIDIA CUDA、AMD ROCm、Intel Arc XPU を自動検出し、対応する PyTorch の GPU サポートをインストールします
+TotalSegmentator not installed yet	TotalSegmentator は未インストールです
+Install Environment (Python venv + GPU)	環境をインストール（Python venv + GPU）
+Task:	タスク：
+Fast mode (3 mm)	高速モード（3 mm）
+Use GPU (CUDA / ROCm / XPU / Metal)	GPU を使用（CUDA / ROCm / XPU / Metal）
+Run TotalSegmentator	TotalSegmentator を実行
+Import NIfTI / NRRD…	NIfTI / NRRD を読み込み…
+Import Mask Folder…	マスクフォルダーを読み込み…
+Running in background… (you can keep viewing images)	バックグラウンドで実行中…（画像の閲覧を続けられます）
+3D Lesion Volume (Grow from Point ROI)	病変の 3D 体積（点 ROI から拡張）
+Lesion 1	病変 1
+Grow 3D Volume	3D 体積を拡張
+Place a Point (T) inside a lesion first, then click to compute its 3D volume (cm³)	まず病変内に点（T）を置き、クリックして 3D 体積（cm³）を計算します
+± Tol.	± 許容
+Max R	最大半径
+Show Overlay (Study Mode)	オーバーレイを表示（学習モード）
+Opacity:	不透明度：
+All	すべて
+Clear Overlay	オーバーレイを消去
+Export .nii.gz	.nii.gz を書き出し
+Export .nrrd	.nrrd を書き出し
+structures	構造
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.	解剖マスクが読み込まれていません。CT/MR シリーズで TotalSegmentator を実行するか、NIfTI（.nii / .nii.gz）のセグメンテーションマスクを読み込んでください。
+Exported NIfTI: {v0}	NIfTI を書き出しました：{v0}
+Exported NRRD (3D Slicer): {v0}	NRRD を書き出しました（3D Slicer）：{v0}
+Installing isolated Python venv + TotalSegmentator…	独立した Python venv と TotalSegmentator をインストールしています…
+Running TotalSegmentator on active series…	アクティブなシリーズで TotalSegmentator を実行しています…
+Loaded {n} structure(s) from {v0}	{v0} から {n} 個の構造を読み込みました
+3D Landmarks (2D · MPR · 3D VR)	3D ランドマーク（2D · MPR · 3D VR）
+Right-click any 2D/MPR image → 'Add 3D Landmark here', or drop one below. Landmarks appear on 2D, MPR, and 3D VR simultaneously.	2D/MPR 画像を右クリック →「ここに 3D ランドマークを追加」、または下で追加します。ランドマークは 2D、MPR、3D VR に同時に表示されます。
+Label:	ラベル：
+Fracture / Nodule 1	骨折 / 結節 1
+Add Landmark	ランドマークを追加
+Open a study first.	まず検査を開いてください。
+Jump	移動
+No 3D landmarks in this study yet.	この検査にはまだ 3D ランドマークがありません。
+No interior pixels.	ROI 内にピクセルがありません。
+Alignment locked: each viewport keeps its current position and angle relative to the others.	位置合わせをロック：各ビューポートは他に対する現在の位置と角度を保ちます。
+Compare active: Zoom (= mm), Cut & XYZ planes synchronized	比較中：ズーム（= mm）、断面、XYZ 平面を同期
+Loading 3D volume for {pname} view…	{pname} ビューの 3D ボリュームを読み込んでいます…
+ (~approx.)	 （~概算）
+locked	ロック
+Report	レポート
+Templates	テンプレート
+Search…	検索…
+Replace the report text with this template	レポートの本文をこのテンプレートで置き換え
+Delete template	テンプレートを削除
+Open templates folder	テンプレートフォルダーを開く
+Patient details	患者情報
+Key images ({key_count})	キー画像（{key_count}）
+Mark key images (★) in the viewer to add them	ビューアでキー画像（★）を設定すると追加されます
+Export PDF…	PDF を書き出し…
+Copy text	テキストをコピー
+Import Word/RTF…	Word/RTF を読み込み…
+Add a .docx, .rtf or .txt file to your templates (text only)	.docx、.rtf、.txt ファイルをテンプレートに追加（テキストのみ）
+Template name	テンプレート名
+Save as template	テンプレートとして保存
+Patient	患者
+Birth date	生年月日
+Study date	検査日
+Study	検査
+Accession	受付番号
+**bold**   ·   # heading   ·   first line in ** = title   ·   *note*	**太字**   ·   # 見出し   ·   1 行目を ** で囲む = タイトル   ·   *注記*
+Pick a template on the left, or start typing.	左からテンプレートを選ぶか、入力を始めてください。
+Template deleted: {name}	テンプレートを削除しました：{name}
+Could not delete	削除できません
+Copied to the clipboard	クリップボードにコピーしました
+Saved to My templates: {name}	マイテンプレートに保存しました：{name}
+Could not save	保存できません
+Imported to My templates: {name}	マイテンプレートに読み込みました：{name}
+Could not import: {e}	読み込めません：{e}
+PDF saved: {v0}	PDF を保存しました：{v0}
+Could not create the PDF: {e}	PDF を作成できません：{e}
+⚠ Irregular 3D geometry — measurements are approximate	⚠ 不規則な 3D ジオメトリ — 計測値は概算です
+Alignment locked by hand	位置合わせを手動でロック
+Aligning…	位置合わせ中…
+Same frame of reference	同じ座標系
+Aligned by the body outline (approximate)	体の輪郭で位置合わせ（概算）
+Auto-aligned (approximate) · score {v0}	自動で位置合わせ（概算）· スコア {v0}
+Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync	自動で位置合わせできません：Ctrl を押しながらこの画像を回転して合わせ、「3D 同期をロック」してください
+Click to cycle Link Group (1–4 or Off)	クリックでリンクグループを切り替え（1–4 またはオフ）
+○ Link	○ リンク
+Click to assign this viewport to a Link Group	クリックしてこのビューポートをリンクグループに割り当て
+Drop to load series	ドロップしてシリーズを読み込み
+Copy anonymized image (Ctrl+C)	匿名化した画像をコピー（Ctrl+C）
+☆ Unmark Key Image (K)	☆ キー画像を解除（K）
+★ Mark as Key Image (K)	★ キー画像に設定（K）
+Add 3D Landmark here	ここに 3D ランドマークを追加
+3D Landmarks (2D · MPR · 3D VR)…	3D ランドマーク（2D · MPR · 3D VR）…
+Switch series	シリーズを切り替え
+Write Report…	レポートを作成…
+★ Export key images report ({key_cnt})…	★ キー画像レポートを書き出し（{key_cnt}）…
+Transform	変換
+Calibrate from last length…	最後の長さで校正…
+Reset calibration	校正をリセット
+Edit Arrow text…	矢印のテキストを編集…
+Delete selected ROI	選択した ROI を削除
+Hide ROI Histogram / Profile	ROI ヒストグラム / プロファイルを隠す
+Show ROI Histogram / Profile	ROI ヒストグラム / プロファイルを表示
+Recenter image	画像を中央に戻す
+Restore grid	グリッドに戻す
+Maximize viewport	ビューポートを最大化
+Images only (hide HUD)	画像のみ（注釈を隠す）
+Unlink group	グループのリンクを解除
+Presentation State (GSPS)	プレゼンテーションステート（GSPS）
+Structured Report (DICOM SR)	構造化レポート（DICOM SR）
+DICOM Document	DICOM ドキュメント
+Apply to other viewports	他のビューポートに適用
+Open	開く
+Open folder, DICOM files, or .zip archive (Ctrl+O)	フォルダー、DICOM ファイル、.zip アーカイブを開く（Ctrl+O）
+Show / Hide Study Browser	検査ブラウザーの表示 / 非表示
+WL	WL
+Scroll	スクロール
+Pan	移動
+Zoom	ズーム
+Rot	回転
+3D	3D
+ROI	ROI
+Clear ROIs	ROI を消去
+Ax·Cor·Sag	軸·冠·矢
+3D MPR	3D MPR
+View	表示
+Search patient, ID, study, series…	患者、ID、検査、シリーズを検索…
+No studies loaded.	検査が読み込まれていません。
+Use “Open” or drop a folder / .zip onto the window.	「開く」を使うか、フォルダー / .zip をウィンドウにドロップしてください。
+Library	ライブラリ
+studies	件の検査
+Compare:	比較：
+Also included as separate reconstructions (axial, coronal or sagittal series made from this volume). Click to show or hide them.	別の再構成としても含まれています（このボリュームから作られた軸位、冠状、矢状シリーズ）。クリックで表示 / 非表示。
+ · complete volume: axial, coronal and sagittal without losing detail	 · 完全なボリューム：軸位、冠状、矢状とも細部を失いません
+Low-Quality 3D Reconstruction Warning	低品質 3D 再構成の警告
+This acquisition does not have enough slices or 3D orientation data for standard multiplanar reconstruction.	この撮影には、標準の多断面再構成に必要なスライス数または 3D 方向データが足りません。
+Forcing 3D slicing on this series may produce a blurry, stretched, or low-quality image.\n\nAre you sure you want to continue?	このシリーズで 3D 断面を強制すると、ぼやけた、引き伸ばされた、低品質の画像になることがあります。\n\n続けてもよろしいですか？
+Yes, Force 3D	はい、3D を強制
+No, Cancel	いいえ、キャンセル
+SekhmetX Updates	SekhmetX の更新
+Current version	現在のバージョン
+Checking GitHub Releases for updates…	GitHub Releases で更新を確認しています…
+You are running the latest version	最新バージョンを使用しています
+Check Again	もう一度確認
+New version available	新しいバージョンがあります
+Download & Install	ダウンロードしてインストール
+Open GitHub Release	GitHub のリリースを開く
+Restart SekhmetX	SekhmetX を再起動
+Retry	再試行
+Reset Viewport (R)	ビューポートをリセット（R）
+Flip Horizontal (H)	左右反転（H）
+Flip Vertical (V)	上下反転（V）
+Invert (I)	白黒反転（I）
+Reference Lines	参照線
+Annotations / HUD	注釈 / HUD
+Sync:	同期：
+Copy opened ZIP study into library?	開いた ZIP の検査をライブラリにコピーしますか？
+Copy	コピー
+Always	常に
+No	いいえ
+Never	しない
+Export	書き出し
+Export Image (PNG)…	画像を書き出し（PNG）…
+Export Series (PNGs)…	シリーズを書き出し（PNG）…
+Export Series (Animated GIF)…	シリーズを書き出し（アニメーション GIF）…
+Export Anonymized DICOM…	匿名化 DICOM を書き出し…
+Window / Level (W)	ウィンドウ / レベル（W）
+Stack scroll (S)	スタックスクロール（S）
+Pan (Middle mouse button)	移動（マウス中ボタン）
+Zoom (Right mouse button / Ctrl+wheel) (Z)	ズーム（マウス右ボタン / Ctrl+ホイール）（Z）
+In-plane 2D rotation	面内 2D 回転
+3D Trackball orbit rotation (O)	3D トラックボール回転（O）
+Length (mm) (L / M)	長さ（mm）（L / M）
+Oval / Ellipse ROI (E)	楕円 ROI（E）
+Rectangle ROI (B)	矩形 ROI（B）
+Measurement & ROI tools	計測と ROI ツール
+Length (L)	長さ（L）
+Angle	角度
+Cobb Angle	Cobb 角
+Arrow (Y)	矢印（Y）
+Oval ROI (E)	楕円 ROI（E）
+Rect ROI (B)	矩形 ROI（B）
+Polygon ROI (G)	多角形 ROI（G）
+Pencil ROI (F)	フリーハンド ROI（F）
+Curved MPR path (U): click along a structure, Enter to finish	曲面 MPR の経路（U）：構造に沿ってクリックし、Enter で終了
+Point Probe (T)	点プローブ（T）
+WL/WW Presets	WL/WW プリセット
+WL/WW:	WL/WW：
+0   Default	0   既定
+Full dynamic	全ダイナミックレンジ
+Filter	フィルター
+No Filter	フィルターなし
+Classic Horos 3-pane Orthogonal MPR (Axial | Coronal | Sagittal) with interactive crosshairs	クラシックな 3 画面直交 MPR（軸位 | 冠状 | 矢状）とインタラクティブな十字線
+In-place 3D volume slicing inside active viewport	アクティブなビューポート内で 3D ボリュームを断面表示
+Rotate 90° CCW	左に 90° 回転
+Rotate 90° CW	右に 90° 回転
+Smooth Interpolation (Bilinear)	スムーズ補間（バイリニア）
+Orientation, Invert, Reference Lines, HUD, Sync & Reset	向き、反転、参照線、HUD、同期、リセット
+Play / pause cine loop (Space / P)	シネの再生 / 一時停止（Space / P）
+Cine playback speed	シネの再生速度
+Viewport grid layout	ビューポートのグリッド配置
+viewport	ビューポート
+viewports	ビューポート
+Database	データベース
+Windows	ウィンドウ
+Mouse function	マウス機能
+WL/WW & CLUT	WL/WW と CLUT
+2D / 3D	2D / 3D
+Cine	シネ
+Previous series ([)	前のシリーズ（[）
+Next series (])	次のシリーズ（]）
+First slice (Home)	最初のスライス（Home）
+Previous slice	前のスライス
+Slice	スライス
+Next slice	次のスライス
+Last slice (End)	最後のスライス（End）
+Axial plane (A) — uses native Axial series if in MPR group	軸位断（A）— MPR グループにあれば元の軸位シリーズを使用
+Coronal plane (C) — uses native Coronal series if in MPR group	冠状断（C）— MPR グループにあれば元の冠状シリーズを使用
+Sagittal plane (S) — uses native Sagittal series if in MPR group	矢状断（S）— MPR グループにあれば元の矢状シリーズを使用
+Native orientation	元の向き
+Slab:	スラブ：
+Blend Siblings	隣接シリーズを合成
+Sample neighboring series to fill gaps in oblique MPR (disables ROI stats)	隣接するシリーズから補って斜位 MPR の隙間を埋める（ROI 統計は無効になります）
+Blended from	合成元
+series (ROI stats disabled)	シリーズ（ROI 統計は無効）
+Lock 3D Sync	3D 同期をロック
+Keep the viewports aligned as they are now. To correct a patient lying rotated on one date, first turn that image alone with Ctrl+drag (Cmd on Mac) using Rotate or 3D Rotate, then lock.	ビューポートを今の位置合わせのまま保ちます。ある日付で患者が回転して寝ていた場合は、まずその画像だけを「回転」または「3D 回転」で Ctrl+ドラッグ（Mac では Cmd）して合わせ、それからロックしてください。
+Indexing…	インデックス作成中…
+Right-click a series in the browser to assign to this viewport	ブラウザーでシリーズを右クリックすると、このビューポートに割り当てられます
+Looking for files…	ファイルを探しています…
+Indexing	インデックス作成中
+files	ファイル
+other files skipped	その他のファイルをスキップ
+pipeline	パイプライン
+Choose Folder…	フォルダーを選択…
+Report Crash on GitHub & Delete…	GitHub でクラッシュを報告して削除…
+Refreshing database…	データベースを更新しています…
+Link to Another Patient…	別の患者にリンク…
+Link Here	ここにリンク
+Unlink Study	検査のリンクを解除
+Select target patient to link:	リンク先の患者を選択：
+Settings	設定
+Language:	言語：
+Local Studies Folder:	ローカル検査フォルダー：
+Reset Default	既定に戻す
+When Opening Studies:	検査を開くとき：
+Add to Local Database:	ローカルデータベースに追加：
+Ask	確認する
+Library Storage Format:	ライブラリの保存形式：
+Unzipped (DICOM files)	非圧縮（DICOM ファイル）
+Compressed (.zip)	圧縮（.zip）
+Fusion	フュージョン
+PET-CT / multi-modality 2D fusion overlay	PET-CT / マルチモダリティの 2D フュージョン表示
+Enable Fusion Overlay	フュージョン表示を有効にする
+Overlay Series:	重ねるシリーズ：
+Alpha Curve:	アルファカーブ：
+Fusion CLUT:	フュージョン CLUT：
+No other series in this study	この検査には他のシリーズがありません
+Key images	キー画像
+Return to Library and unload current study	ライブラリに戻り、現在の検査を閉じる
+Sidebar	サイドバー
+Open Folder…	フォルダーを開く…
+Open Files / ZIP…	ファイル / ZIP を開く…
+Compute ROI Volume (cm³)	ROI 体積を計算（cm³）
+Undo ROI (Ctrl+Z)	ROI を元に戻す（Ctrl+Z）
+Grow Region (from Point ROI)	領域拡張（点 ROI から）
+3D Lesion Volume (Grow from Point)…	病変の 3D 体積（点から拡張）…
+Interpolate ROIs Between Slices	スライス間で ROI を補間
+Export ROIs (.csv)…	ROI を書き出し（.csv）…
+Agatston Calcium Score (≥ 130 HU)	Agatston 石灰化スコア（≥ 130 HU）
+3D VR	3D VR
+3D volume rendering (ray-casting and 3D MIP)	3D ボリュームレンダリング（レイキャスティングと 3D MIP）
+Study Mode	学習モード
+TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)	TotalSegmentator による AI 解剖セグメンテーションと学習モード（カーソルを合わせて構造を確認）
+Linear	リニア
+High-Low-High	高-低-高
+Low-High-Low	低-高-低
+Logarithmic	対数
+Inverse Log	逆対数
+Flat	フラット
+Export Series (MP4 / AVI Video)…	シリーズを書き出し（MP4 / AVI 動画）…
+Export 3D Surface (.stl)…	3D サーフェスを書き出し（.stl）…
+Write Report (PDF)…	レポートを作成（PDF）…
+Subtract Series (Mask)	シリーズを差分（マスク）
+4D Phase {v0}/{num_phases}	4D 位相 {v0}/{num_phases}
+Split DWI by b-value	DWI を b 値で分割
+Generate ADC Map	ADC マップを作成
+Generate T2 Map	T2 マップを作成
+PACS / DICOMweb Query & Retrieve…	PACS / DICOMweb の検索と取得…
+Close Second Library Window	2 つ目のライブラリウィンドウを閉じる
+Detach Library Window (Multi-Monitor)	ライブラリウィンドウを分離（マルチモニター）
+Rename Study .zip File…	検査の .zip ファイル名を変更…
+Show the DICOM meta-data inspector beside the image	画像の横に DICOM メタデータインスペクターを表示
+Toggle Key Image (K)	キー画像の切り替え（K）
+Jump to next Key Image in this series	このシリーズの次のキー画像へ
+★ Only	★ のみ
+When scrolling/stepping, scrub through Key Images only	スクロール / 送り時にキー画像だけを表示
+Volume rendering (shaded, semi-transparent)	ボリュームレンダリング（陰影付き、半透明）
+3D maximum intensity projection	3D 最大値投影
+Shift	シフト
+Shift the entire preset transfer function up/down in HU (3D Slicer style) to peel soft tissue or table	プリセットの伝達関数全体を HU で上下にずらし（3D Slicer 方式）、軟部組織や寝台を取り除きます
+Reset Shift	シフトをリセット
+Curve	カーブ
+Histogram and transfer-function curve editor	ヒストグラムと伝達関数カーブのエディター
+Shading	シェーディング
+Light the surface from its gradient	勾配に応じて表面を照らす
+Light ▾	照明 ▾
+Ambient	環境光
+Diffuse	拡散光
+Specular	鏡面光
+Reset lighting	照明をリセット
+Adjust ambient, diffuse and specular light	環境光、拡散光、鏡面光を調整
+Front	正面
+Left	左
+Top	上
+Clip ▾	クリップ ▾
+Reset clip	クリップをリセット
+Crop the volume along X, Y and Z	X、Y、Z 方向にボリュームを切り取る
+Remove Table (Keep Largest Island)	寝台を除去（最大の島を残す）
+Automatically strips disconnected CT table, headrest, and floating artifacts while keeping the patient	患者を残したまま、孤立した CT 寝台、ヘッドレスト、浮遊アーチファクトを自動で取り除きます
+Undo last cut	最後の切除を元に戻す
+Restore everything	すべて元に戻す
+{pct} % cut away	{pct} % 切除
+Draw a loop on the 3D view to remove what it covers, through the whole depth (Esc leaves)	3D 表示上にループを描くと、覆った部分を奥まですべて取り除きます（Esc で終了）
+Background ▾	背景 ▾
+Black	黒
+Dark slate	ダークスレート
+Deep navy	ネイビー
+White	白
+Custom:	カスタム：
+Background colour of the 3D view	3D 表示の背景色
+WL/WW	WL/WW
+Cut	断面
+Link	リンク
+Link zoom and pan across linked viewports	リンクしたビューポート間でズームと移動を連動
+= mm	= mm
+Rel	相対
+Same physical size (match mm/px across viewports)	同じ実寸（全ビューポートで mm/px を一致）
+Preserve current zoom ratio at moment of link	リンク時点のズーム比を維持
+Link window level / width: the other viewports take the active viewport's window	ウィンドウ / レベルをリンク：他のビューポートがアクティブなビューポートのウィンドウを使います
+Link the cut: the other viewports take the active viewport's plane, position and rotation. Ctrl+drag (Cmd on Mac) moves or turns one viewport alone, and it stays linked with that difference.	断面をリンク：他のビューポートがアクティブなビューポートの平面、位置、回転を使います。Ctrl+ドラッグ（Mac では Cmd）で 1 つのビューポートだけを動かしたり回したりでき、その差を保ったままリンクされます。
+Group	グループ
+Unlink active viewport	アクティブなビューポートのリンクを解除
+Assign active viewport to link group {g}	アクティブなビューポートをリンクグループ {g} に割り当て
+Compare ▾	比較 ▾
+Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)	選択したビューポートを比較（ズーム = mm、断面と XYZ 平面の位置合わせ）
+Link WL/WW	WL/WW をリンク
+Viewports to compare:	比較するビューポート：
+Compare selected	選択項目を比較
