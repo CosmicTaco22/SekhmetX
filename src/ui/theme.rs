@@ -309,6 +309,15 @@ pub fn is_dark(ui: &egui::Ui) -> bool {
 }
 
 /// Toolbar / status-bar background for the current theme.
+/// Fill of a recessed group (the toolbar's segmented button groups).
+pub fn recessed_fill(ui: &egui::Ui) -> Color32 {
+    if is_dark(ui) {
+        if oled_mode() { Color32::from_rgb(8, 10, 14) } else { Color32::from_rgb(14, 17, 22) }
+    } else {
+        Color32::from_rgb(236, 239, 245)
+    }
+}
+
 pub fn chrome_fill(ctx: &egui::Context) -> Color32 {
     let base = if ctx.global_style().visuals.dark_mode {
         if oled_mode() {

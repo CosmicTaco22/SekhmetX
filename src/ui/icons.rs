@@ -575,17 +575,8 @@ pub fn captioned_button(
 
 /// Sleek recessed hairline container that groups related `tool_button`s cleanly.
 pub fn segmented<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
-    let fill = if theme::is_dark(ui) {
-        if theme::oled_mode() {
-            Color32::from_rgb(8, 10, 14)
-        } else {
-            Color32::from_rgb(14, 17, 22)
-        }
-    } else {
-        Color32::from_rgb(236, 239, 245)
-    };
     egui::Frame::new()
-        .fill(fill)
+        .fill(theme::recessed_fill(ui))
         .stroke(Stroke::new(1.0, theme::hairline(ui)))
         .corner_radius(5)
         .inner_margin(egui::Margin::same(2))

@@ -618,13 +618,13 @@ impl ViewerApp {
                             if sec.is_valid {
                                 seg_pts.push(map_pt(sec.position_mm, sec.area_mm2));
                             } else if seg_pts.len() >= 2 {
-                                pp.add(egui::Shape::line(std::mem::take(&mut seg_pts), Stroke::new(2.0, Color32::from_rgb(80, 175, 255))));
+                                pp.add(egui::Shape::line(std::mem::take(&mut seg_pts), Stroke::new(2.0, crate::ui::theme::accent())));
                             } else {
                                 seg_pts.clear();
                             }
                         }
                         if seg_pts.len() >= 2 {
-                            pp.add(egui::Shape::line(seg_pts, Stroke::new(2.0, Color32::from_rgb(80, 175, 255))));
+                            pp.add(egui::Shape::line(seg_pts, Stroke::new(2.0, crate::ui::theme::accent())));
                         }
 
                         // MLA marker dot

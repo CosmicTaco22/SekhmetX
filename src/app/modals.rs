@@ -3056,7 +3056,7 @@ impl ViewerApp {
                         ui.add(
                             egui::TextEdit::singleline(&mut self.grow3d_name)
                                 .desired_width(130.0)
-                                .hint_text("Lesion 1"),
+                                .hint_text(if es { "Lesión 1" } else { "Lesion 1" }),
                         );
                         if ui
                             .add(

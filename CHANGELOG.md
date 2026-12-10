@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.13] - 2026-12-10
+
+### Changed: housekeeping
+- Toolbar button groups take their fill from the theme (`theme::recessed_fill`) instead of fixed colours; the lumen-area curve in the curved MPR window uses the accent colour.
+- The lesion-name hint in the TotalSegmentator window is translated to Spanish.
+- Checked after 0.9.8–0.9.12: clippy clean on Linux, tests and Windows; 179 tests pass; every IsiX file is in the porting map; the MCP server only talks over standard input/output (no network port); the C-STORE receiver opens a port only when started by hand.
+
 ## [0.9.12] - 2026-12-05
 
 ### Fixed & Improved

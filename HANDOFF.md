@@ -1,4 +1,4 @@
-# Handoff: where the project stands (v0.9.12, 5 Dec 2026)
+# Handoff: where the project stands (v0.9.13, 10 Dec 2026)
 
 Written for whoever continues this, human or agent. It records what exists,
 the owner's standing rules, what was verified, what is unfinished, and what
