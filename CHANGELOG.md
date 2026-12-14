@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.20] - 2026-12-14
+
+### Added
+- **Loop trimming** for cine series (ultrasound clips, cardiac runs): under the Cine button, **Start** and **End** set where the loop begins and ends at the image shown, for example to keep one cardiac cycle. Cine playback goes round inside the trim, and GIF and video export use only the trimmed images; the toolbar shows "Loop 5–10" and ✕ plays the whole series again. The trim is remembered in the library and never changes the files. Ported from Ruthos (its "save a trimmed copy" is not included).
+
 ## [0.9.19] - 2026-12-10
 
 ### Added

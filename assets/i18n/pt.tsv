@@ -663,3 +663,9 @@ Open polygon (length along a path)	Polígono aberto (comprimento ao longo de um 
 No CLUT	Sem CLUT
 Import Horos / OsiriX Library…	Importar biblioteca do Horos / OsiriX…
 Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Escolha a pasta "Horos Data": suas imagens são abertas onde estão e suas imagens-chave são marcadas
+Start	Início
+Loop starts at this image: cine and movie export play only the trimmed part	O loop começa nesta imagem: o cine e a exportação de vídeo reproduzem só a parte recortada
+End	Fim
+Loop ends at this image	O loop termina nesta imagem
+Play the whole series again	Reproduzir toda a série novamente
+Loop	Loop

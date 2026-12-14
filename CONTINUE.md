@@ -3,7 +3,8 @@
 Done: report editor (0.9.14), HTJ2K (0.9.15), translations (0.9.16), Ruthos
 pieces: 12-bit JPEG and magnifier (0.9.17), decode guard and scale basis
 (0.9.18), Horos library import, open polygon and translated corner text
-(0.9.19). Released: v0.9.18 (10 Dec). 0.9.19 is only on the work branch
+(0.9.19), loop trimming (0.9.20). Released: v0.9.18 (10 Dec). 0.9.19 and
+0.9.20 are only on the work branch
 `claude/fervent-johnson-ekq5ps` (not on master, not released): 208 tests, clippy (Linux,
 tests, Windows) and build green, cargo audit clean.
 
@@ -16,8 +17,8 @@ tests, Windows) and build green, cargo audit clean.
 
 ## Left from item 4 ("smaller items") of the same request
 
-- Ultrasound loop tools from Ruthos (loop trimming, timeline, one loop per
-  tile, anatomical M-mode).
+- Ultrasound loop tools from Ruthos (timeline, one loop per tile, anatomical
+  M-mode); trimming done in 0.9.20.
 - Measurements and key images saved into the study as DICOM SR / KOS.
 - See `porting/reports/2026-12-10-ruthos-review.md` for the full list.
 

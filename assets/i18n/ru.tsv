@@ -663,3 +663,9 @@ Open polygon (length along a path)	Открытый многоугольник (
 No CLUT	Без CLUT
 Import Horos / OsiriX Library…	Импорт библиотеки Horos / OsiriX…
 Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Выберите папку «Horos Data»: её изображения открываются на месте, а ключевые изображения отмечаются
+Start	Начало
+Loop starts at this image: cine and movie export play only the trimmed part	Цикл начинается с этого изображения: кино и экспорт видео воспроизводят только обрезанную часть
+End	Конец
+Loop ends at this image	Цикл заканчивается на этом изображении
+Play the whole series again	Снова воспроизводить всю серию
+Loop	Цикл

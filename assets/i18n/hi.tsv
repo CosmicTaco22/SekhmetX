@@ -663,3 +663,9 @@ Open polygon (length along a path)	खुला बहुभुज (पथ क�
 No CLUT	कोई CLUT नहीं
 Import Horos / OsiriX Library…	Horos / OsiriX लाइब्रेरी आयात करें…
 Choose the "Horos Data" folder: its images are opened where they are and its key images marked	"Horos Data" फ़ोल्डर चुनें: उसकी छवियाँ जहाँ हैं वहीं खुलती हैं और मुख्य छवियाँ चिह्नित होती हैं
+Start	शुरू
+Loop starts at this image: cine and movie export play only the trimmed part	लूप इस छवि से शुरू होता है: सिने और वीडियो निर्यात केवल काटा गया भाग चलाते हैं
+End	अंत
+Loop ends at this image	लूप इस छवि पर समाप्त होता है
+Play the whole series again	पूरी सीरीज़ फिर से चलाएँ
+Loop	लूप

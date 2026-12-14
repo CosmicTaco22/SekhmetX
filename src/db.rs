@@ -138,6 +138,11 @@ impl Database {
                 frame INTEGER NOT NULL,
                 PRIMARY KEY (file_path, frame)
             );
+            CREATE TABLE IF NOT EXISTS loop_trims (
+                series_uid TEXT PRIMARY KEY,
+                first INTEGER NOT NULL,
+                last INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS cpr_paths (
                 series_uid TEXT NOT NULL,
                 name TEXT NOT NULL,
@@ -608,6 +613,31 @@ impl Database {
             if let Ok(m) = serde_json::from_str::<PersistedMeasure>(&j) {
                 out.entry((PathBuf::from(p), f)).or_default().push(m);
             }
+        }
+        Ok(out)
+    }
+
+    /// Save (or with `None` remove) a series' cine loop trim.
+    pub fn set_loop_trim(&self, series_uid: &str, trim: Option<crate::loop_trim::LoopTrim>) -> Result<()> {
+        match trim {
+            Some(t) => self.conn.execute(
+                "INSERT OR REPLACE INTO loop_trims (series_uid, first, last) VALUES (?1, ?2, ?3)",
+                params![series_uid, t.first as i64, t.last as i64],
+            )?,
+            None => self.conn.execute("DELETE FROM loop_trims WHERE series_uid = ?1", params![series_uid])?,
+        };
+        Ok(())
+    }
+
+    pub fn load_loop_trims(&self) -> Result<std::collections::HashMap<String, crate::loop_trim::LoopTrim>> {
+        let mut stmt = self.conn.prepare("SELECT series_uid, first, last FROM loop_trims")?;
+        let rows = stmt.query_map([], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as u32, r.get::<_, i64>(2)? as u32))
+        })?;
+        let mut out = std::collections::HashMap::new();
+        for r in rows {
+            let (uid, first, last) = r?;
+            out.insert(uid, crate::loop_trim::LoopTrim { first, last });
         }
         Ok(out)
     }

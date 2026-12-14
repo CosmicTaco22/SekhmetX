@@ -1065,6 +1065,44 @@ impl ViewerApp {
                             .suffix(" fps"),
                     )
                     .on_hover_text(tr.cine_speed_hover);
+                    // Loop trim (from Ruthos): play and export only part of the series.
+                    let trim = self.viewport_loop_trim(self.active_viewport);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        let small = |t: &str| egui::Button::new(egui::RichText::new(t).size(10.0)).small();
+                        if ui
+                            .add(small(crate::i18n::l("Start", "Inicio")))
+                            .on_hover_text(crate::i18n::l(
+                                "Loop starts at this image: cine and movie export play only the trimmed part",
+                                "El bucle empieza en esta imagen: el cine y la exportación de vídeo reproducen solo la parte recortada",
+                            ))
+                            .clicked()
+                        {
+                            self.set_loop_trim_here(Some(true));
+                        }
+                        if ui
+                            .add(small(crate::i18n::l("End", "Fin")))
+                            .on_hover_text(crate::i18n::l("Loop ends at this image", "El bucle termina en esta imagen"))
+                            .clicked()
+                        {
+                            self.set_loop_trim_here(Some(false));
+                        }
+                        if trim.is_some()
+                            && ui
+                                .add(small("✕"))
+                                .on_hover_text(crate::i18n::l("Play the whole series again", "Reproducir de nuevo toda la serie"))
+                                .clicked()
+                        {
+                            self.set_loop_trim_here(None);
+                        }
+                    });
+                    if let Some(t) = trim {
+                        ui.label(
+                            egui::RichText::new(format!("{} {}–{}", crate::i18n::l("Loop", "Bucle"), t.first + 1, t.last + 1))
+                                .size(10.0)
+                                .color(theme::accent()),
+                        );
+                    }
                 });
             }
         }

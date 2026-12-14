@@ -663,3 +663,9 @@ Open polygon (length along a path)	開いた多角形（経路に沿った長さ
 No CLUT	CLUT なし
 Import Horos / OsiriX Library…	Horos / OsiriX ライブラリをインポート…
 Choose the "Horos Data" folder: its images are opened where they are and its key images marked	「Horos Data」フォルダーを選択：画像はその場所のまま開かれ、キー画像がマークされます
+Start	開始
+Loop starts at this image: cine and movie export play only the trimmed part	ループはこの画像から始まります：シネと動画書き出しはトリミングした部分のみ再生します
+End	終了
+Loop ends at this image	ループはこの画像で終わります
+Play the whole series again	シリーズ全体を再び再生
+Loop	ループ

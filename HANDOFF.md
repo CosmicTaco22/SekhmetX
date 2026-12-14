@@ -262,7 +262,8 @@ thing in `load_frame`) and the scale basis of measurements
 (`src/scale_basis.rs`; `†` at the detector, `?` calibration not stated; values
 unchanged, see `DEVIATIONS.md`). In `v0.9.19`: Horos/OsiriX library import
 (`src/horos_import.rs`; images and key images, comments/albums only counted)
-and the open polygon tool. The full list of what Ruthos has and
+and the open polygon tool. In `v0.9.20`: cine loop trimming
+(`src/loop_trim.rs`). The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

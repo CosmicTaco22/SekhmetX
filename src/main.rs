@@ -18,6 +18,7 @@ mod imaging;
 #[cfg(feature = "jpeg12")]
 mod jpeg_turbo;
 mod loader;
+mod loop_trim;
 mod navigation;
 mod net;
 mod report;

@@ -663,3 +663,9 @@ Open polygon (length along a path)	Poligon terbuka (panjang sepanjang jalur)
 No CLUT	Tanpa CLUT
 Import Horos / OsiriX Library…	Impor pustaka Horos / OsiriX…
 Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Pilih folder "Horos Data": gambarnya dibuka di tempatnya dan gambar kuncinya ditandai
+Start	Awal
+Loop starts at this image: cine and movie export play only the trimmed part	Loop dimulai dari gambar ini: cine dan ekspor video hanya memutar bagian yang dipotong
+End	Akhir
+Loop ends at this image	Loop berakhir di gambar ini
+Play the whole series again	Putar seluruh seri lagi
+Loop	Loop

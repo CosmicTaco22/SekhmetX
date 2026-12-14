@@ -30,6 +30,12 @@ comment) and are listed in `NOTICE`.
 | `crates/ruthos-core/src/horos.rs` | `src/horos_import.rs`, `import_horos_library` in `src/app/mod.rs` | Locate a Horos/OsiriX library, read a copy of `Database.sql`, resolve image files, mark key images (frame from `ZFRAMEID`). Comments, status and albums are counted only: SekhmetX has no place for them yet. Smart-album predicate conversion not ported. |
 | Open polygon tool (`crates/ruthos-ui/src/roi.rs`) | `Tool::OpenPolygon`, `Measure::OpenPolygon` | Length along a path. "Angle between two lines" and "text" were not added: Cobb angle and arrow-with-text already cover them. |
 
+## Ported in 0.9.20
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-core/src/trim.rs` (`LoopTrim`) | `src/loop_trim.rs`, `loop_trims` table, Cine group buttons | Trim per series UID: cine wraps inside it, GIF/video export use it. Buttons instead of `[`/`]` (those switch series in SekhmetX, as in Horos). Trimmed DICOM copy not ported. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
@@ -41,7 +47,7 @@ Most useful for a radiologist first:
 3. **Measurements saved into the study** as DICOM SR (TID 1500) and key images
    as KOS (`ruthos-dicom/src/sr.rs`, `ruthos-core/src/structured.rs`), so
    they travel to PACS and other viewers.
-4. **Ultrasound loops**: loop trimming (`ruthos-core/src/trim.rs`), a timeline
+4. **Ultrasound loops** (trimming done in 0.9.20): a timeline
    of stills and loops, colour-flow badge, one loop per tile, anatomical M-mode
    (`ruthos-core/src/mmode.rs`).
 5. **More ROI tools**: brush, repulsor (open polygon done in 0.9.19) (`ruthos-ui/src/roi.rs`).

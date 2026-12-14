@@ -502,6 +502,8 @@ pub(crate) struct ViewerApp {
     pub(crate) callout_hit_rects: Vec<((PathBuf, u32, usize), Rect)>,
     pub(crate) prev_callout_hit_rects: Vec<((PathBuf, u32, usize), Rect)>,
     pub(crate) key_images: std::collections::HashSet<(PathBuf, u32)>,
+    /// Cine loop trims by series UID (`crate::loop_trim`, from Ruthos).
+    pub(crate) loop_trims: HashMap<String, crate::loop_trim::LoopTrim>,
     pub(crate) key_images_only: bool,
     pub(crate) series_spacing_override: HashMap<(usize, usize), (f64, f64)>,
     pub(crate) show_calibrate_modal: bool,
@@ -922,6 +924,7 @@ impl ViewerApp {
             callout_hit_rects: Vec::new(),
             prev_callout_hit_rects: Vec::new(),
             key_images: std::collections::HashSet::new(),
+            loop_trims: HashMap::new(),
             key_images_only: false,
             series_spacing_override: HashMap::new(),
             show_calibrate_modal: false,
@@ -1078,6 +1081,11 @@ impl ViewerApp {
             new_markup_label: String::new(),
             study_generated_files: HashMap::new(),
         };
+        if let Some(db) = &app.db
+            && let Ok(trims) = db.load_loop_trims()
+        {
+            app.loop_trims = trims;
+        }
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
                 for (k, list) in saved_rois {
@@ -1377,8 +1385,12 @@ impl ViewerApp {
             .set_file_name("sekhmetx_cine.gif")
             .save_file()
         {
+            let slices = match self.viewport_loop_trim(vp_idx) {
+                Some(t) => &se.slices[t.range()],
+                None => &se.slices[..],
+            };
             match crate::export::export_series_gif(
-                &se.slices,
+                slices,
                 vp.window,
                 vp.effective_invert(),
                 &vp.clut_name,
@@ -2129,8 +2141,12 @@ impl ViewerApp {
             return;
         };
         let vp = &self.viewports[vp_idx];
+        let slices = match self.viewport_loop_trim(vp_idx) {
+            Some(t) => &series.slices[t.range()],
+            None => &series.slices[..],
+        };
         match crate::export::export_series_video(
-            &series.slices,
+            slices,
             vp.window,
             vp.effective_invert(),
             &vp.clut_name,
@@ -3241,7 +3257,11 @@ impl ViewerApp {
         if self.playing && active_count > 1 {
             let now = ctx.input(|i| i.time);
             if now - self.last_tick >= 1.0 / self.fps as f64 {
-                let next = (self.active_cell().slice + 1) % active_count;
+                let cur = self.active_cell().slice;
+                let next = match self.viewport_loop_trim(self.active_viewport) {
+                    Some(t) if !self.active_cell().mpr_enabled => t.after(cur as u32, 1) as usize,
+                    _ => (cur + 1) % active_count,
+                };
                 let mpr_ready = self.active_cell().mpr_enabled
                     && self.active_cell().convolution_idx.is_none()
                     && self.viewport_volume(self.active_viewport).is_some();
@@ -3861,6 +3881,38 @@ impl ViewerApp {
             .and_then(|v| v.selected)
             .and_then(|sel| self.series_spacing_override.get(&sel).copied())
             .or(f.spacing)
+    }
+
+    /// The cine trim of the series in `vp_idx`, held to its current length.
+    pub(crate) fn viewport_loop_trim(&self, vp_idx: usize) -> Option<crate::loop_trim::LoopTrim> {
+        let se = self.viewport_series(vp_idx)?;
+        self.loop_trims.get(&se.uid)?.within(se.slices.len() as u32)
+    }
+
+    /// Set the active series' trim start (`start`) or end at the current
+    /// image; `None` clears it.
+    pub(crate) fn set_loop_trim_here(&mut self, start: Option<bool>) {
+        let vp = self.active_viewport;
+        let Some(se) = self.viewport_series(vp) else { return };
+        let (uid, n) = (se.uid.clone(), se.slices.len() as u32);
+        let cur = self.viewports[vp].slice as u32;
+        let old = self.viewport_loop_trim(vp);
+        let trim = match start {
+            None => None,
+            Some(true) => crate::loop_trim::LoopTrim::new(cur, old.map_or(n.saturating_sub(1), |t| t.last), n),
+            Some(false) => crate::loop_trim::LoopTrim::new(old.map_or(0, |t| t.first), cur, n),
+        };
+        match trim {
+            Some(t) => {
+                self.loop_trims.insert(uid.clone(), t);
+            }
+            None => {
+                self.loop_trims.remove(&uid);
+            }
+        }
+        if let Some(db) = &self.db {
+            let _ = db.set_loop_trim(&uid, trim);
+        }
     }
 
     /// What the viewport's measurements rest on: a hand calibration of its
