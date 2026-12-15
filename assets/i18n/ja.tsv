@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	再試行し
 Cancelled.	キャンセルしました。
 Something went wrong: {text}.	問題が発生しました：{text}。
 Try again; if it keeps happening, the crash log (Settings) has details.	再試行してください。繰り返す場合はクラッシュログ（設定）に詳細があります。
+Routing	ルーティング
+Routing may send here	ルーティングによる送信を許可
+at once	すぐに
+after {h} h	{h} 時間後
+between {from} and {to}	{from} から {to} の間
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	受信機または監視フォルダーから届いた検査を、これらのルールで他の DICOM ノードへ転送します（自動ルーティング）。
+Route incoming studies	届いた検査をルーティングする
+everything	すべて
+Edit…	編集…
+Delete	削除
+New rule…	新しいルール…
+New rule	新しいルール
+{n} image(s) waiting to be sent again.	{n} 枚の画像が再送待ちです。
+Try now	今すぐ試す
+Routing rule	ルーティングルール
+Send to	送信先
+any	任意
+Which files	対象ファイル
+Every image	すべての画像
+Received or imported	受信またはインポートしたもの
+Made in SekhmetX	SekhmetX で作成したもの
+Images only	画像のみ
+Earlier studies	過去の検査
+same modality	同じモダリティ
+similar description	似た説明
+Retries if it fails	失敗時の再試行回数
+Ask the node first whether it has the study already	先にノードがその検査を持っているか確認する
+When	いつ
+At once	すぐに
+After some hours	数時間後
+Between times	時間帯を指定
+A routing rule	ルーティングルール
+The routing rule "{rule}"	ルーティングルール「{rule}」
+{rule} names no destination.	{rule} に送信先がありません。
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} の送信先は「{name}」ですが、その名前の DICOM ノードが {n} 個あります：{addresses}。名前からどれか判断できないため、何も送信していません。別々の名前を付けてください。
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} の送信先「{name}」は存在しますが有効になっていません。何も送信していません。
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} の送信先は「{name}」ですが、その名前の DICOM ノードはありません。何も送信していません。名前を変えたり削除したりしたノードを指すルールは、送り先を失います。
+Routing to {node} failed: {reason}	{node} へのルーティングに失敗しました：{reason}

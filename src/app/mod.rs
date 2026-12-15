@@ -14,6 +14,7 @@ mod overlays;
 mod photo_view;
 mod report_view;
 mod share;
+mod routing_view;
 mod sr_export;
 mod teaching_view;
 mod viewport;
@@ -440,6 +441,8 @@ pub(crate) enum PacsBgResult {
     Series(String, Result<Vec<crate::net::pacs_ops::SeriesResult>, String>),
     Committed(Result<String, String>),
     Worklist(Result<Vec<crate::net::pacs_ops::WorkItem>, String>),
+    /// A routing problem to show.
+    Routing(String),
     ScpReceived(PathBuf, usize),
 }
 
@@ -669,6 +672,15 @@ pub(crate) struct ViewerApp {
     pub(crate) roi_undo: Vec<((PathBuf, u32), Vec<Measure>)>,
     pub(crate) show_pacs_modal: bool,
     pub(crate) pacs_tab_dimse: bool,
+    pub(crate) pacs_tab_routing: bool,
+    /// Autorouting (from IsiX/Horos): rules, on/off, the send queue, what
+    /// arrived and waits for its scan, the rule being edited.
+    pub(crate) routing_rules: Vec<crate::net::routing::RoutingRule>,
+    pub(crate) routing_on: bool,
+    pub(crate) routing_queue: Arc<std::sync::Mutex<crate::net::routing::Queue>>,
+    pub(crate) routing_pending: Vec<PathBuf>,
+    pub(crate) routing_edit: Option<(Option<usize>, crate::net::routing::RoutingRule)>,
+    pub(crate) routing_next_drain: std::time::Instant,
     pub(crate) pacs_nodes: Vec<crate::net::PacsNode>,
     pub(crate) dicomweb_servers: Vec<crate::net::DicomWebServer>,
     pub(crate) selected_dicomweb: usize,
@@ -1097,6 +1109,16 @@ impl ViewerApp {
             roi_undo: Vec::new(),
             show_pacs_modal: false,
             pacs_tab_dimse: false,
+            pacs_tab_routing: false,
+            routing_rules: Vec::new(),
+            routing_on: false,
+            routing_queue: Arc::new(std::sync::Mutex::new(crate::net::routing::Queue {
+                retry_pause: std::time::Duration::from_secs(4),
+                ..Default::default()
+            })),
+            routing_pending: Vec::new(),
+            routing_edit: None,
+            routing_next_drain: std::time::Instant::now(),
             pacs_nodes: saved_pacs_nodes,
             dicomweb_servers: saved_dicomweb_servers,
             selected_dicomweb: 0,
@@ -1172,6 +1194,7 @@ impl ViewerApp {
             app.loop_trims = trims;
         }
         app.reload_albums_and_comments();
+        app.load_routing();
         app.load_watch_settings();
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
@@ -2769,7 +2792,11 @@ impl ViewerApp {
                 PacsBgResult::Worklist(Err(e)) => {
                     self.pacs_status = Some(crate::i18n::lf("Worklist search failed: {e}", "Error al buscar la lista de trabajo: {e}", &[("e", &e)]));
                 }
+                PacsBgResult::Routing(m) => {
+                    self.message = Some(m);
+                }
                 PacsBgResult::ScpReceived(dir, count) => {
+                    self.routing_pending.push(dir.clone());
                     self.pacs_status = Some(crate::i18n::lf("Received {count} DICOM file(s) via C-STORE SCP. Opening…", "Recibidos {count} archivo(s) DICOM por C-STORE SCP. Abriendo…", &[("count", &count)]));
                     self.show_database_view = false;
                     self.start_scan(vec![dir]);
@@ -2951,6 +2978,7 @@ impl ViewerApp {
                         })
                         .or(first);
                     self.index = Some(merged);
+                    self.route_new_arrivals(ctx);
                     self.active_viewport = 0;
                     if let Some(sel) = target_sel {
                         self.assign_series_to_viewport(0, Some(sel));
@@ -4963,6 +4991,8 @@ impl eframe::App for ViewerApp {
         self.draw_photo_modal(&ctx);
         self.draw_comment_modal(&ctx);
         self.draw_smart_album_modal(&ctx);
+        self.draw_routing_editor(&ctx);
+        self.poll_routing(&ctx);
         self.draw_anon_review(&ctx);
         self.draw_teaching_modal(&ctx);
         self.draw_remove_study_modal(&ctx);

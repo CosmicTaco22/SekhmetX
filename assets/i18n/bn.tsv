@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	আবার
 Cancelled.	বাতিল করা হয়েছে।
 Something went wrong: {text}.	কিছু ভুল হয়েছে: {text}।
 Try again; if it keeps happening, the crash log (Settings) has details.	আবার চেষ্টা করুন; বারবার হলে ক্র্যাশ লগে (সেটিংস) বিস্তারিত আছে।
+Routing	রাউটিং
+Routing may send here	রাউটিং এখানে পাঠাতে পারে
+at once	সঙ্গে সঙ্গে
+after {h} h	{h} ঘণ্টা পরে
+between {from} and {to}	{from} থেকে {to}-এর মধ্যে
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	রিসিভার বা নজরদারি ফোল্ডার দিয়ে আসা স্টাডি এই নিয়ম অনুযায়ী অন্য DICOM নোডে পাঠানো হয় (স্বয়ংক্রিয় রাউটিং)।
+Route incoming studies	আসা স্টাডি রাউট করুন
+everything	সবকিছু
+Edit…	সম্পাদনা…
+Delete	মুছুন
+New rule…	নতুন নিয়ম…
+New rule	নতুন নিয়ম
+{n} image(s) waiting to be sent again.	{n}টি ছবি আবার পাঠানোর অপেক্ষায়।
+Try now	এখনই চেষ্টা করুন
+Routing rule	রাউটিং নিয়ম
+Send to	যেখানে পাঠাবেন
+any	যেকোনো
+Which files	কোন ফাইল
+Every image	সব ছবি
+Received or imported	প্রাপ্ত বা আমদানি করা
+Made in SekhmetX	SekhmetX-এ তৈরি
+Images only	শুধু ছবি
+Earlier studies	পূর্ববর্তী স্টাডি
+same modality	একই মোডালিটি
+similar description	মিলযুক্ত বিবরণ
+Retries if it fails	ব্যর্থ হলে পুনরায় চেষ্টা
+Ask the node first whether it has the study already	আগে নোডকে জিজ্ঞেস করুন স্টাডিটি তার কাছে আছে কি না
+When	কখন
+At once	সঙ্গে সঙ্গে
+After some hours	কয়েক ঘণ্টা পরে
+Between times	নির্দিষ্ট সময়ের মধ্যে
+A routing rule	একটি রাউটিং নিয়ম
+The routing rule "{rule}"	রাউটিং নিয়ম "{rule}"
+{rule} names no destination.	{rule} কোনো গন্তব্য উল্লেখ করে না।
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} "{name}"-এর উদ্দেশে, আর এই নামে {n}টি DICOM নোড আছে: {addresses}। কিছুই পাঠানো হয়নি, কারণ নাম থেকে কোনটি বোঝানো হয়েছে তা বলা যায় না। এগুলোকে আলাদা নাম দিন।
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} "{name}"-এর উদ্দেশে, যা আছে কিন্তু সক্রিয় নয়। কিছুই পাঠানো হয়নি।
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} "{name}"-এর উদ্দেশে, কিন্তু এই নামে কোনো DICOM নোড নেই। কিছুই পাঠানো হয়নি: নাম বদলানো বা সরানো নোড তাকে উল্লেখ করা নিয়মগুলোকে গন্তব্যহীন করে।
+Routing to {node} failed: {reason}	{node}-এ রাউটিং ব্যর্থ: {reason}

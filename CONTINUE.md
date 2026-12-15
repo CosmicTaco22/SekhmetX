@@ -6,8 +6,8 @@ released; v0.9.18 is the last release): 0.9.19 Horos import, open polygon;
 0.9.23 photos as DICOM, DICOMDIR export, US text masking; 0.9.24 anatomical
 M-mode, US timeline, loop per tile, library fix; 0.9.25 albums, comments,
 watch folders; 0.9.26 reports read back, CF badge, dial keys; 0.9.27 smart
-albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation; 0.9.30 share package; 0.9.31 scanner blanking templates; 0.9.32 magnification correction (setting, off); 0.9.33 teaching cases; 0.9.34 PACS phase 1 (Ruthos client). 275 tests, clippy (Linux, tests, Windows), build and cargo audit
-green at 0.9.34.
+albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation; 0.9.30 share package; 0.9.31 scanner blanking templates; 0.9.32 magnification correction (setting, off); 0.9.33 teaching cases; 0.9.34 PACS phase 1 (Ruthos client); 0.9.35 autorouting (IsiX). 292 tests, clippy (Linux, tests, Windows), build and cargo audit
+green at 0.9.35.
 
 ## In progress (owner, 15 Dec): all PACS features, beta for testers
 
@@ -17,8 +17,8 @@ IsiX, Horos and Ruthos. Phases (one build each, port with tests):
    Left from Ruthos: its listener `scp.rs` (allow list, commitment reports
    later; restore the test `a_commitment_answered_later_reaches_the_listener`),
    which could replace `crate::net::dimse::handle_scp_connection`.
-2. IsiX `Modules/IsiXDICOMNetwork` (Horos behaviour): routing rules
-   (`Routing*`, `PreviousRoutingStudies`), send queue (`DICOMSend*`),
+2. IsiX `Modules/IsiXDICOMNetwork` (Horos behaviour): routing rules done in
+   0.9.35. Next: send queue (`DICOMSend*`),
    retrieve queue and inventory (`Retrieve*`), auto-query scheduler
    (`AutoQuery*`), query window filters (`QueryWindow*`).
 3. IsiX: Q/R SCP answering C-FIND/C-MOVE on our library (`SCPLocalQuery`,
@@ -30,12 +30,13 @@ IsiX, Horos and Ruthos. Phases (one build each, port with tests):
 
 - Licence: do not relicense until the owner confirms (see the chat).
 - Dictation project: waits for its licence to appear in its repository.
-- Deleting the previous work branch on GitHub needs the owner's OK; work
-  continues on `claude/sekhmetx-work-179736012027294`.
+- The owner approved deleting the previous work branch on GitHub, but this
+  session may only push to its own branch: the owner deletes it by hand.
+  Work continues on `claude/sekhmetx-work-179736012027294`.
 
 ## Waiting on the owner
 
-- Push 0.9.19–0.9.34 to master and release?
+- Push 0.9.19–0.9.35 to master and release?
 - Their own report templates;
   ONNX explanation; PACS plan.
 

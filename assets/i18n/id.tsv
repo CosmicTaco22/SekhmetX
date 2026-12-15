@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	Coba lagi; j
 Cancelled.	Dibatalkan.
 Something went wrong: {text}.	Terjadi kesalahan: {text}.
 Try again; if it keeps happening, the crash log (Settings) has details.	Coba lagi; jika terus terjadi, log kerusakan (Pengaturan) berisi rinciannya.
+Routing	Perutean
+Routing may send here	Perutean boleh mengirim ke sini
+at once	segera
+after {h} h	setelah {h} jam
+between {from} and {to}	antara {from} dan {to}
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	Studi yang masuk melalui penerima atau folder pantauan diteruskan ke node DICOM lain menurut aturan ini (perutean otomatis).
+Route incoming studies	Rutekan studi yang masuk
+everything	semua
+Edit…	Ubah…
+Delete	Hapus
+New rule…	Aturan baru…
+New rule	Aturan baru
+{n} image(s) waiting to be sent again.	{n} gambar menunggu dikirim ulang.
+Try now	Coba sekarang
+Routing rule	Aturan perutean
+Send to	Kirim ke
+any	apa saja
+Which files	Berkas mana
+Every image	Semua gambar
+Received or imported	Diterima atau diimpor
+Made in SekhmetX	Dibuat di SekhmetX
+Images only	Hanya gambar
+Earlier studies	Studi sebelumnya
+same modality	modalitas sama
+similar description	deskripsi serupa
+Retries if it fails	Percobaan ulang jika gagal
+Ask the node first whether it has the study already	Tanyakan dulu ke node apakah sudah punya studi itu
+When	Kapan
+At once	Segera
+After some hours	Setelah beberapa jam
+Between times	Di antara jam
+A routing rule	Sebuah aturan perutean
+The routing rule "{rule}"	Aturan perutean "{rule}"
+{rule} names no destination.	{rule} tidak menyebut tujuan.
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} ditujukan ke "{name}", dan ada {n} node DICOM bernama itu: {addresses}. Tidak ada yang dikirim, karena dari namanya tidak bisa diketahui yang mana. Beri nama yang berbeda.
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} ditujukan ke "{name}", yang ada tetapi tidak aktif. Tidak ada yang dikirim.
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} ditujukan ke "{name}", dan tidak ada node DICOM dengan nama itu. Tidak ada yang dikirim: node yang diganti nama atau dihapus membuat aturan yang menyebutnya tanpa tujuan.
+Routing to {node} failed: {reason}	Perutean ke {node} gagal: {reason}

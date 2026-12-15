@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 pub mod dicomweb;
 pub mod dimse;
 pub mod pacs_ops;
+pub mod routing;
+pub mod routing_app;
 pub mod rnet;
 
 /// How a DICOM DIMSE PACS node delivers requested studies.
@@ -34,6 +36,14 @@ pub struct PacsNode {
     pub local_ae_title: String,
     pub use_tls: bool,
     pub retrieve_method: RetrieveMethod,
+    /// Whether routing rules may send to it (IsiX `Activated`); saved nodes
+    /// without the setting are on.
+    #[serde(default = "yes")]
+    pub activated: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[allow(dead_code)]
@@ -156,6 +166,7 @@ mod tests {
             local_ae_title: "SEKHMETX".into(),
             use_tls: false,
             retrieve_method: RetrieveMethod::CMove,
+            activated: true,
         };
         assert!(valid.is_valid());
 

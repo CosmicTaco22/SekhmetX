@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	फिर �
 Cancelled.	रद्द किया गया।
 Something went wrong: {text}.	कुछ गलत हो गया: {text}।
 Try again; if it keeps happening, the crash log (Settings) has details.	फिर कोशिश करें; बार-बार हो तो क्रैश लॉग (सेटिंग्स) में विवरण है।
+Routing	रूटिंग
+Routing may send here	रूटिंग यहाँ भेज सकती है
+at once	तुरंत
+after {h} h	{h} घंटे बाद
+between {from} and {to}	{from} और {to} के बीच
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	रिसीवर या निगरानी वाले फ़ोल्डर से आने वाले अध्ययन इन नियमों से दूसरे DICOM नोड को आगे भेजे जाते हैं (स्वचालित रूटिंग)।
+Route incoming studies	आने वाले अध्ययनों को रूट करें
+everything	सब कुछ
+Edit…	संपादित करें…
+Delete	हटाएँ
+New rule…	नया नियम…
+New rule	नया नियम
+{n} image(s) waiting to be sent again.	{n} छवि(याँ) फिर से भेजे जाने की प्रतीक्षा में।
+Try now	अभी कोशिश करें
+Routing rule	रूटिंग नियम
+Send to	किसे भेजें
+any	कोई भी
+Which files	कौन सी फ़ाइलें
+Every image	सभी छवियाँ
+Received or imported	प्राप्त या आयातित
+Made in SekhmetX	SekhmetX में बनी
+Images only	केवल छवियाँ
+Earlier studies	पिछले अध्ययन
+same modality	वही मोडैलिटी
+similar description	मिलता-जुलता विवरण
+Retries if it fails	विफल होने पर पुनः प्रयास
+Ask the node first whether it has the study already	पहले नोड से पूछें कि क्या उसके पास यह अध्ययन है
+When	कब
+At once	तुरंत
+After some hours	कुछ घंटों बाद
+Between times	समय के बीच
+A routing rule	एक रूटिंग नियम
+The routing rule "{rule}"	रूटिंग नियम "{rule}"
+{rule} names no destination.	{rule} कोई गंतव्य नहीं बताता।
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} "{name}" को भेजा गया है, और इस नाम के {n} DICOM नोड हैं: {addresses}। कुछ नहीं भेजा गया, क्योंकि नाम से पता नहीं चलता कि कौन सा है। उन्हें अलग-अलग नाम दें।
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} "{name}" को भेजा गया है, जो मौजूद है पर सक्रिय नहीं है। कुछ नहीं भेजा गया।
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} "{name}" को भेजा गया है, और इस नाम का कोई DICOM नोड नहीं है। कुछ नहीं भेजा गया: नाम बदला या हटाया गया नोड उसे नामित करने वाले नियमों को बिना गंतव्य छोड़ देता है।
+Routing to {node} failed: {reason}	{node} को रूटिंग विफल: {reason}

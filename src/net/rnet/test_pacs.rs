@@ -415,6 +415,7 @@ fn sekhmetx_pacs_actions_work_on_the_test_pacs() {
         local_ae_title: "SEKHMETX".into(),
         use_tls: false,
         retrieve_method: M::Auto,
+        activated: true,
     };
     let me = pacs_ops::Listener { port: 11112, on: false };
     assert!(pacs_ops::echo(&node, &me).is_ok());
@@ -436,4 +437,50 @@ fn sekhmetx_pacs_actions_work_on_the_test_pacs() {
     let e = pacs_ops::echo(&wrong, &me).unwrap_err();
     assert!(e.contains("NOBODY"), "{e}");
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Autorouting end to end (rules from IsiX): a study that arrived is sent by
+/// a rule to the test PACS through SekhmetX's library catalog and delivery;
+/// a rule for another modality sends nothing.
+#[test]
+fn a_routing_rule_sends_what_arrived_to_the_pacs() {
+    use crate::net::routing::{self, Queue, RoutingRule};
+    use crate::net::routing_app::{arrived_files, AppDelivery, LibraryCatalog};
+    use crate::net::{pacs_ops::Listener, PacsNode, RetrieveMethod as M};
+    let (port, stored) = start_pacs();
+    let node = PacsNode {
+        name: "Archive".into(),
+        ae_title: "TESTPACS".into(),
+        host: "127.0.0.1".into(),
+        port,
+        local_ae_title: "SEKHMETX".into(),
+        use_tls: false,
+        retrieve_method: M::Auto,
+        activated: true,
+    };
+    // What "arrived": the test PACS's own study (it stores only its patient).
+    let dir = tempfile::tempdir().unwrap();
+    let me = Listener { port: 11112, on: false };
+    let got = crate::net::pacs_ops::retrieve(&node, STUDY, None, dir.path(), &me).unwrap();
+    assert!(!got.files.is_empty());
+    let (done, total) = (std::sync::atomic::AtomicUsize::new(0), std::sync::atomic::AtomicUsize::new(0));
+    let index = crate::dicom_index::scan(&[dir.path().to_path_buf()], &done, &total);
+    let files = arrived_files(&index, &[dir.path().to_path_buf()]);
+    assert_eq!(files.len(), got.files.len());
+    let modality = index.studies[0].series[0].modality.clone();
+    let mut catalog = LibraryCatalog { index, commented: Default::default(), me };
+    let ot = RoutingRule { name: "match".into(), destination: "Archive".into(), filter: crate::smart_album::SmartRule { modality: modality.clone(), ..Default::default() }, ..Default::default() };
+    let ct = RoutingRule { name: "other".into(), filter: crate::smart_album::SmartRule { modality: "XA".into(), ..Default::default() }, ..ot.clone() };
+    let history = dir.path().join("h.json");
+    let picks = routing::apply(&[ct, ot], &files, std::slice::from_ref(&node), &history, &mut catalog, 0);
+    assert_eq!(picks.len(), 1, "only the rule for the study's modality matches");
+    let reports = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let r2 = reports.clone();
+    let mut delivery = AppDelivery { nodes: vec![node], me, report: Box::new(move |m| r2.lock().unwrap().push(m)) };
+    let before = stored.load(Ordering::SeqCst);
+    let mut q = Queue::default();
+    q.add_picks(picks);
+    q.drain(&mut delivery);
+    assert_eq!(stored.load(Ordering::SeqCst) - before, files.len(), "{:?}", reports.lock().unwrap());
+    assert!(q.orders.is_empty() && reports.lock().unwrap().is_empty());
 }

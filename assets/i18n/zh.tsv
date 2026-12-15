@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	请重试；
 Cancelled.	已取消。
 Something went wrong: {text}.	出现问题：{text}。
 Try again; if it keeps happening, the crash log (Settings) has details.	请重试；如果仍然出现，崩溃日志（设置）中有详细信息。
+Routing	路由
+Routing may send here	允许路由发送到此
+at once	立即
+after {h} h	{h} 小时后
+between {from} and {to}	在 {from} 至 {to} 之间
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	通过接收器或监视文件夹到达的检查，会按这些规则转发到其他 DICOM 节点（自动路由）。
+Route incoming studies	对到达的检查进行路由
+everything	全部
+Edit…	编辑…
+Delete	删除
+New rule…	新建规则…
+New rule	新规则
+{n} image(s) waiting to be sent again.	{n} 幅图像等待重新发送。
+Try now	立即重试
+Routing rule	路由规则
+Send to	发送到
+any	任意
+Which files	哪些文件
+Every image	所有图像
+Received or imported	接收或导入的
+Made in SekhmetX	在 SekhmetX 中生成的
+Images only	仅图像
+Earlier studies	以往检查
+same modality	相同模态
+similar description	描述相似
+Retries if it fails	失败重试次数
+Ask the node first whether it has the study already	先询问节点是否已有该检查
+When	何时
+At once	立即
+After some hours	几小时后
+Between times	在某时间段
+A routing rule	一条路由规则
+The routing rule "{rule}"	路由规则“{rule}”
+{rule} names no destination.	{rule} 未指定目的地。
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} 指向“{name}”，但有 {n} 个 DICOM 节点同名：{addresses}。由于无法从名称判断是哪一个，未发送任何内容。请为它们取不同的名称。
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} 指向“{name}”，该节点存在但未启用。未发送任何内容。
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} 指向“{name}”，但没有该名称的 DICOM 节点。未发送任何内容：节点被重命名或删除后，引用它的规则就没有了目标。
+Routing to {node} failed: {reason}	路由到 {node} 失败：{reason}

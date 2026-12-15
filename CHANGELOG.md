@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.35] - 2026-12-15
+
+### Added: autorouting (from IsiX/Horos), beta
+- **Routing** tab in the PACS window: rules that send studies arriving through the receiver or a watch folder on to other DICOM nodes, as Horos's autorouting does. Each rule has a destination node, a filter (modality, words in the name, ID, description or accession), which files (every image, received or imported, made in SekhmetX), images only, up to ten earlier studies of the same patient (optionally of the same modality or a similar description; each is sent to a node at most once in three hours), retries if sending fails, an optional "ask the node first whether it has the study already", and when to send: at once, after some hours, or every day between two times (a window may cross midnight).
+- A rule whose destination is missing, switched off or shared by two nodes says so once and sends nothing; a failed send is said once per node and tried again every minute while the rule's retries last.
+- Each node has **Routing may send here**, on for existing nodes.
+
 ## [0.9.34] - 2026-12-15
 
 ### Added: a fuller PACS client (from Ruthos), beta

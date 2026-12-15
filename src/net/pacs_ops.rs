@@ -48,6 +48,7 @@ fn tls_only(n: &PacsNode) -> Result<(), String> {
 }
 
 /// Where this computer can be reached, for the PACS administrator.
+#[derive(Debug, Clone, Copy)]
 pub struct Listener {
     pub port: u16,
     pub on: bool,
@@ -187,6 +188,18 @@ pub fn commit(n: &PacsNode, stored: &[(String, String)], me: &Listener) -> Resul
         )
         .to_string()),
     }
+}
+
+/// The number of images the node reports for each study it answers with
+/// when asked for `study_uid` (for routing's "ask first"); none over TLS.
+pub fn study_image_counts(n: &PacsNode, study_uid: &str, me: &Listener) -> Result<Vec<i64>, String> {
+    if n.use_tls {
+        return Ok(Vec::new());
+    }
+    let me = me_of(n, me.port, me.on);
+    let q = rnet::StudyQuery { study_uid: study_uid.to_string(), ..Default::default() };
+    let found = rnet::find_studies(&node_of(n), &me.ae_title, &q, &AtomicBool::new(false)).map_err(|e| words(&e, n, &me))?;
+    Ok(found.iter().filter(|s| s.study_uid == study_uid).map(|s| i64::from(s.instances.unwrap_or(0))).collect())
 }
 
 /// The modality worklist: scheduled procedures.

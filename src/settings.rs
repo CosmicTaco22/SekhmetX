@@ -263,6 +263,7 @@ mod tests {
             local_ae_title: "SEKHMETX".into(),
             use_tls: false,
             retrieve_method: crate::net::RetrieveMethod::CMove,
+            activated: true,
         }];
         settings.set_pacs_nodes(&nodes);
         assert_eq!(settings.pacs_nodes(), nodes);

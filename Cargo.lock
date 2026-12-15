@@ -4177,10 +4177,11 @@ dependencies = [
 
 [[package]]
 name = "sekhmetx"
-version = "0.9.34"
+version = "0.9.35"
 dependencies = [
  "anyhow",
  "arboard",
+ "chrono",
  "dicom-core",
  "dicom-dictionary-std",
  "dicom-encoding",

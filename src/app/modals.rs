@@ -1579,20 +1579,27 @@ impl ViewerApp {
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    if crate::ui::icons::choice(ui, !self.pacs_tab_dimse, "DICOMweb (QIDO / WADO)")
+                    if crate::ui::icons::choice(ui, !self.pacs_tab_dimse && !self.pacs_tab_routing, "DICOMweb (QIDO / WADO)")
                         .clicked()
                     {
                         self.pacs_tab_dimse = false;
+                        self.pacs_tab_routing = false;
                     }
-                    if crate::ui::icons::choice(ui, self.pacs_tab_dimse, "DICOM PACS (DIMSE)")
+                    if crate::ui::icons::choice(ui, self.pacs_tab_dimse && !self.pacs_tab_routing, "DICOM PACS (DIMSE)")
                         .clicked()
                     {
                         self.pacs_tab_dimse = true;
+                        self.pacs_tab_routing = false;
+                    }
+                    if crate::ui::icons::choice(ui, self.pacs_tab_routing, crate::i18n::l("Routing", "Enrutamiento")).clicked() {
+                        self.pacs_tab_routing = true;
                     }
                 });
                 ui.separator();
 
-                if !self.pacs_tab_dimse {
+                if self.pacs_tab_routing {
+                    self.draw_routing_tab(ui, ctx);
+                } else if !self.pacs_tab_dimse {
                     self.draw_dicomweb_tab(ui, ctx);
                 } else {
                     self.draw_dimse_tab(ui, ctx);
@@ -1921,7 +1928,9 @@ impl ViewerApp {
                         ui.selectable_value(&mut node.retrieve_method, m, label(m));
                     }
                 });
-                if node.retrieve_method != before
+                let was_on = node.activated;
+                ui.checkbox(&mut node.activated, crate::i18n::l("Routing may send here", "El enrutamiento puede enviar aquí"));
+                if (node.retrieve_method != before || node.activated != was_on)
                     && let Some(ref db) = self.db
                 {
                     crate::settings::AppSettings::new(db).set_pacs_nodes(&self.pacs_nodes);
@@ -2260,6 +2269,7 @@ impl ViewerApp {
                 local_ae_title: self.new_pacs_local_ae.trim().to_string(),
                 use_tls: self.new_pacs_tls,
                 retrieve_method: crate::net::RetrieveMethod::Auto,
+                activated: true,
             });
             let valid = candidate
                 .as_ref()

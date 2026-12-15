@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	Tente de nov
 Cancelled.	Cancelado.
 Something went wrong: {text}.	Algo correu mal: {text}.
 Try again; if it keeps happening, the crash log (Settings) has details.	Tente de novo; se continuar, o registo de erros (Definições) tem detalhes.
+Routing	Encaminhamento
+Routing may send here	O encaminhamento pode enviar para aqui
+at once	de imediato
+after {h} h	após {h} h
+between {from} and {to}	entre {from} e {to}
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	Os estudos que chegam pelo recetor ou por uma pasta vigiada são reenviados para outros nós DICOM segundo estas regras (encaminhamento automático).
+Route incoming studies	Encaminhar os estudos que chegam
+everything	tudo
+Edit…	Editar…
+Delete	Eliminar
+New rule…	Nova regra…
+New rule	Nova regra
+{n} image(s) waiting to be sent again.	{n} imagem(ns) à espera de novo envio.
+Try now	Tentar agora
+Routing rule	Regra de encaminhamento
+Send to	Enviar para
+any	qualquer
+Which files	Que ficheiros
+Every image	Todas as imagens
+Received or imported	Recebidas ou importadas
+Made in SekhmetX	Feitas no SekhmetX
+Images only	Só imagens
+Earlier studies	Estudos anteriores
+same modality	mesma modalidade
+similar description	descrição semelhante
+Retries if it fails	Novas tentativas se falhar
+Ask the node first whether it has the study already	Perguntar antes ao nó se já tem o estudo
+When	Quando
+At once	De imediato
+After some hours	Após algumas horas
+Between times	Entre horas
+A routing rule	Uma regra de encaminhamento
+The routing rule "{rule}"	A regra de encaminhamento "{rule}"
+{rule} names no destination.	{rule} não indica destino.
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} é dirigida a "{name}", e {n} nós DICOM têm esse nome: {addresses}. Nada foi enviado, porque não se sabe qual é pelo nome. Dê-lhes nomes diferentes.
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} é dirigida a "{name}", que existe mas não está ativado. Nada foi enviado.
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} é dirigida a "{name}", e não há nenhum nó DICOM com esse nome. Nada foi enviado: um nó renomeado ou removido deixa sem destino as regras que o nomeavam.
+Routing to {node} failed: {reason}	Falhou o encaminhamento para {node}: {reason}

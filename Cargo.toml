@@ -1,6 +1,6 @@
 [package]
 name = "sekhmetx"
-version = "0.9.34"
+version = "0.9.35"
 edition = "2024"
 description = "SekhmetX: a fast, native cross-platform DICOM viewer in Rust (modeled on IsiX / Horos / OsiriX)"
 license = "LGPL-3.0-or-later"
@@ -35,6 +35,7 @@ getrandom = "0.3"
 dicom-ul = "0.10"
 dicom-transfer-syntax-registry = "0.10"
 thiserror = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tempfile = "3"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
 

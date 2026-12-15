@@ -851,3 +851,41 @@ Try again; if it keeps happening, the PACS's own log will say more.	Réessayez ;
 Cancelled.	Annulé.
 Something went wrong: {text}.	Une erreur s'est produite : {text}.
 Try again; if it keeps happening, the crash log (Settings) has details.	Réessayez ; si cela se reproduit, le journal des plantages (Réglages) donne des détails.
+Routing	Routage
+Routing may send here	Le routage peut envoyer ici
+at once	immédiatement
+after {h} h	après {h} h
+between {from} and {to}	entre {from} et {to}
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	Les études qui arrivent par le récepteur ou un dossier surveillé sont renvoyées vers d'autres nœuds DICOM selon ces règles (routage automatique).
+Route incoming studies	Router les études qui arrivent
+everything	tout
+Edit…	Modifier…
+Delete	Supprimer
+New rule…	Nouvelle règle…
+New rule	Nouvelle règle
+{n} image(s) waiting to be sent again.	{n} image(s) en attente d'un nouvel envoi.
+Try now	Essayer maintenant
+Routing rule	Règle de routage
+Send to	Envoyer à
+any	toutes
+Which files	Quels fichiers
+Every image	Toutes les images
+Received or imported	Reçues ou importées
+Made in SekhmetX	Créées dans SekhmetX
+Images only	Images seulement
+Earlier studies	Études antérieures
+same modality	même modalité
+similar description	description semblable
+Retries if it fails	Nouvelles tentatives en cas d'échec
+Ask the node first whether it has the study already	Demander d'abord au nœud s'il a déjà l'étude
+When	Quand
+At once	Immédiatement
+After some hours	Après quelques heures
+Between times	Entre deux heures
+A routing rule	Une règle de routage
+The routing rule "{rule}"	La règle de routage « {rule} »
+{rule} names no destination.	{rule} n'indique aucune destination.
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} vise « {name} », et {n} nœuds DICOM portent ce nom : {addresses}. Rien n'a été envoyé, car on ne peut pas savoir lequel d'après le nom. Donnez-leur des noms différents.
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} vise « {name} », qui existe mais n'est pas activé. Rien n'a été envoyé.
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} vise « {name} », et aucun nœud DICOM ne porte ce nom. Rien n'a été envoyé : un nœud renommé ou supprimé laisse sans destination les règles qui le nommaient.
+Routing to {node} failed: {reason}	Échec du routage vers {node} : {reason}

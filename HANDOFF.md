@@ -283,7 +283,9 @@ radiograph lengths, a setting off by default (`crate::scale_basis`). In
 tables `teaching_case` and `teaching_source`). In `v0.9.34`: PACS phase 1, the
 Ruthos client on dicom-ul (`src/net/rnet/`, glue `src/net/pacs_ops.rs`): C-GET,
 series, worklist, storage commitment, plain-language errors; TLS nodes keep
-`src/net/dimse.rs`. The full list of what Ruthos has and
+`src/net/dimse.rs`. In `v0.9.35`: autorouting from IsiX (`src/net/routing.rs`,
+`src/net/routing_app.rs`, `src/app/routing_view.rs`; settings `routing_rules`,
+`routing_on`; history `previous_routing.json` in the data folder). The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

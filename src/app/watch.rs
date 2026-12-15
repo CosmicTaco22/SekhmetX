@@ -59,6 +59,7 @@ impl ViewerApp {
             self.save_watch_settings();
             if !files.is_empty() && self.scan.is_none() {
                 let n = files.len();
+                self.routing_pending.extend(files.iter().cloned());
                 self.start_scan(files);
                 self.message = Some(crate::i18n::lf(
                     "Watch folder: importing {n} new files.",
