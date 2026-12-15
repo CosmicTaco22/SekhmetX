@@ -36,7 +36,7 @@ IsiX, Horos and Ruthos. Phases (one build each, port with tests):
 
 ## Waiting on the owner
 
-- Owner said (15 Dec): finish PACS, then push to master, tag and release; then IsiX sync; then the Ipê features.
+- Owner said (15 Dec): finish PACS, then push to master, tag and release; then IsiX sync; then the features the owner chose from another viewer (details private).
 - Their own report templates;
   ONNX explanation; PACS plan.
 
