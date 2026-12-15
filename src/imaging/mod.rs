@@ -7,13 +7,17 @@
 
 pub mod clut;
 pub mod clut_tables;
+pub mod colour_flow;
 pub mod convolution;
 pub mod cpr;
+pub mod decimate;
 pub mod defaults;
 pub mod drag;
 pub mod endoscopy;
 pub mod fusion;
 pub mod grow_seeds;
+pub mod mesh_io;
+pub mod horos_vr_presets;
 pub mod mr_maps;
 pub mod photometry;
 pub mod presets;

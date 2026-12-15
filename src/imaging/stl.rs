@@ -236,27 +236,26 @@ pub fn write_binary_stl(path: &Path, triangles: &[Triangle3D]) -> Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    #[test]
-    fn synthetic_sphere_extracts_valid_binary_stl() {
-        let n = 16usize;
+    /// A ball of radius `r` voxels (500 HU in -1000 HU) in an `n`³ volume.
+    pub(crate) fn sphere_volume(n: usize, r: f32) -> Volume3D {
         let mut voxels = vec![-1000_i16; n * n * n];
-        let c = 7.5f32;
+        let c = (n as f32 - 1.0) / 2.0;
         for z in 0..n {
             for y in 0..n {
                 for x in 0..n {
                     let dx = x as f32 - c;
                     let dy = y as f32 - c;
                     let dz = z as f32 - c;
-                    if dx * dx + dy * dy + dz * dz <= 16.0 {
+                    if dx * dx + dy * dy + dz * dz <= r * r {
                         voxels[(z * n + y) * n + x] = 500;
                     }
                 }
             }
         }
-        let vol = Volume3D {
+        Volume3D {
             gpu_id: 1,
             width: n,
             height: n,
@@ -269,8 +268,8 @@ mod tests {
             col_dir: [0.0, 1.0, 0.0],
             slice_dir: [0.0, 0.0, 1.0],
             spacing: [1.0, 1.0, 1.0],
-            center_lps: [7.5, 7.5, 7.5],
-            foreground_centroid_lps: [7.5, 7.5, 7.5],
+            center_lps: [c, c, c].map(f64::from),
+            foreground_centroid_lps: [c, c, c].map(f64::from),
             native_orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
             stored_window: None,
             full_window: crate::imaging::Window::new(0.0, 1500.0),
@@ -285,7 +284,12 @@ mod tests {
             foreground_cell_mm: 4.0,
             geometry_verified: true,
             uncalibrated: false,
-        };
+        }
+    }
+
+    #[test]
+    fn synthetic_sphere_extracts_valid_binary_stl() {
+        let vol = sphere_volume(16, 4.0);
         let tris = extract_isosurface_triangles(&vol, 0.0, 64);
         assert!(tris.len() > 20, "expected sphere surface triangles, got {}", tris.len());
 

@@ -268,6 +268,30 @@ impl ViewerApp {
                         }
                         ui.close();
                     }
+                    if ui
+                        .button(crate::i18n::l("Import Photos as DICOM…", "Importar fotos como DICOM…"))
+                        .on_hover_text(crate::i18n::l(
+                            "JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient",
+                            "Imágenes JPEG o PNG (fotos clínicas, películas escaneadas) se convierten en una serie DICOM de un paciente",
+                        ))
+                        .clicked()
+                    {
+                        self.open_photo_import();
+                        ui.close();
+                    }
+                    ui.separator();
+                    let lbl_horos = crate::i18n::l("Import Horos / OsiriX Library…", "Importar biblioteca de Horos / OsiriX…");
+                    if ui
+                        .button(lbl_horos)
+                        .on_hover_text(crate::i18n::l(
+                            "Choose the \"Horos Data\" folder: its images are opened where they are and its key images marked",
+                            "Elija la carpeta \"Horos Data\": sus imágenes se abren donde están y se marcan sus imágenes clave",
+                        ))
+                        .clicked()
+                    {
+                        self.import_horos_library();
+                        ui.close();
+                    }
                 });
             }
             ToolbarGroup::Tiling => {
@@ -304,6 +328,7 @@ impl ViewerApp {
                     Tool::Angle | Tool::CobbAngle => Icon::Angle,
                     Tool::Arrow => Icon::Length,
                     Tool::Polygon => Icon::Polygon,
+                    Tool::OpenPolygon => Icon::OpenPolygon,
                     Tool::Pencil => Icon::Pencil,
                     Tool::Point => Icon::Point,
                     Tool::CurvedPath => Icon::Curve,
@@ -326,7 +351,7 @@ impl ViewerApp {
                     icons::tool_button(ui, menu_icon, menu_active).on_hover_text(tr.roi_menu_hover)
                 });
                 egui::Popup::menu(&roi_resp).show(|ui| {
-                    let items: [(Tool, &str, &str); 10] = [
+                    let items: [(Tool, &str, &str); 11] = [
                         (Tool::Length, tr.roi_length, "L"),
                         (Tool::Angle, tr.roi_angle, "—"),
                         (Tool::CobbAngle, tr.roi_cobb, "—"),
@@ -334,6 +359,7 @@ impl ViewerApp {
                         (Tool::Oval, tr.roi_oval, "E"),
                         (Tool::Rect, tr.roi_rect, "B"),
                         (Tool::Polygon, tr.roi_polygon, "G"),
+                        (Tool::OpenPolygon, crate::i18n::l("Open polygon (length along a path)", "Polígono abierto (longitud de un trazado)"), "—"),
                         (Tool::Pencil, tr.roi_pencil, "F"),
                         (Tool::Point, tr.roi_point, "T"),
                         (Tool::CurvedPath, tr.roi_curve, "U"),
@@ -581,12 +607,12 @@ impl ViewerApp {
                         let current_clut_name = self.active_cell().clut_name.clone();
                         let mut chosen_clut: Option<String> = None;
                         egui::ComboBox::from_id_salt("clut_selector")
-                            .selected_text(&current_clut_name)
+                            .selected_text(ColourTableBook::display_name(&current_clut_name))
                             .width(106.0)
                             .show_ui(ui, |ui| {
                                 for name in ColourTableBook::menu_names() {
                                     if ui
-                                        .selectable_label(current_clut_name == name, name)
+                                        .selectable_label(current_clut_name == name, ColourTableBook::display_name(name))
                                         .clicked()
                                     {
                                         chosen_clut = Some(name.to_string());
@@ -822,10 +848,10 @@ impl ViewerApp {
                         ui.horizontal(|ui| {
                             ui.label(tr.fusion_clut);
                             egui::ComboBox::from_id_salt("fusion_clut_combo")
-                                .selected_text(&cur_clut)
+                                .selected_text(ColourTableBook::display_name(&cur_clut))
                                 .show_ui(ui, |ui| {
                                     for &cname in FUSION_CLUTS {
-                                        if ui.selectable_label(cur_clut == cname, cname).clicked() {
+                                        if ui.selectable_label(cur_clut == cname, ColourTableBook::display_name(cname)).clicked() {
                                             self.viewports[vp_idx].fusion.clut_name =
                                                 cname.to_string();
                                         }
@@ -907,11 +933,41 @@ impl ViewerApp {
                             self.export_active_anonymized_dicom();
                             ui.close();
                         }
-                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl)…", "Exportar Superficie 3D (.stl)…");
-                        if ui.button(stl_lbl).clicked() {
-                            self.export_active_3d_stl();
+                        if ui.button(crate::i18n::l("Export as Teaching Case…", "Exportar como caso docente…")).clicked() {
+                            self.open_teaching_export();
                             ui.close();
                         }
+                        if ui
+                            .button(crate::i18n::l("Export Study for CD / USB (DICOMDIR)…", "Exportar estudio para CD / USB (DICOMDIR)…"))
+                            .on_hover_text(crate::i18n::l(
+                                "Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect",
+                                "Copia el estudio en una carpeta con un índice DICOMDIR, la estructura que esperan otros visores y los CD",
+                            ))
+                            .clicked()
+                        {
+                            self.export_study_dicomdir();
+                            ui.close();
+                        }
+                            ui.menu_button(crate::i18n::l("Share Study (with a page to open first)", "Compartir estudio (con una página para abrir primero)"), |ui| {
+                                if ui.button(crate::i18n::l("As a Folder…", "Como carpeta…")).clicked() {
+                                    self.export_share_package(false);
+                                    ui.close();
+                                }
+                                if ui.button(crate::i18n::l("As a Zip File…", "Como archivo zip…")).clicked() {
+                                    self.export_share_package(true);
+                                    ui.close();
+                                }
+                            });
+                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)");
+                        ui.menu_button(stl_lbl, |ui| {
+                            // Fewer triangles make smaller files for printing and sharing (from Ruthos).
+                            for detail in crate::imaging::decimate::Detail::ALL {
+                                if ui.button(format!("{}…", detail.label())).clicked() {
+                                    self.export_active_3d_stl(detail);
+                                    ui.close();
+                                }
+                            }
+                        });
                         let slides_lbl = crate::i18n::l("Export Interactive Slides (.html)…", "Exportar Diapositivas Interactivas (.html)…");
                         if ui.button(slides_lbl).clicked() {
                             let vp_idx = self.active_viewport;
@@ -933,6 +989,14 @@ impl ViewerApp {
                         let report_lbl = crate::i18n::l("Write Report (PDF)…", "Escribir Informe (PDF)…");
                         if ui.button(report_lbl).clicked() {
                             self.open_report_editor();
+                            ui.close();
+                        }
+                        if ui.button(crate::i18n::l("Save Measurements to Study (DICOM SR)", "Guardar mediciones en el estudio (DICOM SR)")).on_hover_text(crate::i18n::l("Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer", "Escribe las mediciones y las imágenes clave como documentos DICOM en la carpeta del estudio, para que viajen con él a un PACS u otro visor")).clicked() {
+                            self.save_measurements_to_study();
+                            ui.close();
+                        }
+                        if ui.button(crate::i18n::l("Load Measurements from the Study's Reports", "Cargar mediciones de los informes del estudio")).clicked() {
+                            self.load_measurements_from_reports();
                             ui.close();
                         }
                     });
@@ -1050,6 +1114,44 @@ impl ViewerApp {
                             .suffix(" fps"),
                     )
                     .on_hover_text(tr.cine_speed_hover);
+                    // Loop trim (from Ruthos): play and export only part of the series.
+                    let trim = self.viewport_loop_trim(self.active_viewport);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        let small = |t: &str| egui::Button::new(egui::RichText::new(t).size(10.0)).small();
+                        if ui
+                            .add(small(crate::i18n::l("Start", "Inicio")))
+                            .on_hover_text(crate::i18n::l(
+                                "Loop starts at this image: cine and movie export play only the trimmed part",
+                                "El bucle empieza en esta imagen: el cine y la exportación de vídeo reproducen solo la parte recortada",
+                            ))
+                            .clicked()
+                        {
+                            self.set_loop_trim_here(Some(true));
+                        }
+                        if ui
+                            .add(small(crate::i18n::l("End", "Fin")))
+                            .on_hover_text(crate::i18n::l("Loop ends at this image", "El bucle termina en esta imagen"))
+                            .clicked()
+                        {
+                            self.set_loop_trim_here(Some(false));
+                        }
+                        if trim.is_some()
+                            && ui
+                                .add(small("✕"))
+                                .on_hover_text(crate::i18n::l("Play the whole series again", "Reproducir de nuevo toda la serie"))
+                                .clicked()
+                        {
+                            self.set_loop_trim_here(None);
+                        }
+                    });
+                    if let Some(t) = trim {
+                        ui.label(
+                            egui::RichText::new(format!("{} {}–{}", crate::i18n::l("Loop", "Bucle"), t.first + 1, t.last + 1))
+                                .size(10.0)
+                                .color(theme::accent()),
+                        );
+                    }
                 });
             }
         }
@@ -1394,20 +1496,44 @@ impl ViewerApp {
                     ui.separator();
                     let cur_preset = self.viewports[vp_idx].vr_preset;
                     let mut chosen_preset = None;
+                    let cur_horos = self.viewports[vp_idx].vr_horos;
+                    let mut chosen_horos = None;
                     egui::ComboBox::from_id_salt("vr_preset_selector")
-                        .selected_text(cur_preset.label())
+                        .selected_text(cur_horos.unwrap_or(cur_preset.label()))
                         .width(136.0)
+                        .height(520.0)
                         .show_ui(ui, |ui| {
                             for preset in crate::imaging::vr_presets::VrPreset::ALL {
                                 if ui
-                                    .selectable_label(cur_preset == preset, preset.label())
+                                    .selectable_label(cur_horos.is_none() && cur_preset == preset, preset.label())
                                     .clicked()
                                 {
                                     chosen_preset = Some(preset);
                                 }
                             }
+                            // Horos's own presets, in its groups (from Ruthos).
+                            let mut group = "";
+                            for hp in crate::imaging::horos_vr_presets::HOROS_VR_PRESETS {
+                                if hp.group != group {
+                                    group = hp.group;
+                                    ui.separator();
+                                    ui.label(egui::RichText::new(format!("Horos · {group}")).size(10.0).color(theme::dim_text(ui)));
+                                }
+                                if ui.selectable_label(cur_horos == Some(hp.name), hp.name).clicked() {
+                                    chosen_horos = Some(hp);
+                                }
+                            }
                         });
+                    if let Some(hp) = chosen_horos {
+                        let (window, stops) = hp.window_and_stops();
+                        let vp = &mut self.viewports[vp_idx];
+                        vp.vr_horos = Some(hp.name);
+                        vp.window = Some(window);
+                        vp.vr_shift = 0.0;
+                        vp.vr_custom_stops = stops;
+                    }
                     if let Some(p) = chosen_preset {
+                        self.viewports[vp_idx].vr_horos = None;
                         self.viewports[vp_idx].vr_preset = p;
                         self.viewports[vp_idx].window = Some(p.default_window());
                         self.viewports[vp_idx].vr_shift = 0.0;

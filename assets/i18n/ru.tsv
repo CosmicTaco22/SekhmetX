@@ -577,7 +577,7 @@ Logarithmic	Логарифмическая
 Inverse Log	Обратная логарифмическая
 Flat	Плоская
 Export Series (MP4 / AVI Video)…	Экспорт серии (видео MP4 / AVI)…
-Export 3D Surface (.stl)…	Экспорт 3D-поверхности (.stl)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	Экспорт 3D-поверхности (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	Написать заключение (PDF)…
 Subtract Series (Mask)	Вычесть серию (маска)
 4D Phase {v0}/{num_phases}	4D-фаза {v0}/{num_phases}
@@ -651,3 +651,268 @@ Scale: ultrasound region	Масштаб: область УЗИ
 Scale: calibrated (geometry or fiducial)	Масштаб: откалиброван (геометрия или метка)
 Scale: calibration not stated	Масштаб: калибровка не указана
 Scale: at the detector (lengths read ~5–15% large)	Масштаб: на детекторе (длины завышены на ~5–15%)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	Здесь нет библиотеки Horos или OsiriX: выберите папку «Horos Data» или папку, которая её содержит.
+Reading the Horos library…	Чтение библиотеки Horos…
+Could not read the Horos library: {e}	Не удалось прочитать библиотеку Horos: {e}
+The Horos library has no images on this computer.	В библиотеке Horos нет изображений на этом компьютере.
+Image size	Размер изображения
+KEY IMAGE	КЛЮЧЕВОЕ ИЗОБРАЖЕНИЕ
+Inverted	Инвертировано
+Open polygon (length along a path)	Открытый многоугольник (длина вдоль пути)
+No CLUT	Без CLUT
+Import Horos / OsiriX Library…	Импорт библиотеки Horos / OsiriX…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Выберите папку «Horos Data»: её изображения открываются на месте, а ключевые изображения отмечаются
+Start	Начало
+Loop starts at this image: cine and movie export play only the trimmed part	Цикл начинается с этого изображения: кино и экспорт видео воспроизводят только обрезанную часть
+End	Конец
+Loop ends at this image	Цикл заканчивается на этом изображении
+Play the whole series again	Снова воспроизводить всю серию
+Loop	Цикл
+This study has no measurements or key images to save.	В этом исследовании нет измерений или ключевых изображений для сохранения.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Сохранено в папку исследования: {n} измерений (DICOM SR) и {k} ключевых изображений (KOS) — {dir}
+Could not save into the study folder: {e}	Не удалось сохранить в папку исследования: {e}
+Save Measurements to Study (DICOM SR)	Сохранить измерения в исследование (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Записывает измерения и ключевые изображения как документы DICOM в папку исследования, чтобы они передавались вместе с ним в PACS или другой просмотрщик
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	В этой папке уже есть DICOMDIR или папка DICOM: выберите пустую.
+Study exported with a DICOMDIR ({n} files): {dir}	Исследование экспортировано с DICOMDIR ({n} файлов): {dir}
+Export failed: {e}	Ошибка экспорта: {e}
+{n} anonymized images exported to {dir}	{n} анонимизированных изображений экспортировано в {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Текст вне областей изображения УЗИ стёрт; проверьте изображения перед передачей.
+Anonymized DICOM export failed: {e}	Ошибка экспорта анонимизированного DICOM: {e}
+Pictures	Изображения
+Import Photos as DICOM	Импорт фото как DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} изображений станут одной серией DICOM (вторичный захват).
+Add them to the open study	Добавить в открытое исследование
+Surname, Name	Фамилия, Имя
+Sex (M/F/O)	Пол (M/F/O)
+Accession number	Номер доступа
+Series	Серия
+Convert and open	Преобразовать и открыть
+{n} pictures converted to DICOM: {dir}	{n} изображений преобразовано в DICOM: {dir}
+Could not convert the pictures: {e}	Не удалось преобразовать изображения: {e}
+Export Study for CD / USB (DICOMDIR)…	Экспорт исследования для CD / USB (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Копирует исследование в папку с индексом DICOMDIR — структуру, которую ожидают другие просмотрщики и CD
+Import Photos as DICOM…	Импорт фото как DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Изображения JPEG или PNG (клинические фото, отсканированные плёнки) становятся серией DICOM пациента
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	В этом цикле не указана длительность кадра, поэтому у М-режима нет шкалы времени.
+Draw a line on the loop first.	Сначала нарисуйте линию на цикле.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	Линия начинается не в калиброванной 2D-области УЗИ, поэтому у М-режима нет шкалы глубины.
+The line leaves the 2D image region: keep it inside the sector.	Линия выходит за 2D-область изображения: держите её внутри сектора.
+Could not read the loop: {e}	Не удалось прочитать цикл: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Анатомический М-режим сохранён в исследование ({frames} кадров при {fps} кадр/с, {mm} мм вдоль линии).
+ Under 30 frames a second: fast events can fall between frames.	 Менее 30 кадров в секунду: быстрые события могут попасть между кадрами.
+Could not save the strip: {e}	Не удалось сохранить М-режим: {e}
+Anatomical M-mode along this line	Анатомический М-режим вдоль этой линии
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Считывает полосу время–глубина из этого цикла вдоль последней длины или открытого многоугольника и сохраняет её в исследование
+MY ALBUMS	МОИ АЛЬБОМЫ
+New album	Новый альбом
+Album name, then Enter	Название альбома, затем Enter
+Delete album	Удалить альбом
+Add to album	Добавить в альбом
+New album with this study…	Новый альбом с этим исследованием…
+Remove from this album	Убрать из этого альбома
+Comment…	Комментарий…
+Contents	Содержимое
+Study comment	Комментарий к исследованию
+Watch folder: importing {n} new files.	Отслеживаемая папка: импорт {n} новых файлов.
+Watch folders	Отслеживаемые папки
+New DICOM files in these folders are imported every half minute while the library is shown.	Новые файлы DICOM из этих папок импортируются каждые полминуты, пока открыта библиотека.
+Stop watching	Перестать отслеживать
+Watch a folder…	Отслеживать папку…
+No measurement reports with outlines in this study.	В этом исследовании нет отчётов об измерениях с контурами.
+{n} measurements loaded from the study's reports.	Загружено измерений из отчётов исследования: {n}.
+Load Measurements from the Study's Reports	Загрузить измерения из отчётов исследования
+New smart album (filled by a rule)	Новый умный альбом (заполняется по правилу)
+Edit rule…	Изменить правило…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Библиотека Horos ({studies} исследований): открывается {files} изображений; перенесено ключевых изображений: {keys}, комментариев: {comments}, альбомов: {albums}, умных альбомов: {smart_kept}. Пропущено: умных альбомов с правилами, которые SekhmetX не поддерживает: {smart}; изображений, не найденных на этом компьютере: {missing}.
+Smart album	Умный альбом
+Studies that match every condition are shown in it, as they arrive.	Показывает исследования, отвечающие всем условиям, по мере их поступления.
+Any	Любая
+Contains	Содержит
+Name, ID, description or accession	Имя, ID, описание или номер направления
+Last {n} days	Последние {n} дн.
+Only studies with a comment	Только исследования с комментарием
+Could not save the album: {e}	Не удалось сохранить альбом: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · Проверено: в скопированных заголовках не найдено ничего из исходных данных пациента.
+ · Kept with {n} accepted words in descriptive texts.	 · Сохранено с принятыми словами в описательных текстах: {n}.
+Check of the anonymized copy	Проверка анонимизированной копии
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	Копия была прочитана заново и сравнена с оригиналами. В ней ещё есть данные, которые могут указать на пациента ({n}):
+{n} files	Файлов: {n}
+Blank	Очистить
+cannot be accepted	нельзя принять
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	Очищенные атрибуты удаляются везде, где встречаются. Слова в описательных текстах можно принять; имена, ID, исходные UID и даты — нет.
+Blank and check again	Очистить и проверить снова
+Keep the copy	Сохранить копию
+Something that cannot be accepted is still in the copy.	В копии ещё есть то, что нельзя принять.
+Delete the copy	Удалить копию
+The anonymized copy was deleted.	Анонимизированная копия удалена.
+private attribute present	есть частный атрибут
+curve attribute present	есть атрибут кривой
+overlay attribute present	есть атрибут наложения
+identifying word	идентифицирующее слово
+original UID	исходный UID
+original date	исходная дата
+cannot be read back	не удаётся прочитать заново
+All triangles	Все треугольники
+Half the triangles	Половина треугольников
+A quarter of the triangles	Четверть треугольников
+A tenth of the triangles	Десятая часть треугольников
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	Исследование готово к отправке (изображений: {n}, ключевых: {k}, страница, которую нужно открыть первой): {path}
+Share Study (with a page to open first)	Поделиться исследованием (со страницей, которую нужно открыть первой)
+As a Folder…	Папкой…
+As a Zip File…	Zip-архивом…
+Date not recorded	Дата не указана
+{n} images	Изображений: {n}
+See every image	Все изображения
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Откройте файл DICOMDIR в этой папке в любом просмотрщике DICOM. Ваш врач или больница также могут загрузить папку DICOM в свою систему.
+If this came as a zip file, extract it first and open the extracted folder.	Если вы получили zip-архив, сначала распакуйте его и откройте распакованную папку.
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Сделано в SekhmetX {v}, бесплатном просмотрщике DICOM. Это не медицинское изделие.
+ · Burned-in text blanked with the template for {device}.	 · Вшитый текст закрыт по шаблону для {device}.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	На этом изображении не указан аппарат (Manufacturer), поэтому шаблон для него сохранить нельзя.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Сначала нарисуйте прямоугольники поверх вшитого текста пациента на этом изображении (инструмент «Прямоугольная ROI»).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Шаблон закрытия сохранён для {device} ({w}×{h}): прямоугольников, закрываемых в анонимизированных копиях с этого аппарата: {n}.
+Could not save the template: {e}	Не удалось сохранить шаблон: {e}
+Blanking template removed for {device}.	Шаблон закрытия для {device} удалён.
+{device} has no blanking template.	У {device} нет шаблона закрытия.
+Scanner Blanking Template	Шаблон закрытия для аппарата
+Save Rectangles Drawn Here	Сохранить нарисованные здесь прямоугольники
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Прямоугольники, нарисованные поверх вшитого текста пациента, закрываются в каждой анонимизированной копии с того же аппарата и того же размера изображения
+Remove This Scanner's Template	Удалить шаблон этого аппарата
+Scale: corrected for magnification (estimated)	Масштаб: с поправкой на увеличение (оценка)
+Correct radiograph lengths for magnification (estimated)	Поправлять длины на рентгенограммах на увеличение (оценка)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	На рентгенограммах, где указан расчётный коэффициент рентгенографического увеличения, длины делятся на него, давая размер у пациента, а не на детекторе; значения помечаются ≈ и отличаются от Horos
+ · Teaching case {reference}.	 · Учебный случай {reference}.
+ · The register could not be updated: {e}	 · Не удалось обновить реестр: {e}
+Export as Teaching Case	Экспорт как учебный случай
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Анонимизированная копия для обучения. Имя и ID пациента заменяются данными случая; все даты сдвигаются назад на собственное смещение случая, так что возраст и интервалы сохраняются; UID заменяются так, что повторить это может только эта библиотека. От какого пациента получен случай, хранится только в этой библиотеке.
+Case	Случай
+New case	Новый случай
+Reference	Номер
+Case name	Имя случая
+Title (optional)	Название (необязательно)
+Becomes the study description	Станет описанием исследования
+Keep the season (move dates by whole years)	Сохранить сезон (сдвигать даты на целые годы)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Номер и имя: только буквы, цифры, пробелы, - и ' (в имени также ^), не более 64 символов.
+That reference or name is already in the register.	Такой номер или имя уже есть в реестре.
+Export…	Экспорт…
+Teaching register ({n} cases)	Учебный реестр (случаев: {n})
+{n} studies	Исследований: {n}
+Remove from register	Удалить из реестра
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Копии остаются на месте, но их уже нельзя отследить или повторно экспортировать с теми же датами и UID
+Export as Teaching Case…	Экспорт как учебный случай…
+ {n} stored with a warning from the PACS.	 Сохранено с предупреждением PACS: {n}.
+ {n} not taken ({first}).	 Не принято: {n} ({first}).
+ Asking the PACS to confirm…	 Запрос подтверждения у PACS…
+Storage commitment failed: {e}	Ошибка подтверждения хранения: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS сообщает об отправке изображений: {n}; они придут через приёмник ниже.
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS отправляет на приёмник этого компьютера, а он выключен: включите его ниже и запросите снова.
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: получено файлов: {n}{failed}. Открывается…
+, {n} failed	, с ошибкой: {n}
+Retrieve failed: {e}	Ошибка получения: {e}
+{n} series.	Серий: {n}.
+Series search failed: {e}	Ошибка поиска серий: {e}
+Worklist: {n} scheduled procedure(s).	Рабочий список: запланировано процедур: {n}.
+Worklist search failed: {e}	Ошибка поиска в рабочем списке: {e}
+Automatic (C-GET, else C-MOVE)	Автоматически (C-GET, иначе C-MOVE)
+Retrieve with	Получать через
+Ask it to confirm	Запросить подтверждение
+After sending, ask the PACS to confirm it holds every image (storage commitment)	После отправки попросить PACS подтвердить, что он хранит каждое изображение (подтверждение хранения)
+Retrieve	Получить
+Retrieving from the PACS…	Получение из PACS…
+Worklist date:	Дата списка:
+Worklist (MWL)	Рабочий список (MWL)
+this computer's address	адрес этого компьютера
+This is not available yet for nodes that use TLS.	Для узлов с TLS это пока недоступно.
+The PACS confirms it holds all {n} images sent.	PACS подтверждает, что хранит все отправленные изображения ({n}).
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS хранит {n} из отправленных изображений и не хранит {f}: отправьте их снова.
+The PACS took the request and will confirm later, to this computer's receiver.	PACS принял запрос и подтвердит позже, на приёмник этого компьютера.
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	Попросите администратора PACS добавить SekhmetX как узел DICOM: AE title {ae}, адрес {address}, порт {port}.
+SekhmetX can't find a computer called "{host}".	SekhmetX не находит компьютер с именем «{host}».
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	Проверьте написание или укажите IP-адрес PACS (четыре числа, например 192.168.1.20).
+{host} answered, but nothing is listening on port {port}.	{host} ответил, но на порту {port} ничего не слушает.
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	Проверьте номер порта (многие PACS используют 104, 11112 или 4242) и что программа PACS запущена.
+No answer from {host} on port {port}.	Нет ответа от {host} на порту {port}.
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	Проверьте адрес, что компьютер в той же сети, что и PACS (или что VPN подключён), и что брандмауэр не блокирует порт {port}.
+This computer has no route to {host}.	У этого компьютера нет маршрута к {host}.
+Connect to the network the PACS is on (or the VPN), then try again.	Подключитесь к сети PACS (или к VPN) и попробуйте снова.
+The PACS doesn't answer to the AE title "{ae}".	PACS не отвечает на AE title «{ae}».
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title должны совпадать точно, с учётом регистра, и не длиннее 16 символов. Проверьте собственный AE title PACS в его настройках.
+The PACS doesn't know SekhmetX yet.	PACS ещё не знает SekhmetX.
+The PACS refused the connection ({reason}).	PACS отклонил соединение ({reason}).
+It may be busy, or only accept computers it has been told about. {tell}	Возможно, он занят или принимает только известные компьютеры. {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS подключился, но не предоставляет SekhmetX {what}.
+It may not allow this from unknown computers. {tell}	Возможно, он не разрешает это неизвестным компьютерам. {tell}
+The PACS ended the conversation without saying why.	PACS прервал обмен без объяснения.
+This is usually a permissions problem. {tell}	Обычно это проблема прав доступа. {tell}
+The PACS doesn't know where to send the images.	PACS не знает, куда отправить изображения.
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	Выберите C-GET в поле «Получать через» для этого узла или добавьте SekhmetX в PACS: AE title {ae}, адрес {address}, порт {port}.
+The PACS reported a problem ({words}).	PACS сообщил о проблеме ({words}).
+Try again; if it keeps happening, the PACS's own log will say more.	Попробуйте снова; если повторится, подробности будут в журнале PACS.
+Cancelled.	Отменено.
+Something went wrong: {text}.	Что-то пошло не так: {text}.
+Try again; if it keeps happening, the crash log (Settings) has details.	Попробуйте снова; если повторится, подробности есть в журнале сбоев (Настройки).
+Routing	Маршрутизация
+Routing may send here	Маршрутизация может отправлять сюда
+at once	сразу
+after {h} h	через {h} ч
+between {from} and {to}	между {from} и {to}
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	Исследования, поступающие через приёмник или отслеживаемую папку, пересылаются на другие узлы DICOM по этим правилам (автомаршрутизация).
+Route incoming studies	Маршрутизировать поступающие исследования
+everything	всё
+Edit…	Изменить…
+Delete	Удалить
+New rule…	Новое правило…
+New rule	Новое правило
+{n} image(s) waiting to be sent again.	Изображений ждут повторной отправки: {n}.
+Try now	Попробовать сейчас
+Routing rule	Правило маршрутизации
+Send to	Отправлять на
+any	любая
+Which files	Какие файлы
+Every image	Все изображения
+Received or imported	Полученные или импортированные
+Made in SekhmetX	Созданные в SekhmetX
+Images only	Только изображения
+Earlier studies	Предыдущие исследования
+same modality	та же модальность
+similar description	похожее описание
+Retries if it fails	Повторы при ошибке
+Ask the node first whether it has the study already	Сначала спросить узел, нет ли у него уже этого исследования
+When	Когда
+At once	Сразу
+After some hours	Через несколько часов
+Between times	В интервале времени
+A routing rule	Правило маршрутизации
+The routing rule "{rule}"	Правило маршрутизации «{rule}»
+{rule} names no destination.	{rule} не указывает адресата.
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} адресовано «{name}», а так называются узлы DICOM ({n}): {addresses}. Ничего не отправлено, так как по имени нельзя понять, какой имеется в виду. Дайте им разные имена.
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} адресовано «{name}», который существует, но не активирован. Ничего не отправлено.
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} адресовано «{name}», но узла DICOM с таким именем нет. Ничего не отправлено: переименованный или удалённый узел оставляет ссылавшиеся на него правила без адресата.
+Routing to {node} failed: {reason}	Маршрутизация на {node} не удалась: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) отклонён: его нет в списке разрешённых устройств.
+{ae} confirms it holds {n} images; {f} not held.	{ae} подтверждает хранение изображений: {n}; не хранится: {f}.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	По запросу {ae} отправлено изображений на {dest}: {n} (с ошибкой: {f}).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Отвечать на поиск других устройств и отправлять запрошенные исследования (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Другие устройства DICOM смогут видеть и получать исследования этой библиотеки: включайте только в доверенной сети, лучше со списком устройств ниже. C-MOVE отправляет только на узлы, настроенные выше, по их AE title.
+Accept only these devices	Принимать только эти устройства
+address or subnet (any)	адрес или подсеть (любой)
+Add device	Добавить устройство
+Stop the listener to change these.	Остановите приёмник, чтобы изменить это.
+Any date (or as typed)	Любая дата (или введённая)
+Yesterday	Вчера
+Day before yesterday	Позавчера
+Last 2 days	Последние 2 дня
+Last 7 days	Последние 7 дней
+Last month	Последний месяц
+Last 2 months	Последние 2 месяца
+Last 3 months	Последние 3 месяца
+Last year	Последний год
+Automatic search "{name}" failed: {e}	Автоматический поиск «{name}» не удался: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	Автоматический поиск «{name}»: найдено исследований: {n}, получено: {r}.
+Automatic searches	Автоматические поиски
+every 	каждые 
+retrieve	получать
+earlier: 	предыдущие: 
+Save this search as automatic	Сохранить этот поиск как автоматический
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Пациент, модальность и дата выше ищутся на этом узле каждые 15 минут; новые исследования, которых здесь нет полностью, получаются
+Search {n}	Поиск {n}

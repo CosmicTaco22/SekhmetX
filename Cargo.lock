@@ -1108,6 +1108,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "dicom-ul"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6b8093ce06f08bd44788300d03fdf03dcfbe06418034b0de6a6a53c56b555917"
+dependencies = [
+ "byteordered",
+ "bytes",
+ "cfg-if",
+ "dicom-encoding",
+ "dicom-transfer-syntax-registry",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4162,18 +4177,22 @@ dependencies = [
 
 [[package]]
 name = "sekhmetx"
-version = "0.9.18"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "arboard",
+ "chrono",
  "dicom-core",
  "dicom-dictionary-std",
  "dicom-encoding",
  "dicom-object",
  "dicom-pixeldata",
+ "dicom-transfer-syntax-registry",
+ "dicom-ul",
  "eframe",
  "epaint_default_fonts",
  "flate2",
+ "getrandom 0.3.4",
  "image",
  "keyring",
  "libc",
@@ -4186,6 +4205,7 @@ dependencies = [
  "sha2",
  "tar",
  "tempfile",
+ "thiserror 2.0.21",
  "trash",
  "ttf-parser",
  "turbojpeg-sys",

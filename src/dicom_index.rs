@@ -15,12 +15,13 @@ use rayon::prelude::*;
 use crate::geometry::{ImagePlaneCoordinates, ImagePlaneGeometry};
 
 /// Dominant anatomical plane of a series computed from its 3D slice normal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum DominantPlane {
     Axial,
     Coronal,
     Sagittal,
     Oblique,
+    #[default]
     Unknown,
 }
 
@@ -85,7 +86,7 @@ pub struct SliceRef {
     pub frame_of_reference_uid: Option<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Series {
     #[allow(dead_code)]
     pub uid: String,
@@ -589,7 +590,7 @@ fn inside_fraction(s: &Series, lo: [f64; 3], hi: [f64; 3], margin: f64) -> f64 {
     if n == 0 { 0.0 } else { inside as f64 / n as f64 }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Study {
     pub uid: String,
     pub patient_name: String,
@@ -1266,7 +1267,16 @@ fn build_index(headers: Vec<Header>) -> Index {
                     .join(",")
             })
             .unwrap_or_default();
-        let key = format!("{}|{}x{}|{}", h.series_uid, h.rows, h.columns, orient_key);
+        // Ultrasound timeline (after Ruthos's echo timeline): each loop of an
+        // exam (a multi-frame file) is its own entry, in the order it was
+        // recorded, instead of every loop run together as one stack; stills
+        // of the series stay together.
+        let us_loop = h.modality.eq_ignore_ascii_case("US") && h.frames > 1;
+        let key = if us_loop {
+            format!("{}|{}x{}|{}|loop:{}", h.series_uid, h.rows, h.columns, orient_key, h.path.display())
+        } else {
+            format!("{}|{}x{}|{}", h.series_uid, h.rows, h.columns, orient_key)
+        };
 
         let (norm_orientation, is_3d_plane) = match h.orientation {
             Some(raw) => {
@@ -1290,7 +1300,14 @@ fn build_index(headers: Vec<Header>) -> Index {
         let series = series_map.entry(key).or_insert_with(|| Series {
             uid: h.series_uid.clone(),
             number: h.series_number,
-            description: h.series_desc.clone(),
+            description: if us_loop {
+                match h.series_desc.trim() {
+                    "" => format!("Loop #{} ({} fr)", h.instance, h.frames),
+                    d => format!("{d} · loop #{} ({} fr)", h.instance, h.frames),
+                }
+            } else {
+                h.series_desc.clone()
+            },
             modality: h.modality.clone(),
             rows: h.rows,
             columns: h.columns,
@@ -1349,9 +1366,16 @@ fn build_index(headers: Vec<Header>) -> Index {
                 refine_plane(s);
             }
             series.sort_by(|a, b| {
-                a.number
-                    .cmp(&b.number)
-                    .then_with(|| b.slices.len().cmp(&a.slices.len()))
+                let us = a.modality.eq_ignore_ascii_case("US") && b.modality.eq_ignore_ascii_case("US");
+                let first = |s: &Series| s.slices.first().map_or(0, |sl| sl.instance);
+                a.number.cmp(&b.number).then_with(|| {
+                    if us {
+                        // Ultrasound: in the order the images were recorded.
+                        first(a).cmp(&first(b))
+                    } else {
+                        b.slices.len().cmp(&a.slices.len())
+                    }
+                })
             });
             // Disambiguate split series that share a description.
             let mut seen: HashMap<(i64, String), usize> = HashMap::new();
@@ -1803,6 +1827,53 @@ mod tests {
             mpr_group_id: None,
             slices,
         }
+    }
+
+    /// One ultrasound series of two loops and two stills: each loop is its own
+    /// entry, in recorded order, and the stills stay together.
+    #[test]
+    fn ultrasound_loops_get_their_own_entries_in_order() {
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        use dicom_dictionary_std::uids;
+        use dicom_object::{FileMetaTableBuilder, InMemDicomObject};
+        let dir = tempfile::tempdir().unwrap();
+        let write = |name: &str, instance: u16, frames: u16| {
+            let mut o = InMemDicomObject::new_empty();
+            let s = |o: &mut InMemDicomObject, t, vr, v: &str| o.put(DataElement::new(t, vr, PrimitiveValue::from(v)));
+            s(&mut o, tags::PATIENT_NAME, VR::PN, "PHANTOM^ECHO");
+            s(&mut o, tags::STUDY_INSTANCE_UID, VR::UI, "2.25.60");
+            s(&mut o, tags::SERIES_INSTANCE_UID, VR::UI, "2.25.61");
+            s(&mut o, tags::SERIES_NUMBER, VR::IS, "1");
+            s(&mut o, tags::MODALITY, VR::CS, "US");
+            s(&mut o, tags::SOP_CLASS_UID, VR::UI, uids::ULTRASOUND_MULTI_FRAME_IMAGE_STORAGE);
+            s(&mut o, tags::SOP_INSTANCE_UID, VR::UI, &format!("2.25.62{instance}"));
+            s(&mut o, tags::INSTANCE_NUMBER, VR::IS, &instance.to_string());
+            s(&mut o, tags::NUMBER_OF_FRAMES, VR::IS, &frames.to_string());
+            s(&mut o, tags::PHOTOMETRIC_INTERPRETATION, VR::CS, "MONOCHROME2");
+            for (t, v) in [(tags::ROWS, 2u16), (tags::COLUMNS, 2), (tags::BITS_ALLOCATED, 8), (tags::BITS_STORED, 8), (tags::HIGH_BIT, 7), (tags::PIXEL_REPRESENTATION, 0), (tags::SAMPLES_PER_PIXEL, 1)] {
+                o.put(DataElement::new(t, VR::US, PrimitiveValue::from(v)));
+            }
+            o.put(DataElement::new(tags::PIXEL_DATA, VR::OB, PrimitiveValue::from(vec![0u8; 4 * frames as usize])));
+            o.with_meta(
+                FileMetaTableBuilder::new()
+                    .transfer_syntax(uids::EXPLICIT_VR_LITTLE_ENDIAN)
+                    .media_storage_sop_class_uid(uids::ULTRASOUND_MULTI_FRAME_IMAGE_STORAGE)
+                    .media_storage_sop_instance_uid(format!("2.25.62{instance}")),
+            )
+            .unwrap()
+            .write_to_file(dir.path().join(name))
+            .unwrap();
+        };
+        write("a.dcm", 3, 12); // a loop recorded third
+        write("b.dcm", 1, 1); // a still
+        write("c.dcm", 2, 8); // a loop recorded second
+        write("d.dcm", 4, 1); // another still
+        let (done, total) = (AtomicUsize::new(0), AtomicUsize::new(0));
+        let index = scan(&[dir.path().to_path_buf()], &done, &total);
+        let series = &index.studies[0].series;
+        let summary: Vec<(usize, i64)> = series.iter().map(|s| (s.slices.len(), s.slices[0].instance)).collect();
+        assert_eq!(summary, [(2, 1), (8, 2), (12, 3)], "stills first by instance, then each loop in order");
+        assert_eq!(series[1].description, "Loop #2 (8 fr)");
     }
 
     #[test]

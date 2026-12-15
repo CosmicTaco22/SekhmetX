@@ -95,6 +95,54 @@ only (LGPL-3.0-only):
                         crates/ruthos-dicom/src/guard.rs)
   src/scale_basis.rs    the scale basis of measurements (Ruthos
                         crates/ruthos-dicom/src/scale.rs)
+  src/horos_import.rs   reading a Horos or OsiriX library (Ruthos
+                        crates/ruthos-core/src/horos.rs)
+  src/loop_trim.rs      cine loop trimming (Ruthos
+                        crates/ruthos-core/src/trim.rs)
+  src/sr_write.rs,      DICOM measurement reports and key-image documents
+  src/app/sr_export.rs  (Ruthos crates/ruthos-dicom/src/sr.rs and
+                        crates/ruthos-core/src/structured.rs)
+  src/imaging/horos_vr_presets.rs
+                        Horos's volume-rendering presets (Ruthos
+                        crates/ruthos-dicom/src/vr_presets.rs; the preset
+                        values come from Horos, LGPL-3.0)
+  src/imaging/mesh_io.rs
+                        3MF, OBJ and PLY surface export (Ruthos
+                        crates/ruthos-segment/src/mesh_io.rs)
+  src/photo_import.rs   pictures as DICOM secondary capture (Ruthos
+                        crates/ruthos-dicom/src/sc.rs)
+  src/dicomdir_write.rs DICOMDIR writing (Ruthos
+                        crates/ruthos-dicom/src/dicomdir.rs)
+  src/deid_mask.rs      blanking burned-in text: ultrasound regions and
+                        scanner templates (Ruthos
+                        crates/ruthos-dicom/src/deid/mask.rs, template
+                        storage after crates/ruthos-core/src/teaching.rs)
+  src/amm.rs            anatomical M-mode (Ruthos
+                        crates/ruthos-dicom/src/amm.rs)
+  src/imaging/colour_flow.rs
+                        colour Doppler detection and badge (Ruthos
+                        crates/ruthos-core/src/thumbs.rs, ruthos-ui widgets.rs)
+  src/app/watch.rs      watch folders (after Ruthos
+                        crates/ruthos-core/src/watch.rs)
+  src/smart_album.rs    Horos smart-album rules as filters (Ruthos
+                        crates/ruthos-core/src/horos.rs, convert_predicate)
+  src/share_package.rs, a study as a package with a page to open first
+  src/app/share.rs      (Ruthos crates/ruthos-core/src/package.rs)
+  src/teaching.rs,      teaching cases: date shifting, UIDs from the case
+  src/app/teaching_view.rs  secret, the register (Ruthos
+                        crates/ruthos-dicom/src/deid/dates.rs and uid.rs,
+                        crates/ruthos-core/src/teaching.rs,
+                        crates/ruthos-ui/src/anonymize.rs)
+  src/net/rnet/         the PACS client: echo, search, C-GET and C-MOVE,
+                        send, worklist, storage commitment, error
+                        explanations, the receiver and the test PACS
+                        (Ruthos crates/ruthos-net)
+  src/imaging/decimate.rs
+                        fewer triangles for a surface (Ruthos
+                        crates/ruthos-segment/src/decimate.rs)
+  src/deid_verify.rs,   the independent check of an anonymized copy and its
+  src/app/anon_review.rs  review (Ruthos crates/ruthos-dicom/src/deid/verify.rs
+                        and crates/ruthos-ui/src/anonymize.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

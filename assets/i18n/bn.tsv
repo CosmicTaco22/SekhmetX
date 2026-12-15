@@ -577,7 +577,7 @@ Logarithmic	লগারিদমিক
 Inverse Log	বিপরীত লগ
 Flat	সমতল
 Export Series (MP4 / AVI Video)…	সিরিজ রপ্তানি (MP4 / AVI ভিডিও)…
-Export 3D Surface (.stl)…	3D পৃষ্ঠ রপ্তানি (.stl)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	3D পৃষ্ঠ রপ্তানি (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	রিপোর্ট লিখুন (PDF)…
 Subtract Series (Mask)	সিরিজ বিয়োগ (মাস্ক)
 4D Phase {v0}/{num_phases}	4D পর্যায় {v0}/{num_phases}
@@ -651,3 +651,268 @@ Scale: ultrasound region	স্কেল: আল্ট্রাসাউন্�
 Scale: calibrated (geometry or fiducial)	স্কেল: ক্যালিব্রেটেড (জ্যামিতি বা ফিডুশিয়াল)
 Scale: calibration not stated	স্কেল: ক্যালিব্রেশন উল্লেখ নেই
 Scale: at the detector (lengths read ~5–15% large)	স্কেল: ডিটেক্টরে (দৈর্ঘ্য ~৫–১৫% বেশি)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	এখানে কোনো Horos বা OsiriX লাইব্রেরি নেই: "Horos Data" ফোল্ডার বা যে ফোল্ডারে এটি আছে সেটি বেছে নিন।
+Reading the Horos library…	Horos লাইব্রেরি পড়া হচ্ছে…
+Could not read the Horos library: {e}	Horos লাইব্রেরি পড়া যায়নি: {e}
+The Horos library has no images on this computer.	এই কম্পিউটারে Horos লাইব্রেরিতে কোনো ছবি নেই।
+Image size	ছবির আকার
+KEY IMAGE	মূল ছবি
+Inverted	বিপরীত
+Open polygon (length along a path)	খোলা বহুভুজ (পথ বরাবর দৈর্ঘ্য)
+No CLUT	কোনো CLUT নেই
+Import Horos / OsiriX Library…	Horos / OsiriX লাইব্রেরি আমদানি…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	"Horos Data" ফোল্ডার বেছে নিন: এর ছবিগুলো যেখানে আছে সেখানেই খোলে এবং মূল ছবিগুলো চিহ্নিত হয়
+Start	শুরু
+Loop starts at this image: cine and movie export play only the trimmed part	লুপ এই ছবি থেকে শুরু হয়: সিনে ও ভিডিও রপ্তানি শুধু ছাঁটা অংশ চালায়
+End	শেষ
+Loop ends at this image	লুপ এই ছবিতে শেষ হয়
+Play the whole series again	আবার পুরো সিরিজ চালান
+Loop	লুপ
+This study has no measurements or key images to save.	এই স্টাডিতে সংরক্ষণের মতো কোনো পরিমাপ বা মূল ছবি নেই।
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	স্টাডি ফোল্ডারে সংরক্ষিত: {n}টি পরিমাপ (DICOM SR) ও {k}টি মূল ছবি (KOS) — {dir}
+Could not save into the study folder: {e}	স্টাডি ফোল্ডারে সংরক্ষণ করা যায়নি: {e}
+Save Measurements to Study (DICOM SR)	পরিমাপ স্টাডিতে সংরক্ষণ (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	পরিমাপ ও মূল ছবিগুলো DICOM নথি হিসেবে স্টাডি ফোল্ডারে লেখে, যাতে সেগুলো স্টাডির সাথে PACS বা অন্য ভিউয়ারে যায়
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	এই ফোল্ডারে আগে থেকেই DICOMDIR বা DICOM ফোল্ডার আছে: একটি খালি ফোল্ডার বেছে নিন।
+Study exported with a DICOMDIR ({n} files): {dir}	DICOMDIR সহ স্টাডি রপ্তানি হয়েছে ({n}টি ফাইল): {dir}
+Export failed: {e}	রপ্তানি ব্যর্থ: {e}
+{n} anonymized images exported to {dir}	{n}টি বেনামি ছবি {dir}-এ রপ্তানি হয়েছে
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · আল্ট্রাসাউন্ড ছবির এলাকার বাইরের লেখা মুছে ফেলা হয়েছে; শেয়ারের আগে ছবি যাচাই করুন।
+Anonymized DICOM export failed: {e}	বেনামি DICOM রপ্তানি ব্যর্থ: {e}
+Pictures	ছবি
+Import Photos as DICOM	ফটো DICOM হিসেবে আমদানি
+{n} pictures become one DICOM series (secondary capture).	{n}টি ছবি একটি DICOM সিরিজ (সেকেন্ডারি ক্যাপচার) হবে।
+Add them to the open study	খোলা স্টাডিতে যোগ করুন
+Surname, Name	পদবি, নাম
+Sex (M/F/O)	লিঙ্গ (M/F/O)
+Accession number	অ্যাকসেশন নম্বর
+Series	সিরিজ
+Convert and open	রূপান্তর করে খুলুন
+{n} pictures converted to DICOM: {dir}	{n}টি ছবি DICOM-এ রূপান্তরিত: {dir}
+Could not convert the pictures: {e}	ছবি রূপান্তর করা যায়নি: {e}
+Export Study for CD / USB (DICOMDIR)…	CD / USB-এর জন্য স্টাডি রপ্তানি (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	স্টাডিকে DICOMDIR সূচিসহ একটি ফোল্ডারে কপি করে, যে কাঠামো অন্য ভিউয়ার ও CD প্রত্যাশা করে
+Import Photos as DICOM…	ফটো DICOM হিসেবে আমদানি…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG বা PNG ছবি (ক্লিনিক্যাল ফটো, স্ক্যান করা ফিল্ম) একজন রোগীর DICOM সিরিজে পরিণত হয়
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	এই লুপ একটি ফ্রেম কতক্ষণ তা জানায় না, তাই M-মোডের কোনো সময় স্কেল নেই।
+Draw a line on the loop first.	আগে লুপের উপর একটি রেখা আঁকুন।
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	রেখাটি কোনো ক্যালিব্রেটেড 2D আল্ট্রাসাউন্ড অঞ্চলের ভেতর থেকে শুরু হয় না, তাই M-মোডের কোনো গভীরতা স্কেল নেই।
+The line leaves the 2D image region: keep it inside the sector.	রেখাটি 2D ছবির অঞ্চলের বাইরে যায়: সেক্টরের ভেতরে রাখুন।
+Could not read the loop: {e}	লুপ পড়া যায়নি: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	অ্যানাটমিক্যাল M-মোড স্টাডিতে সংরক্ষিত ({frames} ফ্রেম, {fps} fps-এ, রেখা বরাবর {mm} mm)।
+ Under 30 frames a second: fast events can fall between frames.	 প্রতি সেকেন্ডে ৩০-এর কম ফ্রেম: দ্রুত ঘটনা ফ্রেমের মাঝে পড়ে যেতে পারে।
+Could not save the strip: {e}	M-মোড সংরক্ষণ করা যায়নি: {e}
+Anatomical M-mode along this line	এই রেখা বরাবর অ্যানাটমিক্যাল M-মোড
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	শেষ দৈর্ঘ্য বা খোলা বহুভুজ বরাবর এই লুপ থেকে সময়-গভীরতার স্ট্রিপ পড়ে স্টাডিতে সংরক্ষণ করে
+MY ALBUMS	আমার অ্যালবাম
+New album	নতুন অ্যালবাম
+Album name, then Enter	অ্যালবামের নাম, তারপর Enter
+Delete album	অ্যালবাম মুছুন
+Add to album	অ্যালবামে যোগ করুন
+New album with this study…	এই স্টাডি দিয়ে নতুন অ্যালবাম…
+Remove from this album	এই অ্যালবাম থেকে সরান
+Comment…	মন্তব্য…
+Contents	বিষয়বস্তু
+Study comment	স্টাডির মন্তব্য
+Watch folder: importing {n} new files.	নজরে রাখা ফোল্ডার: {n}টি নতুন ফাইল আমদানি হচ্ছে।
+Watch folders	নজরে রাখা ফোল্ডার
+New DICOM files in these folders are imported every half minute while the library is shown.	লাইব্রেরি দেখানোর সময় এই ফোল্ডারগুলোর নতুন DICOM ফাইল প্রতি আধা মিনিটে আমদানি হয়।
+Stop watching	নজর রাখা বন্ধ করুন
+Watch a folder…	একটি ফোল্ডারে নজর রাখুন…
+No measurement reports with outlines in this study.	এই স্টাডিতে রূপরেখাসহ কোনো পরিমাপ রিপোর্ট নেই।
+{n} measurements loaded from the study's reports.	স্টাডির রিপোর্ট থেকে {n}টি পরিমাপ লোড হয়েছে।
+Load Measurements from the Study's Reports	স্টাডির রিপোর্ট থেকে পরিমাপ লোড করুন
+New smart album (filled by a rule)	নতুন স্মার্ট অ্যালবাম (নিয়ম অনুযায়ী পূর্ণ হয়)
+Edit rule…	নিয়ম সম্পাদনা…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos লাইব্রেরি ({studies}টি স্টাডি): {files}টি ছবি খোলা হচ্ছে; {keys}টি মূল ছবি, {comments}টি মন্তব্য, {albums}টি অ্যালবাম এবং {smart_kept}টি স্মার্ট অ্যালবাম আনা হয়েছে। বাদ পড়েছে: {smart}টি স্মার্ট অ্যালবাম যাদের নিয়ম SekhmetX অনুসরণ করতে পারে না; {missing}টি ছবি এই কম্পিউটারে পাওয়া যায়নি।
+Smart album	স্মার্ট অ্যালবাম
+Studies that match every condition are shown in it, as they arrive.	সব শর্ত পূরণ করা স্টাডিগুলো, আসার সঙ্গে সঙ্গে, এতে দেখায়।
+Any	যেকোনো
+Contains	রয়েছে
+Name, ID, description or accession	নাম, ID, বিবরণ বা অ্যাক্সেশন
+Last {n} days	শেষ {n} দিন
+Only studies with a comment	শুধু মন্তব্যসহ স্টাডি
+Could not save the album: {e}	অ্যালবাম সংরক্ষণ করা যায়নি: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · যাচাই করা হয়েছে: কপি করা হেডারে রোগীর মূল তথ্যের কিছুই পাওয়া যায়নি।
+ · Kept with {n} accepted words in descriptive texts.	 · বর্ণনামূলক লেখায় {n}টি গৃহীত শব্দসহ রাখা হয়েছে।
+Check of the anonymized copy	বেনামী কপির যাচাই
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	কপিটি আবার পড়ে মূল ফাইলের সঙ্গে মেলানো হয়েছে। এতে এখনও {n}টি তথ্য আছে যা রোগীকে শনাক্ত করতে পারে:
+{n} files	{n}টি ফাইল
+Blank	খালি করুন
+cannot be accepted	গ্রহণ করা যায় না
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	খালি করা অ্যাট্রিবিউট যেখানেই থাকুক সরানো হয়। বর্ণনামূলক লেখার শব্দ গ্রহণ করা যায়; নাম, ID, মূল UID ও তারিখ নয়।
+Blank and check again	খালি করে আবার যাচাই
+Keep the copy	কপি রাখুন
+Something that cannot be accepted is still in the copy.	কপিতে এখনও এমন কিছু আছে যা গ্রহণ করা যায় না।
+Delete the copy	কপি মুছুন
+The anonymized copy was deleted.	বেনামী কপি মুছে ফেলা হয়েছে।
+private attribute present	প্রাইভেট অ্যাট্রিবিউট আছে
+curve attribute present	কার্ভ অ্যাট্রিবিউট আছে
+overlay attribute present	ওভারলে অ্যাট্রিবিউট আছে
+identifying word	শনাক্তকারী শব্দ
+original UID	মূল UID
+original date	মূল তারিখ
+cannot be read back	আবার পড়া যায় না
+All triangles	সব ত্রিভুজ
+Half the triangles	অর্ধেক ত্রিভুজ
+A quarter of the triangles	এক-চতুর্থাংশ ত্রিভুজ
+A tenth of the triangles	এক-দশমাংশ ত্রিভুজ
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	স্টাডি শেয়ারের জন্য প্রস্তুত ({n}টি ছবি, {k}টি মূল ছবি, আগে খোলার জন্য একটি পেজ): {path}
+Share Study (with a page to open first)	স্টাডি শেয়ার করুন (আগে খোলার জন্য একটি পেজসহ)
+As a Folder…	ফোল্ডার হিসেবে…
+As a Zip File…	zip ফাইল হিসেবে…
+Date not recorded	তারিখ লেখা নেই
+{n} images	{n}টি ছবি
+See every image	সব ছবি দেখুন
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	এই ফোল্ডারের DICOMDIR ফাইলটি যেকোনো DICOM ভিউয়ারে খুলুন। আপনার চিকিৎসক বা হাসপাতালও DICOM ফোল্ডারটি তাদের সিস্টেমে লোড করতে পারে।
+If this came as a zip file, extract it first and open the extracted folder.	zip ফাইল হিসেবে এলে আগে সেটি এক্সট্র্যাক্ট করে এক্সট্র্যাক্ট করা ফোল্ডারটি খুলুন।
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	SekhmetX {v} দিয়ে তৈরি, একটি বিনামূল্যের DICOM ভিউয়ার। এটি কোনো চিকিৎসা যন্ত্র নয়।
+ · Burned-in text blanked with the template for {device}.	 · {device}-এর টেমপ্লেট দিয়ে ছবিতে বসানো লেখা ঢেকে দেওয়া হয়েছে।
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	এই ছবিতে স্ক্যানারের নাম (Manufacturer) নেই, তাই এর জন্য টেমপ্লেট সংরক্ষণ করা যায় না।
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	আগে এই ছবিতে রোগীর বসানো লেখার ওপর আয়তক্ষেত্র আঁকুন (আয়তক্ষেত্র ROI টুল)।
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	{device} ({w}×{h})-এর জন্য ঢাকার টেমপ্লেট সংরক্ষিত: এই স্ক্যানারের বেনামী কপিতে {n}টি আয়তক্ষেত্র ঢাকা হবে।
+Could not save the template: {e}	টেমপ্লেট সংরক্ষণ করা যায়নি: {e}
+Blanking template removed for {device}.	{device}-এর ঢাকার টেমপ্লেট সরানো হয়েছে।
+{device} has no blanking template.	{device}-এর কোনো ঢাকার টেমপ্লেট নেই।
+Scanner Blanking Template	স্ক্যানারের ঢাকার টেমপ্লেট
+Save Rectangles Drawn Here	এখানে আঁকা আয়তক্ষেত্র সংরক্ষণ
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	এই ছবিতে রোগীর বসানো লেখার ওপর আঁকা আয়তক্ষেত্র একই স্ক্যানার ও একই ছবির মাপের প্রতিটি বেনামী কপিতে ঢেকে দেওয়া হয়
+Remove This Scanner's Template	এই স্ক্যানারের টেমপ্লেট সরান
+Scale: corrected for magnification (estimated)	স্কেল: বিবর্ধনের জন্য সংশোধিত (আনুমানিক)
+Correct radiograph lengths for magnification (estimated)	রেডিওগ্রাফের দৈর্ঘ্য বিবর্ধনের জন্য সংশোধন করুন (আনুমানিক)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	যে রেডিওগ্রাফে আনুমানিক রেডিওগ্রাফিক বিবর্ধন গুণক লেখা থাকে, সেখানে দৈর্ঘ্যকে তা দিয়ে ভাগ করা হয়, ফলে ডিটেক্টরের বদলে রোগীর দেহে মাপ পাওয়া যায়; মানে ≈ চিহ্ন থাকে এবং Horos থেকে আলাদা হয়
+ · Teaching case {reference}.	 · শিক্ষণ কেস {reference}।
+ · The register could not be updated: {e}	 · রেজিস্টার হালনাগাদ করা যায়নি: {e}
+Export as Teaching Case	শিক্ষণ কেস হিসেবে রপ্তানি
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	শিক্ষার জন্য একটি বেনামী কপি। রোগীর নাম ও ID কেসের নাম ও ID হয়ে যায়; প্রতিটি তারিখ কেসের নিজস্ব ব্যবধানে পিছিয়ে যায়, তাই বয়স ও ব্যবধান ঠিক থাকে; UID এমনভাবে বদলানো হয় যা কেবল এই লাইব্রেরি পুনরাবৃত্তি করতে পারে। কেসটি কোন রোগীর, তা কেবল এই লাইব্রেরিতেই থাকে।
+Case	কেস
+New case	নতুন কেস
+Reference	রেফারেন্স
+Case name	কেসের নাম
+Title (optional)	শিরোনাম (ঐচ্ছিক)
+Becomes the study description	স্টাডির বিবরণ হয়ে যায়
+Keep the season (move dates by whole years)	ঋতু বজায় রাখুন (তারিখ পূর্ণ বছরে সরান)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	রেফারেন্স ও নাম: কেবল অক্ষর, অঙ্ক, স্পেস, - ও ' (নামে ^ ও), সর্বোচ্চ ৬৪ অক্ষর।
+That reference or name is already in the register.	এই রেফারেন্স বা নাম আগেই রেজিস্টারে আছে।
+Export…	রপ্তানি…
+Teaching register ({n} cases)	শিক্ষণ রেজিস্টার ({n}টি কেস)
+{n} studies	{n}টি স্টাডি
+Remove from register	রেজিস্টার থেকে সরান
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	কপিগুলো যেখানে আছে সেখানেই থাকে, তবে আর খুঁজে বের করা বা একই তারিখ ও UID দিয়ে আবার রপ্তানি করা যায় না
+Export as Teaching Case…	শিক্ষণ কেস হিসেবে রপ্তানি…
+ {n} stored with a warning from the PACS.	 {n}টি PACS-এর সতর্কবার্তাসহ সংরক্ষিত।
+ {n} not taken ({first}).	 {n}টি গৃহীত হয়নি ({first})।
+ Asking the PACS to confirm…	 PACS-এর কাছে নিশ্চিতকরণ চাওয়া হচ্ছে…
+Storage commitment failed: {e}	সংরক্ষণ নিশ্চিতকরণ ব্যর্থ: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS জানাচ্ছে {n}টি ছবি পাঠানো হয়েছে; সেগুলো নিচের রিসিভারের মাধ্যমে আসবে।
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS এই কম্পিউটারের রিসিভারে পাঠায়, যেটি বন্ধ: নিচে চালু করে আবার আনুন।
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: {n}টি ফাইল আনা হয়েছে{failed}। খোলা হচ্ছে…
+, {n} failed	, {n}টি ব্যর্থ
+Retrieve failed: {e}	আনা ব্যর্থ: {e}
+{n} series.	{n}টি সিরিজ।
+Series search failed: {e}	সিরিজ খোঁজা ব্যর্থ: {e}
+Worklist: {n} scheduled procedure(s).	ওয়ার্কলিস্ট: {n}টি নির্ধারিত প্রক্রিয়া।
+Worklist search failed: {e}	ওয়ার্কলিস্ট খোঁজা ব্যর্থ: {e}
+Automatic (C-GET, else C-MOVE)	স্বয়ংক্রিয় (C-GET, না হলে C-MOVE)
+Retrieve with	যেভাবে আনবেন
+Ask it to confirm	নিশ্চিত করতে বলুন
+After sending, ask the PACS to confirm it holds every image (storage commitment)	পাঠানোর পর PACS-কে নিশ্চিত করতে বলুন যে প্রতিটি ছবি রাখা আছে (সংরক্ষণ নিশ্চিতকরণ)
+Retrieve	আনুন
+Retrieving from the PACS…	PACS থেকে আনা হচ্ছে…
+Worklist date:	তালিকার তারিখ:
+Worklist (MWL)	ওয়ার্কলিস্ট (MWL)
+this computer's address	এই কম্পিউটারের ঠিকানা
+This is not available yet for nodes that use TLS.	TLS ব্যবহারকারী নোডের জন্য এটি এখনও উপলব্ধ নয়।
+The PACS confirms it holds all {n} images sent.	PACS নিশ্চিত করছে যে পাঠানো সব {n}টি ছবি রাখা আছে।
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS পাঠানো ছবির {n}টি রেখেছে, {f}টি রাখেনি: সেগুলো আবার পাঠান।
+The PACS took the request and will confirm later, to this computer's receiver.	PACS অনুরোধটি নিয়েছে এবং পরে এই কম্পিউটারের রিসিভারে নিশ্চিত করবে।
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	PACS-এর দায়িত্বে থাকা ব্যক্তিকে SekhmetX-কে DICOM নোড হিসেবে যোগ করতে বলুন: AE title {ae}, ঠিকানা {address}, পোর্ট {port}।
+SekhmetX can't find a computer called "{host}".	SekhmetX "{host}" নামের কোনো কম্পিউটার খুঁজে পাচ্ছে না।
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	বানান দেখুন, অথবা PACS-এর IP ঠিকানা ব্যবহার করুন (চারটি সংখ্যা, যেমন 192.168.1.20)।
+{host} answered, but nothing is listening on port {port}.	{host} সাড়া দিয়েছে, কিন্তু পোর্ট {port}-এ কিছু শুনছে না।
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	পোর্ট নম্বর দেখুন (অনেক PACS 104, 11112 বা 4242 ব্যবহার করে) এবং PACS সফটওয়্যার চলছে কি না।
+No answer from {host} on port {port}.	{host} থেকে পোর্ট {port}-এ কোনো সাড়া নেই।
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	ঠিকানা দেখুন, এই কম্পিউটার PACS-এর একই নেটওয়ার্কে আছে কি না (বা VPN যুক্ত কি না), এবং কোনো ফায়ারওয়াল পোর্ট {port} আটকাচ্ছে কি না।
+This computer has no route to {host}.	এই কম্পিউটার থেকে {host}-এ যাওয়ার পথ নেই।
+Connect to the network the PACS is on (or the VPN), then try again.	PACS-এর নেটওয়ার্কে (বা VPN-এ) যুক্ত হয়ে আবার চেষ্টা করুন।
+The PACS doesn't answer to the AE title "{ae}".	PACS AE title "{ae}"-এ সাড়া দেয় না।
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title হুবহু মিলতে হবে, বড় হাতের অক্ষরসহ, এবং সর্বোচ্চ ১৬ অক্ষর। PACS-এর সেটিংসে তার নিজের AE title দেখুন।
+The PACS doesn't know SekhmetX yet.	PACS এখনও SekhmetX-কে চেনে না।
+The PACS refused the connection ({reason}).	PACS সংযোগ প্রত্যাখ্যান করেছে ({reason})।
+It may be busy, or only accept computers it has been told about. {tell}	এটি ব্যস্ত হতে পারে, বা কেবল চেনা কম্পিউটার গ্রহণ করে। {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS যুক্ত হয়েছে কিন্তু SekhmetX-কে {what} দেয় না।
+It may not allow this from unknown computers. {tell}	অচেনা কম্পিউটারকে হয়তো এটি অনুমতি দেয় না। {tell}
+The PACS ended the conversation without saying why.	PACS কারণ না জানিয়েই যোগাযোগ শেষ করেছে।
+This is usually a permissions problem. {tell}	এটি সাধারণত অনুমতির সমস্যা। {tell}
+The PACS doesn't know where to send the images.	PACS জানে না ছবিগুলো কোথায় পাঠাবে।
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	এই নোডের "যেভাবে আনবেন"-এ C-GET বেছে নিন, অথবা PACS-এ SekhmetX যোগ করুন: AE title {ae}, ঠিকানা {address}, পোর্ট {port}।
+The PACS reported a problem ({words}).	PACS একটি সমস্যা জানিয়েছে ({words})।
+Try again; if it keeps happening, the PACS's own log will say more.	আবার চেষ্টা করুন; বারবার হলে PACS-এর নিজের লগে আরও তথ্য থাকবে।
+Cancelled.	বাতিল করা হয়েছে।
+Something went wrong: {text}.	কিছু ভুল হয়েছে: {text}।
+Try again; if it keeps happening, the crash log (Settings) has details.	আবার চেষ্টা করুন; বারবার হলে ক্র্যাশ লগে (সেটিংস) বিস্তারিত আছে।
+Routing	রাউটিং
+Routing may send here	রাউটিং এখানে পাঠাতে পারে
+at once	সঙ্গে সঙ্গে
+after {h} h	{h} ঘণ্টা পরে
+between {from} and {to}	{from} থেকে {to}-এর মধ্যে
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	রিসিভার বা নজরদারি ফোল্ডার দিয়ে আসা স্টাডি এই নিয়ম অনুযায়ী অন্য DICOM নোডে পাঠানো হয় (স্বয়ংক্রিয় রাউটিং)।
+Route incoming studies	আসা স্টাডি রাউট করুন
+everything	সবকিছু
+Edit…	সম্পাদনা…
+Delete	মুছুন
+New rule…	নতুন নিয়ম…
+New rule	নতুন নিয়ম
+{n} image(s) waiting to be sent again.	{n}টি ছবি আবার পাঠানোর অপেক্ষায়।
+Try now	এখনই চেষ্টা করুন
+Routing rule	রাউটিং নিয়ম
+Send to	যেখানে পাঠাবেন
+any	যেকোনো
+Which files	কোন ফাইল
+Every image	সব ছবি
+Received or imported	প্রাপ্ত বা আমদানি করা
+Made in SekhmetX	SekhmetX-এ তৈরি
+Images only	শুধু ছবি
+Earlier studies	পূর্ববর্তী স্টাডি
+same modality	একই মোডালিটি
+similar description	মিলযুক্ত বিবরণ
+Retries if it fails	ব্যর্থ হলে পুনরায় চেষ্টা
+Ask the node first whether it has the study already	আগে নোডকে জিজ্ঞেস করুন স্টাডিটি তার কাছে আছে কি না
+When	কখন
+At once	সঙ্গে সঙ্গে
+After some hours	কয়েক ঘণ্টা পরে
+Between times	নির্দিষ্ট সময়ের মধ্যে
+A routing rule	একটি রাউটিং নিয়ম
+The routing rule "{rule}"	রাউটিং নিয়ম "{rule}"
+{rule} names no destination.	{rule} কোনো গন্তব্য উল্লেখ করে না।
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} "{name}"-এর উদ্দেশে, আর এই নামে {n}টি DICOM নোড আছে: {addresses}। কিছুই পাঠানো হয়নি, কারণ নাম থেকে কোনটি বোঝানো হয়েছে তা বলা যায় না। এগুলোকে আলাদা নাম দিন।
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} "{name}"-এর উদ্দেশে, যা আছে কিন্তু সক্রিয় নয়। কিছুই পাঠানো হয়নি।
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} "{name}"-এর উদ্দেশে, কিন্তু এই নামে কোনো DICOM নোড নেই। কিছুই পাঠানো হয়নি: নাম বদলানো বা সরানো নোড তাকে উল্লেখ করা নিয়মগুলোকে গন্তব্যহীন করে।
+Routing to {node} failed: {reason}	{node}-এ রাউটিং ব্যর্থ: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) প্রত্যাখ্যাত: এটি সংযোগের অনুমতিপ্রাপ্ত যন্ত্রের তালিকায় নেই।
+{ae} confirms it holds {n} images; {f} not held.	{ae} নিশ্চিত করছে {n}টি ছবি রাখা আছে; {f}টি নেই।
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	{ae}-এর অনুরোধে {dest}-এ {n}টি ছবি পাঠানো হয়েছে ({f}টি ব্যর্থ)।
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	অন্য যন্ত্রের খোঁজের উত্তর দিন এবং তাদের চাওয়া স্টাডি পাঠান (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	তখন অন্য DICOM যন্ত্র এই লাইব্রেরির স্টাডি দেখতে ও আনতে পারবে: শুধু বিশ্বস্ত নেটওয়ার্কে চালু করুন, ভালো হয় নিচের যন্ত্র তালিকাসহ। C-MOVE কেবল ওপরে সেট করা নোডে, তাদের AE title অনুযায়ী, পাঠায়।
+Accept only these devices	কেবল এই যন্ত্রগুলো গ্রহণ করুন
+address or subnet (any)	ঠিকানা বা সাবনেট (যেকোনো)
+Add device	যন্ত্র যোগ করুন
+Stop the listener to change these.	এটি বদলাতে রিসিভার থামান।
+Any date (or as typed)	যেকোনো তারিখ (বা লেখা তারিখ)
+Yesterday	গতকাল
+Day before yesterday	গত পরশু
+Last 2 days	শেষ ২ দিন
+Last 7 days	শেষ ৭ দিন
+Last month	শেষ মাস
+Last 2 months	শেষ ২ মাস
+Last 3 months	শেষ ৩ মাস
+Last year	শেষ বছর
+Automatic search "{name}" failed: {e}	স্বয়ংক্রিয় খোঁজ "{name}" ব্যর্থ: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	স্বয়ংক্রিয় খোঁজ "{name}": {n}টি স্টাডি পাওয়া গেছে, {r}টি আনা হয়েছে।
+Automatic searches	স্বয়ংক্রিয় খোঁজ
+every 	প্রতি 
+retrieve	আনুন
+earlier: 	পূর্ববর্তী: 
+Save this search as automatic	এই খোঁজটি স্বয়ংক্রিয় হিসেবে সংরক্ষণ করুন
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	ওপরের রোগী, মোডালিটি ও তারিখ এই নোডে প্রতি ১৫ মিনিটে খোঁজা হয়; এখানে অসম্পূর্ণ নতুন স্টাডি আনা হয়
+Search {n}	খোঁজ {n}

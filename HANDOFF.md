@@ -260,7 +260,39 @@ Ruthos parts stay LGPL-3.0-only (see `NOTICE`). Also fixed the CI security
 audit (serde_json advisories). In `v0.9.18`: the decode guard (`src/decode_guard.rs`, first
 thing in `load_frame`) and the scale basis of measurements
 (`src/scale_basis.rs`; `†` at the detector, `?` calibration not stated; values
-unchanged, see `DEVIATIONS.md`). The full list of what Ruthos has and
+unchanged, see `DEVIATIONS.md`). In `v0.9.19`: Horos/OsiriX library import
+(`src/horos_import.rs`; images and key images; comments, albums and smart albums since 0.9.25/0.9.27)
+and the open polygon tool. In `v0.9.20`: cine loop trimming
+(`src/loop_trim.rs`). In `v0.9.21`: measurements and key images saved into
+the study as DICOM SR/KOS (`src/sr_write.rs`, `src/app/sr_export.rs`). In
+`v0.9.22`: Horos's 29 VR presets and 3MF/OBJ/PLY surface export. In
+`v0.9.23`: photos as DICOM, DICOMDIR export, ultrasound text masking in
+anonymized export. In `v0.9.24`: anatomical M-mode, ultrasound timeline (loops
+as their own series), a loop per tile, and a library fix (a scan of part of a
+study no longer drops its other series). In `v0.9.25`: albums, study comments,
+Horos comments/albums on import, watch folders (`src/app/watch.rs`). In `v0.9.26`: reports read back, CF badge, dial keys, study documents sent
+with the study. In `v0.9.27`: smart albums (`src/smart_album.rs`, a `rule`
+column on `albums`; Horos smart albums converted on import). In `v0.9.28`:
+the check of anonymized copies (`src/deid_verify.rs`, `src/app/anon_review.rs`).
+In `v0.9.29`: fewer triangles on 3D surface export (`src/imaging/decimate.rs`).
+In `v0.9.30`: share package with a page (`src/share_package.rs`, `src/app/share.rs`).
+In `v0.9.31`: scanner blanking templates (`src/deid_mask.rs`, saved in the data
+folder under `mask_templates/`). In `v0.9.32`: magnification correction of
+radiograph lengths, a setting off by default (`crate::scale_basis`). In
+`v0.9.33`: teaching cases (`src/teaching.rs`, `src/app/teaching_view.rs`,
+tables `teaching_case` and `teaching_source`). In `v0.9.34`: PACS phase 1, the
+Ruthos client on dicom-ul (`src/net/rnet/`, glue `src/net/pacs_ops.rs`): C-GET,
+series, worklist, storage commitment, plain-language errors; TLS nodes keep
+`src/net/dimse.rs`. In `v0.9.35`: autorouting from IsiX (`src/net/routing.rs`,
+`src/net/routing_app.rs`, `src/app/routing_view.rs`; settings `routing_rules`,
+`routing_on`; history `previous_routing.json` in the data folder). In `v0.9.36`:
+new receiver `src/net/rnet/scp.rs` answering C-FIND/C-MOVE via `src/net/qr_scp.rs`
+(IsiX matching), allow list (settings `scp_share`, `scp_only_listed`,
+`scp_allow`), date choices `src/net/query_window.rs`; old receiver removed.
+In `v0.10.0` (release): automatic searches `src/net/auto_query.rs` (setting
+`auto_queries`). PACS parts not ported (owner may ask): IsiX send queue,
+retrieve inventory, TLS on the new client, WADO rules, RIS requests, DICOM
+print, Bonjour library sharing. The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

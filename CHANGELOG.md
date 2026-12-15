@@ -7,6 +7,151 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.10.0] - 2026-12-15
+
+This release gathers the work of 0.9.19 to 0.9.36 (listed below) and adds:
+
+### Added: automatic searches (from IsiX/Horos), beta
+- **Automatic searches** (PACS window → DICOM PACS): save the current search (patient, modality, date choice) for a node; it runs every so many minutes, and with **retrieve** on, new studies that are not fully in the library are fetched and added, optionally with the patient's earlier studies of the same modality. IsiX's rules decide what is fetched: no two studies of the same accession number, nothing fetched in the last hour again, at most ten a run.
+
+### PACS work in this release, in short
+- A fuller PACS client from Ruthos (C-GET, series, worklist, storage commitment, network problems in plain words), autorouting from IsiX/Horos, a receiver that can answer other machines' searches and retrieves with an allowed-devices list, date choices in the search, and automatic searches. All are beta: tested against an in-process test PACS, not yet against a hospital PACS.
+
+## [0.9.36] - 2026-12-15
+
+### Added: a new receiver that also answers searches (Ruthos, IsiX/Horos), beta
+- The DICOM receiver is rebuilt on the dicom-rs network library (after Ruthos): images sent to it (C-STORE), echo, and a PACS's later confirmation of what it holds (storage commitment).
+- **Answer other machines' searches and send studies they ask for** (off by default): other DICOM devices can search this library at study, series and image level (C-FIND, with IsiX's matching rules for wildcards, date ranges, modalities and UID lists) and have studies sent to one of the configured nodes (C-MOVE, by its AE title).
+- **Accept only these devices**: a list of allowed AE titles, each optionally from an address or subnet (`192.168.1.0/24`); others are refused and named in the status line.
+- **Date choices in the PACS search** (from IsiX): today, yesterday, the day before, the last 2 or 7 days, last month, 2 or 3 months, last year.
+
+### Removed
+- The old hand-written receiver.
+
+## [0.9.35] - 2026-12-15
+
+### Added: autorouting (from IsiX/Horos), beta
+- **Routing** tab in the PACS window: rules that send studies arriving through the receiver or a watch folder on to other DICOM nodes, as Horos's autorouting does. Each rule has a destination node, a filter (modality, words in the name, ID, description or accession), which files (every image, received or imported, made in SekhmetX), images only, up to ten earlier studies of the same patient (optionally of the same modality or a similar description; each is sent to a node at most once in three hours), retries if sending fails, an optional "ask the node first whether it has the study already", and when to send: at once, after some hours, or every day between two times (a window may cross midnight).
+- A rule whose destination is missing, switched off or shared by two nodes says so once and sends nothing; a failed send is said once per node and tried again every minute while the rule's retries last.
+- Each node has **Routing may send here**, on for existing nodes.
+
+## [0.9.34] - 2026-12-15
+
+### Added: a fuller PACS client (from Ruthos), beta
+- **Retrieve with C-GET** as well as C-MOVE: C-GET brings the images back over the same connection, so the PACS does not need to know this computer's address. Each node has **Retrieve with**: Automatic (C-GET, else C-MOVE, the new default), C-GET or C-MOVE.
+- **Series**: list a study's series on the PACS and retrieve just one.
+- **Modality worklist (MWL)**: the procedures scheduled for a date (and modality), with patient, ID, accession and procedure.
+- **Storage commitment**: tick **Ask it to confirm** and, after sending, the PACS is asked to confirm it holds every image.
+- Sending converts compressed images the PACS does not accept, after the same safety checks as opening them.
+- **Network problems in plain words**: a wrong address, closed port, unknown AE title, unreachable network or a PACS that does not know SekhmetX each get a sentence saying what to check, with this computer's AE title, address and port to give the PACS administrator.
+- Nodes set to TLS keep the previous client for echo, search, send and C-MOVE.
+
+## [0.9.33] - 2026-12-15
+
+### Added: teaching cases (from Ruthos)
+- **Export as Teaching Case…** (Export menus): the active study as a de-identified copy under a teaching case, in a folder named after the case's reference. The patient's name and ID become the case's (suggested `CASE^0001`, `TEACH-2026-0001`), every date, the birth date included, moves back by the case's own random offset (one to ten years), so ages and intervals stay true, and times of day are kept; **Keep the season** moves dates by whole years. UIDs are replaced from the case's secret, so exporting the same study into the same case again gives the same UIDs and replaces the earlier copy. An optional title becomes the study description. The copy goes through the same check as any anonymized copy.
+- **Teaching register**: which study each case came from is kept only in this library; a study already in a case is offered that case again. A case can be removed from the register.
+
+## [0.9.32] - 2026-12-15
+
+### Added: magnification correction (from Ruthos), off by default
+- Settings → **Correct radiograph lengths for magnification (estimated)**. On radiographs (CR, DX, RF, XA, MG…) that state their Estimated Radiographic Magnification Factor and whose spacing is not declared calibrated, lengths are divided by that factor, giving the size in the patient rather than at the detector. Such values are marked **≈** and the corner says "Scale: corrected for magnification (estimated)". Off by default, as values then differ from Horos's.
+
+## [0.9.31] - 2026-12-15
+
+### Added: scanner blanking templates (from Ruthos)
+- For machines that burn the patient's details into the image: draw rectangles over that text with the Rectangle tool, then right-click → Export → **Scanner Blanking Template** → **Save Rectangles Drawn Here**. Every later anonymized copy from the same scanner (maker, model and image size) has those areas blanked, also inside an ultrasound image region when a machine puts its header band there. **Remove This Scanner's Template** forgets it. Images that do not name their scanner cannot get a template.
+
+## [0.9.30] - 2026-12-15
+
+### Added: share a study with a page to open first (from Ruthos)
+- **Share Study (with a page to open first)** (Export menus), as a folder or as one zip file: the study as standard DICOM with a DICOMDIR (any viewer or PACS reads it), the study's key images as plain pictures with their measurements, and a **Read me first** page that opens on any phone, tablet or computer, listing the study and showing the key images. The folder is named after the patient, modality and date, and only takes its name once it is complete. Measurement reports saved in the study go with it.
+
+## [0.9.29] - 2026-12-15
+
+### Added: lighter 3D surfaces (from Ruthos)
+- **Export 3D Surface** now asks how much detail to keep: all triangles, half, a quarter or a tenth. Fewer triangles make much smaller files for 3D printing and sharing while keeping the shape (a ball keeps its volume within 2% with a tenth of its triangles), and the surface stays closed, so a printable model stays printable. Works for STL, 3MF, OBJ and PLY.
+
+## [0.9.28] - 2026-12-15
+
+### Added: a check of every anonymized copy (from Ruthos)
+- After an anonymized DICOM export, each written file is read back and compared with the originals. Anything that could still identify the patient is listed: a word from the patient's name or ID, the accession number, institution, station, device serial number or staff names in any text at any depth, an original UID or date, or a private, curve or overlay attribute. Tick **Blank** beside a descriptive text and **Blank and check again**; **Keep the copy** accepts words left in descriptive texts; **Delete the copy** removes it. Names, IDs, original UIDs and dates can never be accepted.
+- The command-line tool interface (`--mcp`, `anonymize_study`) reports the same check.
+
+### Changed
+- Anonymized export now also replaces every other date (instance creation, calibration, procedure steps…), not only the study, series, acquisition, content and birth dates, and removes curve attributes (groups 50xx) as the DICOM basic profile asks.
+
+## [0.9.27] - 2026-12-15
+
+### Added: smart albums (from Ruthos)
+- **Smart albums**: in the library sidebar, the gear button beside MY ALBUMS makes an album filled by a rule instead of by hand: a modality, words in the patient's name or ID, the study description or accession, a study date (today, last 7, 30 or 365 days) and/or only studies with a comment. New studies that fit appear in it by themselves. Right-click it → **Edit rule…** to change it.
+- **Horos import brings smart albums**: a Horos smart album whose rule SekhmetX can follow (modality, name, ID, description, accession, study date, comments) comes over as a SekhmetX smart album; the others are counted in the import message.
+
+## [0.9.26] - 2026-12-15
+
+### Added: more from Ruthos
+- **Load Measurements from the Study's Reports** (Export menus): DICOM measurement reports in the study, SekhmetX's own or another program's, are read back and their measurements drawn again on the images they name, as lengths, paths, angles, ovals, rectangles or polygons. Measurements already there are not doubled.
+- **Colour Doppler mark on thumbnails**: an ultrasound image with colour flow shows a small "CF" badge in the series list.
+- **Dial shortcuts**: a Surface Dial, ASUS Dial or ProArt DialPad (or any keyboard) can step images with Ctrl+Shift+←/→, widen or narrow the window with Ctrl+Shift+↑/↓ and raise or lower the level with Ctrl+Shift+Page Up/Page Down, as in Ruthos.
+
+### Fixed
+- Measurement reports and key-image documents saved into a study were not sent with it to a PACS, nor put on a CD/USB export: the library lists only images, and sending used that list. Documents of the study lying beside its images now go too.
+
+## [0.9.25] - 2026-12-15
+
+### Added
+- **Your own albums** in the library sidebar (MY ALBUMS): make one with **+**, or right-click a study → **Add to album** (or **New album with this study…**); click an album to see its studies, right-click to delete it, and right-click a study in it to take it out.
+- **Study comments**: right-click a study → **Comment…**; the comment shows in the study details under the list.
+- **Horos import brings comments and albums**: a Horos library's study comments (where SekhmetX has none) and its albums, with their studies, come over too. Its smart albums (rules rather than lists) are counted but not brought over.
+- **Watch folders** (Settings): SekhmetX looks in the chosen folders every half minute while the library is shown and imports new DICOM files, for example from a scanner or a network share. Ported from Ruthos.
+
+### Changed
+- The study details pane is translated into every interface language.
+
+## [0.9.24] - 2026-12-15
+
+### Added: ultrasound tools from Ruthos
+- **Anatomical M-mode.** Draw a length (straight) or an open polygon (curved) across a moving structure on an ultrasound loop, right-click, and choose **Anatomical M-mode along this line**: a time-and-depth strip is read from every frame of the loop (or its trimmed part) and saved into the study as a new ultrasound image, so the calipers measure depth in millimetres and time in seconds on it. The strip is labelled with the frame rate it was derived at, and warns under 30 frames a second, since a true M-mode samples far faster. The loop must say how long a frame lasts and the line must stay inside a calibrated 2D region.
+- **Ultrasound timeline.** In an ultrasound series, each loop is now its own entry ("Loop #3 (45 fr)"), in the order it was recorded, instead of every loop run together as one long stack; the stills of the series stay together.
+- **A loop per tile.** With several tiles each showing a different ultrasound loop, Cine plays them all at once, each round its own loop (and its own trim).
+
+### Fixed
+- **Opening one new file of a study made the library forget its other series.** Saving a scan replaced every series of the study with the ones just scanned, so adding a single file (a measurement report, an M-mode strip, photos added to a study, or a single file opened on its own) dropped the rest of the study from the list; the files stayed on disk. Now only the series in the scan are replaced.
+
+## [0.9.23] - 2026-12-15
+
+### Added
+- **Import Photos as DICOM** (Open menu): JPEG or PNG pictures, such as clinical photos or scanned films, become a DICOM series for a patient, as Horos does. A short form asks for the patient (filled in from the open study, with the choice to add the pictures to it); colour pictures stay colour, grey ones become ordinary greyscale images that take window/level. Ported from Ruthos.
+- **Export Study for CD / USB (DICOMDIR)** (Export menus): copies the study into a folder in the standard disc layout, with a DICOMDIR index, so it opens in other viewers and disc players. Ported from Ruthos.
+
+### Changed
+- **Anonymized DICOM export blanks burned-in ultrasound text.** When an ultrasound file describes its image areas, everything outside them, where scanners print the patient's name, ID and date, is blanked in the copy, which then says it has no burned-in text. Other images keep the warning to check them. Ported from Ruthos. The export's messages are now translated into every interface language.
+
+## [0.9.22] - 2026-12-15
+
+### Added
+- **Horos's 29 volume-rendering presets** in the 3D preset menu, under Horos's own groups (Basic, Bone CT, Soft Tissue CT): Bone + Skin, Soft + Skin, Vascular, Airways, Glossy, Gold Bone and the rest, with their colours and opacity as Horos draws them. Choosing one loads it into the curve editor, so it can be adjusted and shifted like the others. Ported from Ruthos, with its tests.
+- **3D surface export as 3MF, OBJ or PLY** as well as STL: pick the type in the save dialog. 3MF is what most current 3D-printing software prefers, OBJ suits 3D programs, and PLY and 3MF carry a bone colour. Ported from Ruthos.
+
+## [0.9.21] - 2026-12-15
+
+### Added
+- **Save Measurements to Study (DICOM SR)** in the Export menus: the study's lengths, path lengths, angles, Cobb angles and areas are written as a DICOM measurement report (the standard TID 1500 template, with each outline and the image it was drawn on), and its key images as a DICOM key-image document, into the study's folder. They then go with the study when it is sent to a PACS or opened in another viewer. Values use the same pixel spacing as on screen, including a hand calibration. Ported from Ruthos (writing only; reading such reports back into measurements is not included).
+
+## [0.9.20] - 2026-12-14
+
+### Added
+- **Loop trimming** for cine series (ultrasound clips, cardiac runs): under the Cine button, **Start** and **End** set where the loop begins and ends at the image shown, for example to keep one cardiac cycle. Cine playback goes round inside the trim, and GIF and video export use only the trimmed images; the toolbar shows "Loop 5–10" and ✕ plays the whole series again. The trim is remembered in the library and never changes the files. Ported from Ruthos (its "save a trimmed copy" is not included).
+
+## [0.9.19] - 2026-12-10
+
+### Added
+- **Import a Horos or OsiriX library** (Open → Import Horos / OsiriX Library…). Choose the "Horos Data" folder (or the folder that holds it). SekhmetX reads a copy of Horos's database, so Horos's own files are never changed, opens the library's images where they are, and marks the images Horos had as key images. Horos's own measurement and report files are left out. Study comments and albums are counted in the summary but not brought over, because SekhmetX has no comments or user albums yet. Ported from Ruthos, with its tests.
+- **Open polygon** in the measurement menu and the right-click palette: click points along a structure (a ureter, a curved vessel, a spine) and double-click or press Enter to finish; it shows the length along the whole path, with the same scale marks as other lengths.
+
+### Changed
+- The corner text ("Image size", "KEY IMAGE", "Filter", "Zoom", "Inverted") and "No CLUT" now follow the interface language.
+
 ## [0.9.18] - 2026-12-10
 
 ### Added: more from Ruthos

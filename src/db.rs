@@ -51,7 +51,18 @@ pub enum PersistedMeasure {
     Rect([f32; 2], [f32; 2]),
     Polygon(Vec<[f32; 2]>),
     Pencil(Vec<[f32; 2]>),
+    /// Open polygon (polyline): its length along the path.
+    OpenPolygon(Vec<[f32; 2]>),
     Point([f32; 2]),
+}
+
+/// A library album: a list of studies, or a rule (a smart album).
+#[derive(Debug, Clone)]
+pub struct Album {
+    pub id: i64,
+    pub name: String,
+    pub studies: std::collections::HashSet<String>,
+    pub rule: Option<crate::smart_album::SmartRule>,
 }
 
 pub struct Database {
@@ -136,6 +147,40 @@ impl Database {
                 frame INTEGER NOT NULL,
                 PRIMARY KEY (file_path, frame)
             );
+            CREATE TABLE IF NOT EXISTS albums (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                rule TEXT
+            );
+            CREATE TABLE IF NOT EXISTS album_studies (
+                album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
+                study_uid TEXT NOT NULL,
+                PRIMARY KEY (album_id, study_uid)
+            );
+            CREATE TABLE IF NOT EXISTS study_comments (
+                study_uid TEXT PRIMARY KEY,
+                comment TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS teaching_case (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                reference TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL DEFAULT '',
+                secret BLOB NOT NULL,
+                offset_days INTEGER NOT NULL,
+                preserve_season INTEGER NOT NULL DEFAULT 0,
+                created INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS teaching_source (
+                case_id INTEGER NOT NULL REFERENCES teaching_case(id) ON DELETE CASCADE,
+                study_uid TEXT NOT NULL,
+                PRIMARY KEY (case_id, study_uid)
+            );
+            CREATE TABLE IF NOT EXISTS loop_trims (
+                series_uid TEXT PRIMARY KEY,
+                first INTEGER NOT NULL,
+                last INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS cpr_paths (
                 series_uid TEXT NOT NULL,
                 name TEXT NOT NULL,
@@ -146,6 +191,14 @@ impl Database {
             ",
         )?;
         Self::migrate_if_needed(&conn)?;
+        // Smart albums (0.9.27): a rule column on libraries made before it.
+        let has_rule = conn
+            .prepare("PRAGMA table_info(albums);")?
+            .query_map([], |r| r.get::<_, String>(1))?
+            .any(|n| n.map(|n| n == "rule").unwrap_or(false));
+        if !has_rule {
+            conn.execute("ALTER TABLE albums ADD COLUMN rule TEXT;", [])?;
+        }
         Ok(Self { conn })
     }
 
@@ -279,8 +332,16 @@ impl Database {
                 ],
             )?;
 
-            // Replace series & slices for this study atomically (ON DELETE CASCADE cleans slices).
-            tx.execute("DELETE FROM series WHERE study_uid = ?1", params![study.uid])?;
+            // Replace the series this scan holds (ON DELETE CASCADE cleans their
+            // slices) and keep the study's others: opening one new file of a
+            // study (a measurement report, an M-mode strip, added photos) must
+            // not make the library forget the rest of it.
+            let mut replaced = std::collections::HashSet::new();
+            for se in &study.series {
+                if replaced.insert(se.uid.as_str()) {
+                    tx.execute("DELETE FROM series WHERE study_uid = ?1 AND uid = ?2", params![study.uid, se.uid])?;
+                }
+            }
 
             for se in &study.series {
                 let (nx, ny, nz) = match se.normal {
@@ -355,6 +416,10 @@ impl Database {
                     ])?;
                 }
             }
+            tx.execute(
+                "UPDATE studies SET image_count = (SELECT COUNT(*) FROM slices WHERE series_id IN (SELECT id FROM series WHERE study_uid = ?1)) WHERE uid = ?1",
+                params![study.uid],
+            )?;
         }
         tx.commit()?;
         Ok(())
@@ -606,6 +671,167 @@ impl Database {
             if let Ok(m) = serde_json::from_str::<PersistedMeasure>(&j) {
                 out.entry((PathBuf::from(p), f)).or_default().push(m);
             }
+        }
+        Ok(out)
+    }
+
+    /// The user's albums by name, with their studies (a plain album) or
+    /// their rule (a smart album).
+    pub fn load_albums(&self) -> Result<Vec<Album>> {
+        let mut stmt = self.conn.prepare("SELECT id, name, rule FROM albums ORDER BY name COLLATE NOCASE")?;
+        let albums: Vec<(i64, String, Option<String>)> =
+            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?;
+        let mut out = Vec::with_capacity(albums.len());
+        for (id, name, rule) in albums {
+            let mut q = self.conn.prepare_cached("SELECT study_uid FROM album_studies WHERE album_id = ?1")?;
+            let studies = q.query_map(params![id], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+            let rule = rule.and_then(|j| serde_json::from_str(&j).ok());
+            out.push(Album { id, name, studies, rule });
+        }
+        Ok(out)
+    }
+
+    /// Save a smart album: change album `id`, or make one (an album already
+    /// called `name` gets the rule); its id.
+    pub fn smart_album(&self, id: Option<i64>, name: &str, rule: &crate::smart_album::SmartRule) -> Result<i64> {
+        let json = serde_json::to_string(rule)?;
+        if let Some(id) = id {
+            self.conn.execute("UPDATE albums SET name = ?1, rule = ?2 WHERE id = ?3", params![name, json, id])?;
+            self.conn.execute("DELETE FROM album_studies WHERE album_id = ?1", params![id])?;
+            return Ok(id);
+        }
+        self.conn.execute(
+            "INSERT INTO albums (name, rule) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET rule = excluded.rule",
+            params![name, json],
+        )?;
+        Ok(self.conn.query_row("SELECT id FROM albums WHERE name = ?1", params![name], |r| r.get(0))?)
+    }
+
+    /// The album called `name`, made if it does not exist; its id.
+    pub fn album_id(&self, name: &str) -> Result<i64> {
+        self.conn.execute("INSERT OR IGNORE INTO albums (name) VALUES (?1)", params![name])?;
+        Ok(self.conn.query_row("SELECT id FROM albums WHERE name = ?1", params![name], |r| r.get(0))?)
+    }
+
+    pub fn delete_album(&self, id: i64) -> Result<()> {
+        self.conn.execute("DELETE FROM album_studies WHERE album_id = ?1", params![id])?;
+        self.conn.execute("DELETE FROM albums WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    pub fn set_in_album(&self, id: i64, study_uid: &str, member: bool) -> Result<()> {
+        if member {
+            self.conn.execute("INSERT OR IGNORE INTO album_studies (album_id, study_uid) VALUES (?1, ?2)", params![id, study_uid])?;
+        } else {
+            self.conn.execute("DELETE FROM album_studies WHERE album_id = ?1 AND study_uid = ?2", params![id, study_uid])?;
+        }
+        Ok(())
+    }
+
+    /// The teaching-case register (Ruthos `teaching_cases`), by reference.
+    pub fn teaching_cases(&self) -> Result<Vec<crate::teaching::TeachingCase>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, reference, name, title, secret, offset_days, preserve_season FROM teaching_case ORDER BY reference",
+        )?;
+        let mut out: Vec<crate::teaching::TeachingCase> = stmt
+            .query_map([], |r| {
+                let secret: Vec<u8> = r.get(4)?;
+                Ok((
+                    crate::teaching::TeachingCase {
+                        id: r.get(0)?,
+                        reference: r.get(1)?,
+                        name: r.get(2)?,
+                        title: r.get(3)?,
+                        secret: [0u8; 32],
+                        offset_days: r.get(5)?,
+                        preserve_season: r.get(6)?,
+                        studies: Vec::new(),
+                    },
+                    secret,
+                ))
+            })?
+            .filter_map(|row| {
+                let (mut case, secret) = row.ok()?;
+                case.secret = <[u8; 32]>::try_from(secret.as_slice()).ok()?;
+                Some(case)
+            })
+            .collect();
+        for case in &mut out {
+            let mut q = self.conn.prepare_cached("SELECT study_uid FROM teaching_source WHERE case_id = ?1")?;
+            case.studies = q.query_map(params![case.id], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+        }
+        Ok(out)
+    }
+
+    /// Add a case to the register (written only once its first copy is
+    /// done), or with `id` add a source study to it; the case's id.
+    pub fn register_teaching_case(&self, case: &crate::teaching::TeachingCase, study_uid: &str) -> Result<i64> {
+        let id = if case.id > 0 {
+            case.id
+        } else {
+            let created = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+            self.conn.execute(
+                "INSERT INTO teaching_case (reference, name, title, secret, offset_days, preserve_season, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![case.reference, case.name, case.title, case.secret.to_vec(), case.offset_days, case.preserve_season, created],
+            )?;
+            self.conn.last_insert_rowid()
+        };
+        self.conn.execute(
+            "INSERT OR IGNORE INTO teaching_source (case_id, study_uid) VALUES (?1, ?2)",
+            params![id, study_uid],
+        )?;
+        Ok(id)
+    }
+
+    /// Remove a case from the register (its copies stay where they are, but
+    /// can no longer be traced back or re-exported with the same dates and UIDs).
+    pub fn delete_teaching_case(&self, id: i64) -> Result<()> {
+        self.conn.execute("DELETE FROM teaching_source WHERE case_id = ?1", params![id])?;
+        self.conn.execute("DELETE FROM teaching_case WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    /// Study comments by study UID.
+    pub fn load_comments(&self) -> Result<std::collections::HashMap<String, String>> {
+        let mut stmt = self.conn.prepare("SELECT study_uid, comment FROM study_comments")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Set a study's comment; an empty one is removed.
+    pub fn set_comment(&self, study_uid: &str, comment: &str) -> Result<()> {
+        if comment.trim().is_empty() {
+            self.conn.execute("DELETE FROM study_comments WHERE study_uid = ?1", params![study_uid])?;
+        } else {
+            self.conn.execute(
+                "INSERT INTO study_comments (study_uid, comment) VALUES (?1, ?2) ON CONFLICT(study_uid) DO UPDATE SET comment = excluded.comment",
+                params![study_uid, comment.trim()],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Save (or with `None` remove) a series' cine loop trim.
+    pub fn set_loop_trim(&self, series_uid: &str, trim: Option<crate::loop_trim::LoopTrim>) -> Result<()> {
+        match trim {
+            Some(t) => self.conn.execute(
+                "INSERT OR REPLACE INTO loop_trims (series_uid, first, last) VALUES (?1, ?2, ?3)",
+                params![series_uid, t.first as i64, t.last as i64],
+            )?,
+            None => self.conn.execute("DELETE FROM loop_trims WHERE series_uid = ?1", params![series_uid])?,
+        };
+        Ok(())
+    }
+
+    pub fn load_loop_trims(&self) -> Result<std::collections::HashMap<String, crate::loop_trim::LoopTrim>> {
+        let mut stmt = self.conn.prepare("SELECT series_uid, first, last FROM loop_trims")?;
+        let rows = stmt.query_map([], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as u32, r.get::<_, i64>(2)? as u32))
+        })?;
+        let mut out = std::collections::HashMap::new();
+        for r in rows {
+            let (uid, first, last) = r?;
+            out.insert(uid, crate::loop_trim::LoopTrim { first, last });
         }
         Ok(out)
     }
@@ -905,7 +1131,7 @@ fn dir_size_bytes(dir: &Path) -> u64 {
     total
 }
 
-fn default_db_dir() -> PathBuf {
+pub(crate) fn default_db_dir() -> PathBuf {
     crate::crash_log::app_data_dir()
 }
 
@@ -942,6 +1168,129 @@ fn parse_orient(s: &str) -> [f64; 9] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Saving a scan of one new file of a study (a report, an M-mode strip)
+    /// adds its series and keeps the study's other series; a series scanned
+    /// again is replaced, not doubled.
+    #[test]
+    fn saving_part_of_a_study_keeps_its_other_series() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = |n: &str| {
+            let p = dir.path().join(n);
+            std::fs::write(&p, b"DICM").unwrap();
+            p
+        };
+        let series = |uid: &str, files: &[std::path::PathBuf]| Series {
+            uid: uid.into(),
+            number: 1,
+            description: uid.into(),
+            modality: "US".into(),
+            rows: 10,
+            columns: 10,
+            normal: None,
+            dominant_plane: DominantPlane::Axial,
+            frame_of_reference_uid: None,
+            acquisition_time_secs: None,
+            acquisition_number: None,
+            convolution_kernel: None,
+            window_center: None,
+            window_width: None,
+            mpr_group_id: None,
+            slices: files
+                .iter()
+                .map(|p| SliceRef {
+                    path: p.clone(),
+                    frame: 0,
+                    instance: 1,
+                    position: None,
+                    orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                    is_3d_plane: false,
+                    spacing: None,
+                    slice_location: None,
+                    frame_of_reference_uid: None,
+                })
+                .collect(),
+        };
+        let study = |series: Vec<Series>| Index {
+            studies: vec![Study {
+                uid: "2.25.50".into(),
+                patient_name: "PHANTOM^PART".into(),
+                patient_id: "P".into(),
+                birth_date: String::new(),
+                date: String::new(),
+                description: String::new(),
+                accession: String::new(),
+                mpr_groups: Vec::new(),
+                reformats: Vec::new(),
+                cut_badges: Vec::new(),
+                full_volumes: Vec::new(),
+                files_missing: false,
+                series,
+            }],
+            files_seen: 1,
+            files_skipped: 0,
+        };
+        let (a, b, c) = (file("a.dcm"), file("b.dcm"), file("c.dcm"));
+        let mut db = Database::open_at(&dir.path().join("t.db")).unwrap();
+        db.save_index(&study(vec![series("loop", std::slice::from_ref(&a)), series("still", std::slice::from_ref(&b))])).unwrap();
+        db.save_index(&study(vec![series("strip", std::slice::from_ref(&c))])).unwrap();
+        let loaded = db.load_index().unwrap();
+        let mut uids: Vec<&str> = loaded.studies[0].series.iter().map(|s| s.uid.as_str()).collect();
+        uids.sort();
+        assert_eq!(uids, ["loop", "still", "strip"]);
+        db.save_index(&study(vec![series("loop", &[a.clone(), b.clone()])])).unwrap();
+        let loaded = db.load_index().unwrap();
+        assert_eq!(loaded.studies[0].series.len(), 3, "rescanned, not doubled");
+        let count: i64 = db.conn.query_row("SELECT image_count FROM studies WHERE uid = '2.25.50'", [], |r| r.get(0)).unwrap();
+        assert_eq!(count, 4, "counted from what is stored");
+    }
+
+    #[test]
+    fn albums_and_comments_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open_at(&dir.path().join("t.db")).unwrap();
+        let a = db.album_id("Teaching").unwrap();
+        assert_eq!(db.album_id("Teaching").unwrap(), a, "made once");
+        db.set_in_album(a, "2.25.1", true).unwrap();
+        db.set_in_album(a, "2.25.2", true).unwrap();
+        db.set_in_album(a, "2.25.2", false).unwrap();
+        let albums = db.load_albums().unwrap();
+        assert_eq!(albums.len(), 1);
+        assert_eq!((albums[0].name.as_str(), albums[0].studies.len()), ("Teaching", 1));
+        assert!(albums[0].rule.is_none());
+        let rule = crate::smart_album::SmartRule { modality: "CT".into(), within_days: Some(7), ..Default::default() };
+        let s = db.smart_album(None, "Recent CT", &rule).unwrap();
+        assert_eq!(db.smart_album(Some(s), "Recent CT", &rule).unwrap(), s);
+        let albums = db.load_albums().unwrap();
+        let smart = albums.iter().find(|a| a.id == s).unwrap();
+        assert_eq!(smart.rule.as_ref(), Some(&rule));
+        db.delete_album(s).unwrap();
+        db.set_comment("2.25.1", "  follow up in 3 months ").unwrap();
+        assert_eq!(db.load_comments().unwrap().get("2.25.1").map(String::as_str), Some("follow up in 3 months"));
+        db.set_comment("2.25.1", "").unwrap();
+        assert!(db.load_comments().unwrap().is_empty());
+        db.delete_album(a).unwrap();
+        assert!(db.load_albums().unwrap().is_empty());
+
+        // The teaching register: a case, a second source study, removal.
+        let mut case = crate::teaching::TeachingCase {
+            id: 0,
+            reference: "TEACH-2026-0001".into(),
+            name: "CASE^0001".into(),
+            title: "Pneumothorax".into(),
+            secret: [3u8; 32],
+            offset_days: 800,
+            preserve_season: false,
+            studies: vec![],
+        };
+        case.id = db.register_teaching_case(&case, "2.25.1").unwrap();
+        db.register_teaching_case(&case, "2.25.2").unwrap();
+        let cases = db.teaching_cases().unwrap();
+        assert_eq!(cases.len(), 1);
+        assert_eq!((cases[0].secret, cases[0].offset_days, cases[0].studies.len()), ([3u8; 32], 800, 2));
+        db.delete_teaching_case(case.id).unwrap();
+        assert!(db.teaching_cases().unwrap().is_empty());
+    }
 
     #[test]
     fn sqlite_wal_roundtrip_save_load_and_remove() {

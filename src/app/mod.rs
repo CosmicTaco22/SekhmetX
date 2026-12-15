@@ -3,14 +3,22 @@
 //! synchronized scrolling, 3D cross-reference/scout lines, CLUTs, and
 //! orientation edge markers in the center.
 
+mod amm_view;
+mod anon_review;
 mod browser;
 mod cpr_view;
 mod metadata;
 mod modals;
 mod mpr_sync;
 mod overlays;
+mod photo_view;
 mod report_view;
+mod share;
+mod routing_view;
+mod sr_export;
+mod teaching_view;
 mod viewport;
+mod watch;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -78,10 +86,25 @@ pub(crate) enum Tool {
     Oval,
     Rect,
     Polygon,
+    /// Open polygon: click points along a structure, double-click or Enter to finish.
+    OpenPolygon,
     Pencil,
     Point,
     /// Curved MPR: click points along a structure, then Enter or double-click.
     CurvedPath,
+}
+
+/// What a library menu asked of albums and comments, applied after drawing.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum AlbumAction {
+    /// Make an album (and put a study in it).
+    Create(String, Option<String>),
+    Delete(i64),
+    /// Put a study in an album, or take it out.
+    Member(i64, String, bool),
+    EditComment(String),
+    /// Open the smart-album window for a new one (`None`) or album `id`.
+    EditSmart(Option<i64>),
 }
 
 #[derive(Clone)]
@@ -102,6 +125,8 @@ pub(crate) enum Measure {
     Polygon(Vec<Pos2>),
     /// Closed Freehand / Pencil ROI defined by stroke points in image pixel coordinates.
     Pencil(Vec<Pos2>),
+    /// Open polygon (polyline) whose length is measured along its vertices.
+    OpenPolygon(Vec<Pos2>),
     /// Single-point 2D Probe ROI in image pixel coordinates.
     Point(Pos2),
 }
@@ -129,6 +154,7 @@ impl Measure {
                     twice_area.abs() < 2.0
                 }
             }
+            Measure::OpenPolygon(p) => p.len() < 2 || p.windows(2).map(|w| w[0].distance(w[1])).sum::<f32>() < 1.0,
             Measure::Point(_) => false,
         }
     }
@@ -152,6 +178,9 @@ impl Measure {
             },
             Self::Oval(a, b) => crate::db::PersistedMeasure::Oval([a.x, a.y], [b.x, b.y]),
             Self::Rect(a, b) => crate::db::PersistedMeasure::Rect([a.x, a.y], [b.x, b.y]),
+            Self::OpenPolygon(pts) => {
+                crate::db::PersistedMeasure::OpenPolygon(pts.iter().map(|p| [p.x, p.y]).collect())
+            }
             Self::Polygon(pts) => {
                 crate::db::PersistedMeasure::Polygon(pts.iter().map(|p| [p.x, p.y]).collect())
             }
@@ -189,6 +218,9 @@ impl Measure {
             }
             crate::db::PersistedMeasure::Polygon(pts) => {
                 Self::Polygon(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
+            }
+            crate::db::PersistedMeasure::OpenPolygon(pts) => {
+                Self::OpenPolygon(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
             }
             crate::db::PersistedMeasure::Pencil(pts) => {
                 Self::Pencil(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
@@ -279,6 +311,8 @@ pub(crate) struct ViewportCell {
     pub(crate) vr_pitch: f32,
     pub(crate) vr_mip: bool,
     pub(crate) vr_preset: VrPreset,
+    /// A Horos preset chosen from the menu (`crate::imaging::horos_vr_presets`), by name.
+    pub(crate) vr_horos: Option<&'static str>,
     pub(crate) vr_shift: f32,
     pub(crate) vr_custom_stops: Vec<TfStop>,
     pub(crate) vr_shading: bool,
@@ -325,6 +359,7 @@ impl ViewportCell {
             vr_pitch: -0.25,
             vr_mip: false,
             vr_preset: VrPreset::Default,
+            vr_horos: None,
             vr_shift: 0.0,
             vr_custom_stops: VrPreset::Default.default_stops(),
             vr_shading: true,
@@ -400,8 +435,16 @@ pub(crate) enum PacsBgResult {
     Wado(Result<(PathBuf, usize), String>),
     Echo(Result<u128, String>),
     Find(Result<Vec<crate::net::StudyQueryResult>, String>),
-    Store(Result<usize, String>),
-    Move(Result<u16, String>),
+    Store(Result<crate::net::pacs_ops::Sent, String>),
+    Retrieved(Result<(PathBuf, crate::net::pacs_ops::Retrieved), String>),
+    /// A study's series (study UID).
+    Series(String, Result<Vec<crate::net::pacs_ops::SeriesResult>, String>),
+    Committed(Result<String, String>),
+    Worklist(Result<Vec<crate::net::pacs_ops::WorkItem>, String>),
+    /// A routing problem to show.
+    Routing(String),
+    /// A folder an automatic search retrieved into.
+    AutoRetrieved(PathBuf),
     ScpReceived(PathBuf, usize),
 }
 
@@ -434,6 +477,8 @@ type LeaderSyncInfo = (
 pub(crate) struct ViewerApp {
     index: Option<Index>,
     scan: Option<Scan>,
+    /// A Horos library being read in the background (`crate::horos_import`).
+    horos_rx: Option<std::sync::mpsc::Receiver<Result<crate::horos_import::HorosCatalog, String>>>,
     scan_gen: u64,
     message: Option<String>,
 
@@ -465,6 +510,8 @@ pub(crate) struct ViewerApp {
     reg_tx: std::sync::mpsc::Sender<(SeriesPair, RigidTransform3D)>,
     reg_rx: Receiver<(SeriesPair, RigidTransform3D)>,
     thumbnails: HashMap<(u64, usize, usize), TextureHandle>,
+    /// Thumbnails whose image shows colour Doppler (`crate::imaging::colour_flow`).
+    pub(crate) thumb_colour_flow: std::collections::HashSet<(u64, usize, usize)>,
     thumbnails_queued: std::collections::HashSet<(u64, usize, usize)>,
     browser_search: String,
     browser_modality: String,
@@ -489,9 +536,32 @@ pub(crate) struct ViewerApp {
     pub(crate) callout_hit_rects: Vec<((PathBuf, u32, usize), Rect)>,
     pub(crate) prev_callout_hit_rects: Vec<((PathBuf, u32, usize), Rect)>,
     pub(crate) key_images: std::collections::HashSet<(PathBuf, u32)>,
+    /// Cine loop trims by series UID (`crate::loop_trim`, from Ruthos).
+    pub(crate) loop_trims: HashMap<String, crate::loop_trim::LoopTrim>,
+    /// The user's albums and smart albums (from Ruthos/Horos).
+    pub(crate) albums: Vec<crate::db::Album>,
+    /// The smart-album window: (album being changed, name, rule).
+    pub(crate) smart_album_edit: Option<(Option<i64>, String, crate::smart_album::SmartRule)>,
+    /// The review of an anonymized copy whose check found something.
+    pub(crate) anon_review: Option<anon_review::AnonReview>,
+    /// The teaching-case window.
+    pub(crate) teaching_form: Option<teaching_view::TeachingForm>,
+    /// Study comments by study UID.
+    pub(crate) study_comments: HashMap<String, String>,
+    /// The name being typed for a new album.
+    pub(crate) new_album_name: Option<String>,
+    /// The study the album being named will start with.
+    pub(crate) new_album_for: Option<String>,
+    /// The study whose comment is being edited, and the text.
+    pub(crate) comment_edit: Option<(String, String)>,
     pub(crate) key_images_only: bool,
     pub(crate) series_spacing_override: HashMap<(usize, usize), (f64, f64)>,
     pub(crate) show_calibrate_modal: bool,
+    /// "Import Photos as DICOM" (`photo_view`).
+    pub(crate) show_photo_modal: bool,
+    pub(crate) photo_files: Vec<PathBuf>,
+    pub(crate) photo_info: crate::photo_import::PictureInfo,
+    pub(crate) photo_add_to_study: bool,
     pub(crate) pending_remove_studies: Vec<(String, String)>,
     pub(crate) selected_db_studies: std::collections::HashSet<String>,
     pub(crate) pending_clear_library: bool,
@@ -519,6 +589,11 @@ pub(crate) struct ViewerApp {
     pub(crate) show_browser: bool,
     pub(crate) sidebar_compact: bool,
     pub(crate) show_database_view: bool,
+    /// Watch folders (`watch`): the folders, the last look, the look running, the next one.
+    pub(crate) watch_folders: Vec<PathBuf>,
+    pub(crate) watch_last_secs: u64,
+    pub(crate) watch_rx: Option<std::sync::mpsc::Receiver<(Vec<PathBuf>, u64)>>,
+    pub(crate) watch_next_check: f64,
     copy_shot: CopyShotState,
     shot_purpose: ShotPurpose,
     /// The open curved MPR, if any.
@@ -599,6 +674,15 @@ pub(crate) struct ViewerApp {
     pub(crate) roi_undo: Vec<((PathBuf, u32), Vec<Measure>)>,
     pub(crate) show_pacs_modal: bool,
     pub(crate) pacs_tab_dimse: bool,
+    pub(crate) pacs_tab_routing: bool,
+    /// Autorouting (from IsiX/Horos): rules, on/off, the send queue, what
+    /// arrived and waits for its scan, the rule being edited.
+    pub(crate) routing_rules: Vec<crate::net::routing::RoutingRule>,
+    pub(crate) routing_on: bool,
+    pub(crate) routing_queue: Arc<std::sync::Mutex<crate::net::routing::Queue>>,
+    pub(crate) routing_pending: Vec<PathBuf>,
+    pub(crate) routing_edit: Option<(Option<usize>, crate::net::routing::RoutingRule)>,
+    pub(crate) routing_next_drain: std::time::Instant,
     pub(crate) pacs_nodes: Vec<crate::net::PacsNode>,
     pub(crate) dicomweb_servers: Vec<crate::net::DicomWebServer>,
     pub(crate) selected_dicomweb: usize,
@@ -608,6 +692,27 @@ pub(crate) struct ViewerApp {
     pub(crate) pacs_results: Vec<crate::net::StudyQueryResult>,
     pub(crate) pacs_status: Option<String>,
     pub(crate) pacs_busy: bool,
+    /// Series listed per study UID (from Ruthos's client).
+    pub(crate) pacs_series: std::collections::HashMap<String, Vec<crate::net::pacs_ops::SeriesResult>>,
+    /// Ask the PACS to confirm what was sent (storage commitment).
+    pub(crate) pacs_commit: bool,
+    pub(crate) pacs_worklist: Vec<crate::net::pacs_ops::WorkItem>,
+    pub(crate) pacs_worklist_date: String,
+    /// The study-date choice of the DIMSE search (IsiX tags; 0 = as typed).
+    pub(crate) pacs_date_preset: i32,
+    /// The receiver: answer other machines' searches of the library, and
+    /// accept only listed devices (from Ruthos/IsiX).
+    pub(crate) scp_share: bool,
+    pub(crate) scp_only_listed: bool,
+    pub(crate) scp_allow: Vec<crate::net::rnet::scp::AllowEntry>,
+    /// Automatic searches (IsiX auto query/retrieve) and their state.
+    pub(crate) auto_queries: Vec<crate::net::auto_query::Instance>,
+    pub(crate) auto_last: std::collections::HashMap<String, std::time::Instant>,
+    pub(crate) auto_started: std::time::Instant,
+    pub(crate) auto_running: Arc<std::sync::atomic::AtomicBool>,
+    pub(crate) auto_recent: Arc<std::sync::Mutex<crate::net::auto_query::Recent>>,
+    pub(crate) auto_in_transfer: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
+    pub(crate) auto_pending_scans: Vec<PathBuf>,
     pub(crate) new_dw_name: String,
     pub(crate) new_dw_url: String,
     pub(crate) new_dw_auth: crate::net::DicomWebAuth,
@@ -773,6 +878,9 @@ impl ViewerApp {
             .and_then(|d| d.get_setting("loupe"))
             .map(|s| s != "0")
             .unwrap_or(true);
+        crate::scale_basis::set_magnification_correction(
+            db.as_ref().and_then(|d| d.get_setting("magnification_correction")).is_some_and(|s| s == "1"),
+        );
         let saved_startup_updates = settings
             .as_ref()
             .map(|s| s.check_updates_on_startup())
@@ -859,6 +967,7 @@ impl ViewerApp {
         let mut app = Self {
             index: None,
             scan: None,
+            horos_rx: None,
             scan_gen: 0,
             message: None,
             tiling: ViewportTiling::default(),
@@ -887,6 +996,7 @@ impl ViewerApp {
             reg_tx,
             reg_rx,
             thumbnails: HashMap::new(),
+            thumb_colour_flow: std::collections::HashSet::new(),
             thumbnails_queued: std::collections::HashSet::new(),
             browser_search: String::new(),
             browser_modality: "ALL".to_string(),
@@ -908,9 +1018,22 @@ impl ViewerApp {
             callout_hit_rects: Vec::new(),
             prev_callout_hit_rects: Vec::new(),
             key_images: std::collections::HashSet::new(),
+            loop_trims: HashMap::new(),
+            albums: Vec::new(),
+            smart_album_edit: None,
+            anon_review: None,
+            teaching_form: None,
+            study_comments: HashMap::new(),
+            new_album_name: None,
+            new_album_for: None,
+            comment_edit: None,
             key_images_only: false,
             series_spacing_override: HashMap::new(),
             show_calibrate_modal: false,
+            show_photo_modal: false,
+            photo_files: Vec::new(),
+            photo_info: Default::default(),
+            photo_add_to_study: false,
             pending_remove_studies: Vec::new(),
             selected_db_studies: std::collections::HashSet::new(),
             pending_clear_library: false,
@@ -935,6 +1058,10 @@ impl ViewerApp {
             show_browser: true,
             sidebar_compact: false,
             show_database_view: false,
+            watch_folders: Vec::new(),
+            watch_last_secs: 0,
+            watch_rx: None,
+            watch_next_check: 0.0,
             copy_shot: CopyShotState::Idle,
             shot_purpose: ShotPurpose::Clipboard,
             cpr: None,
@@ -999,6 +1126,16 @@ impl ViewerApp {
             roi_undo: Vec::new(),
             show_pacs_modal: false,
             pacs_tab_dimse: false,
+            pacs_tab_routing: false,
+            routing_rules: Vec::new(),
+            routing_on: false,
+            routing_queue: Arc::new(std::sync::Mutex::new(crate::net::routing::Queue {
+                retry_pause: std::time::Duration::from_secs(4),
+                ..Default::default()
+            })),
+            routing_pending: Vec::new(),
+            routing_edit: None,
+            routing_next_drain: std::time::Instant::now(),
             pacs_nodes: saved_pacs_nodes,
             dicomweb_servers: saved_dicomweb_servers,
             selected_dicomweb: 0,
@@ -1008,6 +1145,21 @@ impl ViewerApp {
             pacs_results: Vec::new(),
             pacs_status: None,
             pacs_busy: false,
+            pacs_series: Default::default(),
+            pacs_commit: false,
+            pacs_worklist: Vec::new(),
+            pacs_worklist_date: crate::sr_write::dicom_now().0,
+            pacs_date_preset: 0,
+            scp_share: false,
+            scp_only_listed: false,
+            scp_allow: Vec::new(),
+            auto_queries: Vec::new(),
+            auto_last: Default::default(),
+            auto_started: std::time::Instant::now(),
+            auto_running: Default::default(),
+            auto_recent: Default::default(),
+            auto_in_transfer: Default::default(),
+            auto_pending_scans: Vec::new(),
             new_dw_name: String::new(),
             new_dw_url: String::new(),
             new_dw_auth: crate::net::DicomWebAuth::None,
@@ -1064,6 +1216,16 @@ impl ViewerApp {
             new_markup_label: String::new(),
             study_generated_files: HashMap::new(),
         };
+        if let Some(db) = &app.db
+            && let Ok(trims) = db.load_loop_trims()
+        {
+            app.loop_trims = trims;
+        }
+        app.reload_albums_and_comments();
+        app.load_routing();
+        app.load_receiver_settings();
+        app.load_auto_queries();
+        app.load_watch_settings();
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
                 for (k, list) in saved_rois {
@@ -1109,6 +1271,104 @@ impl ViewerApp {
     }
 
     // ---------------------------------------------------------------- state
+
+    /// Import a Horos or OsiriX library (from Ruthos): read its database in
+    /// the background, then open its images like a folder and mark its key
+    /// images.
+    pub(crate) fn import_horos_library(&mut self) {
+        let Some(dir) = rfd::FileDialog::new().pick_folder() else {
+            return;
+        };
+        let Some(lib) = crate::horos_import::locate(&dir) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "No Horos or OsiriX library here: choose the \"Horos Data\" folder or the folder that holds it.",
+                    "No hay una biblioteca de Horos u OsiriX aquí: elija la carpeta \"Horos Data\" o la que la contiene.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let (tx, rx) = channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(crate::horos_import::read_catalog(&lib).map_err(|e| e.to_string()));
+        });
+        self.horos_rx = Some(rx);
+        self.message = Some(crate::i18n::l("Reading the Horos library…", "Leyendo la biblioteca de Horos…").to_string());
+    }
+
+    fn finish_horos_import(&mut self, result: Result<crate::horos_import::HorosCatalog, String>) {
+        let cat = match result {
+            Ok(c) => c,
+            Err(e) => {
+                self.message = Some(crate::i18n::lf(
+                    "Could not read the Horos library: {e}",
+                    "No se pudo leer la biblioteca de Horos: {e}",
+                    &[("e", &e)],
+                ));
+                return;
+            }
+        };
+        let files = cat.files();
+        if files.is_empty() {
+            self.message = Some(
+                crate::i18n::l("The Horos library has no images on this computer.", "La biblioteca de Horos no tiene imágenes en este equipo.")
+                    .to_string(),
+            );
+            return;
+        }
+        let keys = cat.key_images();
+        for (path, frame) in &keys {
+            if let Some(db) = &self.db {
+                let _ = db.set_key_image(path, *frame, true);
+            }
+            self.key_images.insert((path.clone(), *frame));
+        }
+        // Comments where SekhmetX has none yet, and ordinary albums with their studies.
+        let mut comments_kept = 0usize;
+        if let Some(db) = &self.db {
+            for (uid, text) in &cat.comments {
+                if !self.study_comments.contains_key(uid) && db.set_comment(uid, text).is_ok() {
+                    comments_kept += 1;
+                }
+            }
+            for (name, uids) in &cat.albums {
+                if let Ok(id) = db.album_id(name) {
+                    for uid in uids {
+                        let _ = db.set_in_album(id, uid, true);
+                    }
+                }
+            }
+        }
+        // Smart albums whose rule SekhmetX can follow; an album of the same name is kept.
+        let mut smart_kept = 0usize;
+        if let Some(db) = &self.db {
+            for (name, predicate) in &cat.smart_albums {
+                if let Some(rule) = crate::smart_album::SmartRule::from_horos(predicate)
+                    && (self.albums.iter().any(|a| a.name.eq_ignore_ascii_case(name)) || db.smart_album(None, name, &rule).is_ok())
+                {
+                    smart_kept += 1;
+                }
+            }
+        }
+        self.reload_albums_and_comments();
+        let n_files = files.len();
+        self.start_scan(files);
+        self.message = Some(crate::i18n::lf(
+            "Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.",
+            "Biblioteca de Horos ({studies} estudios): abriendo {files} imágenes; se trajeron {keys} imágenes clave, {comments} comentarios, {albums} álbumes y {smart_kept} álbumes inteligentes. Quedaron fuera: {smart} álbumes inteligentes con reglas que SekhmetX no puede seguir; {missing} imágenes no encontradas en este equipo.",
+            &[
+                ("studies", &cat.studies),
+                ("files", &n_files),
+                ("keys", &keys.len()),
+                ("comments", &comments_kept),
+                ("albums", &cat.albums.len()),
+                ("smart_kept", &smart_kept),
+                ("smart", &(cat.smart_albums.len() - smart_kept)),
+                ("missing", &cat.missing()),
+            ],
+        ));
+    }
 
     pub(crate) fn start_scan(&mut self, paths: Vec<PathBuf>) {
         let done = Arc::new(AtomicUsize::new(0));
@@ -1295,8 +1555,12 @@ impl ViewerApp {
             .set_file_name("sekhmetx_cine.gif")
             .save_file()
         {
+            let slices = match self.viewport_loop_trim(vp_idx) {
+                Some(t) => &se.slices[t.range()],
+                None => &se.slices[..],
+            };
             match crate::export::export_series_gif(
-                &se.slices,
+                slices,
                 vp.window,
                 vp.effective_invert(),
                 &vp.clut_name,
@@ -1558,6 +1822,10 @@ impl ViewerApp {
                 }
             }
         }
+        // Measurement reports and key-image documents saved beside the images
+        // (the library indexes only images) go with the study.
+        let docs = crate::sr_write::documents_beside(&out, &study.uid);
+        out.extend(docs);
         out
     }
 
@@ -1729,7 +1997,7 @@ impl ViewerApp {
     }
 
     /// Extracts an iso-surface from the active 3D volume and saves it as a binary `.stl` mesh.
-    pub(crate) fn export_active_3d_stl(&mut self) {
+    pub(crate) fn export_active_3d_stl(&mut self, detail: crate::imaging::decimate::Detail) {
         let vp_idx = self.active_viewport;
         let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
             self.message = Some(crate::i18n::l("Open a 3D volume series first to export a 3D STL surface.", "Active una serie 3D / volumen primero para exportar superficie STL.").into());
@@ -1740,7 +2008,10 @@ impl ViewerApp {
             .map(|w| w.level)
             .unwrap_or(250.0);
         let Some(path) = rfd::FileDialog::new()
-            .add_filter("STL 3D Mesh", &["stl"])
+            .add_filter("STL", &["stl"])
+            .add_filter("3MF", &["3mf"])
+            .add_filter("OBJ", &["obj"])
+            .add_filter("PLY", &["ply"])
             .set_file_name("surface.stl")
             .save_file()
         else {
@@ -1751,9 +2022,10 @@ impl ViewerApp {
             self.message = Some(crate::i18n::lf("No iso-surface found at threshold {threshold} HU.", "No se encontró superficie en el umbral {threshold} HU.", &[("threshold", &format!("{:.0}", threshold))]));
             return;
         }
-        match crate::imaging::stl::write_binary_stl(&path, &tris) {
-            Ok(()) => {
-                self.message = Some(crate::i18n::lf("Exported 3D STL surface: {v0} triangles ({threshold} HU)", "Superficie 3D exportada: {v0} triángulos ({threshold} HU)", &[("v0", &tris.len()), ("threshold", &format!("{:.0}", threshold))]));
+        let note = format!("SekhmetX surface at {threshold:.0} HU, millimetres in patient coordinates (LPS)");
+        match crate::imaging::mesh_io::write_mesh(&path, &tris, &note, "Surface", detail.share()) {
+            Ok(n) => {
+                self.message = Some(crate::i18n::lf("Exported 3D STL surface: {v0} triangles ({threshold} HU)", "Superficie 3D exportada: {v0} triángulos ({threshold} HU)", &[("v0", &n), ("threshold", &format!("{:.0}", threshold))]));
             }
             Err(e) => {
                 self.message = Some(format!("STL export failed: {e}"));
@@ -2047,8 +2319,12 @@ impl ViewerApp {
             return;
         };
         let vp = &self.viewports[vp_idx];
+        let slices = match self.viewport_loop_trim(vp_idx) {
+            Some(t) => &series.slices[t.range()],
+            None => &series.slices[..],
+        };
         match crate::export::export_series_video(
-            &series.slices,
+            slices,
             vp.window,
             vp.effective_invert(),
             &vp.clut_name,
@@ -2234,6 +2510,38 @@ impl ViewerApp {
         }
     }
 
+    /// Copy the active study into a chosen folder with a DICOMDIR index
+    /// (`crate::dicomdir_write`, from Ruthos), for a CD or a USB stick.
+    pub(crate) fn export_study_dicomdir(&mut self) {
+        let Some((si, _)) = self.viewports[self.active_viewport].selected else {
+            return;
+        };
+        let Some(study) = self.index.as_ref().and_then(|i| i.studies.get(si)).cloned() else {
+            return;
+        };
+        let Some(dir) = rfd::FileDialog::new().pick_folder() else {
+            return;
+        };
+        if dir.join(crate::dicomdir_write::FILE_NAME).exists() || dir.join("DICOM").exists() {
+            self.message = Some(
+                crate::i18n::l(
+                    "That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.",
+                    "Esa carpeta ya tiene un DICOMDIR o una carpeta DICOM: elija una vacía.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        self.message = Some(match crate::dicomdir_write::export_study(&study, &dir) {
+            Ok(n) => crate::i18n::lf(
+                "Study exported with a DICOMDIR ({n} files): {dir}",
+                "Estudio exportado con DICOMDIR ({n} archivos): {dir}",
+                &[("n", &n), ("dir", &dir.display())],
+            ),
+            Err(e) => crate::i18n::lf("Export failed: {e}", "La exportación falló: {e}", &[("e", &e)]),
+        });
+    }
+
     pub(crate) fn export_active_anonymized_dicom(&mut self) {
         let vp_idx = self.active_viewport;
         let Some((si, ri)) = self.viewports[vp_idx].selected else {
@@ -2245,34 +2553,58 @@ impl ViewerApp {
         let Some(se) = idx.studies.get(si).and_then(|st| st.series.get(ri)) else {
             return;
         };
-        let es = self.lang == crate::i18n::Lang::Es;
         if let Some(dir) = rfd::FileDialog::new().pick_folder() {
-            let opts = crate::export::AnonymizeOptions::default();
+            let opts = crate::export::AnonymizeOptions {
+                templates: crate::deid_mask::load_templates(),
+                ..Default::default()
+            };
             // Header anonymization cannot remove text burned into the pixels (ultrasound,
-            // screen captures, `BurnedInAnnotation = YES`): warn so the user checks the images.
-            let burned_in = se
-                .slices
-                .first()
-                .is_some_and(|sl| crate::export::has_likely_burned_in_text(&sl.path));
-            let result = crate::export::anonymize_series(&se.slices, &dir, &opts);
-            self.message = Some(match (result, es) {
-                (Ok(n), true) => {
-                    let mut m = format!("{n} imágenes anonimizadas exportadas a {}", dir.display());
-                    if burned_in {
-                        m.push_str(" · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir.");
-                    }
-                    m
-                }
-                (Ok(n), false) => {
-                    let mut m = format!("{n} anonymized images exported to {}", dir.display());
-                    if burned_in {
-                        m.push_str(" · Warning: patient text may be burned into the pixels; check the images before sharing.");
-                    }
-                    m
-                }
-                (Err(e), true) => format!("Error al exportar DICOM anonimizado: {e}"),
-                (Err(e), false) => format!("Anonymized DICOM export failed: {e}"),
+            // screen captures, `BurnedInAnnotation = YES`): ultrasound with image regions is
+            // masked outside them (`crate::deid_mask`); otherwise warn so the user checks.
+            let first = se.slices.first().map(|sl| sl.path.clone());
+            let burned_in = first.as_deref().is_some_and(crate::export::has_likely_burned_in_text);
+            let masked = first.as_deref().is_some_and(|p| {
+                dicom_object::OpenFileOptions::new()
+                    .read_until(dicom_dictionary_std::tags::PIXEL_DATA)
+                    .open_file(p)
+                    .is_ok_and(|o| !crate::deid_mask::regions_union(&crate::frame::read_us_regions(&o)).is_empty())
             });
+            let mut note = String::new();
+            if masked {
+                note.push_str(crate::i18n::l(
+                    " · Text outside the ultrasound image areas was blanked; check the images before sharing.",
+                    " · Se borró el texto fuera de las áreas de imagen de la ecografía; revise las imágenes antes de compartir.",
+                ));
+            } else if burned_in {
+                note.push_str(crate::i18n::l(
+                    " · Warning: patient text may be burned into the pixels; check the images before sharing.",
+                    " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir.",
+                ));
+            }
+            let slices = se.slices.clone();
+            match crate::export::anonymize_series(&slices, &dir, &opts) {
+                Ok(copy) if copy.findings.is_empty() => {
+                    self.message = Some(Self::anonymized_message(&copy, &dir, &note));
+                }
+                Ok(copy) => {
+                    self.anon_review = Some(anon_review::AnonReview {
+                        slices,
+                        dir,
+                        opts,
+                        copy,
+                        blank: Default::default(),
+                        note,
+                        register: None,
+                    });
+                }
+                Err(e) => {
+                    self.message = Some(crate::i18n::lf(
+                        "Anonymized DICOM export failed: {e}",
+                        "Error al exportar DICOM anonimizado: {e}",
+                        &[("e", &e)],
+                    ));
+                }
+            }
         }
     }
 
@@ -2417,19 +2749,87 @@ impl ViewerApp {
                 PacsBgResult::Find(Err(e)) => {
                     self.pacs_status = Some(crate::i18n::lf("C-FIND failed: {e}", "Error C-FIND: {e}", &[("e", &e)]));
                 }
-                PacsBgResult::Store(Ok(count)) => {
-                    self.pacs_status = Some(crate::i18n::lf("Sent {count} DICOM file(s) successfully.", "Enviados {count} archivo(s) DICOM exitosamente.", &[("count", &count)]));
+                PacsBgResult::Store(Ok(sent)) => {
+                    let mut m = crate::i18n::lf("Sent {count} DICOM file(s) successfully.", "Enviados {count} archivo(s) DICOM exitosamente.", &[("count", &sent.sent)]);
+                    if sent.warned > 0 {
+                        m.push_str(&crate::i18n::lf(" {n} stored with a warning from the PACS.", " {n} guardados con un aviso del PACS.", &[("n", &sent.warned)]));
+                    }
+                    if sent.failed > 0 {
+                        m.push_str(&crate::i18n::lf(
+                            " {n} not taken ({first}).",
+                            " {n} no aceptados ({first}).",
+                            &[("n", &sent.failed), ("first", &sent.first_problem.clone().unwrap_or_default())],
+                        ));
+                    }
+                    if self.pacs_commit && !sent.stored.is_empty() {
+                        m.push_str(crate::i18n::l(" Asking the PACS to confirm…", " Pidiendo confirmación al PACS…"));
+                        self.pacs_busy = true;
+                    }
+                    self.pacs_status = Some(m);
                 }
                 PacsBgResult::Store(Err(e)) => {
                     self.pacs_status = Some(crate::i18n::lf("Send failed: {e}", "Error al enviar: {e}", &[("e", &e)]));
                 }
-                PacsBgResult::Move(Ok(_)) => {
-                    self.pacs_status = Some(crate::i18n::l("C-MOVE completed. Check received study.", "C-MOVE completado. Revise los archivos recibidos.").into());
+                PacsBgResult::Committed(r) => {
+                    self.pacs_status = Some(match r {
+                        Ok(m) => m,
+                        Err(e) => crate::i18n::lf("Storage commitment failed: {e}", "Falló la confirmación de almacenamiento: {e}", &[("e", &e)]),
+                    });
                 }
-                PacsBgResult::Move(Err(e)) => {
-                    self.pacs_status = Some(crate::i18n::lf("C-MOVE failed: {e}", "Error C-MOVE: {e}", &[("e", &e)]));
+                PacsBgResult::Retrieved(Ok((dir, r))) => {
+                    if r.files.is_empty() {
+                        self.pacs_status = Some(if self.scp_stop.is_some() {
+                            crate::i18n::lf(
+                                "{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.",
+                                "{method}: el PACS informa {n} imagen(es) enviadas; llegan por el receptor de abajo.",
+                                &[("method", &r.method), ("n", &r.completed)],
+                            )
+                        } else {
+                            crate::i18n::lf(
+                                "{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.",
+                                "{method}: el PACS envía al receptor de este equipo, que está apagado: enciéndalo abajo y vuelva a traer.",
+                                &[("method", &r.method)],
+                            )
+                        });
+                    } else {
+                        self.pacs_status = Some(crate::i18n::lf(
+                            "{method}: {n} file(s) retrieved{failed}. Opening…",
+                            "{method}: {n} archivo(s) recibidos{failed}. Abriendo…",
+                            &[
+                                ("method", &r.method),
+                                ("n", &r.files.len()),
+                                ("failed", &if r.failed > 0 { crate::i18n::lf(", {n} failed", ", {n} fallidos", &[("n", &r.failed)]) } else { String::new() }),
+                            ],
+                        ));
+                        self.show_database_view = false;
+                        self.start_scan(vec![dir]);
+                    }
+                }
+                PacsBgResult::Retrieved(Err(e)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Retrieve failed: {e}", "Error al traer: {e}", &[("e", &e)]));
+                }
+                PacsBgResult::Series(uid, Ok(series)) => {
+                    self.pacs_status = Some(crate::i18n::lf("{n} series.", "{n} series.", &[("n", &series.len())]));
+                    self.pacs_series.insert(uid, series);
+                }
+                PacsBgResult::Series(_, Err(e)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Series search failed: {e}", "Error al buscar series: {e}", &[("e", &e)]));
+                }
+                PacsBgResult::Worklist(Ok(items)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Worklist: {n} scheduled procedure(s).", "Lista de trabajo: {n} procedimiento(s) programados.", &[("n", &items.len())]));
+                    self.pacs_worklist = items;
+                }
+                PacsBgResult::Worklist(Err(e)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Worklist search failed: {e}", "Error al buscar la lista de trabajo: {e}", &[("e", &e)]));
+                }
+                PacsBgResult::Routing(m) => {
+                    self.message = Some(m);
+                }
+                PacsBgResult::AutoRetrieved(dir) => {
+                    self.auto_pending_scans.push(dir);
                 }
                 PacsBgResult::ScpReceived(dir, count) => {
+                    self.routing_pending.push(dir.clone());
                     self.pacs_status = Some(crate::i18n::lf("Received {count} DICOM file(s) via C-STORE SCP. Opening…", "Recibidos {count} archivo(s) DICOM por C-STORE SCP. Abriendo…", &[("count", &count)]));
                     self.show_database_view = false;
                     self.start_scan(vec![dir]);
@@ -2472,6 +2872,14 @@ impl ViewerApp {
                     self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator error: {e}", "Error en TotalSegmentator: {e}", &[("e", &e)]));
                 }
             }
+        }
+
+        self.poll_watch_folders(ctx);
+        if let Some(rx) = &self.horos_rx
+            && let Ok(result) = rx.try_recv()
+        {
+            self.horos_rx = None;
+            self.finish_horos_import(result);
         }
 
         if let Some(scan) = &self.scan {
@@ -2603,6 +3011,7 @@ impl ViewerApp {
                         })
                         .or(first);
                     self.index = Some(merged);
+                    self.route_new_arrivals(ctx);
                     self.active_viewport = 0;
                     if let Some(sel) = target_sel {
                         self.assign_series_to_viewport(0, Some(sel));
@@ -2633,6 +3042,12 @@ impl ViewerApp {
                             }
                         }
                         let tkey = (key.scan_gen, key.study, key.series);
+                        if !self.thumbnails.contains_key(&tkey)
+                            && let crate::frame::Pixels::Rgba(px) = &frame.pixels
+                            && crate::imaging::colour_flow::shows_colour_flow(px)
+                        {
+                            self.thumb_colour_flow.insert(tkey);
+                        }
                         self.thumbnails.entry(tkey).or_insert_with(|| {
                             let (tw, th, rgba) = frame.render_thumbnail(128);
                             let cimg = ColorImage::from_rgba_unmultiplied(
@@ -3152,7 +3567,11 @@ impl ViewerApp {
         if self.playing && active_count > 1 {
             let now = ctx.input(|i| i.time);
             if now - self.last_tick >= 1.0 / self.fps as f64 {
-                let next = (self.active_cell().slice + 1) % active_count;
+                let cur = self.active_cell().slice;
+                let next = match self.viewport_loop_trim(self.active_viewport) {
+                    Some(t) if !self.active_cell().mpr_enabled => t.after(cur as u32, 1) as usize,
+                    _ => (cur + 1) % active_count,
+                };
                 let mpr_ready = self.active_cell().mpr_enabled
                     && self.active_cell().convolution_idx.is_none()
                     && self.viewport_volume(self.active_viewport).is_some();
@@ -3165,6 +3584,21 @@ impl ViewerApp {
                 {
                     self.set_viewport_slice(self.active_viewport, next as isize, true);
                     self.last_tick = now;
+                    // A loop per tile (after Ruthos): every other tile showing an
+                    // ultrasound loop plays at the same time, round its own loop.
+                    for v in 0..self.tiling.cell_count().min(self.viewports.len()) {
+                        if v == self.active_viewport || !self.viewport_is_loop(v) {
+                            continue;
+                        }
+                        let (cur, n) = (self.viewports[v].slice, self.viewport_slice_count(v));
+                        let next = match self.viewport_loop_trim(v) {
+                            Some(t) => t.after(cur as u32, 1) as usize,
+                            None => (cur + 1) % n,
+                        };
+                        if self.viewport_slice_key(v, next).is_some_and(|k| self.cache.contains_key(&k) || self.failed.contains_key(&k)) {
+                            self.set_viewport_slice(v, next as isize, false);
+                        }
+                    }
                 }
             }
             ctx.request_repaint();
@@ -3189,6 +3623,9 @@ impl ViewerApp {
 
     fn handle_keys(&mut self, ctx: &egui::Context) {
         if ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        if !self.show_database_view && self.handle_dial_keys(ctx) {
             return;
         }
         if !self.show_database_view
@@ -3357,6 +3794,15 @@ impl ViewerApp {
                                 .entry(k.clone())
                                 .or_default()
                                 .push(Measure::Polygon(pts));
+                            self.persist_measures_for(&k);
+                        }
+                    } else if self.tool == Tool::OpenPolygon && self.drawing.len() >= 2 {
+                        let pts = std::mem::take(&mut self.drawing);
+                        if let Some(k) = self.viewport_measure_key(vp) {
+                            self.measures
+                                .entry(k.clone())
+                                .or_default()
+                                .push(Measure::OpenPolygon(pts));
                             self.persist_measures_for(&k);
                         }
                     }
@@ -3763,6 +4209,249 @@ impl ViewerApp {
             .and_then(|v| v.selected)
             .and_then(|sel| self.series_spacing_override.get(&sel).copied())
             .or(f.spacing)
+    }
+
+    /// The keys a Surface Dial, ASUS Dial or ProArt DialPad is set to send
+    /// (Ruthos `docs/dial.md`): Ctrl+Shift with ←/→ steps images, ↑/↓ widens
+    /// or narrows the window, Page Up/Down raises or lowers the level. Whether
+    /// one was handled.
+    pub(crate) fn handle_dial_keys(&mut self, ctx: &egui::Context) -> bool {
+        let (step, width, level) = ctx.input(|i| {
+            if !(i.modifiers.command && i.modifiers.shift) {
+                return (0, 0, 0);
+            }
+            let k = |a, b| i.key_pressed(b) as i32 - i.key_pressed(a) as i32;
+            (k(Key::ArrowLeft, Key::ArrowRight), k(Key::ArrowDown, Key::ArrowUp), k(Key::PageDown, Key::PageUp))
+        });
+        if (step, width, level) == (0, 0, 0) {
+            return false;
+        }
+        let vp = self.active_viewport;
+        if step != 0 {
+            self.step_viewport_slice(vp, step as isize);
+        }
+        if (width != 0 || level != 0)
+            && let Some(f) = self.viewport_frame(vp).cloned()
+        {
+            let w = self.effective_window(vp, &f);
+            let unit = (w.width * 0.05).max(1.0);
+            self.viewports[vp].window = Some(Window::new(w.level + level as f32 * unit, (w.width + width as f32 * unit).max(1.0)));
+        }
+        true
+    }
+
+    /// Whether `vp_idx` shows an ultrasound loop: one multi-frame file.
+    pub(crate) fn viewport_is_loop(&self, vp_idx: usize) -> bool {
+        self.viewport_series(vp_idx).is_some_and(|se| {
+            se.modality.eq_ignore_ascii_case("US")
+                && se.slices.len() > 1
+                && se.slices.iter().all(|sl| sl.path == se.slices[0].path)
+        })
+    }
+
+    /// This computer's receiver, as a PACS must be told about it.
+    pub(crate) fn pacs_listener(&self) -> crate::net::pacs_ops::Listener {
+        crate::net::pacs_ops::Listener { port: self.scp_port.trim().parse().unwrap_or(11112), on: self.scp_stop.is_some() }
+    }
+
+    /// Re-read albums and study comments from the library.
+    pub(crate) fn reload_albums_and_comments(&mut self) {
+        if let Some(db) = &self.db {
+            self.albums = db.load_albums().unwrap_or_default();
+            self.study_comments = db.load_comments().unwrap_or_default();
+        }
+    }
+
+    pub(crate) fn apply_album_action(&mut self, action: AlbumAction) {
+        if let Some(db) = &self.db {
+            match &action {
+                AlbumAction::Create(name, study) => {
+                    if let Ok(id) = db.album_id(name.trim())
+                        && let Some(uid) = study
+                    {
+                        let _ = db.set_in_album(id, uid, true);
+                    }
+                }
+                AlbumAction::Delete(id) => {
+                    let _ = db.delete_album(*id);
+                    if self.browser_modality == format!("ALBUM:{id}") {
+                        self.browser_modality = "ALL".into();
+                    }
+                }
+                AlbumAction::Member(id, uid, member) => {
+                    let _ = db.set_in_album(*id, uid, *member);
+                }
+                AlbumAction::EditComment(uid) => {
+                    let text = self.study_comments.get(uid).cloned().unwrap_or_default();
+                    self.comment_edit = Some((uid.clone(), text));
+                }
+                AlbumAction::EditSmart(id) => {
+                    let found = id.and_then(|id| self.albums.iter().find(|a| a.id == id));
+                    self.smart_album_edit = Some(match found {
+                        Some(a) => (Some(a.id), a.name.clone(), a.rule.clone().unwrap_or_default()),
+                        None => (None, String::new(), crate::smart_album::SmartRule::default()),
+                    });
+                }
+            }
+        }
+        self.reload_albums_and_comments();
+    }
+
+    /// The window that makes or changes a smart album (Ruthos/Horos).
+    pub(super) fn draw_smart_album_modal(&mut self, ctx: &egui::Context) {
+        let Some((id, mut name, mut rule)) = self.smart_album_edit.take() else { return };
+        let (mut save, mut keep) = (false, true);
+        let modalities: Vec<String> = {
+            let mut m: Vec<String> = self
+                .index
+                .as_ref()
+                .map(|ix| ix.studies.iter().flat_map(|st| st.series.iter().map(|s| s.modality.trim().to_ascii_uppercase())).collect())
+                .unwrap_or_default();
+            m.retain(|x| !x.is_empty());
+            m.sort();
+            m.dedup();
+            m
+        };
+        egui::Window::new(crate::i18n::l("Smart album", "Álbum inteligente"))
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                ui.label(crate::i18n::l(
+                    "Studies that match every condition are shown in it, as they arrive.",
+                    "Muestra los estudios que cumplen todas las condiciones, a medida que llegan.",
+                ));
+                ui.add_space(6.0);
+                egui::Grid::new("smart_album_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.label(crate::i18n::l("Name", "Nombre"));
+                    ui.add(egui::TextEdit::singleline(&mut name).desired_width(220.0));
+                    ui.end_row();
+                    ui.label(crate::i18n::l("Modality", "Modalidad"));
+                    let any = crate::i18n::l("Any", "Cualquiera");
+                    egui::ComboBox::from_id_salt("smart_album_mod")
+                        .selected_text(if rule.modality.is_empty() { any.to_string() } else { rule.modality.clone() })
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut rule.modality, String::new(), any);
+                            let mut list = modalities.clone();
+                            if !rule.modality.is_empty() && !list.contains(&rule.modality) {
+                                list.push(rule.modality.clone());
+                            }
+                            for m in list {
+                                ui.selectable_value(&mut rule.modality, m.clone(), m);
+                            }
+                        });
+                    ui.end_row();
+                    ui.label(crate::i18n::l("Contains", "Contiene"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut rule.text)
+                            .desired_width(220.0)
+                            .hint_text(crate::i18n::l("Name, ID, description or accession", "Nombre, ID, descripción o acceso")),
+                    );
+                    ui.end_row();
+                    ui.label(crate::i18n::l("Study date", "Fecha del estudio"));
+                    let label = |d: Option<u32>| match d {
+                        None => crate::i18n::l("Any", "Cualquiera").to_string(),
+                        Some(0) => crate::i18n::l("Today", "Hoy").to_string(),
+                        Some(n) => crate::i18n::lf("Last {n} days", "Últimos {n} días", &[("n", &n.to_string())]),
+                    };
+                    egui::ComboBox::from_id_salt("smart_album_days").selected_text(label(rule.within_days)).show_ui(ui, |ui| {
+                        for d in [None, Some(0), Some(7), Some(30), Some(365)] {
+                            ui.selectable_value(&mut rule.within_days, d, label(d));
+                        }
+                    });
+                    ui.end_row();
+                    ui.label("");
+                    ui.checkbox(&mut rule.has_comment, crate::i18n::l("Only studies with a comment", "Solo estudios con comentario"));
+                    ui.end_row();
+                });
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    let ok = !name.trim().is_empty();
+                    if ui.add_enabled(ok, egui::Button::new(crate::i18n::l("Save", "Guardar"))).clicked() {
+                        save = true;
+                        keep = false;
+                    }
+                    if ui.button(crate::i18n::l("Cancel", "Cancelar")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                        keep = false;
+                    }
+                });
+            });
+        if save
+            && let Some(db) = &self.db
+        {
+            match db.smart_album(id, name.trim(), &rule) {
+                Ok(id) => {
+                    self.reload_albums_and_comments();
+                    self.browser_modality = format!("ALBUM:{id}");
+                }
+                Err(e) => {
+                    self.message = Some(crate::i18n::lf("Could not save the album: {e}", "No se pudo guardar el álbum: {e}", &[("e", &e)]));
+                }
+            }
+        }
+        if keep {
+            self.smart_album_edit = Some((id, name, rule));
+        }
+    }
+
+    /// The window for a study's comment.
+    pub(super) fn draw_comment_modal(&mut self, ctx: &egui::Context) {
+        let Some((uid, mut text)) = self.comment_edit.take() else { return };
+        let (mut save, mut keep) = (false, true);
+        egui::Window::new(crate::i18n::l("Study comment", "Comentario del estudio"))
+            .collapsible(false)
+            .resizable(false)
+            .show(ctx, |ui| {
+                ui.add(egui::TextEdit::multiline(&mut text).desired_width(320.0).desired_rows(4));
+                ui.horizontal(|ui| {
+                    if ui.button(crate::i18n::l("Save", "Guardar")).clicked() {
+                        save = true;
+                        keep = false;
+                    }
+                    if ui.button(crate::i18n::l("Cancel", "Cancelar")).clicked() {
+                        keep = false;
+                    }
+                });
+            });
+        if save && let Some(db) = &self.db {
+            let _ = db.set_comment(&uid, &text);
+            self.study_comments = db.load_comments().unwrap_or_default();
+        }
+        if keep {
+            self.comment_edit = Some((uid, text));
+        }
+    }
+
+    /// The cine trim of the series in `vp_idx`, held to its current length.
+    pub(crate) fn viewport_loop_trim(&self, vp_idx: usize) -> Option<crate::loop_trim::LoopTrim> {
+        let se = self.viewport_series(vp_idx)?;
+        self.loop_trims.get(&se.uid)?.within(se.slices.len() as u32)
+    }
+
+    /// Set the active series' trim start (`start`) or end at the current
+    /// image; `None` clears it.
+    pub(crate) fn set_loop_trim_here(&mut self, start: Option<bool>) {
+        let vp = self.active_viewport;
+        let Some(se) = self.viewport_series(vp) else { return };
+        let (uid, n) = (se.uid.clone(), se.slices.len() as u32);
+        let cur = self.viewports[vp].slice as u32;
+        let old = self.viewport_loop_trim(vp);
+        let trim = match start {
+            None => None,
+            Some(true) => crate::loop_trim::LoopTrim::new(cur, old.map_or(n.saturating_sub(1), |t| t.last), n),
+            Some(false) => crate::loop_trim::LoopTrim::new(old.map_or(0, |t| t.first), cur, n),
+        };
+        match trim {
+            Some(t) => {
+                self.loop_trims.insert(uid.clone(), t);
+            }
+            None => {
+                self.loop_trims.remove(&uid);
+            }
+        }
+        if let Some(db) = &self.db {
+            let _ = db.set_loop_trim(&uid, trim);
+        }
     }
 
     /// What the viewport's measurements rest on: a hand calibration of its
@@ -4332,6 +5021,14 @@ impl eframe::App for ViewerApp {
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);
         self.draw_calibrate_modal(&ctx);
+        self.draw_photo_modal(&ctx);
+        self.draw_comment_modal(&ctx);
+        self.draw_smart_album_modal(&ctx);
+        self.draw_routing_editor(&ctx);
+        self.poll_routing(&ctx);
+        self.poll_auto_queries(&ctx);
+        self.draw_anon_review(&ctx);
+        self.draw_teaching_modal(&ctx);
         self.draw_remove_study_modal(&ctx);
         self.draw_clear_library_modal(&ctx);
         self.draw_arrow_edit_modal(&ctx);

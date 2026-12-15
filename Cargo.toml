@@ -1,6 +1,6 @@
 [package]
 name = "sekhmetx"
-version = "0.9.18"
+version = "0.10.0"
 edition = "2024"
 description = "SekhmetX: a fast, native cross-platform DICOM viewer in Rust (modeled on IsiX / Horos / OsiriX)"
 license = "LGPL-3.0-or-later"
@@ -11,7 +11,7 @@ flate2 = "1"
 walkdir = "2.5"
 rayon = "1"
 trash = "5"
-image = { version = "0.25", default-features = false, features = ["png", "gif"] }
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg"] }
 
 # GUI: egui via eframe (OpenGL renderer works on any Windows PC)
 eframe = { version = "0.37", default-features = true }
@@ -31,6 +31,11 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 tar = "0.4"
 self-replace = "1"
 sha2 = "0.10"
+getrandom = "0.3"
+dicom-ul = "0.10"
+dicom-transfer-syntax-registry = "0.10"
+thiserror = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tempfile = "3"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
 

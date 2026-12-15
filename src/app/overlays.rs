@@ -883,6 +883,19 @@ impl ViewerApp {
                         draw_callout(s(pts[0]), &lines, roi_color, ckey);
                     }
                 }
+                Measure::OpenPolygon(pts) => {
+                    if pts.len() >= 2 {
+                        let scr_pts: Vec<Pos2> = pts.iter().copied().map(&s).collect();
+                        painter.add(egui::Shape::line(scr_pts, active_stroke));
+                        for &pt in pts {
+                            painter.circle_filled(s(pt), 2.0, color);
+                            draw_handle(s(pt));
+                        }
+                        draw_move_dot(s(pts[pts.len() / 2]));
+                        let lines = vec![open_polygon_length_text(pts, eff_spacing)];
+                        draw_callout(s(*pts.last().unwrap_or(&pts[0])), &lines, color, ckey);
+                    }
+                }
                 Measure::Pencil(pts) => {
                     if pts.len() >= 2 {
                         let raw_outline: Vec<RoiPoint> = pts
@@ -957,7 +970,9 @@ impl ViewerApp {
             }
         }
 
-        if vp_idx == self.active_viewport && self.tool == Tool::Polygon && !self.drawing.is_empty()
+        if vp_idx == self.active_viewport
+            && matches!(self.tool, Tool::Polygon | Tool::OpenPolygon)
+            && !self.drawing.is_empty()
         {
             let mut scr_pts: Vec<Pos2> = self.drawing.iter().copied().map(&s).collect();
             for &pt in &self.drawing {
@@ -1092,7 +1107,7 @@ impl ViewerApp {
         // Top-Left: Image dimensions, WL/WW (+ CLUT/Filter), and live cursor readout (OsiriX style)
         let mut tl = Vec::new();
         if let Some(f) = frame {
-            tl.push(format!("Image size: {} × {}", f.width, f.height));
+            tl.push(format!("{}: {} × {}", crate::i18n::l("Image size", "Tamaño de imagen"), f.width, f.height));
             let w = self.effective_window(vp_idx, f);
             let digits = if w.width.abs() < 10.0 { 2 } else { 0 };
             let win_name = self.window_name(vp_idx, f);
@@ -1109,7 +1124,7 @@ impl ViewerApp {
                 .and_then(|i| FACTORY_CONVOLUTIONS.get(i))
                 .map(|k| k.name)
             {
-                tl.push(format!("Filter: {conv_name}"));
+                tl.push(format!("{}: {conv_name}", crate::i18n::l("Filter", "Filtro")));
             }
             if vp_idx == self.active_viewport
                 && let Some(hp) = self.hover_px
@@ -1122,7 +1137,7 @@ impl ViewerApp {
             }
         }
         if self.is_viewport_key_image(vp_idx) {
-            tl.push("★ KEY IMAGE".to_string());
+            tl.push(format!("★ {}", crate::i18n::l("KEY IMAGE", "IMAGEN CLAVE")));
         }
         text(view.left_top() + vec2(pad, pad), Align2::LEFT_TOP, tl.join("\n"));
 
@@ -1208,14 +1223,14 @@ impl ViewerApp {
                 bl.push(scale);
             }
         }
-        let mut view_flags = vec![format!("Zoom: {:.0}%", vp.zoom * 100.0)];
+        let mut view_flags = vec![format!("{}: {:.0}%", crate::i18n::l("Zoom", "Zoom"), vp.zoom * 100.0)];
         // Whole degrees, 0–359 (359.7° reads as 0°, not 360°).
         let rot_deg = (vp.rotation.round() as i32).rem_euclid(360);
         if rot_deg != 0 {
-            view_flags.push(format!("Rot: {rot_deg}°"));
+            view_flags.push(format!("{}: {rot_deg}°", crate::i18n::l("Rot", "Rot")));
         }
         if vp.effective_invert() {
-            view_flags.push("Inverted".into());
+            view_flags.push(crate::i18n::l("Inverted", "Invertido").into());
         }
         if frame.is_some_and(|f| f.voi_lut_applied) {
             view_flags.push("VOI LUT".into());
@@ -1271,5 +1286,43 @@ pub(crate) fn format_dob_with_age(dob: &str, ref_date: &str) -> String {
         format!("{dob} ({age}y)")
     } else {
         dob.to_string()
+    }
+}
+
+/// The length of an open polygon along its vertices: "x.xx cm (y.y mm)" with
+/// a pixel spacing `(row, column)`, else pixels; like a length measurement.
+pub(super) fn open_polygon_length_text(pts: &[Pos2], spacing: Option<(f64, f64)>) -> String {
+    let (row, col) = spacing.unwrap_or((0.0, 0.0));
+    let calibrated = spacing.is_some();
+    let len: f64 = pts
+        .windows(2)
+        .map(|w| {
+            let dx = (w[1].x - w[0].x) as f64;
+            let dy = (w[1].y - w[0].y) as f64;
+            if calibrated { (dx * col).hypot(dy * row) } else { dx.hypot(dy) }
+        })
+        .sum();
+    if !calibrated {
+        format!("{len:.1} px")
+    } else if len >= 10.0 {
+        format!("{:.2} cm ({len:.1} mm)", len / 10.0)
+    } else {
+        format!("{len:.2} mm")
+    }
+}
+
+#[cfg(test)]
+mod open_polygon_tests {
+    use super::*;
+
+    #[test]
+    fn length_runs_along_the_path() {
+        // An L: 30 px across then 40 px down, at 0.5 mm per pixel = 35 mm.
+        let pts = [pos2(0.0, 0.0), pos2(30.0, 0.0), pos2(30.0, 40.0)];
+        assert_eq!(open_polygon_length_text(&pts, Some((0.5, 0.5))), "3.50 cm (35.0 mm)");
+        assert_eq!(open_polygon_length_text(&pts, None), "70.0 px");
+        // Different row and column spacing.
+        let v = [pos2(0.0, 0.0), pos2(0.0, 10.0)];
+        assert_eq!(open_polygon_length_text(&v, Some((0.3, 1.0))), "3.00 mm");
     }
 }

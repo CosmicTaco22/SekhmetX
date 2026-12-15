@@ -27,6 +27,7 @@ pub enum Icon {
     Oval,
     Rectangle,
     Polygon,
+    OpenPolygon,
     Pencil,
     Point,
     Library,
@@ -203,6 +204,14 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
                 c.p(0.24, 0.9),
                 c.p(0.08, 0.4),
             ]);
+        }
+        Icon::OpenPolygon => {
+            // A zigzag path with its vertices marked: an open polygon.
+            let pts = [(0.08, 0.82), (0.32, 0.3), (0.56, 0.7), (0.9, 0.18)];
+            line(pts.iter().map(|&(x, y)| c.p(x, y)).collect());
+            for (x, y) in pts {
+                painter.circle_filled(c.p(x, y), c.len(0.06), color);
+            }
         }
         Icon::Pencil => {
             closed(vec![

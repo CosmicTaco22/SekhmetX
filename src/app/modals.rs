@@ -389,6 +389,32 @@ impl ViewerApp {
                 {
                     let _ = db.set_setting("loupe", if self.loupe_enabled { "1" } else { "0" });
                 }
+                // Ruthos's magnification estimate (off by default: values then differ from Horos).
+                let mut magnif = crate::scale_basis::magnification_correction();
+                if ui
+                    .checkbox(
+                        &mut magnif,
+                        crate::i18n::l(
+                            "Correct radiograph lengths for magnification (estimated)",
+                            "Corregir longitudes en radiografías por magnificación (estimada)",
+                        ),
+                    )
+                    .on_hover_text(crate::i18n::l(
+                        "On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's",
+                        "En radiografías que indican su factor de magnificación radiográfica estimada, las longitudes se dividen por él, dando el tamaño en el paciente y no en el detector; los valores se marcan con ≈ y difieren de los de Horos",
+                    ))
+                    .changed()
+                {
+                    crate::scale_basis::set_magnification_correction(magnif);
+                    if let Some(ref db) = self.db {
+                        let _ = db.set_setting("magnification_correction", if magnif { "1" } else { "0" });
+                    }
+                    // Images are read again with the new spacing.
+                    self.cache.clear();
+                    self.loader.reset();
+                }
+                ui.separator();
+                self.draw_watch_settings(ui);
                 ui.add_space(4.0);
                 ui.separator();
                 ui.label(
@@ -950,6 +976,7 @@ impl ViewerApp {
                         let sel = self.viewports[vp_idx].vr_preset == preset;
                         if ui.selectable_label(sel, preset.label()).clicked() {
                             self.viewports[vp_idx].vr_preset = preset;
+                            self.viewports[vp_idx].vr_horos = None;
                             self.viewports[vp_idx].window = Some(preset.default_window());
                             self.viewports[vp_idx].vr_custom_stops = preset.default_stops();
                             self.vr_tf_selected_stop = 0;
@@ -1552,20 +1579,27 @@ impl ViewerApp {
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    if crate::ui::icons::choice(ui, !self.pacs_tab_dimse, "DICOMweb (QIDO / WADO)")
+                    if crate::ui::icons::choice(ui, !self.pacs_tab_dimse && !self.pacs_tab_routing, "DICOMweb (QIDO / WADO)")
                         .clicked()
                     {
                         self.pacs_tab_dimse = false;
+                        self.pacs_tab_routing = false;
                     }
-                    if crate::ui::icons::choice(ui, self.pacs_tab_dimse, "DICOM PACS (DIMSE)")
+                    if crate::ui::icons::choice(ui, self.pacs_tab_dimse && !self.pacs_tab_routing, "DICOM PACS (DIMSE)")
                         .clicked()
                     {
                         self.pacs_tab_dimse = true;
+                        self.pacs_tab_routing = false;
+                    }
+                    if crate::ui::icons::choice(ui, self.pacs_tab_routing, crate::i18n::l("Routing", "Enrutamiento")).clicked() {
+                        self.pacs_tab_routing = true;
                     }
                 });
                 ui.separator();
 
-                if !self.pacs_tab_dimse {
+                if self.pacs_tab_routing {
+                    self.draw_routing_tab(ui, ctx);
+                } else if !self.pacs_tab_dimse {
                     self.draw_dicomweb_tab(ui, ctx);
                 } else {
                     self.draw_dimse_tab(ui, ctx);
@@ -1768,7 +1802,8 @@ impl ViewerApp {
                         secret.as_deref(),
                         &study_files,
                     )
-                    .map_err(|e| format!("{e:#}"));
+                    .map_err(|e| format!("{e:#}"))
+                    .map(|sent| crate::net::pacs_ops::Sent { sent, failed: 0, warned: 0, first_problem: None, stored: Vec::new() });
                     let _ = tx.send(crate::app::PacsBgResult::Store(res));
                     ctx_c.request_repaint();
                 });
@@ -1877,6 +1912,30 @@ impl ViewerApp {
                         ui.selectable_value(&mut self.selected_pacs_node, i, lbl);
                     }
                 });
+            // How studies come back (Ruthos): C-GET over the same connection,
+            // C-MOVE to this computer's receiver, or C-GET when offered.
+            if let Some(node) = self.pacs_nodes.get_mut(self.selected_pacs_node) {
+                use crate::net::RetrieveMethod as M;
+                let label = |m: M| match m {
+                    M::Auto => crate::i18n::l("Automatic (C-GET, else C-MOVE)", "Automático (C-GET, si no C-MOVE)"),
+                    M::CGet => "C-GET",
+                    M::CMove => "C-MOVE",
+                };
+                let before = node.retrieve_method;
+                ui.label(crate::i18n::l("Retrieve with", "Traer con"));
+                egui::ComboBox::from_id_salt("pacs_retrieve_method").selected_text(label(node.retrieve_method)).show_ui(ui, |ui| {
+                    for m in [M::Auto, M::CGet, M::CMove] {
+                        ui.selectable_value(&mut node.retrieve_method, m, label(m));
+                    }
+                });
+                let was_on = node.activated;
+                ui.checkbox(&mut node.activated, crate::i18n::l("Routing may send here", "El enrutamiento puede enviar aquí"));
+                if (node.retrieve_method != before || node.activated != was_on)
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db).set_pacs_nodes(&self.pacs_nodes);
+                }
+            }
             let can_echo = !self.pacs_busy && !self.pacs_nodes.is_empty();
             if ui
                 .add_enabled(
@@ -1888,10 +1947,11 @@ impl ViewerApp {
                 let node = self.pacs_nodes[self.selected_pacs_node].clone();
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
+                let me = self.pacs_listener();
                 self.pacs_busy = true;
                 self.pacs_status = None;
                 std::thread::spawn(move || {
-                    let res = crate::net::dimse::c_echo(&node).map_err(|e| format!("{e:#}"));
+                    let res = crate::net::pacs_ops::echo(&node, &me);
                     let _ = tx.send(crate::app::PacsBgResult::Echo(res));
                     ctx_c.request_repaint();
                 });
@@ -1930,6 +1990,14 @@ impl ViewerApp {
                     .desired_width(90.0)
                     .hint_text("YYYYMMDD"),
             );
+            // IsiX's date choices (Today, Last 7 days…).
+            let menu = crate::net::query_window::menu();
+            let current = menu.iter().find(|(t, _)| *t == self.pacs_date_preset).map(|(_, l)| *l).unwrap_or(menu[0].1);
+            egui::ComboBox::from_id_salt("pacs_date_preset").selected_text(current).show_ui(ui, |ui| {
+                for (t, label) in menu {
+                    ui.selectable_value(&mut self.pacs_date_preset, t, label);
+                }
+            });
             let can_find = !self.pacs_busy && !self.pacs_nodes.is_empty();
             if ui
                 .add_enabled(
@@ -1939,14 +2007,18 @@ impl ViewerApp {
                 .clicked()
             {
                 let node = self.pacs_nodes[self.selected_pacs_node].clone();
-                let filter = self.pacs_filter.clone();
+                let mut filter = self.pacs_filter.clone();
+                if let Some(date) = crate::net::query_window::study_date_for(self.pacs_date_preset) {
+                    filter.study_date = date;
+                }
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
+                let me = self.pacs_listener();
                 self.pacs_busy = true;
                 self.pacs_status = None;
+                self.pacs_series.clear();
                 std::thread::spawn(move || {
-                    let res =
-                        crate::net::dimse::c_find_studies(&node, &filter).map_err(|e| format!("{e:#}"));
+                    let res = crate::net::pacs_ops::find_studies(&node, &filter, &me);
                     let _ = tx.send(crate::app::PacsBgResult::Find(res));
                     ctx_c.request_repaint();
                 });
@@ -1963,68 +2035,139 @@ impl ViewerApp {
                 let node = self.pacs_nodes[self.selected_pacs_node].clone();
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
+                let me = self.pacs_listener();
+                let commit = self.pacs_commit;
                 self.pacs_busy = true;
                 self.pacs_status = Some(crate::i18n::lf("Sending {v0} file(s) via C-STORE…", "Enviando {v0} archivos por C-STORE…", &[("v0", &study_files.len())]));
                 std::thread::spawn(move || {
-                    let res = crate::net::dimse::c_store_files(&node, &study_files)
-                        .map_err(|e| format!("{e:#}"));
+                    let res = crate::net::pacs_ops::send(&node, &study_files, &me);
+                    let stored = res.as_ref().map(|s| s.stored.clone()).unwrap_or_default();
                     let _ = tx.send(crate::app::PacsBgResult::Store(res));
                     ctx_c.request_repaint();
+                    // Storage commitment (Ruthos): the PACS confirms what it holds.
+                    if commit && !stored.is_empty() {
+                        let _ = tx.send(crate::app::PacsBgResult::Committed(crate::net::pacs_ops::commit(&node, &stored, &me)));
+                        ctx_c.request_repaint();
+                    }
                 });
             }
+            ui.checkbox(&mut self.pacs_commit, crate::i18n::l("Ask it to confirm", "Pedir confirmación"))
+                .on_hover_text(crate::i18n::l(
+                    "After sending, ask the PACS to confirm it holds every image (storage commitment)",
+                    "Tras enviar, pedir al PACS que confirme que guarda cada imagen (confirmación de almacenamiento)",
+                ));
         });
 
         if !self.pacs_results.is_empty() {
-            let mut move_uid: Option<String> = None;
+            // (study UID, series UID) to retrieve; a study UID to list series of.
+            let mut fetch: Option<(String, Option<String>)> = None;
+            let mut list_series: Option<String> = None;
+            let can = !self.pacs_busy && !self.pacs_nodes.is_empty();
             egui::ScrollArea::vertical()
                 .id_salt("dimse_results_scroll")
-                .max_height(130.0)
+                .max_height(200.0)
                 .show(ui, |ui| {
                     for st in &self.pacs_results {
                         ui.horizontal(|ui| {
                             ui.label(format!(
                                 "{}  |  {}  |  {}  |  {}",
-                                if st.patient_name.is_empty() {
-                                    "—"
-                                } else {
-                                    &st.patient_name
-                                },
+                                if st.patient_name.is_empty() { "—" } else { &st.patient_name },
                                 st.study_date,
                                 st.modalities,
                                 st.description
                             ));
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    if ui
-                                        .add_enabled(
-                                            !self.pacs_busy && !self.pacs_nodes.is_empty(),
-                                            egui::Button::new(crate::i18n::l("Retrieve (C-MOVE)", "Traer (C-MOVE)")),
-                                        )
-                                        .clicked()
-                                    {
-                                        move_uid = Some(st.study_uid.clone());
-                                    }
-                                },
-                            );
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                if ui.add_enabled(can, egui::Button::new(crate::i18n::l("Retrieve", "Traer"))).clicked() {
+                                    fetch = Some((st.study_uid.clone(), None));
+                                }
+                                if ui.add_enabled(can, egui::Button::new(crate::i18n::l("Series", "Series"))).clicked() {
+                                    list_series = Some(st.study_uid.clone());
+                                }
+                            });
                         });
+                        if let Some(series) = self.pacs_series.get(&st.study_uid) {
+                            for se in series {
+                                ui.horizontal(|ui| {
+                                    ui.add_space(24.0);
+                                    ui.label(format!(
+                                        "#{}  {}  {}  ({})",
+                                        se.number.map(|n| n.to_string()).unwrap_or_default(),
+                                        se.modality,
+                                        se.description,
+                                        crate::i18n::lf("{n} images", "{n} imágenes", &[("n", &se.instances.unwrap_or(0))])
+                                    ));
+                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                        if ui.add_enabled(can, egui::Button::new(crate::i18n::l("Retrieve", "Traer"))).clicked() {
+                                            fetch = Some((st.study_uid.clone(), Some(se.series_uid.clone())));
+                                        }
+                                    });
+                                });
+                            }
+                        }
                     }
                 });
-            if let Some(uid) = move_uid
+            if let Some(uid) = list_series
                 && let Some(node) = self.pacs_nodes.get(self.selected_pacs_node).cloned()
             {
-                let dest_ae = node.local_ae_title.clone();
-                let tx = self.pacs_tx.clone();
-                let ctx_c = ctx.clone();
+                let (tx, ctx_c, me) = (self.pacs_tx.clone(), ctx.clone(), self.pacs_listener());
                 self.pacs_busy = true;
-                self.pacs_status = Some(crate::i18n::l("Requesting study via C-MOVE…", "Solicitando estudio por C-MOVE…").to_string());
                 std::thread::spawn(move || {
-                    let res = crate::net::dimse::c_move_study(&node, &uid, &dest_ae)
-                        .map_err(|e| format!("{e:#}"));
-                    let _ = tx.send(crate::app::PacsBgResult::Move(res));
+                    let res = crate::net::pacs_ops::find_series(&node, &uid, &me);
+                    let _ = tx.send(crate::app::PacsBgResult::Series(uid, res));
                     ctx_c.request_repaint();
                 });
             }
+            if let Some((study, series)) = fetch
+                && let Some(node) = self.pacs_nodes.get(self.selected_pacs_node).cloned()
+            {
+                let (tx, ctx_c, me) = (self.pacs_tx.clone(), ctx.clone(), self.pacs_listener());
+                let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+                let dir = crate::crash_log::app_data_dir().join("pacs_retrieved").join(format!("{nanos}"));
+                self.pacs_busy = true;
+                self.pacs_status = Some(crate::i18n::l("Retrieving from the PACS…", "Trayendo del PACS…").to_string());
+                std::thread::spawn(move || {
+                    let res = crate::net::pacs_ops::retrieve(&node, &study, series.as_deref(), &dir, &me).map(|r| (dir, r));
+                    let _ = tx.send(crate::app::PacsBgResult::Retrieved(res));
+                    ctx_c.request_repaint();
+                });
+            }
+        }
+
+        // Modality worklist (Ruthos): what is scheduled, for a date.
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::l("Worklist date:", "Fecha de la lista:"));
+            ui.add(egui::TextEdit::singleline(&mut self.pacs_worklist_date).desired_width(90.0).hint_text("YYYYMMDD"));
+            if ui
+                .add_enabled(!self.pacs_busy && !self.pacs_nodes.is_empty(), egui::Button::new(crate::i18n::l("Worklist (MWL)", "Lista de trabajo (MWL)")))
+                .clicked()
+                && let Some(node) = self.pacs_nodes.get(self.selected_pacs_node).cloned()
+            {
+                let q = crate::net::pacs_ops::WorklistQuery {
+                    date: self.pacs_worklist_date.trim().to_string(),
+                    modality: self.pacs_filter.modality.trim().to_ascii_uppercase(),
+                    ..Default::default()
+                };
+                let (tx, ctx_c, me) = (self.pacs_tx.clone(), ctx.clone(), self.pacs_listener());
+                self.pacs_busy = true;
+                std::thread::spawn(move || {
+                    let _ = tx.send(crate::app::PacsBgResult::Worklist(crate::net::pacs_ops::worklist(&node, &q, &me)));
+                    ctx_c.request_repaint();
+                });
+            }
+        });
+        if !self.pacs_worklist.is_empty() {
+            egui::ScrollArea::vertical().id_salt("worklist_scroll").max_height(120.0).show(ui, |ui| {
+                egui::Grid::new("worklist_grid").striped(true).num_columns(5).show(ui, |ui| {
+                    for w in &self.pacs_worklist {
+                        ui.label(format!("{} {}", w.date, w.time.get(..4).unwrap_or(&w.time)));
+                        ui.label(w.patient_name.replace('^', " "));
+                        ui.label(&w.patient_id);
+                        ui.label(format!("{} {}", w.modality, w.procedure));
+                        ui.label(&w.accession);
+                        ui.end_row();
+                    }
+                });
+            });
         }
 
         ui.separator();
@@ -2053,38 +2196,51 @@ impl ViewerApp {
             {
                 match std::net::TcpListener::bind(("0.0.0.0", port)) {
                     Ok(listener) => {
-                        let _ = listener.set_nonblocking(true);
+                        // The receiver (from Ruthos), answering searches and
+                        // retrieves of this library when allowed (from IsiX).
                         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
                         self.scp_stop = Some(stop.clone());
                         let tx = self.pacs_tx.clone();
                         let ctx_c = ctx.clone();
-                        let base_dir = crate::db::managed_studies_dir().join("pacs_scp_incoming");
+                        let config = crate::net::rnet::scp::ScpConfig {
+                            ae_title: self.pacs_nodes.first().map(|n| n.local_ae_title.trim().to_string()).filter(|a| !a.is_empty()).unwrap_or_else(|| "SEKHMETX".into()),
+                            out_dir: crate::db::managed_studies_dir().join("pacs_scp_incoming"),
+                            library: self.scp_share.then(|| crate::db::default_db_dir().join("sekhmetx.db")),
+                            nodes: self.pacs_nodes.clone(),
+                            only_listed: self.scp_only_listed,
+                            allow: self.scp_allow.clone(),
+                        };
                         self.pacs_status = Some(crate::i18n::lf("Listening for C-STORE SCP on port {port}…", "Escuchando C-STORE SCP en puerto {port}…", &[("port", &port)]));
-                        std::thread::spawn(move || {
-                            let mut batch = 0usize;
-                            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
-                                match listener.accept() {
-                                    Ok((stream, _)) => {
-                                        let _ = stream.set_nonblocking(false);
-                                        batch += 1;
-                                        let dest = base_dir.join(format!("recv_{batch:04}"));
-                                        if let Ok(n) =
-                                            crate::net::dimse::handle_scp_connection(stream, &dest)
-                                            && n > 0
-                                        {
-                                            let _ = tx.send(
-                                                crate::app::PacsBgResult::ScpReceived(dest, n),
-                                            );
-                                            ctx_c.request_repaint();
-                                        }
-                                    }
-                                    Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                                        std::thread::sleep(std::time::Duration::from_millis(120));
-                                    }
-                                    Err(_) => break,
+                        let events: std::sync::Arc<dyn Fn(crate::net::rnet::scp::Event) + Send + Sync> = std::sync::Arc::new(move |e| {
+                            use crate::net::rnet::scp::Event;
+                            let msg = match e {
+                                Event::Received { dir, count, .. } => {
+                                    let _ = tx.send(crate::app::PacsBgResult::ScpReceived(dir, count));
+                                    None
                                 }
+                                Event::Refused { peer_ae, peer_addr } => Some(crate::i18n::lf(
+                                    "Refused {ae} ({address}): it is not in the list of devices allowed to connect.",
+                                    "Se rechazó a {ae} ({address}): no está en la lista de equipos autorizados.",
+                                    &[("ae", &peer_ae), ("address", &peer_addr)],
+                                )),
+                                Event::Committed { peer_ae, commitment } => Some(crate::i18n::lf(
+                                    "{ae} confirms it holds {n} images; {f} not held.",
+                                    "{ae} confirma que guarda {n} imágenes; {f} no guardadas.",
+                                    &[("ae", &peer_ae), ("n", &commitment.committed.len()), ("f", &commitment.failed.len())],
+                                )),
+                                Event::Moved { peer_ae, destination, sent, failed } => Some(crate::i18n::lf(
+                                    "At {ae}'s request, sent {n} images to {dest} ({f} failed).",
+                                    "A pedido de {ae}, se enviaron {n} imágenes a {dest} ({f} fallidas).",
+                                    &[("ae", &peer_ae), ("n", &sent), ("dest", &destination), ("f", &failed)],
+                                )),
+                                Event::Answered { .. } | Event::Error(_) => None,
+                            };
+                            if let Some(m) = msg {
+                                let _ = tx.send(crate::app::PacsBgResult::Routing(m));
                             }
+                            ctx_c.request_repaint();
                         });
+                        std::thread::spawn(move || crate::net::rnet::scp::serve(listener, stop, config, events));
                     }
                     Err(e) => {
                         self.pacs_status = Some(format!("SCP bind error: {e}"));
@@ -2093,6 +2249,9 @@ impl ViewerApp {
             }
         });
 
+        self.draw_receiver_settings(ui);
+        ui.separator();
+        self.draw_auto_queries(ui);
         ui.separator();
         ui.label(
             egui::RichText::new(crate::i18n::l("Add DICOM (DIMSE) Node", "Agregar nodo DICOM (DIMSE)"))
@@ -2136,7 +2295,8 @@ impl ViewerApp {
                 port,
                 local_ae_title: self.new_pacs_local_ae.trim().to_string(),
                 use_tls: self.new_pacs_tls,
-                retrieve_method: crate::net::RetrieveMethod::CMove,
+                retrieve_method: crate::net::RetrieveMethod::Auto,
+                activated: true,
             });
             let valid = candidate
                 .as_ref()

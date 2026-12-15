@@ -577,7 +577,7 @@ Logarithmic	对数
 Inverse Log	反对数
 Flat	平坦
 Export Series (MP4 / AVI Video)…	导出序列（MP4 / AVI 视频）…
-Export 3D Surface (.stl)…	导出 3D 表面（.stl）…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	导出 3D 表面（.stl, .3mf, .obj, .ply）
 Write Report (PDF)…	撰写报告（PDF）…
 Subtract Series (Mask)	减影序列（蒙片）
 4D Phase {v0}/{num_phases}	4D 时相 {v0}/{num_phases}
@@ -651,3 +651,268 @@ Scale: ultrasound region	比例：超声区域
 Scale: calibrated (geometry or fiducial)	比例：已校准（几何或基准标记）
 Scale: calibration not stated	比例：未说明校准方式
 Scale: at the detector (lengths read ~5–15% large)	比例：位于探测器平面（长度偏大约 5–15%）
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	此处没有 Horos 或 OsiriX 库：请选择“Horos Data”文件夹或包含它的文件夹。
+Reading the Horos library…	正在读取 Horos 库…
+Could not read the Horos library: {e}	无法读取 Horos 库：{e}
+The Horos library has no images on this computer.	该 Horos 库在此电脑上没有图像。
+Image size	图像尺寸
+KEY IMAGE	关键图像
+Inverted	已反转
+Open polygon (length along a path)	开放多边形（沿路径的长度）
+No CLUT	无 CLUT
+Import Horos / OsiriX Library…	导入 Horos / OsiriX 库…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	选择“Horos Data”文件夹：其图像将在原位置打开，并标记其关键图像
+Start	起点
+Loop starts at this image: cine and movie export play only the trimmed part	循环从此图像开始：电影播放和视频导出仅播放裁剪后的部分
+End	终点
+Loop ends at this image	循环在此图像结束
+Play the whole series again	重新播放整个序列
+Loop	循环
+This study has no measurements or key images to save.	此检查没有可保存的测量或关键图像。
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	已保存到检查文件夹：{n} 项测量（DICOM SR）和 {k} 幅关键图像（KOS）— {dir}
+Could not save into the study folder: {e}	无法保存到检查文件夹：{e}
+Save Measurements to Study (DICOM SR)	将测量保存到检查（DICOM SR）
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	将测量和关键图像作为 DICOM 文档写入检查文件夹，使其随检查一起发送到 PACS 或其他查看器
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	该文件夹已包含 DICOMDIR 或 DICOM 文件夹：请选择一个空文件夹。
+Study exported with a DICOMDIR ({n} files): {dir}	已导出带 DICOMDIR 的检查（{n} 个文件）：{dir}
+Export failed: {e}	导出失败：{e}
+{n} anonymized images exported to {dir}	已将 {n} 幅匿名化图像导出到 {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · 已擦除超声图像区域以外的文字；分享前请检查图像。
+Anonymized DICOM export failed: {e}	匿名化 DICOM 导出失败：{e}
+Pictures	图片
+Import Photos as DICOM	将照片导入为 DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} 张图片将成为一个 DICOM 序列（二次采集）。
+Add them to the open study	添加到当前打开的检查
+Surname, Name	姓, 名
+Sex (M/F/O)	性别 (M/F/O)
+Accession number	检查号
+Series	序列
+Convert and open	转换并打开
+{n} pictures converted to DICOM: {dir}	已将 {n} 张图片转换为 DICOM：{dir}
+Could not convert the pictures: {e}	无法转换图片：{e}
+Export Study for CD / USB (DICOMDIR)…	导出检查用于 CD / USB（DICOMDIR）…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	将检查复制到带有 DICOMDIR 索引的文件夹中，这是其他查看器和光盘所需的结构
+Import Photos as DICOM…	将照片导入为 DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG 或 PNG 图片（临床照片、扫描胶片）将成为某位患者的 DICOM 序列
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	此循环未说明每帧时长，因此 M 型没有时间刻度。
+Draw a line on the loop first.	请先在循环上画一条线。
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	该线不是从已校准的二维超声区域内开始的，因此 M 型没有深度刻度。
+The line leaves the 2D image region: keep it inside the sector.	该线超出了二维图像区域：请保持在扇区内。
+Could not read the loop: {e}	无法读取循环：{e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	解剖 M 型已保存到检查中（{frames} 帧，{fps} fps，沿线 {mm} mm）。
+ Under 30 frames a second: fast events can fall between frames.	 每秒少于 30 帧：快速事件可能落在两帧之间。
+Could not save the strip: {e}	无法保存 M 型：{e}
+Anatomical M-mode along this line	沿此线生成解剖 M 型
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	沿最后一条长度或开放多边形从此循环读取时间-深度条带，并保存到检查中
+MY ALBUMS	我的相册
+New album	新建相册
+Album name, then Enter	输入相册名后按 Enter
+Delete album	删除相册
+Add to album	添加到相册
+New album with this study…	用此检查新建相册…
+Remove from this album	从此相册移除
+Comment…	备注…
+Contents	内容
+Study comment	检查备注
+Watch folder: importing {n} new files.	监视文件夹：正在导入 {n} 个新文件。
+Watch folders	监视文件夹
+New DICOM files in these folders are imported every half minute while the library is shown.	显示库时，每半分钟导入这些文件夹中的新 DICOM 文件。
+Stop watching	停止监视
+Watch a folder…	监视一个文件夹…
+No measurement reports with outlines in this study.	此检查中没有带轮廓的测量报告。
+{n} measurements loaded from the study's reports.	已从检查报告中载入 {n} 项测量。
+Load Measurements from the Study's Reports	从检查报告中载入测量
+New smart album (filled by a rule)	新建智能相册（按规则填充）
+Edit rule…	编辑规则…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos 资料库（{studies} 个检查）：正在打开 {files} 幅图像；已导入 {keys} 幅关键图像、{comments} 条备注、{albums} 个相册和 {smart_kept} 个智能相册。未导入：{smart} 个规则 SekhmetX 无法沿用的智能相册；{missing} 幅图像在此电脑上找不到。
+Smart album	智能相册
+Studies that match every condition are shown in it, as they arrive.	显示符合所有条件的检查，新检查到达时自动加入。
+Any	任意
+Contains	包含
+Name, ID, description or accession	姓名、ID、描述或检查号
+Last {n} days	最近 {n} 天
+Only studies with a comment	仅限有备注的检查
+Could not save the album: {e}	无法保存相册：{e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · 已检查：在复制的文件头中未发现任何原始患者信息。
+ · Kept with {n} accepted words in descriptive texts.	 · 已保留，其中描述性文字里有 {n} 个已接受的词。
+Check of the anonymized copy	匿名化副本检查
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	已重新读取副本并与原始文件比对。其中仍有 {n} 项可能识别患者的信息：
+{n} files	{n} 个文件
+Blank	清空
+cannot be accepted	无法接受
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	清空的属性会在所有出现的位置被移除。描述性文字中的词可以接受；姓名、ID、原始 UID 和日期则不行。
+Blank and check again	清空并重新检查
+Keep the copy	保留副本
+Something that cannot be accepted is still in the copy.	副本中仍有无法接受的内容。
+Delete the copy	删除副本
+The anonymized copy was deleted.	匿名化副本已删除。
+private attribute present	存在私有属性
+curve attribute present	存在曲线属性
+overlay attribute present	存在叠加属性
+identifying word	可识别身份的词
+original UID	原始 UID
+original date	原始日期
+cannot be read back	无法重新读取
+All triangles	全部三角形
+Half the triangles	一半三角形
+A quarter of the triangles	四分之一三角形
+A tenth of the triangles	十分之一三角形
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	检查已可分享（{n} 幅图像，{k} 幅关键图像，附一个先打开的页面）：{path}
+Share Study (with a page to open first)	分享检查（附一个先打开的页面）
+As a Folder…	作为文件夹…
+As a Zip File…	作为 zip 文件…
+Date not recorded	日期未记录
+{n} images	{n} 幅图像
+See every image	查看全部图像
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	用任意 DICOM 查看器打开此文件夹中的 DICOMDIR 文件。您的医生或医院也可以将 DICOM 文件夹导入其系统。
+If this came as a zip file, extract it first and open the extracted folder.	如果收到的是 zip 文件，请先解压，再打开解压后的文件夹。
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	由免费 DICOM 查看器 SekhmetX {v} 制作。它不是医疗器械。
+ · Burned-in text blanked with the template for {device}.	 · 已用 {device} 的模板遮盖烧录文字。
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	此图像未标明设备（Manufacturer），无法为其保存模板。
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	请先在此图像上用矩形框住烧录的患者文字（矩形 ROI 工具）。
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	已为 {device}（{w}×{h}）保存遮盖模板：来自此设备的匿名化副本中将遮盖 {n} 个矩形。
+Could not save the template: {e}	无法保存模板：{e}
+Blanking template removed for {device}.	已删除 {device} 的遮盖模板。
+{device} has no blanking template.	{device} 没有遮盖模板。
+Scanner Blanking Template	设备遮盖模板
+Save Rectangles Drawn Here	保存此处绘制的矩形
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	在此图像上框住烧录患者文字的矩形，会在同一设备、同一图像尺寸的每个匿名化副本中被遮盖
+Remove This Scanner's Template	删除此设备的模板
+Scale: corrected for magnification (estimated)	比例：已按放大率校正（估计）
+Correct radiograph lengths for magnification (estimated)	按放大率校正 X 线片长度（估计）
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	对于标明估计放射放大系数的 X 线片，长度会除以该系数，得到患者体内的尺寸而非探测器上的尺寸；数值标记为 ≈，与 Horos 不同
+ · Teaching case {reference}.	 · 教学病例 {reference}。
+ · The register could not be updated: {e}	 · 无法更新登记册：{e}
+Export as Teaching Case	导出为教学病例
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	用于教学的匿名化副本。患者姓名和 ID 改为病例的；所有日期按该病例自己的偏移量向前推移，因此年龄和间隔保持真实；UID 以只有本资料库能重复的方式替换。病例来自哪位患者只保存在本资料库中。
+Case	病例
+New case	新病例
+Reference	编号
+Case name	病例名称
+Title (optional)	标题（可选）
+Becomes the study description	将作为检查描述
+Keep the season (move dates by whole years)	保留季节（日期按整年移动）
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	编号和名称：只能使用字母、数字、空格、- 和 '（名称中还可用 ^），最多 64 个字符。
+That reference or name is already in the register.	该编号或名称已在登记册中。
+Export…	导出…
+Teaching register ({n} cases)	教学登记册（{n} 个病例）
+{n} studies	{n} 个检查
+Remove from register	从登记册中移除
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	副本保留在原处，但无法再追溯，也无法以相同的日期和 UID 重新导出
+Export as Teaching Case…	导出为教学病例…
+ {n} stored with a warning from the PACS.	 其中 {n} 个已存储但 PACS 给出警告。
+ {n} not taken ({first}).	 {n} 个未被接受（{first}）。
+ Asking the PACS to confirm…	 正在请求 PACS 确认…
+Storage commitment failed: {e}	存储确认失败：{e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}：PACS 报告已发送 {n} 幅图像，将通过下方的接收器到达。
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}：PACS 会发送到本机的接收器，但接收器未开启：请在下方开启后重新获取。
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}：已获取 {n} 个文件{failed}。正在打开…
+, {n} failed	，{n} 个失败
+Retrieve failed: {e}	获取失败：{e}
+{n} series.	{n} 个序列。
+Series search failed: {e}	序列查询失败：{e}
+Worklist: {n} scheduled procedure(s).	工作列表：{n} 项已排程检查。
+Worklist search failed: {e}	工作列表查询失败：{e}
+Automatic (C-GET, else C-MOVE)	自动（C-GET，否则 C-MOVE）
+Retrieve with	获取方式
+Ask it to confirm	请求确认
+After sending, ask the PACS to confirm it holds every image (storage commitment)	发送后请 PACS 确认已保存每幅图像（存储确认）
+Retrieve	获取
+Retrieving from the PACS…	正在从 PACS 获取…
+Worklist date:	列表日期：
+Worklist (MWL)	工作列表（MWL）
+this computer's address	本机地址
+This is not available yet for nodes that use TLS.	使用 TLS 的节点暂不支持此功能。
+The PACS confirms it holds all {n} images sent.	PACS 确认已保存全部 {n} 幅已发送图像。
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS 保存了 {n} 幅已发送图像，另有 {f} 幅未保存：请重新发送。
+The PACS took the request and will confirm later, to this computer's receiver.	PACS 已接受请求，稍后会向本机接收器确认。
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	请 PACS 管理员将 SekhmetX 添加为 DICOM 节点：AE title {ae}，地址 {address}，端口 {port}。
+SekhmetX can't find a computer called "{host}".	SekhmetX 找不到名为“{host}”的计算机。
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	请检查拼写，或改用 PACS 的 IP 地址（四个数字，如 192.168.1.20）。
+{host} answered, but nothing is listening on port {port}.	{host} 有应答，但端口 {port} 上没有服务在监听。
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	请检查端口号（许多 PACS 使用 104、11112 或 4242），并确认 PACS 软件正在运行。
+No answer from {host} on port {port}.	{host} 的端口 {port} 无应答。
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	请检查地址、本机是否与 PACS 在同一网络（或已连接 VPN），以及防火墙是否阻止了端口 {port}。
+This computer has no route to {host}.	本机没有到 {host} 的路由。
+Connect to the network the PACS is on (or the VPN), then try again.	请连接到 PACS 所在的网络（或 VPN）后重试。
+The PACS doesn't answer to the AE title "{ae}".	PACS 不响应 AE title“{ae}”。
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title 必须完全一致（包括大小写），最多 16 个字符。请在 PACS 设置中查看其自身的 AE title。
+The PACS doesn't know SekhmetX yet.	PACS 还不认识 SekhmetX。
+The PACS refused the connection ({reason}).	PACS 拒绝了连接（{reason}）。
+It may be busy, or only accept computers it has been told about. {tell}	它可能正忙，或只接受已登记的计算机。{tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS 已连接，但不向 SekhmetX 提供 {what}。
+It may not allow this from unknown computers. {tell}	它可能不允许陌生计算机这样做。{tell}
+The PACS ended the conversation without saying why.	PACS 未说明原因就中断了通信。
+This is usually a permissions problem. {tell}	这通常是权限问题。{tell}
+The PACS doesn't know where to send the images.	PACS 不知道要把图像发到哪里。
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	请将此节点的“获取方式”设为 C-GET，或在 PACS 中添加 SekhmetX：AE title {ae}，地址 {address}，端口 {port}。
+The PACS reported a problem ({words}).	PACS 报告了问题（{words}）。
+Try again; if it keeps happening, the PACS's own log will say more.	请重试；如果仍然出现，PACS 自身的日志会有更多信息。
+Cancelled.	已取消。
+Something went wrong: {text}.	出现问题：{text}。
+Try again; if it keeps happening, the crash log (Settings) has details.	请重试；如果仍然出现，崩溃日志（设置）中有详细信息。
+Routing	路由
+Routing may send here	允许路由发送到此
+at once	立即
+after {h} h	{h} 小时后
+between {from} and {to}	在 {from} 至 {to} 之间
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	通过接收器或监视文件夹到达的检查，会按这些规则转发到其他 DICOM 节点（自动路由）。
+Route incoming studies	对到达的检查进行路由
+everything	全部
+Edit…	编辑…
+Delete	删除
+New rule…	新建规则…
+New rule	新规则
+{n} image(s) waiting to be sent again.	{n} 幅图像等待重新发送。
+Try now	立即重试
+Routing rule	路由规则
+Send to	发送到
+any	任意
+Which files	哪些文件
+Every image	所有图像
+Received or imported	接收或导入的
+Made in SekhmetX	在 SekhmetX 中生成的
+Images only	仅图像
+Earlier studies	以往检查
+same modality	相同模态
+similar description	描述相似
+Retries if it fails	失败重试次数
+Ask the node first whether it has the study already	先询问节点是否已有该检查
+When	何时
+At once	立即
+After some hours	几小时后
+Between times	在某时间段
+A routing rule	一条路由规则
+The routing rule "{rule}"	路由规则“{rule}”
+{rule} names no destination.	{rule} 未指定目的地。
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} 指向“{name}”，但有 {n} 个 DICOM 节点同名：{addresses}。由于无法从名称判断是哪一个，未发送任何内容。请为它们取不同的名称。
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} 指向“{name}”，该节点存在但未启用。未发送任何内容。
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} 指向“{name}”，但没有该名称的 DICOM 节点。未发送任何内容：节点被重命名或删除后，引用它的规则就没有了目标。
+Routing to {node} failed: {reason}	路由到 {node} 失败：{reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	已拒绝 {ae}（{address}）：它不在允许连接的设备列表中。
+{ae} confirms it holds {n} images; {f} not held.	{ae} 确认已保存 {n} 幅图像；{f} 幅未保存。
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	应 {ae} 的请求，已向 {dest} 发送 {n} 幅图像（{f} 幅失败）。
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	回应其他设备的查询，并发送其请求的检查（C-FIND、C-MOVE）
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	其他 DICOM 设备将能查看并获取本资料库的检查：仅在可信网络中开启，最好配合下方设备列表。C-MOVE 只按 AE title 发送到上方配置的节点。
+Accept only these devices	只接受这些设备
+address or subnet (any)	地址或子网（任意）
+Add device	添加设备
+Stop the listener to change these.	停止接收器后才能更改。
+Any date (or as typed)	任意日期（或按输入）
+Yesterday	昨天
+Day before yesterday	前天
+Last 2 days	最近 2 天
+Last 7 days	最近 7 天
+Last month	最近一个月
+Last 2 months	最近 2 个月
+Last 3 months	最近 3 个月
+Last year	最近一年
+Automatic search "{name}" failed: {e}	自动查询“{name}”失败：{e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	自动查询“{name}”：找到 {n} 个检查，已获取 {r} 个。
+Automatic searches	自动查询
+every 	每 
+retrieve	获取
+earlier: 	以往：
+Save this search as automatic	将此查询保存为自动查询
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	每 15 分钟在此节点上查询上方的患者、模态和日期；本地尚不完整的新检查会被获取
+Search {n}	查询 {n}

@@ -59,11 +59,14 @@ or Pixmeo. It does not use their names or icons in the application.
 
 **Library**
 - Opens folders, single DICOM files, `DICOMDIR` media records, and `.zip` / ZIP64 archives (streamed, up to 32 GB).
+- Imports JPEG/PNG photos as a DICOM series, and exports a study with a DICOMDIR for a CD or USB stick.
+- Imports a Horos or OsiriX library folder: its images are opened where they are and its key images marked (Horos's own files are not changed).
 - Reads uncompressed, RLE, JPEG (baseline, 12-bit extended and lossless), JPEG 2000, HTJ2K (High-Throughput JPEG 2000) and JPEG-LS images; JPEG files with a scan header written wrongly by some modalities are repaired on the fly.
 - Damaged or impossibly large images are refused with a message before decoding, instead of crashing the viewer.
 - Local SQLite library that opens instantly on later launches; studies grouped
   by patient, with manual linking of the same patient under different name
   spellings.
+- Your own albums, smart albums filled by a rule (modality, text, study date, comments), study comments, and watch folders that import new files by themselves.
 - Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Key Images), a sortable study table, series
   thumbnails and a study details pane; search by patient, ID, accession, study
   or series.
@@ -81,6 +84,8 @@ or Pixmeo. It does not use their names or icons in the application.
 - Horos window presets (keys `1`–`9`), 31 Horos colour tables and 22 Horos
   convolution filters.
 - Corner annotations, orientation letters, rulers and reference lines.
+- Dial-friendly shortcuts (Ctrl+Shift with arrows and Page Up/Down) for images, window width and level.
+- Cine playback with a trimmable loop (keep one cardiac cycle of an ultrasound clip); GIF and video export follow the trim. Ultrasound loops are listed one by one in recorded order, several tiles can play different loops at once, and an anatomical M-mode strip can be read along a line drawn on a loop.
 - Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, and
   colour-coded link groups for zoom, window/level and slice position;
   double-click a viewport to enlarge it and again to go back.
@@ -99,7 +104,7 @@ or Pixmeo. It does not use their names or icons in the application.
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and plot an interactive **Vessel Stenosis** lumen area chart (MLA, reference area, `% Area` & `% Diameter Stenosis`; an estimate from one HU threshold, in which calcium counts as lumen).
 - **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard NIfTI (`.nii`/`.nii.gz`) and 3D Slicer NRRD (`.nrrd`) masks with semi-transparent colored overlays and live cursor hover anatomy identification.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
-- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves), a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
+- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
 - Side-by-side comparison of studies from different dates:
   - automatic 3D alignment that matches the body outline, so a patient lying
     rolled, or a scan covering a different stretch of the body, still lines up;
@@ -111,7 +116,7 @@ or Pixmeo. It does not use their names or icons in the application.
     alone, and it stays linked with that difference.
 
 **Measurements and key images**
-- Length, angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
+- Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
   and point, with area, mean, SD, minimum and maximum from the unfiltered
   pixels (also on reconstructed planes); saved per slice.
 - Measurements can be moved, reshaped by their handles, and deleted; callouts
@@ -119,9 +124,13 @@ or Pixmeo. It does not use their names or icons in the application.
 - Each image says what its measurements rest on: values measured at the
   detector of a radiograph (typically 5–15% larger than the structure) are
   marked `†`, and a pixel spacing with no stated calibration `?`.
+  Optionally (off by default), radiograph lengths are corrected by the image's stated magnification factor, marked `≈`.
 - A magnifier beside the pointer while a measurement is placed or a handle
   dragged (hold `Alt` to preview it), showing the pixels four times larger with
   a pixel grid; it can be turned off in Settings.
+- Measurements and key images can be saved into the study as DICOM documents
+  (a TID 1500 measurement report and a key-image document), so they travel
+  with it to a PACS or another viewer, and read back from such reports.
 - ROI histogram and line profile.
 - Calibration of an image without pixel spacing from a length of known size, and automatic ultrasound region calibration (`SequenceOfUltrasoundRegions`).
 - Structured Report (DICOM SR) and GSPS presentation state viewer inside the viewport, with one-click copy and apply-to-viewports.
@@ -138,9 +147,14 @@ or Pixmeo. It does not use their names or icons in the application.
 **Export, networking and privacy**
 - **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline HTML5 slide viewer with no patient details (it warns when text may be burned into the images) with live Window/Level, presets, scroll, cine, zoom, and invert.
 - **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
-- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface `.stl` mesh export, and anonymized DICOM export (private
-  tags removed, identifiers scrubbed, UIDs remapped consistently, with burned-in pixel text warnings).
-- Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (C-ECHO, C-FIND, C-MOVE, C-STORE SCU, and a built-in local C-STORE SCP receiver).
+- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`; all triangles or a half, quarter or tenth of them for smaller files), a study copy for CD/USB with a DICOMDIR, a share package (folder or zip) with the key images and a page that opens on any phone or computer, and anonymized DICOM export (private
+  tags removed, identifiers scrubbed, UIDs remapped consistently; text outside ultrasound image areas blanked, and a warning for other burned-in text).
+  Saved per-scanner templates blank other burned-in text (rectangles drawn once over it).
+  Teaching cases: a de-identified copy with the case's name and reference, dates shifted by the
+  case's own offset (ages and intervals kept) and repeatable UIDs, with a register kept only in the library.
+  Each anonymized copy is then read back and checked against the originals: any name, ID, institution or station word, original UID or date left anywhere
+  is listed, and can be blanked and checked again before the copy is kept.
+- Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (echo, study and series search, retrieve by C-GET or C-MOVE, send with conversion, modality worklist, storage commitment, network problems explained in plain words, autorouting rules that forward incoming studies with earlier ones and retries, and a built-in receiver that can also answer other machines' searches and retrieves of the library, with an allowed-devices list, and automatic searches that fetch new studies every few minutes).
 - Optional compressed `.zip` storage for studies copied into the local library.
 - `Ctrl+C` / `Cmd+C` copies the active viewport to the clipboard without
   patient details.
@@ -320,7 +334,7 @@ Credit for the work SekhmetX ports and draws inspiration from belongs to:
 - **Yves Starreveld**, whose Horos work IsiX incorporates;
 - the **3D Slicer** community ([3D Slicer](https://www.slicer.org) / [Slicer/Slicer](https://github.com/Slicer/Slicer), BSD-style licence), whose Volume Rendering Transfer Function Shift, clinical presets, Keep Largest Island sculpting, 3D seeded lesion volumetry (*Grow from Seeds*), 3D Markups, and NRRD labelmap interoperability inspired SekhmetX's 3D clinical toolkit;
 - **TotalSegmentator** ([wasserth/TotalSegmentator](https://github.com/wasserth/TotalSegmentator)) for multi-organ CT/MR segmentation models used by Study Mode's optional external Python integration;
-- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier and scale-basis labels SekhmetX ports (see [`NOTICE`](NOTICE));
+- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import, loop trimming, DICOM measurement reports, Horos 3D presets, 3MF/OBJ/PLY export, photo import, DICOMDIR export, ultrasound masking, anatomical M-mode, the ultrasound timeline and watch folders SekhmetX ports (see [`NOTICE`](NOTICE));
 - **lcd1232** for maintaining the Arch Linux [`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin) AUR package;
 - and everyone else credited in the IsiX, Horos, and 3D Slicer repositories.
 

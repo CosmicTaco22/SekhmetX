@@ -577,7 +577,7 @@ Logarithmic	Logaritmik
 Inverse Log	Log terbalik
 Flat	Datar
 Export Series (MP4 / AVI Video)…	Ekspor seri (video MP4 / AVI)…
-Export 3D Surface (.stl)…	Ekspor permukaan 3D (.stl)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	Ekspor permukaan 3D (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	Tulis laporan (PDF)…
 Subtract Series (Mask)	Kurangi seri (masker)
 4D Phase {v0}/{num_phases}	Fase 4D {v0}/{num_phases}
@@ -651,3 +651,268 @@ Scale: ultrasound region	Skala: wilayah ultrasonografi
 Scale: calibrated (geometry or fiducial)	Skala: terkalibrasi (geometri atau fidusial)
 Scale: calibration not stated	Skala: kalibrasi tidak dinyatakan
 Scale: at the detector (lengths read ~5–15% large)	Skala: di detektor (panjang ~5–15% lebih besar)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	Tidak ada pustaka Horos atau OsiriX di sini: pilih folder "Horos Data" atau folder yang memuatnya.
+Reading the Horos library…	Membaca pustaka Horos…
+Could not read the Horos library: {e}	Pustaka Horos tidak dapat dibaca: {e}
+The Horos library has no images on this computer.	Pustaka Horos tidak memiliki gambar di komputer ini.
+Image size	Ukuran gambar
+KEY IMAGE	GAMBAR KUNCI
+Inverted	Terbalik
+Open polygon (length along a path)	Poligon terbuka (panjang sepanjang jalur)
+No CLUT	Tanpa CLUT
+Import Horos / OsiriX Library…	Impor pustaka Horos / OsiriX…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Pilih folder "Horos Data": gambarnya dibuka di tempatnya dan gambar kuncinya ditandai
+Start	Awal
+Loop starts at this image: cine and movie export play only the trimmed part	Loop dimulai dari gambar ini: cine dan ekspor video hanya memutar bagian yang dipotong
+End	Akhir
+Loop ends at this image	Loop berakhir di gambar ini
+Play the whole series again	Putar seluruh seri lagi
+Loop	Loop
+This study has no measurements or key images to save.	Studi ini tidak memiliki pengukuran atau gambar kunci untuk disimpan.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Disimpan ke folder studi: {n} pengukuran (DICOM SR) dan {k} gambar kunci (KOS) — {dir}
+Could not save into the study folder: {e}	Tidak dapat menyimpan ke folder studi: {e}
+Save Measurements to Study (DICOM SR)	Simpan pengukuran ke studi (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Menulis pengukuran dan gambar kunci sebagai dokumen DICOM ke folder studi, agar ikut bersama studi ke PACS atau penampil lain
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	Folder itu sudah berisi DICOMDIR atau folder DICOM: pilih folder kosong.
+Study exported with a DICOMDIR ({n} files): {dir}	Studi diekspor dengan DICOMDIR ({n} berkas): {dir}
+Export failed: {e}	Ekspor gagal: {e}
+{n} anonymized images exported to {dir}	{n} gambar anonim diekspor ke {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Teks di luar area gambar ultrasonografi telah dihapus; periksa gambar sebelum membagikan.
+Anonymized DICOM export failed: {e}	Ekspor DICOM anonim gagal: {e}
+Pictures	Gambar
+Import Photos as DICOM	Impor foto sebagai DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} gambar menjadi satu seri DICOM (secondary capture).
+Add them to the open study	Tambahkan ke studi yang terbuka
+Surname, Name	Nama belakang, Nama
+Sex (M/F/O)	Jenis kelamin (M/F/O)
+Accession number	Nomor aksesi
+Series	Seri
+Convert and open	Konversi dan buka
+{n} pictures converted to DICOM: {dir}	{n} gambar dikonversi ke DICOM: {dir}
+Could not convert the pictures: {e}	Gambar tidak dapat dikonversi: {e}
+Export Study for CD / USB (DICOMDIR)…	Ekspor studi untuk CD / USB (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Menyalin studi ke folder dengan indeks DICOMDIR, struktur yang diharapkan penampil lain dan CD
+Import Photos as DICOM…	Impor foto sebagai DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Gambar JPEG atau PNG (foto klinis, film yang dipindai) menjadi seri DICOM seorang pasien
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	Loop ini tidak menyebutkan durasi satu frame, sehingga mode-M tidak memiliki skala waktu.
+Draw a line on the loop first.	Gambar garis pada loop terlebih dahulu.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	Garis tidak dimulai di dalam wilayah ultrasonografi 2D yang terkalibrasi, sehingga mode-M tidak memiliki skala kedalaman.
+The line leaves the 2D image region: keep it inside the sector.	Garis keluar dari wilayah gambar 2D: jaga tetap di dalam sektor.
+Could not read the loop: {e}	Loop tidak dapat dibaca: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Mode-M anatomis disimpan ke studi ({frames} frame pada {fps} fps, {mm} mm sepanjang garis).
+ Under 30 frames a second: fast events can fall between frames.	 Kurang dari 30 frame per detik: kejadian cepat bisa terlewat di antara frame.
+Could not save the strip: {e}	Mode-M tidak dapat disimpan: {e}
+Anatomical M-mode along this line	Mode-M anatomis sepanjang garis ini
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Membaca pita waktu-kedalaman dari loop ini sepanjang panjang atau poligon terbuka terakhir, lalu menyimpannya ke studi
+MY ALBUMS	ALBUM SAYA
+New album	Album baru
+Album name, then Enter	Nama album, lalu Enter
+Delete album	Hapus album
+Add to album	Tambahkan ke album
+New album with this study…	Album baru dengan studi ini…
+Remove from this album	Hapus dari album ini
+Comment…	Komentar…
+Contents	Isi
+Study comment	Komentar studi
+Watch folder: importing {n} new files.	Folder dipantau: mengimpor {n} berkas baru.
+Watch folders	Folder dipantau
+New DICOM files in these folders are imported every half minute while the library is shown.	Berkas DICOM baru di folder ini diimpor setiap setengah menit selama pustaka ditampilkan.
+Stop watching	Berhenti memantau
+Watch a folder…	Pantau folder…
+No measurement reports with outlines in this study.	Tidak ada laporan pengukuran dengan kontur dalam studi ini.
+{n} measurements loaded from the study's reports.	{n} pengukuran dimuat dari laporan studi.
+Load Measurements from the Study's Reports	Muat pengukuran dari laporan studi
+New smart album (filled by a rule)	Album pintar baru (diisi menurut aturan)
+Edit rule…	Ubah aturan…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Pustaka Horos ({studies} studi): membuka {files} gambar; {keys} gambar kunci, {comments} komentar, {albums} album, dan {smart_kept} album pintar dibawa. Dilewati: {smart} album pintar dengan aturan yang tidak dapat diikuti SekhmetX; {missing} gambar tidak ditemukan di komputer ini.
+Smart album	Album pintar
+Studies that match every condition are shown in it, as they arrive.	Menampilkan studi yang memenuhi semua syarat, begitu studi itu masuk.
+Any	Semua
+Contains	Berisi
+Name, ID, description or accession	Nama, ID, deskripsi, atau nomor aksesi
+Last {n} days	{n} hari terakhir
+Only studies with a comment	Hanya studi yang ada komentarnya
+Could not save the album: {e}	Album tidak dapat disimpan: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · Diperiksa: tidak ada data asli pasien yang ditemukan di header yang disalin.
+ · Kept with {n} accepted words in descriptive texts.	 · Disimpan dengan {n} kata yang diterima dalam teks deskriptif.
+Check of the anonymized copy	Pemeriksaan salinan anonim
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	Salinan dibaca ulang dan dibandingkan dengan aslinya. Masih ada {n} hal yang dapat mengidentifikasi pasien:
+{n} files	{n} berkas
+Blank	Kosongkan
+cannot be accepted	tidak dapat diterima
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	Atribut yang dikosongkan dihapus di mana pun muncul. Kata dalam teks deskriptif dapat diterima; nama, ID, UID asli, dan tanggal tidak.
+Blank and check again	Kosongkan dan periksa lagi
+Keep the copy	Simpan salinan
+Something that cannot be accepted is still in the copy.	Salinan masih berisi sesuatu yang tidak dapat diterima.
+Delete the copy	Hapus salinan
+The anonymized copy was deleted.	Salinan anonim telah dihapus.
+private attribute present	ada atribut privat
+curve attribute present	ada atribut kurva
+overlay attribute present	ada atribut overlay
+identifying word	kata pengenal
+original UID	UID asli
+original date	tanggal asli
+cannot be read back	tidak dapat dibaca ulang
+All triangles	Semua segitiga
+Half the triangles	Separuh segitiga
+A quarter of the triangles	Seperempat segitiga
+A tenth of the triangles	Sepersepuluh segitiga
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	Studi siap dibagikan ({n} gambar, {k} gambar kunci, satu halaman untuk dibuka lebih dulu): {path}
+Share Study (with a page to open first)	Bagikan studi (dengan halaman untuk dibuka lebih dulu)
+As a Folder…	Sebagai folder…
+As a Zip File…	Sebagai berkas zip…
+Date not recorded	Tanggal tidak tercatat
+{n} images	{n} gambar
+See every image	Lihat semua gambar
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Buka berkas DICOMDIR di folder ini dengan penampil DICOM apa pun. Dokter atau rumah sakit Anda juga dapat memuat folder DICOM ke sistem mereka.
+If this came as a zip file, extract it first and open the extracted folder.	Jika diterima sebagai berkas zip, ekstrak dulu lalu buka folder hasil ekstraksi.
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Dibuat dengan SekhmetX {v}, penampil DICOM gratis. Ini bukan alat kesehatan.
+ · Burned-in text blanked with the template for {device}.	 · Teks yang tertanam ditutup dengan templat untuk {device}.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	Gambar ini tidak menyebut pemindainya (Manufacturer), jadi templat tidak dapat disimpan untuknya.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Gambar dulu persegi panjang di atas teks pasien yang tertanam pada gambar ini (alat ROI persegi panjang).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Templat penutup disimpan untuk {device} ({w}×{h}): {n} persegi panjang akan ditutup pada salinan anonim dari pemindai ini.
+Could not save the template: {e}	Templat tidak dapat disimpan: {e}
+Blanking template removed for {device}.	Templat penutup untuk {device} dihapus.
+{device} has no blanking template.	{device} tidak punya templat penutup.
+Scanner Blanking Template	Templat penutup pemindai
+Save Rectangles Drawn Here	Simpan persegi panjang yang digambar di sini
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Persegi panjang yang digambar di atas teks pasien yang tertanam pada gambar ini ditutup di setiap salinan anonim dari pemindai dan ukuran gambar yang sama
+Remove This Scanner's Template	Hapus templat pemindai ini
+Scale: corrected for magnification (estimated)	Skala: dikoreksi untuk pembesaran (perkiraan)
+Correct radiograph lengths for magnification (estimated)	Koreksi panjang pada radiografi untuk pembesaran (perkiraan)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Pada radiografi yang mencantumkan faktor pembesaran radiografis perkiraan, panjang dibagi dengan faktor itu sehingga memberi ukuran di tubuh pasien, bukan di detektor; nilai ditandai ≈ dan berbeda dari Horos
+ · Teaching case {reference}.	 · Kasus pengajaran {reference}.
+ · The register could not be updated: {e}	 · Register tidak dapat diperbarui: {e}
+Export as Teaching Case	Ekspor sebagai Kasus Pengajaran
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Salinan anonim untuk pengajaran. Nama dan ID pasien menjadi milik kasus; setiap tanggal mundur sebesar selisih milik kasus itu, sehingga usia dan interval tetap benar; UID diganti dengan cara yang hanya dapat diulang oleh pustaka ini. Dari pasien mana suatu kasus berasal hanya disimpan di pustaka ini.
+Case	Kasus
+New case	Kasus baru
+Reference	Referensi
+Case name	Nama kasus
+Title (optional)	Judul (opsional)
+Becomes the study description	Menjadi deskripsi studi
+Keep the season (move dates by whole years)	Pertahankan musim (geser tanggal dalam tahun penuh)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Referensi dan nama: hanya huruf, angka, spasi, - dan ' (^ juga di nama), paling banyak 64 karakter.
+That reference or name is already in the register.	Referensi atau nama itu sudah ada di register.
+Export…	Ekspor…
+Teaching register ({n} cases)	Register pengajaran ({n} kasus)
+{n} studies	{n} studi
+Remove from register	Hapus dari register
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Salinan tetap di tempatnya, tetapi tidak dapat lagi dilacak atau diekspor ulang dengan tanggal dan UID yang sama
+Export as Teaching Case…	Ekspor sebagai Kasus Pengajaran…
+ {n} stored with a warning from the PACS.	 {n} disimpan dengan peringatan dari PACS.
+ {n} not taken ({first}).	 {n} tidak diterima ({first}).
+ Asking the PACS to confirm…	 Meminta konfirmasi ke PACS…
+Storage commitment failed: {e}	Konfirmasi penyimpanan gagal: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS melaporkan {n} gambar terkirim; gambar akan tiba melalui penerima di bawah.
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS mengirim ke penerima komputer ini, yang sedang mati: nyalakan di bawah lalu ambil lagi.
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: {n} berkas diterima{failed}. Membuka…
+, {n} failed	, {n} gagal
+Retrieve failed: {e}	Gagal mengambil: {e}
+{n} series.	{n} seri.
+Series search failed: {e}	Pencarian seri gagal: {e}
+Worklist: {n} scheduled procedure(s).	Worklist: {n} prosedur terjadwal.
+Worklist search failed: {e}	Pencarian worklist gagal: {e}
+Automatic (C-GET, else C-MOVE)	Otomatis (C-GET, jika tidak C-MOVE)
+Retrieve with	Ambil dengan
+Ask it to confirm	Minta konfirmasi
+After sending, ask the PACS to confirm it holds every image (storage commitment)	Setelah mengirim, minta PACS mengonfirmasi bahwa setiap gambar disimpan (konfirmasi penyimpanan)
+Retrieve	Ambil
+Retrieving from the PACS…	Mengambil dari PACS…
+Worklist date:	Tanggal daftar:
+Worklist (MWL)	Worklist (MWL)
+this computer's address	alamat komputer ini
+This is not available yet for nodes that use TLS.	Ini belum tersedia untuk node yang memakai TLS.
+The PACS confirms it holds all {n} images sent.	PACS mengonfirmasi menyimpan semua {n} gambar yang dikirim.
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS menyimpan {n} dari gambar yang dikirim dan tidak menyimpan {f}: kirim ulang gambar itu.
+The PACS took the request and will confirm later, to this computer's receiver.	PACS menerima permintaan dan akan mengonfirmasi nanti, ke penerima komputer ini.
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	Minta pengelola PACS menambahkan SekhmetX sebagai node DICOM: AE title {ae}, alamat {address}, port {port}.
+SekhmetX can't find a computer called "{host}".	SekhmetX tidak menemukan komputer bernama "{host}".
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	Periksa ejaannya, atau gunakan alamat IP PACS (empat angka, seperti 192.168.1.20).
+{host} answered, but nothing is listening on port {port}.	{host} menjawab, tetapi tidak ada yang mendengarkan di port {port}.
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	Periksa nomor port (banyak PACS memakai 104, 11112 atau 4242) dan bahwa perangkat lunak PACS berjalan.
+No answer from {host} on port {port}.	Tidak ada jawaban dari {host} di port {port}.
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	Periksa alamat, bahwa komputer ini satu jaringan dengan PACS (atau VPN tersambung), dan tidak ada firewall yang memblokir port {port}.
+This computer has no route to {host}.	Komputer ini tidak punya rute ke {host}.
+Connect to the network the PACS is on (or the VPN), then try again.	Sambungkan ke jaringan PACS (atau VPN), lalu coba lagi.
+The PACS doesn't answer to the AE title "{ae}".	PACS tidak menjawab AE title "{ae}".
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title harus sama persis, termasuk huruf besar, dan paling banyak 16 karakter. Periksa AE title PACS itu sendiri di pengaturannya.
+The PACS doesn't know SekhmetX yet.	PACS belum mengenal SekhmetX.
+The PACS refused the connection ({reason}).	PACS menolak sambungan ({reason}).
+It may be busy, or only accept computers it has been told about. {tell}	Mungkin sedang sibuk, atau hanya menerima komputer yang dikenalnya. {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS tersambung tetapi tidak menawarkan {what} kepada SekhmetX.
+It may not allow this from unknown computers. {tell}	Mungkin tidak mengizinkannya bagi komputer yang tidak dikenal. {tell}
+The PACS ended the conversation without saying why.	PACS mengakhiri percakapan tanpa alasan.
+This is usually a permissions problem. {tell}	Biasanya ini masalah izin. {tell}
+The PACS doesn't know where to send the images.	PACS tidak tahu ke mana mengirim gambar.
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	Pilih C-GET pada "Ambil dengan" untuk node ini, atau tambahkan SekhmetX ke PACS: AE title {ae}, alamat {address}, port {port}.
+The PACS reported a problem ({words}).	PACS melaporkan masalah ({words}).
+Try again; if it keeps happening, the PACS's own log will say more.	Coba lagi; jika terus terjadi, log PACS itu sendiri akan memberi keterangan.
+Cancelled.	Dibatalkan.
+Something went wrong: {text}.	Terjadi kesalahan: {text}.
+Try again; if it keeps happening, the crash log (Settings) has details.	Coba lagi; jika terus terjadi, log kerusakan (Pengaturan) berisi rinciannya.
+Routing	Perutean
+Routing may send here	Perutean boleh mengirim ke sini
+at once	segera
+after {h} h	setelah {h} jam
+between {from} and {to}	antara {from} dan {to}
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	Studi yang masuk melalui penerima atau folder pantauan diteruskan ke node DICOM lain menurut aturan ini (perutean otomatis).
+Route incoming studies	Rutekan studi yang masuk
+everything	semua
+Edit…	Ubah…
+Delete	Hapus
+New rule…	Aturan baru…
+New rule	Aturan baru
+{n} image(s) waiting to be sent again.	{n} gambar menunggu dikirim ulang.
+Try now	Coba sekarang
+Routing rule	Aturan perutean
+Send to	Kirim ke
+any	apa saja
+Which files	Berkas mana
+Every image	Semua gambar
+Received or imported	Diterima atau diimpor
+Made in SekhmetX	Dibuat di SekhmetX
+Images only	Hanya gambar
+Earlier studies	Studi sebelumnya
+same modality	modalitas sama
+similar description	deskripsi serupa
+Retries if it fails	Percobaan ulang jika gagal
+Ask the node first whether it has the study already	Tanyakan dulu ke node apakah sudah punya studi itu
+When	Kapan
+At once	Segera
+After some hours	Setelah beberapa jam
+Between times	Di antara jam
+A routing rule	Sebuah aturan perutean
+The routing rule "{rule}"	Aturan perutean "{rule}"
+{rule} names no destination.	{rule} tidak menyebut tujuan.
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} ditujukan ke "{name}", dan ada {n} node DICOM bernama itu: {addresses}. Tidak ada yang dikirim, karena dari namanya tidak bisa diketahui yang mana. Beri nama yang berbeda.
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} ditujukan ke "{name}", yang ada tetapi tidak aktif. Tidak ada yang dikirim.
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} ditujukan ke "{name}", dan tidak ada node DICOM dengan nama itu. Tidak ada yang dikirim: node yang diganti nama atau dihapus membuat aturan yang menyebutnya tanpa tujuan.
+Routing to {node} failed: {reason}	Perutean ke {node} gagal: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) ditolak: tidak ada di daftar perangkat yang diizinkan.
+{ae} confirms it holds {n} images; {f} not held.	{ae} mengonfirmasi menyimpan {n} gambar; {f} tidak tersimpan.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	Atas permintaan {ae}, {n} gambar dikirim ke {dest} ({f} gagal).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Jawab pencarian perangkat lain dan kirim studi yang mereka minta (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Perangkat DICOM lain lalu dapat melihat dan mengambil studi di pustaka ini: nyalakan hanya di jaringan tepercaya, sebaiknya dengan daftar perangkat di bawah. C-MOVE hanya mengirim ke node yang diatur di atas, menurut AE title-nya.
+Accept only these devices	Terima hanya perangkat ini
+address or subnet (any)	alamat atau subnet (apa saja)
+Add device	Tambah perangkat
+Stop the listener to change these.	Hentikan penerima untuk mengubah ini.
+Any date (or as typed)	Tanggal apa saja (atau yang diketik)
+Yesterday	Kemarin
+Day before yesterday	Kemarin lusa
+Last 2 days	2 hari terakhir
+Last 7 days	7 hari terakhir
+Last month	Bulan terakhir
+Last 2 months	2 bulan terakhir
+Last 3 months	3 bulan terakhir
+Last year	Tahun terakhir
+Automatic search "{name}" failed: {e}	Pencarian otomatis "{name}" gagal: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	Pencarian otomatis "{name}": {n} studi ditemukan, {r} diambil.
+Automatic searches	Pencarian otomatis
+every 	setiap 
+retrieve	ambil
+earlier: 	sebelumnya: 
+Save this search as automatic	Simpan pencarian ini sebagai otomatis
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Pasien, modalitas, dan tanggal di atas dicari di node ini setiap 15 menit; studi baru yang belum lengkap di sini diambil
+Search {n}	Pencarian {n}

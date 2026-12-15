@@ -471,6 +471,9 @@ impl ViewerApp {
                                     painter.rect_filled(thumb_rect, 4.0, Color32::BLACK);
                                     if let Some(tex) = self.thumbnails.get(&tkey) {
                                         paint_aspect_fit_thumb(painter, thumb_rect, tex);
+                                if self.thumb_colour_flow.contains(&tkey) {
+                                    crate::imaging::colour_flow::doppler_badge(painter, thumb_rect);
+                                }
                                     } else {
                                         painter.text(
                                             thumb_rect.center(),
@@ -1089,6 +1092,9 @@ impl ViewerApp {
                             );
                             if let Some(tex) = self.thumbnails.get(&tkey) {
                                 paint_aspect_fit_thumb(painter, thumb_rect, tex);
+                                if self.thumb_colour_flow.contains(&tkey) {
+                                    crate::imaging::colour_flow::doppler_badge(painter, thumb_rect);
+                                }
                             } else {
                                 painter.text(
                                     thumb_rect.center(),
@@ -1234,7 +1240,6 @@ impl ViewerApp {
         let study_count = self.index.as_ref().map_or(0, |i| i.studies.len());
 
         // Top Database toolbar strip
-        let es = self.lang == crate::i18n::Lang::Es;
         ui.horizontal(|ui| {
             let (icon_rect, _) = ui.allocate_exact_size(vec2(16.0, 22.0), Sense::hover());
             icons::paint(
@@ -1361,6 +1366,18 @@ impl ViewerApp {
         let cut_7d = yyyymmdd_days_ago(7);
         let cut_30d = yyyymmdd_days_ago(30);
 
+        // An album's studies; a smart album's are those its rule matches.
+        let album_cutoffs: std::collections::HashMap<i64, String> = self
+            .albums
+            .iter()
+            .filter_map(|a| Some((a.id, yyyymmdd_days_ago(i64::from(a.rule.as_ref()?.within_days?)))))
+            .collect();
+        let in_album = |a: &crate::db::Album, st: &crate::dicom_index::Study| -> bool {
+            match &a.rule {
+                Some(rule) => rule.matches(st, self.study_comments.contains_key(&st.uid), album_cutoffs.get(&a.id).map(String::as_str)),
+                None => a.studies.contains(&st.uid),
+            }
+        };
         let study_matches_album = |st: &crate::dicom_index::Study, code: &str| -> bool {
             let digits: String = st.date.chars().filter(|c| c.is_ascii_digit()).collect();
             match code {
@@ -1373,6 +1390,10 @@ impl ViewerApp {
                         .iter()
                         .any(|sl| self.key_images.contains(&(sl.path.clone(), sl.frame)))
                 }),
+                c if c.starts_with("ALBUM:") => {
+                    let id: i64 = c[6..].parse().unwrap_or(-1);
+                    self.albums.iter().any(|a| a.id == id && in_album(a, st))
+                }
                 m => st.series.iter().any(|se| modality_matches(se, m)),
             }
         };
@@ -1428,6 +1449,7 @@ impl ViewerApp {
         let mut open_series: Option<(usize, usize)> = None;
         let mut tile_study: Option<usize> = None;
         let mut remove_uid: Option<String> = None;
+        let mut album_action: Option<crate::app::AlbumAction> = None;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let avail_h = ui.available_height();
         let bottom_strip_h = 204.0f32.min((avail_h * 0.38).max(150.0));
@@ -1567,6 +1589,95 @@ impl ViewerApp {
                             if resp.clicked() {
                                 self.browser_modality = code.to_string();
                             }
+                        }
+                        // The user's own albums (as in Horos; filled by a Horos import too).
+                        ui.add_space(10.0);
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(crate::i18n::l("MY ALBUMS", "MIS ÁLBUMES"))
+                                    .size(10.0)
+                                    .strong()
+                                    .color(theme::dim_text(ui)),
+                            );
+                            if ui
+                                .small_button("+")
+                                .on_hover_text(crate::i18n::l("New album", "Nuevo álbum"))
+                                .clicked()
+                            {
+                                self.new_album_name = Some(String::new());
+                            }
+                            if ui
+                                .small_button("⚙")
+                                .on_hover_text(crate::i18n::l(
+                                    "New smart album (filled by a rule)",
+                                    "Nuevo álbum inteligente (se llena según una regla)",
+                                ))
+                                .clicked()
+                            {
+                                album_action = Some(crate::app::AlbumAction::EditSmart(None));
+                            }
+                        });
+                        if let Some(name) = self.new_album_name.as_mut() {
+                            let r = ui.add(
+                                egui::TextEdit::singleline(name)
+                                    .desired_width(150.0)
+                                    .hint_text(crate::i18n::l("Album name, then Enter", "Nombre del álbum y Enter")),
+                            );
+                            if name.is_empty() && !r.has_focus() && !r.lost_focus() {
+                                r.request_focus();
+                            }
+                            if r.lost_focus() {
+                                if ui.input(|i| i.key_pressed(egui::Key::Enter)) && !name.trim().is_empty() {
+                                    album_action = Some(crate::app::AlbumAction::Create(name.trim().to_string(), self.new_album_for.take()));
+                                }
+                                self.new_album_name = None;
+                                self.new_album_for = None;
+                            }
+                        }
+                        for album in &self.albums {
+                            let (id, name) = (&album.id, &album.name);
+                            let code = format!("ALBUM:{id}");
+                            let cnt = index.studies.iter().filter(|st| in_album(album, st)).count();
+                            let selected = self.browser_modality == code;
+                            let (rect, resp) = ui.allocate_exact_size(vec2(162.0, 24.0), Sense::click());
+                            let fill = if selected {
+                                theme::selection_fill(ui)
+                            } else if resp.hovered() {
+                                ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.6)
+                            } else {
+                                Color32::TRANSPARENT
+                            };
+                            ui.painter().rect_filled(rect, 4.0, fill);
+                            let fg = if selected && theme::is_dark(ui) {
+                                Color32::WHITE
+                            } else if selected {
+                                theme::accent()
+                            } else {
+                                ui.visuals().text_color()
+                            };
+                            ui.painter().text(pos2(rect.min.x + 10.0, rect.center().y), Align2::LEFT_CENTER, name, FontId::proportional(12.5), fg);
+                            ui.painter().text(
+                                pos2(rect.max.x - 10.0, rect.center().y),
+                                Align2::RIGHT_CENTER,
+                                cnt.to_string(),
+                                FontId::proportional(11.5),
+                                if selected { fg } else { theme::dim_text(ui) },
+                            );
+                            if resp.clicked() {
+                                self.browser_modality = code.clone();
+                            }
+                            resp.context_menu(|ui| {
+                                if album.rule.is_some()
+                                    && ui.button(crate::i18n::l("Edit rule…", "Editar regla…")).clicked()
+                                {
+                                    album_action = Some(crate::app::AlbumAction::EditSmart(Some(*id)));
+                                    ui.close();
+                                }
+                                if ui.button(crate::i18n::l("Delete album", "Eliminar álbum")).clicked() {
+                                    album_action = Some(crate::app::AlbumAction::Delete(*id));
+                                    ui.close();
+                                }
+                            });
                         }
                     },
                 );
@@ -1950,6 +2061,32 @@ impl ViewerApp {
                                 if row_resp.double_clicked() && !chk_toggled && !st.series.is_empty() {
                                     open_series = Some((si, 0));
                                 }
+                                row_resp.context_menu(|ui| {
+                                    ui.menu_button(crate::i18n::l("Add to album", "Añadir al álbum"), |ui| {
+                                        for a in self.albums.iter().filter(|a| a.rule.is_none()) {
+                                            if !a.studies.contains(&st.uid) && ui.button(&a.name).clicked() {
+                                                album_action = Some(crate::app::AlbumAction::Member(a.id, st.uid.clone(), true));
+                                                ui.close();
+                                            }
+                                        }
+                                        ui.separator();
+                                        if ui.button(crate::i18n::l("New album with this study…", "Nuevo álbum con este estudio…")).clicked() {
+                                            self.new_album_name = Some(String::new());
+                                            self.new_album_for = Some(st.uid.clone());
+                                            ui.close();
+                                        }
+                                    });
+                                    if let Some(id) = mod_filter.strip_prefix("ALBUM:").and_then(|v| v.parse::<i64>().ok())
+                                        && ui.button(crate::i18n::l("Remove from this album", "Quitar de este álbum")).clicked()
+                                    {
+                                        album_action = Some(crate::app::AlbumAction::Member(id, st.uid.clone(), false));
+                                        ui.close();
+                                    }
+                                    if ui.button(crate::i18n::l("Comment…", "Comentario…")).clicked() {
+                                        album_action = Some(crate::app::AlbumAction::EditComment(st.uid.clone()));
+                                        ui.close();
+                                    }
+                                });
                             }
                         });
                     });
@@ -2007,39 +2144,19 @@ impl ViewerApp {
                     .show(&mut d_ui, |ui| {
                         ui.set_width(details_w - 20.0);
                         let im_total: usize = st.series.iter().map(|s| s.slices.len()).sum();
-                        let rows: [(&str, String); 7] = if es {
-                            [
-                                ("Paciente", st.patient_name.replace('^', " ")),
-                                ("ID", st.patient_id.clone()),
-                                (
-                                    "Nacimiento",
-                                    crate::app::overlays::format_dob_with_age(
-                                        &st.birth_date,
-                                        &st.date,
-                                    ),
-                                ),
-                                ("Estudio", st.description.clone()),
-                                ("Fecha", st.date.clone()),
-                                ("N.º de acceso", st.accession.clone()),
-                                ("Contenido", format!("{} series · {im_total} {}", st.series.len(), tr.images)),
-                            ]
-                        } else {
-                            [
-                                ("Patient", st.patient_name.replace('^', " ")),
-                                ("ID", st.patient_id.clone()),
-                                (
-                                    "Birth date",
-                                    crate::app::overlays::format_dob_with_age(
-                                        &st.birth_date,
-                                        &st.date,
-                                    ),
-                                ),
-                                ("Study", st.description.clone()),
-                                ("Date", st.date.clone()),
-                                ("Accession", st.accession.clone()),
-                                ("Contents", format!("{} series · {im_total} {}", st.series.len(), tr.images)),
-                            ]
-                        };
+                        let l = crate::i18n::l;
+                        let rows: [(&str, String); 7] = [
+                            (l("Patient", "Paciente"), st.patient_name.replace('^', " ")),
+                            ("ID", st.patient_id.clone()),
+                            (
+                                l("Birth date", "Nacimiento"),
+                                crate::app::overlays::format_dob_with_age(&st.birth_date, &st.date),
+                            ),
+                            (l("Study", "Estudio"), st.description.clone()),
+                            (l("Date", "Fecha"), st.date.clone()),
+                            (l("Accession", "N.º de acceso"), st.accession.clone()),
+                            (l("Contents", "Contenido"), format!("{} series · {im_total} {}", st.series.len(), tr.images)),
+                        ];
                         egui::Grid::new("db_study_details")
                             .num_columns(2)
                             .min_row_height(17.0)
@@ -2054,6 +2171,10 @@ impl ViewerApp {
                                     ui.end_row();
                                 }
                             });
+                        if let Some(c) = self.study_comments.get(&st.uid) {
+                            ui.add_space(4.0);
+                            ui.label(egui::RichText::new(format!("✎ {c}")).size(11.5).italics());
+                        }
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
                             let (l_open, l_tile) = (crate::i18n::l("Open study", "Abrir estudio"), crate::i18n::l("Open tiled", "Abrir en mosaico"));
@@ -2104,6 +2225,9 @@ impl ViewerApp {
                             painter.rect_filled(img_rect, 3.0, Color32::BLACK);
                             if let Some(tex) = self.thumbnails.get(&tkey) {
                                 paint_aspect_fit_thumb(painter, img_rect, tex);
+                                if self.thumb_colour_flow.contains(&tkey) {
+                                    crate::imaging::colour_flow::doppler_badge(painter, img_rect);
+                                }
                             } else {
                                 painter.text(
                                     img_rect.center(),
@@ -2142,6 +2266,9 @@ impl ViewerApp {
         }
 
         self.flush_thumb_jobs(thumb_jobs);
+        if let Some(action) = album_action {
+            self.apply_album_action(action);
+        }
 
         if let Some(uid) = remove_uid {
             self.queue_remove_study(&uid);

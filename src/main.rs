@@ -1,30 +1,41 @@
 // Hide the console window on Windows release builds.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod amm;
 mod app;
 mod cli_mcp;
 mod crash_log;
 mod db;
 mod decode_guard;
+mod deid_mask;
+mod deid_verify;
+mod share_package;
+mod teaching;
 mod dicom_index;
+mod dicomdir_write;
 mod export;
 mod export_slides;
 mod frame;
 mod geometry;
 mod gpu_view;
+mod horos_import;
 mod i18n;
 mod imaging;
 #[cfg(feature = "jpeg12")]
 mod jpeg_turbo;
 mod loader;
+mod loop_trim;
 mod navigation;
 mod net;
 mod report;
 mod legacy_cleanup;
+mod photo_import;
 mod roi;
 mod scale_basis;
 mod sculpt;
 mod settings;
+mod smart_album;
+mod sr_write;
 mod ui;
 mod updater;
 mod volume;

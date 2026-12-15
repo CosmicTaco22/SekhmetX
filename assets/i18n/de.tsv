@@ -577,7 +577,7 @@ Logarithmic	Logarithmisch
 Inverse Log	Invers-Log
 Flat	Flach
 Export Series (MP4 / AVI Video)…	Serie exportieren (MP4- / AVI-Video)…
-Export 3D Surface (.stl)…	3D-Oberfläche exportieren (.stl)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	3D-Oberfläche exportieren (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	Befund schreiben (PDF)…
 Subtract Series (Mask)	Serie subtrahieren (Maske)
 4D Phase {v0}/{num_phases}	4D-Phase {v0}/{num_phases}
@@ -651,3 +651,268 @@ Scale: ultrasound region	Maßstab: Ultraschallregion
 Scale: calibrated (geometry or fiducial)	Maßstab: kalibriert (Geometrie oder Referenzmarke)
 Scale: calibration not stated	Maßstab: Kalibrierung nicht angegeben
 Scale: at the detector (lengths read ~5–15% large)	Maßstab: am Detektor (Längen ~5–15 % zu groß)
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	Hier ist keine Horos- oder OsiriX-Bibliothek: Wählen Sie den Ordner „Horos Data“ oder den Ordner, der ihn enthält.
+Reading the Horos library…	Horos-Bibliothek wird gelesen…
+Could not read the Horos library: {e}	Die Horos-Bibliothek konnte nicht gelesen werden: {e}
+The Horos library has no images on this computer.	Die Horos-Bibliothek hat auf diesem Computer keine Bilder.
+Image size	Bildgröße
+KEY IMAGE	SCHLÜSSELBILD
+Inverted	Invertiert
+Open polygon (length along a path)	Offenes Polygon (Länge entlang eines Pfads)
+No CLUT	Keine CLUT
+Import Horos / OsiriX Library…	Horos-/OsiriX-Bibliothek importieren…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	Wählen Sie den Ordner „Horos Data“: Seine Bilder werden an Ort und Stelle geöffnet und seine Schlüsselbilder markiert
+Start	Start
+Loop starts at this image: cine and movie export play only the trimmed part	Die Schleife beginnt bei diesem Bild: Cine und Videoexport spielen nur den gekürzten Teil
+End	Ende
+Loop ends at this image	Die Schleife endet bei diesem Bild
+Play the whole series again	Wieder die ganze Serie abspielen
+Loop	Schleife
+This study has no measurements or key images to save.	Diese Studie hat keine Messungen oder Schlüsselbilder zum Speichern.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Im Studienordner gespeichert: {n} Messungen (DICOM SR) und {k} Schlüsselbilder (KOS) — {dir}
+Could not save into the study folder: {e}	Speichern im Studienordner nicht möglich: {e}
+Save Measurements to Study (DICOM SR)	Messungen in der Studie speichern (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Schreibt Messungen und Schlüsselbilder als DICOM-Dokumente in den Studienordner, damit sie mit der Studie in ein PACS oder einen anderen Viewer gelangen
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	Dieser Ordner enthält bereits ein DICOMDIR oder einen DICOM-Ordner: Wählen Sie einen leeren.
+Study exported with a DICOMDIR ({n} files): {dir}	Studie mit DICOMDIR exportiert ({n} Dateien): {dir}
+Export failed: {e}	Export fehlgeschlagen: {e}
+{n} anonymized images exported to {dir}	{n} anonymisierte Bilder exportiert nach {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Text außerhalb der Ultraschall-Bildbereiche wurde entfernt; prüfen Sie die Bilder vor der Weitergabe.
+Anonymized DICOM export failed: {e}	Export als anonymisiertes DICOM fehlgeschlagen: {e}
+Pictures	Bilder
+Import Photos as DICOM	Fotos als DICOM importieren
+{n} pictures become one DICOM series (secondary capture).	{n} Bilder werden zu einer DICOM-Serie (Secondary Capture).
+Add them to the open study	Zur geöffneten Studie hinzufügen
+Surname, Name	Nachname, Vorname
+Sex (M/F/O)	Geschlecht (M/F/O)
+Accession number	Accession-Nummer
+Series	Serie
+Convert and open	Konvertieren und öffnen
+{n} pictures converted to DICOM: {dir}	{n} Bilder in DICOM umgewandelt: {dir}
+Could not convert the pictures: {e}	Die Bilder konnten nicht umgewandelt werden: {e}
+Export Study for CD / USB (DICOMDIR)…	Studie für CD / USB exportieren (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Kopiert die Studie in einen Ordner mit DICOMDIR-Index, wie ihn andere Viewer und CDs erwarten
+Import Photos as DICOM…	Fotos als DICOM importieren…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG- oder PNG-Bilder (klinische Fotos, gescannte Filme) werden zu einer DICOM-Serie eines Patienten
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	Diese Schleife gibt die Dauer eines Bildes nicht an, daher hat der M-Mode keine Zeitskala.
+Draw a line on the loop first.	Zeichnen Sie zuerst eine Linie auf die Schleife.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	Die Linie beginnt nicht in einer kalibrierten 2D-Ultraschallregion, daher hat der M-Mode keine Tiefenskala.
+The line leaves the 2D image region: keep it inside the sector.	Die Linie verlässt die 2D-Bildregion: Halten Sie sie im Sektor.
+Could not read the loop: {e}	Die Schleife konnte nicht gelesen werden: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Anatomischer M-Mode in der Studie gespeichert ({frames} Bilder mit {fps} fps, {mm} mm entlang der Linie).
+ Under 30 frames a second: fast events can fall between frames.	 Unter 30 Bildern pro Sekunde: Schnelle Ereignisse können zwischen die Bilder fallen.
+Could not save the strip: {e}	Der M-Mode konnte nicht gespeichert werden: {e}
+Anatomical M-mode along this line	Anatomischer M-Mode entlang dieser Linie
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Liest einen Zeit-Tiefen-Streifen aus dieser Schleife entlang der letzten Länge oder des offenen Polygons und speichert ihn in der Studie
+MY ALBUMS	MEINE ALBEN
+New album	Neues Album
+Album name, then Enter	Albumname, dann Enter
+Delete album	Album löschen
+Add to album	Zum Album hinzufügen
+New album with this study…	Neues Album mit dieser Studie…
+Remove from this album	Aus diesem Album entfernen
+Comment…	Kommentar…
+Contents	Inhalt
+Study comment	Studienkommentar
+Watch folder: importing {n} new files.	Überwachter Ordner: {n} neue Dateien werden importiert.
+Watch folders	Überwachte Ordner
+New DICOM files in these folders are imported every half minute while the library is shown.	Neue DICOM-Dateien in diesen Ordnern werden alle 30 Sekunden importiert, solange die Bibliothek angezeigt wird.
+Stop watching	Nicht mehr überwachen
+Watch a folder…	Ordner überwachen…
+No measurement reports with outlines in this study.	Keine Messberichte mit Konturen in dieser Studie.
+{n} measurements loaded from the study's reports.	{n} Messungen aus den Berichten der Studie geladen.
+Load Measurements from the Study's Reports	Messungen aus den Berichten der Studie laden
+New smart album (filled by a rule)	Neues intelligentes Album (per Regel gefüllt)
+Edit rule…	Regel bearbeiten…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos-Bibliothek ({studies} Studien): {files} Bilder werden geöffnet; {keys} Schlüsselbilder, {comments} Kommentare, {albums} Alben und {smart_kept} intelligente Alben übernommen. Ausgelassen: {smart} intelligente Alben mit Regeln, denen SekhmetX nicht folgen kann; {missing} Bilder auf diesem Computer nicht gefunden.
+Smart album	Intelligentes Album
+Studies that match every condition are shown in it, as they arrive.	Zeigt die Studien, die alle Bedingungen erfüllen, sobald sie eintreffen.
+Any	Beliebig
+Contains	Enthält
+Name, ID, description or accession	Name, ID, Beschreibung oder Zugangsnummer
+Last {n} days	Letzte {n} Tage
+Only studies with a comment	Nur Studien mit Kommentar
+Could not save the album: {e}	Album konnte nicht gespeichert werden: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · Geprüft: Von den ursprünglichen Patientendaten wurde nichts in den kopierten Headern gefunden.
+ · Kept with {n} accepted words in descriptive texts.	 · Behalten mit {n} akzeptierten Wörtern in beschreibenden Texten.
+Check of the anonymized copy	Prüfung der anonymisierten Kopie
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	Die Kopie wurde neu eingelesen und mit den Originalen verglichen. Sie enthält noch {n} Angaben, die den Patienten identifizieren könnten:
+{n} files	{n} Dateien
+Blank	Leeren
+cannot be accepted	kann nicht akzeptiert werden
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	Geleerte Attribute werden überall entfernt, wo sie vorkommen. Wörter in beschreibenden Texten können akzeptiert werden; Namen, IDs, ursprüngliche UIDs und Daten nicht.
+Blank and check again	Leeren und erneut prüfen
+Keep the copy	Kopie behalten
+Something that cannot be accepted is still in the copy.	Die Kopie enthält noch etwas, das nicht akzeptiert werden kann.
+Delete the copy	Kopie löschen
+The anonymized copy was deleted.	Die anonymisierte Kopie wurde gelöscht.
+private attribute present	privates Attribut vorhanden
+curve attribute present	Kurvenattribut vorhanden
+overlay attribute present	Overlay-Attribut vorhanden
+identifying word	identifizierendes Wort
+original UID	ursprüngliche UID
+original date	ursprüngliches Datum
+cannot be read back	kann nicht neu gelesen werden
+All triangles	Alle Dreiecke
+Half the triangles	Die Hälfte der Dreiecke
+A quarter of the triangles	Ein Viertel der Dreiecke
+A tenth of the triangles	Ein Zehntel der Dreiecke
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	Studie bereit zum Teilen ({n} Bilder, {k} Schlüsselbilder, eine Seite zum Öffnen zuerst): {path}
+Share Study (with a page to open first)	Studie teilen (mit einer Seite zum Öffnen zuerst)
+As a Folder…	Als Ordner…
+As a Zip File…	Als Zip-Datei…
+Date not recorded	Datum nicht erfasst
+{n} images	{n} Bilder
+See every image	Alle Bilder ansehen
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Öffnen Sie die Datei DICOMDIR in diesem Ordner mit einem beliebigen DICOM-Viewer. Ihr Arzt oder Krankenhaus kann den DICOM-Ordner auch in sein System laden.
+If this came as a zip file, extract it first and open the extracted folder.	Wenn Sie eine Zip-Datei erhalten haben, entpacken Sie sie zuerst und öffnen Sie den entpackten Ordner.
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Erstellt mit SekhmetX {v}, einem kostenlosen DICOM-Viewer. Kein Medizinprodukt.
+ · Burned-in text blanked with the template for {device}.	 · Eingebrannter Text mit der Vorlage für {device} geschwärzt.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	Dieses Bild nennt sein Gerät nicht (Manufacturer), daher kann keine Vorlage dafür gespeichert werden.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Zeichnen Sie zuerst Rechtecke über den eingebrannten Patiententext in diesem Bild (Werkzeug Rechteck-ROI).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Schwärzungsvorlage für {device} ({w}×{h}) gespeichert: {n} Rechtecke werden in anonymisierten Kopien von diesem Gerät geschwärzt.
+Could not save the template: {e}	Vorlage konnte nicht gespeichert werden: {e}
+Blanking template removed for {device}.	Schwärzungsvorlage für {device} entfernt.
+{device} has no blanking template.	{device} hat keine Schwärzungsvorlage.
+Scanner Blanking Template	Schwärzungsvorlage des Geräts
+Save Rectangles Drawn Here	Hier gezeichnete Rechtecke speichern
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Über eingebranntem Patiententext gezeichnete Rechtecke werden in jeder anonymisierten Kopie desselben Geräts und derselben Bildgröße geschwärzt
+Remove This Scanner's Template	Vorlage dieses Geräts entfernen
+Scale: corrected for magnification (estimated)	Maßstab: um Vergrößerung korrigiert (geschätzt)
+Correct radiograph lengths for magnification (estimated)	Längen auf Röntgenbildern um Vergrößerung korrigieren (geschätzt)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Bei Röntgenbildern, die ihren geschätzten radiografischen Vergrößerungsfaktor angeben, werden Längen durch ihn geteilt: die Größe im Patienten statt am Detektor; Werte sind mit ≈ markiert und weichen von Horos ab
+ · Teaching case {reference}.	 · Lehrfall {reference}.
+ · The register could not be updated: {e}	 · Das Register konnte nicht aktualisiert werden: {e}
+Export as Teaching Case	Als Lehrfall exportieren
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Eine anonymisierte Kopie für die Lehre. Name und ID des Patienten werden die des Falls; jedes Datum wird um den eigenen Versatz des Falls zurückverschoben, sodass Alter und Abstände stimmen; UIDs werden so ersetzt, dass nur diese Bibliothek es wiederholen kann. Von welchem Patienten ein Fall stammt, wird nur in dieser Bibliothek gespeichert.
+Case	Fall
+New case	Neuer Fall
+Reference	Referenz
+Case name	Fallname
+Title (optional)	Titel (optional)
+Becomes the study description	Wird die Studienbeschreibung
+Keep the season (move dates by whole years)	Jahreszeit beibehalten (Daten um ganze Jahre verschieben)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Referenz und Name: nur Buchstaben, Ziffern, Leerzeichen, - und ' (im Namen auch ^), höchstens 64 Zeichen.
+That reference or name is already in the register.	Diese Referenz oder dieser Name ist bereits im Register.
+Export…	Exportieren…
+Teaching register ({n} cases)	Lehrregister ({n} Fälle)
+{n} studies	{n} Studien
+Remove from register	Aus dem Register entfernen
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Die Kopien bleiben, wo sie sind, können aber nicht mehr zurückverfolgt oder mit denselben Daten und UIDs erneut exportiert werden
+Export as Teaching Case…	Als Lehrfall exportieren…
+ {n} stored with a warning from the PACS.	 {n} mit einer Warnung des PACS gespeichert.
+ {n} not taken ({first}).	 {n} nicht angenommen ({first}).
+ Asking the PACS to confirm…	 Bitte das PACS um Bestätigung…
+Storage commitment failed: {e}	Speicherbestätigung fehlgeschlagen: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: Das PACS meldet {n} gesendete(s) Bild(er); sie kommen über den Empfänger unten an.
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: Das PACS sendet an den Empfänger dieses Computers, der aus ist: unten starten und erneut abrufen.
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: {n} Datei(en) abgerufen{failed}. Wird geöffnet…
+, {n} failed	, {n} fehlgeschlagen
+Retrieve failed: {e}	Abruf fehlgeschlagen: {e}
+{n} series.	{n} Serien.
+Series search failed: {e}	Seriensuche fehlgeschlagen: {e}
+Worklist: {n} scheduled procedure(s).	Arbeitsliste: {n} geplante Untersuchung(en).
+Worklist search failed: {e}	Suche in der Arbeitsliste fehlgeschlagen: {e}
+Automatic (C-GET, else C-MOVE)	Automatisch (C-GET, sonst C-MOVE)
+Retrieve with	Abrufen mit
+Ask it to confirm	Bestätigen lassen
+After sending, ask the PACS to confirm it holds every image (storage commitment)	Nach dem Senden das PACS bestätigen lassen, dass es jedes Bild hält (Speicherbestätigung)
+Retrieve	Abrufen
+Retrieving from the PACS…	Abruf vom PACS…
+Worklist date:	Datum der Liste:
+Worklist (MWL)	Arbeitsliste (MWL)
+this computer's address	die Adresse dieses Computers
+This is not available yet for nodes that use TLS.	Für Knoten mit TLS noch nicht verfügbar.
+The PACS confirms it holds all {n} images sent.	Das PACS bestätigt, dass es alle {n} gesendeten Bilder hält.
+The PACS holds {n} of the images sent and not {f}: send those again.	Das PACS hält {n} der gesendeten Bilder und {f} nicht: diese erneut senden.
+The PACS took the request and will confirm later, to this computer's receiver.	Das PACS hat die Anfrage angenommen und bestätigt später an den Empfänger dieses Computers.
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	Bitten Sie den PACS-Betreuer, SekhmetX als DICOM-Knoten einzutragen: AE-Titel {ae}, Adresse {address}, Port {port}.
+SekhmetX can't find a computer called "{host}".	SekhmetX findet keinen Computer namens „{host}“.
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	Schreibweise prüfen oder die IP-Adresse des PACS verwenden (vier Zahlen, etwa 192.168.1.20).
+{host} answered, but nothing is listening on port {port}.	{host} hat geantwortet, aber auf Port {port} lauscht nichts.
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	Portnummer prüfen (viele PACS nutzen 104, 11112 oder 4242) und ob die PACS-Software läuft.
+No answer from {host} on port {port}.	Keine Antwort von {host} auf Port {port}.
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	Adresse prüfen, ob dieser Computer im selben Netz wie das PACS ist (oder das VPN verbunden ist) und ob keine Firewall Port {port} sperrt.
+This computer has no route to {host}.	Dieser Computer hat keine Route zu {host}.
+Connect to the network the PACS is on (or the VPN), then try again.	Mit dem Netz des PACS (oder dem VPN) verbinden und erneut versuchen.
+The PACS doesn't answer to the AE title "{ae}".	Das PACS antwortet nicht auf den AE-Titel „{ae}“.
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE-Titel müssen genau übereinstimmen, auch in Großschreibung, und haben höchstens 16 Zeichen. Den eigenen AE-Titel des PACS in dessen Einstellungen prüfen.
+The PACS doesn't know SekhmetX yet.	Das PACS kennt SekhmetX noch nicht.
+The PACS refused the connection ({reason}).	Das PACS hat die Verbindung abgelehnt ({reason}).
+It may be busy, or only accept computers it has been told about. {tell}	Es ist vielleicht ausgelastet oder nimmt nur bekannte Computer an. {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	Das PACS hat sich verbunden, bietet SekhmetX aber {what} nicht an.
+It may not allow this from unknown computers. {tell}	Es erlaubt das vielleicht nicht für unbekannte Computer. {tell}
+The PACS ended the conversation without saying why.	Das PACS hat die Verbindung ohne Begründung beendet.
+This is usually a permissions problem. {tell}	Meist ist das ein Berechtigungsproblem. {tell}
+The PACS doesn't know where to send the images.	Das PACS weiß nicht, wohin es die Bilder senden soll.
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	Für diesen Knoten bei „Abrufen mit“ C-GET wählen oder SekhmetX im PACS eintragen: AE-Titel {ae}, Adresse {address}, Port {port}.
+The PACS reported a problem ({words}).	Das PACS meldete ein Problem ({words}).
+Try again; if it keeps happening, the PACS's own log will say more.	Erneut versuchen; wenn es wieder passiert, sagt das Protokoll des PACS mehr.
+Cancelled.	Abgebrochen.
+Something went wrong: {text}.	Etwas ist schiefgegangen: {text}.
+Try again; if it keeps happening, the crash log (Settings) has details.	Erneut versuchen; wenn es wieder passiert, enthält das Absturzprotokoll (Einstellungen) Details.
+Routing	Weiterleitung
+Routing may send here	Weiterleitung darf hierher senden
+at once	sofort
+after {h} h	nach {h} h
+between {from} and {to}	zwischen {from} und {to}
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	Studien, die über den Empfänger oder einen überwachten Ordner ankommen, werden nach diesen Regeln an andere DICOM-Knoten weitergeleitet (automatische Weiterleitung).
+Route incoming studies	Ankommende Studien weiterleiten
+everything	alles
+Edit…	Bearbeiten…
+Delete	Löschen
+New rule…	Neue Regel…
+New rule	Neue Regel
+{n} image(s) waiting to be sent again.	{n} Bild(er) warten auf erneutes Senden.
+Try now	Jetzt versuchen
+Routing rule	Weiterleitungsregel
+Send to	Senden an
+any	beliebig
+Which files	Welche Dateien
+Every image	Alle Bilder
+Received or imported	Empfangen oder importiert
+Made in SekhmetX	In SekhmetX erstellt
+Images only	Nur Bilder
+Earlier studies	Frühere Studien
+same modality	gleiche Modalität
+similar description	ähnliche Beschreibung
+Retries if it fails	Wiederholungen bei Fehler
+Ask the node first whether it has the study already	Zuerst den Knoten fragen, ob er die Studie schon hat
+When	Wann
+At once	Sofort
+After some hours	Nach einigen Stunden
+Between times	Zwischen Uhrzeiten
+A routing rule	Eine Weiterleitungsregel
+The routing rule "{rule}"	Die Weiterleitungsregel „{rule}“
+{rule} names no destination.	{rule} nennt kein Ziel.
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} ist an „{name}“ gerichtet, und {n} DICOM-Knoten heißen so: {addresses}. Nichts wurde gesendet, weil sich am Namen nicht erkennen lässt, welcher gemeint ist. Geben Sie ihnen unterschiedliche Namen.
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} ist an „{name}“ gerichtet, der existiert, aber nicht aktiviert ist. Nichts wurde gesendet.
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} ist an „{name}“ gerichtet, und es gibt keinen DICOM-Knoten dieses Namens. Nichts wurde gesendet: Ein umbenannter oder entfernter Knoten lässt die Regeln, die ihn nannten, ins Leere zeigen.
+Routing to {node} failed: {reason}	Weiterleitung an {node} fehlgeschlagen: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) abgelehnt: nicht in der Liste der zugelassenen Geräte.
+{ae} confirms it holds {n} images; {f} not held.	{ae} bestätigt {n} Bilder; {f} nicht gespeichert.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	Auf Anfrage von {ae} {n} Bilder an {dest} gesendet ({f} fehlgeschlagen).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Suchen anderer Geräte beantworten und angeforderte Studien senden (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Andere DICOM-Geräte können dann die Studien dieser Bibliothek sehen und abrufen: nur in einem vertrauenswürdigen Netz einschalten, am besten mit der Geräteliste unten. C-MOVE sendet nur an die oben eingerichteten Knoten, nach ihrem AE-Titel.
+Accept only these devices	Nur diese Geräte zulassen
+address or subnet (any)	Adresse oder Subnetz (beliebig)
+Add device	Gerät hinzufügen
+Stop the listener to change these.	Zum Ändern den Empfänger stoppen.
+Any date (or as typed)	Beliebiges Datum (oder wie eingegeben)
+Yesterday	Gestern
+Day before yesterday	Vorgestern
+Last 2 days	Letzte 2 Tage
+Last 7 days	Letzte 7 Tage
+Last month	Letzter Monat
+Last 2 months	Letzte 2 Monate
+Last 3 months	Letzte 3 Monate
+Last year	Letztes Jahr
+Automatic search "{name}" failed: {e}	Automatische Suche „{name}“ fehlgeschlagen: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	Automatische Suche „{name}“: {n} Studien gefunden, {r} abgerufen.
+Automatic searches	Automatische Suchen
+every 	alle 
+retrieve	abrufen
+earlier: 	frühere: 
+Save this search as automatic	Diese Suche als automatisch speichern
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Patient, Modalität und Datum oben werden alle 15 Minuten auf diesem Knoten gesucht; neue Studien, die hier nicht vollständig sind, werden abgerufen
+Search {n}	Suche {n}

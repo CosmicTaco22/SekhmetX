@@ -262,7 +262,7 @@ impl Frame {
 }
 
 /// Reads `SequenceOfUltrasoundRegions` `(0018,6011)` for calibrated US measurements.
-fn read_us_regions(obj: &DefaultDicomObject) -> Vec<UsRegion> {
+pub(crate) fn read_us_regions(obj: &DefaultDicomObject) -> Vec<UsRegion> {
     let Some(seq) = obj
         .element_opt(tags::SEQUENCE_OF_ULTRASOUND_REGIONS)
         .ok()
@@ -521,15 +521,28 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
     let pixel_spacing = spacing_pair(tags::PIXEL_SPACING);
     let imager_spacing = spacing_pair(tags::IMAGER_PIXEL_SPACING);
     let us_spacing = UsRegion::primary_spacing_row_col_mm(&read_us_regions(&obj));
-    let raw_spacing = pixel_spacing.or(imager_spacing).or(us_spacing);
-    let scale_basis = crate::scale_basis::ScaleBasis::resolve(
+    let calibration_type = get_str(&obj, tags::PIXEL_SPACING_CALIBRATION_TYPE).unwrap_or_default();
+    let mut raw_spacing = pixel_spacing.or(imager_spacing).or(us_spacing);
+    let mut scale_basis = crate::scale_basis::ScaleBasis::resolve(
         &modality,
         pixel_spacing.is_some(),
         imager_spacing,
         pixel_spacing,
-        &get_str(&obj, tags::PIXEL_SPACING_CALIBRATION_TYPE).unwrap_or_default(),
+        &calibration_type,
         us_spacing.is_some(),
     );
+    // Optional (Settings, off by default): Ruthos's magnification estimate.
+    if crate::scale_basis::magnification_correction()
+        && let Some(corrected) = crate::scale_basis::magnification_corrected(
+            &modality,
+            imager_spacing,
+            &calibration_type,
+            get_f64s(&obj, tags::ESTIMATED_RADIOGRAPHIC_MAGNIFICATION_FACTOR).and_then(|v| v.first().copied()),
+        )
+    {
+        raw_spacing = Some(corrected);
+        scale_basis = crate::scale_basis::ScaleBasis::MagnificationEstimated;
+    }
     let (spacing, pixel_ratio) = match raw_spacing {
         Some((row_sp, col_sp)) => {
             let settled = ImagePlaneGeometry::settled_pixel_spacing(
@@ -658,9 +671,78 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
     })
 }
 
+/// A plain grey test image of `width` × `height` values, 1 mm pixels.
+#[cfg(test)]
+pub(crate) fn test_frame(width: u32, height: u32, values: Vec<f32>) -> Frame {
+    Frame {
+        width,
+        height,
+        pixels: Pixels::Gray(values),
+        stored_window: None,
+        full_window: Window { level: 0.0, width: 1000.0 },
+        bits_window: None,
+        inverts: false,
+        voi_lut_applied: false,
+        slope: 1.0,
+        spacing: Some((1.0, 1.0)),
+        pixel_ratio: 1.0,
+        origin: None,
+        orientation: ImagePlaneGeometry::DEFAULT_ORIENTATION,
+        is_3d_plane: false,
+        frame_of_reference_uid: None,
+        slice_thickness: None,
+        slice_location: None,
+        value_unit: "",
+        suv_factor: None,
+        scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The magnification setting (from Ruthos rule 5): a DX with only
+    /// detector spacing 0.1 mm and a factor of 1.1 reads 0.0909 mm per pixel
+    /// with the setting on, 0.1 mm with it off.
+    #[test]
+    fn magnification_correction_is_a_setting() {
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        use dicom_dictionary_std::uids;
+        use dicom_object::{FileMetaTableBuilder, InMemDicomObject};
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dx.dcm");
+        let mut o = InMemDicomObject::new_empty();
+        let s = |o: &mut InMemDicomObject, t, vr, v: &str| o.put(DataElement::new(t, vr, PrimitiveValue::from(v)));
+        s(&mut o, tags::MODALITY, VR::CS, "DX");
+        s(&mut o, tags::SOP_CLASS_UID, VR::UI, uids::DIGITAL_X_RAY_IMAGE_STORAGE_FOR_PRESENTATION);
+        s(&mut o, tags::SOP_INSTANCE_UID, VR::UI, "2.25.41");
+        s(&mut o, tags::PHOTOMETRIC_INTERPRETATION, VR::CS, "MONOCHROME2");
+        s(&mut o, tags::IMAGER_PIXEL_SPACING, VR::DS, "0.1\\0.1");
+        s(&mut o, tags::ESTIMATED_RADIOGRAPHIC_MAGNIFICATION_FACTOR, VR::DS, "1.1");
+        for (t, v) in [(tags::ROWS, 4u16), (tags::COLUMNS, 4), (tags::BITS_ALLOCATED, 8), (tags::BITS_STORED, 8), (tags::HIGH_BIT, 7), (tags::PIXEL_REPRESENTATION, 0), (tags::SAMPLES_PER_PIXEL, 1)] {
+            o.put(DataElement::new(t, VR::US, PrimitiveValue::from(v)));
+        }
+        o.put(DataElement::new(tags::PIXEL_DATA, VR::OB, PrimitiveValue::from(vec![9u8; 16])));
+        o.with_meta(
+            FileMetaTableBuilder::new()
+                .transfer_syntax(uids::EXPLICIT_VR_LITTLE_ENDIAN)
+                .media_storage_sop_class_uid(uids::DIGITAL_X_RAY_IMAGE_STORAGE_FOR_PRESENTATION)
+                .media_storage_sop_instance_uid("2.25.41"),
+        )
+        .unwrap()
+        .write_to_file(&path)
+        .unwrap();
+        let off = load_frame(&path, 0).unwrap();
+        assert_eq!(off.scale_basis, crate::scale_basis::ScaleBasis::DetectorPlane);
+        assert!((off.spacing.unwrap().0 - 0.1).abs() < 1e-9);
+        crate::scale_basis::set_magnification_correction(true);
+        let on = load_frame(&path, 0);
+        crate::scale_basis::set_magnification_correction(false);
+        let on = on.unwrap();
+        assert_eq!(on.scale_basis, crate::scale_basis::ScaleBasis::MagnificationEstimated);
+        assert!((on.spacing.unwrap().0 - 0.1 / 1.1).abs() < 1e-9, "{:?}", on.spacing);
+    }
     use crate::imaging::convolution::FACTORY_CONVOLUTIONS;
 
     #[test]

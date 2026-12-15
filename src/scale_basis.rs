@@ -9,11 +9,44 @@
 //! quantities: on a radiograph whose only spacing is the detector's, lengths
 //! read larger than the structure by the radiographic magnification.
 //!
-//! Difference from Ruthos (DEVIATIONS.md): Ruthos also changes the value,
-//! dividing the detector spacing by the Estimated Radiographic Magnification
-//! Factor. SekhmetX keeps Horos's values (Pixel Spacing, else Imager Pixel
+//! By default SekhmetX keeps Horos's values (Pixel Spacing, else Imager Pixel
 //! Spacing, else the ultrasound region) and only names the basis of the
-//! spacing it actually used, so the label always matches the number.
+//! spacing it actually used, so the label always matches the number. With
+//! the setting "Correct radiograph lengths for magnification" (off by
+//! default), Ruthos's rule 5 applies (`magnification_corrected`): on a
+//! projection image that states its Estimated Radiographic Magnification
+//! Factor, the detector spacing is divided by it (DEVIATIONS.md).
+
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static MAGNIFICATION_CORRECTION: AtomicBool = AtomicBool::new(false);
+
+/// Whether radiograph lengths are corrected for magnification (a setting).
+pub fn magnification_correction() -> bool {
+    MAGNIFICATION_CORRECTION.load(Ordering::Relaxed)
+}
+
+pub fn set_magnification_correction(on: bool) {
+    MAGNIFICATION_CORRECTION.store(on, Ordering::Relaxed);
+}
+
+/// Ruthos `scale_at` row 5: the detector spacing divided by the estimated
+/// magnification factor, on a projection image whose Pixel Spacing is not
+/// declared calibrated (rows 3 and 4 come first). Row and column spacing.
+pub fn magnification_corrected(
+    modality: &str,
+    imager_pixel_spacing: Option<(f64, f64)>,
+    calibration_type: &str,
+    factor: Option<f64>,
+) -> Option<(f64, f64)> {
+    let modality = modality.trim().to_ascii_uppercase();
+    let cal = calibration_type.trim().to_ascii_uppercase();
+    if cal == "GEOMETRY" || cal == "FIDUCIAL" || !PROJECTION.contains(&modality.as_str()) {
+        return None;
+    }
+    let (i, f) = (imager_pixel_spacing?, factor?);
+    (f > 0.0 && f.is_finite()).then(|| (i.0 / f, i.1 / f))
+}
 
 /// Where the spacing behind a measurement came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -24,6 +57,9 @@ pub enum ScaleBasis {
     UltrasoundRegion,
     /// Pixel Spacing with Calibration Type GEOMETRY or FIDUCIAL.
     Calibrated,
+    /// Imager Pixel Spacing divided by the estimated magnification factor
+    /// (only with the magnification setting on).
+    MagnificationEstimated,
     /// A cross-sectional image (CT, MR, PET, NM): Pixel Spacing is in the patient.
     #[default]
     PatientPlane,
@@ -82,6 +118,7 @@ impl ScaleBasis {
     pub fn marker(self) -> &'static str {
         match self {
             ScaleBasis::DetectorPlane => " \u{2020}",
+            ScaleBasis::MagnificationEstimated => " \u{2248}",
             ScaleBasis::CalibratedUnstated => " ?",
             _ => "",
         }
@@ -98,6 +135,14 @@ impl ScaleBasis {
             ScaleBasis::Calibrated => {
                 l("Scale: calibrated (geometry or fiducial)", "Escala: calibrada (geometría o fiducial)").to_string()
             }
+            ScaleBasis::MagnificationEstimated => format!(
+                "{}{}",
+                l(
+                    "Scale: corrected for magnification (estimated)",
+                    "Escala: corregida por magnificación (estimada)"
+                ),
+                self.marker()
+            ),
             ScaleBasis::CalibratedUnstated => format!(
                 "{}{}",
                 l("Scale: calibration not stated", "Escala: calibración no indicada"),
@@ -144,6 +189,21 @@ mod tests {
             ScaleBasis::resolve("DX", true, ips, Some((0.136, 0.136)), "GEOMETRY", false),
             ScaleBasis::Calibrated
         );
+    }
+
+    /// Ruthos `row_5_magnification_estimate`: 100 pixels of 0.1 mm with a
+    /// factor of 1.1 read 9.09 mm; not on CT, nor over declared calibration.
+    #[test]
+    fn row_5_magnification_estimate() {
+        let ips = Some((0.1, 0.1));
+        let s = magnification_corrected("DX", ips, "", Some(1.1)).unwrap();
+        assert!((100.0 * s.1 - 9.0909).abs() < 1e-3, "{s:?}");
+        assert_eq!(magnification_corrected("CT", ips, "", Some(1.1)), None);
+        assert_eq!(magnification_corrected("DX", ips, "GEOMETRY", Some(1.1)), None);
+        assert_eq!(magnification_corrected("DX", ips, "", None), None);
+        assert_eq!(magnification_corrected("DX", None, "", Some(1.1)), None);
+        assert_eq!(magnification_corrected("CR", ips, "", Some(0.0)), None);
+        assert_eq!(ScaleBasis::MagnificationEstimated.marker(), " \u{2248}");
     }
 
     #[test]

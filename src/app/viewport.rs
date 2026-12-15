@@ -1352,7 +1352,7 @@ impl ViewerApp {
             let mode_str = if self.viewports[vp_idx].vr_mip {
                 "3D MIP".to_string()
             } else {
-                format!("3D VR · {}", self.viewports[vp_idx].vr_preset.label())
+                format!("3D VR · {}", self.viewports[vp_idx].vr_horos.unwrap_or(self.viewports[vp_idx].vr_preset.label()))
             };
             let tl = format!(
                 "{mode_str}\nWL: {:.0}  WW: {:.0}\nZoom: {:.0}%  (Drag to orbit · Right-drag WL/WW)",
@@ -1513,7 +1513,7 @@ impl ViewerApp {
                     (Icon::Rotate, Tool::Rotate, tr.rot_hover),
                     (Icon::Orbit, Tool::Orbit3D, tr.orbit_3d_hover),
                 ];
-                let roi_tools: [(Icon, Tool, &str); 10] = [
+                let roi_tools: [(Icon, Tool, &str); 11] = [
                     (Icon::Length, Tool::Length, tr.roi_length),
                     (Icon::Angle, Tool::Angle, tr.roi_angle),
                     (Icon::Cobb, Tool::CobbAngle, tr.roi_cobb),
@@ -1521,6 +1521,7 @@ impl ViewerApp {
                     (Icon::Oval, Tool::Oval, tr.roi_oval),
                     (Icon::Rectangle, Tool::Rect, tr.roi_rect),
                     (Icon::Polygon, Tool::Polygon, tr.roi_polygon),
+                    (Icon::OpenPolygon, Tool::OpenPolygon, crate::i18n::l("Open polygon (length along a path)", "Polígono abierto (longitud de un trazado)")),
                     (Icon::Pencil, Tool::Pencil, tr.roi_pencil),
                     (Icon::Point, Tool::Point, tr.roi_point),
                     (Icon::Curve, Tool::CurvedPath, tr.roi_curve),
@@ -1617,11 +1618,61 @@ impl ViewerApp {
                     self.export_active_anonymized_dicom();
                     ui.close();
                 }
+                if ui.button(crate::i18n::l("Export as Teaching Case…", "Exportar como caso docente…")).clicked() {
+                    self.open_teaching_export();
+                    ui.close();
+                }
+                ui.menu_button(crate::i18n::l("Scanner Blanking Template", "Plantilla de borrado del equipo"), |ui| {
+                    if ui
+                        .button(crate::i18n::l("Save Rectangles Drawn Here", "Guardar los rectángulos dibujados aquí"))
+                        .on_hover_text(crate::i18n::l(
+                            "Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size",
+                            "Los rectángulos dibujados sobre el texto del paciente grabado en esta imagen se borran en cada copia anonimizada del mismo equipo y tamaño de imagen",
+                        ))
+                        .clicked()
+                    {
+                        self.save_blanking_template();
+                        ui.close();
+                    }
+                    if ui.button(crate::i18n::l("Remove This Scanner's Template", "Eliminar la plantilla de este equipo")).clicked() {
+                        self.remove_blanking_template();
+                        ui.close();
+                    }
+                });
+                if ui
+                    .button(crate::i18n::l("Export Study for CD / USB (DICOMDIR)…", "Exportar estudio para CD / USB (DICOMDIR)…"))
+                    .on_hover_text(crate::i18n::l(
+                        "Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect",
+                        "Copia el estudio en una carpeta con un índice DICOMDIR, la estructura que esperan otros visores y los CD",
+                    ))
+                    .clicked()
+                {
+                    self.export_study_dicomdir();
+                    ui.close();
+                }
+                    ui.menu_button(crate::i18n::l("Share Study (with a page to open first)", "Compartir estudio (con una página para abrir primero)"), |ui| {
+                        if ui.button(crate::i18n::l("As a Folder…", "Como carpeta…")).clicked() {
+                            self.export_share_package(false);
+                            ui.close();
+                        }
+                        if ui.button(crate::i18n::l("As a Zip File…", "Como archivo zip…")).clicked() {
+                            self.export_share_package(true);
+                            ui.close();
+                        }
+                    });
                 if self.viewports[vp_idx].selected.is_some() {
                     ui.separator();
                     let report_lbl = crate::i18n::l("Write Report…", "Escribir informe…");
                     if ui.button(report_lbl).clicked() {
                         self.open_report_editor();
+                        ui.close();
+                    }
+                    if ui.button(crate::i18n::l("Save Measurements to Study (DICOM SR)", "Guardar mediciones en el estudio (DICOM SR)")).on_hover_text(crate::i18n::l("Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer", "Escribe las mediciones y las imágenes clave como documentos DICOM en la carpeta del estudio, para que viajen con él a un PACS u otro visor")).clicked() {
+                        self.save_measurements_to_study();
+                        ui.close();
+                    }
+                    if ui.button(crate::i18n::l("Load Measurements from the Study's Reports", "Cargar mediciones de los informes del estudio")).clicked() {
+                        self.load_measurements_from_reports();
                         ui.close();
                     }
                 }
@@ -1775,6 +1826,18 @@ impl ViewerApp {
                         ui.close();
                     }
                 }
+                if self.mmode_line(vp_idx).is_some()
+                    && ui
+                        .button(crate::i18n::l("Anatomical M-mode along this line", "Modo M anatómico a lo largo de esta línea"))
+                        .on_hover_text(crate::i18n::l(
+                            "Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study",
+                            "Lee una tira de tiempo y profundidad de este bucle a lo largo de la última longitud o polígono abierto, y la guarda en el estudio",
+                        ))
+                        .clicked()
+                {
+                    self.make_anatomical_mmode(vp_idx);
+                    ui.close();
+                }
                 if let Some(sel) = self.viewports[vp_idx].selected
                     && self.series_spacing_override.contains_key(&sel)
                 {
@@ -1882,6 +1945,7 @@ impl ViewerApp {
                 | Tool::Oval
                 | Tool::Rect
                 | Tool::Polygon
+                | Tool::OpenPolygon
                 | Tool::Pencil
                 | Tool::Point
                 | Tool::CurvedPath
@@ -2111,6 +2175,16 @@ impl ViewerApp {
                         .entry(k.clone())
                         .or_default()
                         .push(Measure::Polygon(pts));
+                    self.persist_measures_for(&k);
+                }
+            } else if self.tool == Tool::OpenPolygon && self.drawing.len() >= 2 {
+                // The double-click's own first click added a point on the last one.
+                let mut pts = std::mem::take(&mut self.drawing);
+                if pts.len() > 2 && pts[pts.len() - 1].distance(pts[pts.len() - 2]) < 1.0 {
+                    pts.pop();
+                }
+                if let Some(k) = self.viewport_measure_key(vp_idx) {
+                    self.measures.entry(k.clone()).or_default().push(Measure::OpenPolygon(pts));
                     self.persist_measures_for(&k);
                 }
             } else if self.ortho_mpr_active
@@ -2824,6 +2898,12 @@ impl ViewerApp {
                         self.drawing.push(px);
                     }
             }
+            Tool::OpenPolygon => {
+                // Each click adds a point; double-click or Enter finishes.
+                if is_click && let Some(px) = pointer_px.or(self.hover_px) {
+                    self.drawing.push(px);
+                }
+            }
             Tool::Pencil => {
                 let cur_px = pointer_px.or(self.hover_px);
                 if response.drag_started() {
@@ -2883,7 +2963,7 @@ fn measure_center(m: &Measure) -> Pos2 {
             (a1.y + b1.y + a2.y + b2.y) * 0.25,
         ),
         Measure::Arrow { tip, tail, .. } => tip.lerp(*tail, 0.5),
-        Measure::Polygon(pts) | Measure::Pencil(pts) => {
+        Measure::Polygon(pts) | Measure::Pencil(pts) | Measure::OpenPolygon(pts) => {
             if pts.is_empty() {
                 Pos2::ZERO
             } else {
@@ -2901,7 +2981,7 @@ fn measure_handles(m: &Measure) -> Vec<Pos2> {
         Measure::Angle(a, v, b) => vec![*a, *v, *b],
         Measure::Cobb(a1, b1, a2, b2) => vec![*a1, *b1, *a2, *b2],
         Measure::Arrow { tip, tail, .. } => vec![*tip, *tail],
-        Measure::Polygon(pts) => pts.clone(),
+        Measure::Polygon(pts) | Measure::OpenPolygon(pts) => pts.clone(),
         Measure::Pencil(_) => Vec::new(),
         Measure::Point(p) => vec![*p],
     }
@@ -2936,7 +3016,7 @@ fn set_measure_handle(m: &mut Measure, h_idx: usize, px: Pos2) {
                 *tail = px;
             }
         }
-        Measure::Polygon(pts) => {
+        Measure::Polygon(pts) | Measure::OpenPolygon(pts) => {
             if let Some(p) = pts.get_mut(h_idx) {
                 *p = px;
             }
@@ -2995,6 +3075,10 @@ fn measure_screen_distance(m: &Measure, scr: Pos2, to_scr: impl Fn(Pos2) -> Pos2
             }
             best
         }
+        Measure::OpenPolygon(pts) => pts
+            .windows(2)
+            .map(|w| dist_point_to_seg(scr, to_scr(w[0]), to_scr(w[1])))
+            .fold(f32::INFINITY, f32::min),
         Measure::Point(p) => scr.distance(to_scr(*p)),
     }
 }
@@ -3020,7 +3104,7 @@ fn translate_measure(m: &mut Measure, d: Vec2) {
             *tip += d;
             *tail += d;
         }
-        Measure::Polygon(pts) | Measure::Pencil(pts) => {
+        Measure::Polygon(pts) | Measure::Pencil(pts) | Measure::OpenPolygon(pts) => {
             for p in pts {
                 *p += d;
             }

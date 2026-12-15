@@ -577,7 +577,7 @@ Logarithmic	対数
 Inverse Log	逆対数
 Flat	フラット
 Export Series (MP4 / AVI Video)…	シリーズを書き出し（MP4 / AVI 動画）…
-Export 3D Surface (.stl)…	3D サーフェスを書き出し（.stl）…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	3D サーフェスを書き出し（.stl, .3mf, .obj, .ply）
 Write Report (PDF)…	レポートを作成（PDF）…
 Subtract Series (Mask)	シリーズを差分（マスク）
 4D Phase {v0}/{num_phases}	4D 位相 {v0}/{num_phases}
@@ -651,3 +651,268 @@ Scale: ultrasound region	スケール：超音波領域
 Scale: calibrated (geometry or fiducial)	スケール：校正済み（幾何学的または基準マーカー）
 Scale: calibration not stated	スケール：校正方法の記載なし
 Scale: at the detector (lengths read ~5–15% large)	スケール：検出器面（長さは約5～15%大きく表示）
+No Horos or OsiriX library here: choose the "Horos Data" folder or the folder that holds it.	ここには Horos または OsiriX のライブラリがありません：「Horos Data」フォルダーまたはそれを含むフォルダーを選択してください。
+Reading the Horos library…	Horos ライブラリを読み込み中…
+Could not read the Horos library: {e}	Horos ライブラリを読み込めませんでした：{e}
+The Horos library has no images on this computer.	この Horos ライブラリにはこのコンピューター上の画像がありません。
+Image size	画像サイズ
+KEY IMAGE	キー画像
+Inverted	反転
+Open polygon (length along a path)	開いた多角形（経路に沿った長さ）
+No CLUT	CLUT なし
+Import Horos / OsiriX Library…	Horos / OsiriX ライブラリをインポート…
+Choose the "Horos Data" folder: its images are opened where they are and its key images marked	「Horos Data」フォルダーを選択：画像はその場所のまま開かれ、キー画像がマークされます
+Start	開始
+Loop starts at this image: cine and movie export play only the trimmed part	ループはこの画像から始まります：シネと動画書き出しはトリミングした部分のみ再生します
+End	終了
+Loop ends at this image	ループはこの画像で終わります
+Play the whole series again	シリーズ全体を再び再生
+Loop	ループ
+This study has no measurements or key images to save.	この検査には保存する計測やキー画像がありません。
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	検査フォルダーに保存しました：計測 {n} 件（DICOM SR）とキー画像 {k} 枚（KOS）— {dir}
+Could not save into the study folder: {e}	検査フォルダーに保存できませんでした：{e}
+Save Measurements to Study (DICOM SR)	計測を検査に保存（DICOM SR）
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	計測とキー画像を DICOM 文書として検査フォルダーに書き込み、PACS や他のビューアーへ検査と一緒に送れるようにします
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	このフォルダーにはすでに DICOMDIR または DICOM フォルダーがあります：空のフォルダーを選んでください。
+Study exported with a DICOMDIR ({n} files): {dir}	DICOMDIR 付きで検査を書き出しました（{n} ファイル）：{dir}
+Export failed: {e}	書き出しに失敗しました：{e}
+{n} anonymized images exported to {dir}	匿名化した画像 {n} 枚を {dir} に書き出しました
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · 超音波の画像領域外の文字を消去しました。共有前に画像を確認してください。
+Anonymized DICOM export failed: {e}	匿名化 DICOM の書き出しに失敗しました：{e}
+Pictures	画像
+Import Photos as DICOM	写真を DICOM として取り込む
+{n} pictures become one DICOM series (secondary capture).	{n} 枚の画像が 1 つの DICOM シリーズ（セカンダリキャプチャ）になります。
+Add them to the open study	開いている検査に追加
+Surname, Name	姓, 名
+Sex (M/F/O)	性別 (M/F/O)
+Accession number	受付番号
+Series	シリーズ
+Convert and open	変換して開く
+{n} pictures converted to DICOM: {dir}	{n} 枚の画像を DICOM に変換しました：{dir}
+Could not convert the pictures: {e}	画像を変換できませんでした：{e}
+Export Study for CD / USB (DICOMDIR)…	CD / USB 用に検査を書き出す（DICOMDIR）…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	DICOMDIR 索引付きのフォルダーに検査をコピーします。他のビューアーや CD が想定する構成です
+Import Photos as DICOM…	写真を DICOM として取り込む…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG や PNG の画像（臨床写真、スキャンしたフィルム）を患者の DICOM シリーズにします
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	このループには 1 フレームの長さが記録されていないため、M モードに時間スケールがありません。
+Draw a line on the loop first.	まずループ上に線を描いてください。
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	線が校正済みの 2D 超音波領域の中から始まっていないため、M モードに深さスケールがありません。
+The line leaves the 2D image region: keep it inside the sector.	線が 2D 画像領域の外に出ています：セクター内に収めてください。
+Could not read the loop: {e}	ループを読み込めませんでした：{e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	解剖学的 M モードを検査に保存しました（{frames} フレーム、{fps} fps、線に沿って {mm} mm）。
+ Under 30 frames a second: fast events can fall between frames.	 毎秒 30 フレーム未満：速い動きはフレームの間に入ることがあります。
+Could not save the strip: {e}	M モードを保存できませんでした：{e}
+Anatomical M-mode along this line	この線に沿って解剖学的 M モード
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	最後の長さまたは開いた多角形に沿ってこのループから時間・深さのストリップを読み取り、検査に保存します
+MY ALBUMS	マイアルバム
+New album	新規アルバム
+Album name, then Enter	アルバム名を入力して Enter
+Delete album	アルバムを削除
+Add to album	アルバムに追加
+New album with this study…	この検査で新規アルバム…
+Remove from this album	このアルバムから外す
+Comment…	コメント…
+Contents	内容
+Study comment	検査のコメント
+Watch folder: importing {n} new files.	監視フォルダー：新しいファイル {n} 件を取り込んでいます。
+Watch folders	監視フォルダー
+New DICOM files in these folders are imported every half minute while the library is shown.	ライブラリ表示中は、これらのフォルダーの新しい DICOM ファイルを 30 秒ごとに取り込みます。
+Stop watching	監視をやめる
+Watch a folder…	フォルダーを監視…
+No measurement reports with outlines in this study.	この検査には輪郭付きの計測レポートがありません。
+{n} measurements loaded from the study's reports.	検査のレポートから計測を {n} 件読み込みました。
+Load Measurements from the Study's Reports	検査のレポートから計測を読み込む
+New smart album (filled by a rule)	新しいスマートアルバム（ルールで自動追加）
+Edit rule…	ルールを編集…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos ライブラリ（{studies} 件の検査）：{files} 枚の画像を開いています。キー画像 {keys} 枚、コメント {comments} 件、アルバム {albums} 個、スマートアルバム {smart_kept} 個を取り込みました。除外：SekhmetX が扱えないルールのスマートアルバム {smart} 個、このコンピューターに見つからない画像 {missing} 枚。
+Smart album	スマートアルバム
+Studies that match every condition are shown in it, as they arrive.	すべての条件に合う検査を、届いた順に表示します。
+Any	すべて
+Contains	含む
+Name, ID, description or accession	氏名、ID、説明、受付番号
+Last {n} days	過去 {n} 日
+Only studies with a comment	コメントのある検査のみ
+Could not save the album: {e}	アルバムを保存できませんでした：{e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · 確認済み：コピーしたヘッダーに元の患者情報は見つかりませんでした。
+ · Kept with {n} accepted words in descriptive texts.	 · 説明文中の {n} 語を許可して保存しました。
+Check of the anonymized copy	匿名化コピーの確認
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	コピーを読み直し、元のファイルと照合しました。患者を特定しうる情報がまだ {n} 件含まれています：
+{n} files	{n} ファイル
+Blank	空にする
+cannot be accepted	許可できません
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	空にした属性は、現れるすべての場所から削除されます。説明文中の語は許可できますが、氏名・ID・元の UID・日付は許可できません。
+Blank and check again	空にして再確認
+Keep the copy	コピーを保存
+Something that cannot be accepted is still in the copy.	許可できない内容がまだコピーに含まれています。
+Delete the copy	コピーを削除
+The anonymized copy was deleted.	匿名化コピーを削除しました。
+private attribute present	プライベート属性あり
+curve attribute present	カーブ属性あり
+overlay attribute present	オーバーレイ属性あり
+identifying word	識別につながる語
+original UID	元の UID
+original date	元の日付
+cannot be read back	読み直せません
+All triangles	すべての三角形
+Half the triangles	三角形の半分
+A quarter of the triangles	三角形の4分の1
+A tenth of the triangles	三角形の10分の1
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	検査を共有する準備ができました（画像 {n} 枚、キー画像 {k} 枚、最初に開くページ付き）：{path}
+Share Study (with a page to open first)	検査を共有（最初に開くページ付き）
+As a Folder…	フォルダーとして…
+As a Zip File…	zip ファイルとして…
+Date not recorded	日付の記録なし
+{n} images	{n} 枚の画像
+See every image	すべての画像を見る
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	このフォルダーの DICOMDIR ファイルを任意の DICOM ビューアーで開いてください。主治医や病院も DICOM フォルダーを自分のシステムに読み込めます。
+If this came as a zip file, extract it first and open the extracted folder.	zip ファイルで届いた場合は、先に展開してから展開したフォルダーを開いてください。
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	無料の DICOM ビューアー SekhmetX {v} で作成。医療機器ではありません。
+ · Burned-in text blanked with the template for {device}.	 · {device} のテンプレートで焼き込み文字を塗りつぶしました。
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	この画像には装置名（Manufacturer）がないため、テンプレートを保存できません。
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	まずこの画像の焼き込まれた患者文字の上に四角形を描いてください（矩形 ROI ツール）。
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	{device}（{w}×{h}）の塗りつぶしテンプレートを保存しました：この装置の匿名化コピーで {n} 個の四角形を塗りつぶします。
+Could not save the template: {e}	テンプレートを保存できませんでした：{e}
+Blanking template removed for {device}.	{device} の塗りつぶしテンプレートを削除しました。
+{device} has no blanking template.	{device} には塗りつぶしテンプレートがありません。
+Scanner Blanking Template	装置の塗りつぶしテンプレート
+Save Rectangles Drawn Here	ここに描いた四角形を保存
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	この画像の焼き込み患者文字の上に描いた四角形は、同じ装置・同じ画像サイズのすべての匿名化コピーで塗りつぶされます
+Remove This Scanner's Template	この装置のテンプレートを削除
+Scale: corrected for magnification (estimated)	スケール：拡大率で補正（推定）
+Correct radiograph lengths for magnification (estimated)	X 線写真の長さを拡大率で補正（推定）
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	推定 X 線拡大係数が記録された X 線写真では長さをその係数で割り、検出器上ではなく患者体内の大きさを示します。値には ≈ が付き、Horos の値とは異なります
+ · Teaching case {reference}.	 · 教育用症例 {reference}。
+ · The register could not be updated: {e}	 · 登録簿を更新できませんでした：{e}
+Export as Teaching Case	教育用症例として書き出し
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	教育用の匿名化コピーです。患者の氏名と ID は症例のものになり、すべての日付は症例ごとのずらし幅だけ過去に移るため、年齢や間隔は正しく保たれます。UID はこのライブラリだけが再現できる方法で置き換えられます。どの患者の症例かはこのライブラリ内にのみ記録されます。
+Case	症例
+New case	新しい症例
+Reference	参照番号
+Case name	症例名
+Title (optional)	タイトル（任意）
+Becomes the study description	検査の説明になります
+Keep the season (move dates by whole years)	季節を保つ（日付を年単位でずらす）
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	参照番号と名前：文字、数字、スペース、- と ' のみ（名前は ^ も可）、64 文字まで。
+That reference or name is already in the register.	その参照番号または名前はすでに登録簿にあります。
+Export…	書き出し…
+Teaching register ({n} cases)	教育用登録簿（{n} 症例）
+{n} studies	{n} 件の検査
+Remove from register	登録簿から削除
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	コピーはそのまま残りますが、元をたどることも、同じ日付と UID で再書き出しすることもできなくなります
+Export as Teaching Case…	教育用症例として書き出し…
+ {n} stored with a warning from the PACS.	 {n} 件は PACS の警告付きで保存されました。
+ {n} not taken ({first}).	 {n} 件は受け付けられませんでした（{first}）。
+ Asking the PACS to confirm…	 PACS に確認を依頼中…
+Storage commitment failed: {e}	保存確認に失敗しました：{e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}：PACS は {n} 枚の画像を送信したと報告しています。下の受信機を通じて届きます。
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}：PACS はこのコンピューターの受信機に送りますが、受信機が停止しています。下で開始してから再取得してください。
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}：{n} 件のファイルを取得しました{failed}。開いています…
+, {n} failed	、{n} 件失敗
+Retrieve failed: {e}	取得に失敗しました：{e}
+{n} series.	{n} シリーズ。
+Series search failed: {e}	シリーズ検索に失敗しました：{e}
+Worklist: {n} scheduled procedure(s).	ワークリスト：予定検査 {n} 件。
+Worklist search failed: {e}	ワークリスト検索に失敗しました：{e}
+Automatic (C-GET, else C-MOVE)	自動（C-GET、なければ C-MOVE）
+Retrieve with	取得方法
+Ask it to confirm	確認を依頼
+After sending, ask the PACS to confirm it holds every image (storage commitment)	送信後、各画像を保存したことを PACS に確認してもらう（保存確認）
+Retrieve	取得
+Retrieving from the PACS…	PACS から取得中…
+Worklist date:	リストの日付：
+Worklist (MWL)	ワークリスト（MWL）
+this computer's address	このコンピューターのアドレス
+This is not available yet for nodes that use TLS.	TLS を使うノードではまだ利用できません。
+The PACS confirms it holds all {n} images sent.	PACS は送信した {n} 枚すべてを保存したと確認しました。
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS は送信した画像のうち {n} 枚を保存し、{f} 枚は保存していません。それらを再送してください。
+The PACS took the request and will confirm later, to this computer's receiver.	PACS は依頼を受け付け、後でこのコンピューターの受信機に確認を送ります。
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	PACS の管理者に SekhmetX を DICOM ノードとして追加するよう依頼してください：AE title {ae}、アドレス {address}、ポート {port}。
+SekhmetX can't find a computer called "{host}".	SekhmetX は「{host}」というコンピューターを見つけられません。
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	綴りを確認するか、PACS の IP アドレス（192.168.1.20 のような 4 つの数字）を使ってください。
+{host} answered, but nothing is listening on port {port}.	{host} は応答しましたが、ポート {port} で待ち受けているものがありません。
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	ポート番号（多くの PACS は 104、11112、4242 を使用）と、PACS のソフトが動いているかを確認してください。
+No answer from {host} on port {port}.	{host} のポート {port} から応答がありません。
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	アドレス、このコンピューターが PACS と同じネットワークにあるか（または VPN が接続されているか）、ファイアウォールがポート {port} を塞いでいないかを確認してください。
+This computer has no route to {host}.	このコンピューターから {host} への経路がありません。
+Connect to the network the PACS is on (or the VPN), then try again.	PACS のあるネットワーク（または VPN）に接続してから再試行してください。
+The PACS doesn't answer to the AE title "{ae}".	PACS は AE title「{ae}」に応答しません。
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title は大文字小文字を含め完全に一致する必要があり、16 文字までです。PACS 自身の AE title を設定で確認してください。
+The PACS doesn't know SekhmetX yet.	PACS はまだ SekhmetX を知りません。
+The PACS refused the connection ({reason}).	PACS が接続を拒否しました（{reason}）。
+It may be busy, or only accept computers it has been told about. {tell}	混雑しているか、登録済みのコンピューターしか受け付けていない可能性があります。{tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS に接続しましたが、SekhmetX に {what} を提供していません。
+It may not allow this from unknown computers. {tell}	未知のコンピューターには許可していない可能性があります。{tell}
+The PACS ended the conversation without saying why.	PACS が理由を告げずに通信を終了しました。
+This is usually a permissions problem. {tell}	通常は権限の問題です。{tell}
+The PACS doesn't know where to send the images.	PACS は画像の送り先を知りません。
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	このノードの「取得方法」を C-GET にするか、PACS に SekhmetX を追加してください：AE title {ae}、アドレス {address}、ポート {port}。
+The PACS reported a problem ({words}).	PACS が問題を報告しました（{words}）。
+Try again; if it keeps happening, the PACS's own log will say more.	再試行してください。繰り返す場合は PACS 自身のログに詳細があります。
+Cancelled.	キャンセルしました。
+Something went wrong: {text}.	問題が発生しました：{text}。
+Try again; if it keeps happening, the crash log (Settings) has details.	再試行してください。繰り返す場合はクラッシュログ（設定）に詳細があります。
+Routing	ルーティング
+Routing may send here	ルーティングによる送信を許可
+at once	すぐに
+after {h} h	{h} 時間後
+between {from} and {to}	{from} から {to} の間
+Studies that arrive through the receiver or a watch folder are sent on to other DICOM nodes by these rules (autorouting).	受信機または監視フォルダーから届いた検査を、これらのルールで他の DICOM ノードへ転送します（自動ルーティング）。
+Route incoming studies	届いた検査をルーティングする
+everything	すべて
+Edit…	編集…
+Delete	削除
+New rule…	新しいルール…
+New rule	新しいルール
+{n} image(s) waiting to be sent again.	{n} 枚の画像が再送待ちです。
+Try now	今すぐ試す
+Routing rule	ルーティングルール
+Send to	送信先
+any	任意
+Which files	対象ファイル
+Every image	すべての画像
+Received or imported	受信またはインポートしたもの
+Made in SekhmetX	SekhmetX で作成したもの
+Images only	画像のみ
+Earlier studies	過去の検査
+same modality	同じモダリティ
+similar description	似た説明
+Retries if it fails	失敗時の再試行回数
+Ask the node first whether it has the study already	先にノードがその検査を持っているか確認する
+When	いつ
+At once	すぐに
+After some hours	数時間後
+Between times	時間帯を指定
+A routing rule	ルーティングルール
+The routing rule "{rule}"	ルーティングルール「{rule}」
+{rule} names no destination.	{rule} に送信先がありません。
+{rule} is addressed to "{name}", and {n} DICOM nodes are called that: {addresses}. Nothing was sent, because which one is meant cannot be told from the name. Give them different names.	{rule} の送信先は「{name}」ですが、その名前の DICOM ノードが {n} 個あります：{addresses}。名前からどれか判断できないため、何も送信していません。別々の名前を付けてください。
+{rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} の送信先「{name}」は存在しますが有効になっていません。何も送信していません。
+{rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} の送信先は「{name}」ですが、その名前の DICOM ノードはありません。何も送信していません。名前を変えたり削除したりしたノードを指すルールは、送り先を失います。
+Routing to {node} failed: {reason}	{node} へのルーティングに失敗しました：{reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae}（{address}）を拒否しました：接続を許可された装置の一覧にありません。
+{ae} confirms it holds {n} images; {f} not held.	{ae} が {n} 枚の保存を確認しました。{f} 枚は未保存です。
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	{ae} の依頼により {dest} へ {n} 枚を送信しました（{f} 枚失敗）。
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	他の装置からの検索に応答し、依頼された検査を送信する（C-FIND、C-MOVE）
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	他の DICOM 装置がこのライブラリの検査を閲覧・取得できるようになります。信頼できるネットワークでのみ、できれば下の装置一覧と併せて有効にしてください。C-MOVE は上で設定したノードにのみ、その AE title で送信します。
+Accept only these devices	これらの装置のみ受け付ける
+address or subnet (any)	アドレスまたはサブネット（任意）
+Add device	装置を追加
+Stop the listener to change these.	変更するには受信機を停止してください。
+Any date (or as typed)	任意の日付（または入力した日付）
+Yesterday	昨日
+Day before yesterday	一昨日
+Last 2 days	過去 2 日
+Last 7 days	過去 7 日
+Last month	過去 1 か月
+Last 2 months	過去 2 か月
+Last 3 months	過去 3 か月
+Last year	過去 1 年
+Automatic search "{name}" failed: {e}	自動検索「{name}」に失敗しました：{e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	自動検索「{name}」：{n} 件見つかり、{r} 件取得しました。
+Automatic searches	自動検索
+every 	間隔 
+retrieve	取得する
+earlier: 	過去：
+Save this search as automatic	この検索を自動検索として保存
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	上の患者・モダリティ・日付をこのノードで 15 分ごとに検索し、ここに揃っていない新しい検査を取得します
+Search {n}	検索 {n}
