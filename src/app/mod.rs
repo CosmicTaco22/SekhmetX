@@ -15,6 +15,7 @@ mod photo_view;
 mod report_view;
 mod share;
 mod sr_export;
+mod teaching_view;
 mod viewport;
 mod watch;
 
@@ -534,6 +535,8 @@ pub(crate) struct ViewerApp {
     pub(crate) smart_album_edit: Option<(Option<i64>, String, crate::smart_album::SmartRule)>,
     /// The review of an anonymized copy whose check found something.
     pub(crate) anon_review: Option<anon_review::AnonReview>,
+    /// The teaching-case window.
+    pub(crate) teaching_form: Option<teaching_view::TeachingForm>,
     /// Study comments by study UID.
     pub(crate) study_comments: HashMap<String, String>,
     /// The name being typed for a new album.
@@ -980,6 +983,7 @@ impl ViewerApp {
             albums: Vec::new(),
             smart_album_edit: None,
             anon_review: None,
+            teaching_form: None,
             study_comments: HashMap::new(),
             new_album_name: None,
             new_album_for: None,
@@ -2523,6 +2527,7 @@ impl ViewerApp {
                         copy,
                         blank: Default::default(),
                         note,
+                        register: None,
                     });
                 }
                 Err(e) => {
@@ -4879,6 +4884,7 @@ impl eframe::App for ViewerApp {
         self.draw_comment_modal(&ctx);
         self.draw_smart_album_modal(&ctx);
         self.draw_anon_review(&ctx);
+        self.draw_teaching_modal(&ctx);
         self.draw_remove_study_modal(&ctx);
         self.draw_clear_library_modal(&ctx);
         self.draw_arrow_edit_modal(&ctx);

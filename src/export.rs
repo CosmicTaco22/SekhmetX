@@ -30,6 +30,18 @@ pub struct AnonymizeOptions {
     /// Device templates of burned-in text to blank (`crate::deid_mask`),
     /// applied to files of the same maker, model and image size.
     pub templates: Vec<crate::deid_mask::MaskTemplate>,
+    /// A teaching copy (`crate::teaching`, from Ruthos): dates shifted by the
+    /// case's offset instead of replaced, UIDs derived from the case secret,
+    /// and the case title as the study description.
+    pub teaching: Option<TeachingCopy>,
+}
+
+/// What a teaching copy takes from its case.
+#[derive(Clone, Debug)]
+pub struct TeachingCopy {
+    pub secret: [u8; 32],
+    pub shift: crate::teaching::DateShift,
+    pub title: String,
 }
 
 impl Default for AnonymizeOptions {
@@ -43,6 +55,7 @@ impl Default for AnonymizeOptions {
             mask_outside_us_regions: true,
             blank_tags: Vec::new(),
             templates: Vec::new(),
+            teaching: None,
         }
     }
 }
@@ -503,7 +516,27 @@ fn anonymize_dataset(
         ds.remove_element(t);
     }
 
-    if opts.clear_dates {
+    if let Some(t) = &opts.teaching {
+        // Every date moved back by the case's offset; times kept; a value that
+        // is not a date is not copied (Ruthos).
+        let dated: Vec<(Tag, VR, String)> = ds
+            .iter()
+            .filter(|e| matches!(e.vr(), VR::DA | VR::DT) && !matches!(e.value(), DicomValue::Sequence(_)))
+            .map(|e| (e.header().tag, e.vr(), e.to_str().map(|s| s.to_string()).unwrap_or_default()))
+            .collect();
+        for (tag, vr, value) in dated {
+            let shifted: Vec<String> = value
+                .split('\\')
+                .filter(|v| !v.trim().is_empty())
+                .filter_map(|v| if vr == VR::DA { t.shift.shift(v) } else { t.shift.shift_dt(v) })
+                .collect();
+            if shifted.is_empty() {
+                ds.remove_element(tag);
+            } else {
+                ds.put(DataElement::new(tag, vr, PrimitiveValue::from(shifted.join("\\"))));
+            }
+        }
+    } else if opts.clear_dates {
         for (t, vr, v) in [
             (tags::PATIENT_BIRTH_DATE, VR::DA, "19000101"),
             (tags::STUDY_DATE, VR::DA, "19000101"),
@@ -547,7 +580,10 @@ fn anonymize_dataset(
             })
             .collect();
         for (t, old_uid) in ui_tags {
-            let new_uid = map_uid(uid_map, &old_uid, uid_counter);
+            let new_uid = match &opts.teaching {
+                Some(tc) => crate::teaching::derive_uid(&tc.secret, &old_uid),
+                None => map_uid(uid_map, &old_uid, uid_counter),
+            };
             ds.put(DataElement::new(t, VR::UI, PrimitiveValue::from(new_uid.as_str())));
         }
     }
@@ -579,11 +615,18 @@ fn anonymize_dataset(
             VR::CS,
             PrimitiveValue::from("YES"),
         ));
-        ds.put(DataElement::new(
-            tags::DEIDENTIFICATION_METHOD,
-            VR::LO,
-            PrimitiveValue::from("DICOM PS3.15 Annex E Basic Profile"),
-        ));
+        let method = if opts.teaching.is_some() {
+            "DICOM PS3.15 Annex E Basic Profile; dates shifted; SekhmetX teaching copy"
+        } else {
+            "DICOM PS3.15 Annex E Basic Profile"
+        };
+        ds.put(DataElement::new(tags::DEIDENTIFICATION_METHOD, VR::LO, PrimitiveValue::from(method)));
+        if let Some(tc) = &opts.teaching {
+            ds.put(DataElement::new(tags::LONGITUDINAL_TEMPORAL_INFORMATION_MODIFIED, VR::CS, PrimitiveValue::from("MODIFIED")));
+            if !tc.title.trim().is_empty() {
+                ds.put(DataElement::new(tags::STUDY_DESCRIPTION, VR::LO, PrimitiveValue::from(tc.title.trim())));
+            }
+        }
     }
 }
 
@@ -681,10 +724,12 @@ pub fn anonymize_series(
             copy.templates_used.insert(device);
         }
         if let Some(src) = crate::deid_verify::read_header(&sl.path) {
-            ctx.absorb(crate::deid_verify::collect_context(&src, opts.regenerate_uids, opts.clear_dates));
+            let dates = opts.clear_dates || opts.teaching.is_some();
+            ctx.absorb(crate::deid_verify::collect_context(&src, opts.regenerate_uids, dates));
         }
         copy.files.push(dst);
     }
+    ctx.date_shift = opts.teaching.as_ref().map(|t| t.shift);
     // The user's own new name and ID are not a leak.
     ctx.tokens.retain(|t| {
         !crate::deid_verify::token_hit(t, &opts.patient_name) && !crate::deid_verify::token_hit(t, &opts.patient_id)
@@ -792,6 +837,56 @@ mod tests {
         opts.blank_tags.push(comment);
         let copy = anonymize_series(std::slice::from_ref(&slice), &out, &opts).unwrap();
         assert!(copy.findings.is_empty(), "{:?}", copy.findings);
+    }
+
+    /// A teaching copy (from Ruthos): the case's name and reference, every
+    /// date moved back by the case offset (intervals kept), UIDs derived from
+    /// the case secret (the same on a re-export), the title as description;
+    /// and its check finds nothing.
+    #[test]
+    fn a_teaching_copy_shifts_dates_and_derives_uids() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("orig.dcm");
+        make_test_dicom(&src);
+        let mut obj = open_file(&src).unwrap();
+        obj.put(InMemElement::new(tags::STUDY_DATE, VR::DA, PrimitiveValue::from("20240607")));
+        obj.put(InMemElement::new(tags::ACQUISITION_DATE_TIME, VR::DT, PrimitiveValue::from("20240607101500+0100")));
+        obj.write_to_file(&src).unwrap();
+        let slice = SliceRef {
+            path: src,
+            frame: 0,
+            instance: 1,
+            position: None,
+            orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            is_3d_plane: false,
+            spacing: None,
+            slice_location: None,
+            frame_of_reference_uid: None,
+        };
+        let shift = crate::teaching::DateShift::new(1000, false);
+        let opts = AnonymizeOptions {
+            patient_name: "CASE^0001".into(),
+            patient_id: "TEACH-2026-0001".into(),
+            teaching: Some(TeachingCopy { secret: [5u8; 32], shift, title: "Pneumothorax".into() }),
+            ..Default::default()
+        };
+        let out = dir.path().join("out");
+        let copy = anonymize_series(std::slice::from_ref(&slice), &out, &opts).unwrap();
+        assert!(copy.findings.is_empty(), "{:?}", copy.findings);
+        let o = open_file(&copy.files[0]).unwrap();
+        let text = |t| o.element(t).unwrap().to_str().unwrap().trim().to_string();
+        assert_eq!(text(tags::PATIENT_NAME), "CASE^0001");
+        assert_eq!(text(tags::PATIENT_ID), "TEACH-2026-0001");
+        assert_eq!(text(tags::STUDY_DESCRIPTION), "Pneumothorax");
+        assert_eq!(text(tags::STUDY_DATE), shift.shift("20240607").unwrap());
+        assert_eq!(text(tags::PATIENT_BIRTH_DATE), shift.shift("19850412").unwrap(), "the age survives");
+        assert_eq!(text(tags::ACQUISITION_DATE_TIME), format!("{}101500", shift.shift("20240607").unwrap()));
+        assert_eq!(text(tags::STUDY_INSTANCE_UID), crate::teaching::derive_uid(&[5u8; 32], "1.2.3.4.5"));
+        assert_eq!(text(tags::LONGITUDINAL_TEMPORAL_INFORMATION_MODIFIED), "MODIFIED");
+        // Again: the same UIDs, so a corrected copy replaces the first.
+        let again = anonymize_series(std::slice::from_ref(&slice), &out, &opts).unwrap();
+        let o2 = open_file(&again.files[0]).unwrap();
+        assert_eq!(o2.element(tags::SOP_INSTANCE_UID).unwrap().to_str().unwrap(), o.element(tags::SOP_INSTANCE_UID).unwrap().to_str().unwrap());
     }
 
     #[test]

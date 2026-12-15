@@ -781,3 +781,22 @@ Remove This Scanner's Template	इस स्कैनर का टेम्प�
 Scale: corrected for magnification (estimated)	स्केल: आवर्धन के लिए सुधारा गया (अनुमानित)
 Correct radiograph lengths for magnification (estimated)	रेडियोग्राफ़ की लंबाइयों को आवर्धन के लिए सुधारें (अनुमानित)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	जिन रेडियोग्राफ़ में अनुमानित रेडियोग्राफ़िक आवर्धन कारक दर्ज है, उनमें लंबाइयों को उससे भाग दिया जाता है, जिससे डिटेक्टर के बजाय मरीज़ में आकार मिलता है; मानों पर ≈ लगता है और वे Horos से अलग होते हैं
+ · Teaching case {reference}.	 · शिक्षण केस {reference}।
+ · The register could not be updated: {e}	 · रजिस्टर अपडेट नहीं हो सका: {e}
+Export as Teaching Case	शिक्षण केस के रूप में निर्यात करें
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	शिक्षण के लिए एक अनाम प्रति। मरीज़ का नाम और ID केस के हो जाते हैं; हर तिथि केस के अपने अंतर से पीछे खिसकती है, इसलिए उम्र और अंतराल सही रहते हैं; UID ऐसे बदले जाते हैं जिन्हें केवल यह लाइब्रेरी दोहरा सकती है। केस किस मरीज़ से आया, यह केवल इसी लाइब्रेरी में रहता है।
+Case	केस
+New case	नया केस
+Reference	संदर्भ
+Case name	केस का नाम
+Title (optional)	शीर्षक (वैकल्पिक)
+Becomes the study description	अध्ययन का विवरण बन जाता है
+Keep the season (move dates by whole years)	मौसम बनाए रखें (तिथियाँ पूरे वर्षों में खिसकाएँ)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	संदर्भ और नाम: केवल अक्षर, अंक, स्पेस, - और ' (नाम में ^ भी), 64 अक्षरों तक।
+That reference or name is already in the register.	यह संदर्भ या नाम पहले से रजिस्टर में है।
+Export…	निर्यात करें…
+Teaching register ({n} cases)	शिक्षण रजिस्टर ({n} केस)
+{n} studies	{n} अध्ययन
+Remove from register	रजिस्टर से हटाएँ
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	प्रतियाँ जहाँ हैं वहीं रहती हैं, पर उन्हें अब न तो खोजा जा सकता है और न ही उन्हीं तिथियों और UID के साथ दोबारा निर्यात किया जा सकता है
+Export as Teaching Case…	शिक्षण केस के रूप में निर्यात करें…

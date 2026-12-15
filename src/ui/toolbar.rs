@@ -933,6 +933,10 @@ impl ViewerApp {
                             self.export_active_anonymized_dicom();
                             ui.close();
                         }
+                        if ui.button(crate::i18n::l("Export as Teaching Case…", "Exportar como caso docente…")).clicked() {
+                            self.open_teaching_export();
+                            ui.close();
+                        }
                         if ui
                             .button(crate::i18n::l("Export Study for CD / USB (DICOMDIR)…", "Exportar estudio para CD / USB (DICOMDIR)…"))
                             .on_hover_text(crate::i18n::l(

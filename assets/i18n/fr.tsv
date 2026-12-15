@@ -781,3 +781,22 @@ Remove This Scanner's Template	Supprimer le modèle de cet appareil
 Scale: corrected for magnification (estimated)	Échelle : corrigée de l'agrandissement (estimée)
 Correct radiograph lengths for magnification (estimated)	Corriger les longueurs des radiographies de l'agrandissement (estimé)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Sur les radiographies qui indiquent leur facteur d'agrandissement radiographique estimé, les longueurs sont divisées par celui-ci, donnant la taille dans le patient et non au détecteur ; les valeurs sont marquées ≈ et diffèrent de celles d'Horos
+ · Teaching case {reference}.	 · Cas d'enseignement {reference}.
+ · The register could not be updated: {e}	 · Le registre n'a pas pu être mis à jour : {e}
+Export as Teaching Case	Exporter comme cas d'enseignement
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Une copie anonymisée pour l'enseignement. Le nom et l'ID du patient deviennent ceux du cas ; toutes les dates reculent du décalage propre au cas, si bien que les âges et les intervalles restent justes ; les UID sont remplacés d'une manière que seule cette bibliothèque peut reproduire. De quel patient provient un cas n'est conservé que dans cette bibliothèque.
+Case	Cas
+New case	Nouveau cas
+Reference	Référence
+Case name	Nom du cas
+Title (optional)	Titre (facultatif)
+Becomes the study description	Devient la description de l'étude
+Keep the season (move dates by whole years)	Garder la saison (décaler les dates d'années entières)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Référence et nom : lettres, chiffres, espaces, - et ' uniquement (^ aussi dans le nom), 64 caractères au plus.
+That reference or name is already in the register.	Cette référence ou ce nom figure déjà dans le registre.
+Export…	Exporter…
+Teaching register ({n} cases)	Registre d'enseignement ({n} cas)
+{n} studies	{n} études
+Remove from register	Retirer du registre
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Les copies restent où elles sont, mais ne peuvent plus être retracées ni réexportées avec les mêmes dates et UID
+Export as Teaching Case…	Exporter comme cas d'enseignement…

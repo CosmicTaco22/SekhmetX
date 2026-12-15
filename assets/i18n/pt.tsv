@@ -781,3 +781,22 @@ Remove This Scanner's Template	Remover o modelo deste equipamento
 Scale: corrected for magnification (estimated)	Escala: corrigida pela magnificação (estimada)
 Correct radiograph lengths for magnification (estimated)	Corrigir comprimentos em radiografias pela magnificação (estimada)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Em radiografias que indicam o seu fator de magnificação radiográfica estimado, os comprimentos são divididos por ele, dando o tamanho no paciente e não no detector; os valores são marcados com ≈ e diferem dos do Horos
+ · Teaching case {reference}.	 · Caso de ensino {reference}.
+ · The register could not be updated: {e}	 · Não foi possível atualizar o registo: {e}
+Export as Teaching Case	Exportar como caso de ensino
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Uma cópia anonimizada para ensino. O nome e o ID do paciente passam a ser os do caso; todas as datas recuam pelo desvio próprio do caso, por isso idades e intervalos mantêm-se; os UID são substituídos de forma que só esta biblioteca pode repetir. De que paciente veio um caso fica guardado apenas nesta biblioteca.
+Case	Caso
+New case	Caso novo
+Reference	Referência
+Case name	Nome do caso
+Title (optional)	Título (opcional)
+Becomes the study description	Passa a ser a descrição do estudo
+Keep the season (move dates by whole years)	Manter a estação (mover as datas em anos inteiros)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Referência e nome: só letras, dígitos, espaços, - e ' (também ^ no nome), até 64 caracteres.
+That reference or name is already in the register.	Essa referência ou nome já está no registo.
+Export…	Exportar…
+Teaching register ({n} cases)	Registo de ensino ({n} casos)
+{n} studies	{n} estudos
+Remove from register	Remover do registo
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	As cópias ficam onde estão, mas já não podem ser rastreadas nem reexportadas com as mesmas datas e UID
+Export as Teaching Case…	Exportar como caso de ensino…

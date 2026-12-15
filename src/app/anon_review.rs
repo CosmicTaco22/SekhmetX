@@ -28,6 +28,8 @@ pub(crate) struct AnonReview {
     pub blank: BTreeSet<(u16, u16)>,
     /// Added to the final message (burned-in text notes).
     pub note: String,
+    /// A teaching copy's case and source study, registered once the copy is kept.
+    pub register: Option<(crate::teaching::TeachingCase, String)>,
 }
 
 impl ViewerApp {
@@ -267,7 +269,11 @@ impl ViewerApp {
                 review.blank.clear();
                 match crate::export::anonymize_series(&review.slices, &review.dir, &review.opts) {
                     Ok(copy) if copy.findings.is_empty() => {
-                        self.message = Some(Self::anonymized_message(&copy, &review.dir, &review.note));
+                        let mut m = Self::anonymized_message(&copy, &review.dir, &review.note);
+                        if let Some((case, uid)) = &review.register {
+                            m.push_str(&self.register_teaching(case, uid));
+                        }
+                        self.message = Some(m);
                     }
                     Ok(copy) => {
                         review.copy = copy;
@@ -285,7 +291,13 @@ impl ViewerApp {
                     }
                 }
             }
-            Act::Keep => self.message = Some(Self::anonymized_message(&review.copy, &review.dir, &review.note)),
+            Act::Keep => {
+                let mut m = Self::anonymized_message(&review.copy, &review.dir, &review.note);
+                if let Some((case, uid)) = &review.register {
+                    m.push_str(&self.register_teaching(case, uid));
+                }
+                self.message = Some(m);
+            }
             Act::Delete => {
                 for f in &review.copy.files {
                     let _ = std::fs::remove_file(f);

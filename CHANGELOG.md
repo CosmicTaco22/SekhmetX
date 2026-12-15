@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.33] - 2026-12-15
+
+### Added: teaching cases (from Ruthos)
+- **Export as Teaching Case…** (Export menus): the active study as a de-identified copy under a teaching case, in a folder named after the case's reference. The patient's name and ID become the case's (suggested `CASE^0001`, `TEACH-2026-0001`), every date, the birth date included, moves back by the case's own random offset (one to ten years), so ages and intervals stay true, and times of day are kept; **Keep the season** moves dates by whole years. UIDs are replaced from the case's secret, so exporting the same study into the same case again gives the same UIDs and replaces the earlier copy. An optional title becomes the study description. The copy goes through the same check as any anonymized copy.
+- **Teaching register**: which study each case came from is kept only in this library; a study already in a case is offered that case again. A case can be removed from the register.
+
 ## [0.9.32] - 2026-12-15
 
 ### Added: magnification correction (from Ruthos), off by default

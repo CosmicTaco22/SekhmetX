@@ -781,3 +781,22 @@ Remove This Scanner's Template	Hapus templat pemindai ini
 Scale: corrected for magnification (estimated)	Skala: dikoreksi untuk pembesaran (perkiraan)
 Correct radiograph lengths for magnification (estimated)	Koreksi panjang pada radiografi untuk pembesaran (perkiraan)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Pada radiografi yang mencantumkan faktor pembesaran radiografis perkiraan, panjang dibagi dengan faktor itu sehingga memberi ukuran di tubuh pasien, bukan di detektor; nilai ditandai ≈ dan berbeda dari Horos
+ · Teaching case {reference}.	 · Kasus pengajaran {reference}.
+ · The register could not be updated: {e}	 · Register tidak dapat diperbarui: {e}
+Export as Teaching Case	Ekspor sebagai Kasus Pengajaran
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Salinan anonim untuk pengajaran. Nama dan ID pasien menjadi milik kasus; setiap tanggal mundur sebesar selisih milik kasus itu, sehingga usia dan interval tetap benar; UID diganti dengan cara yang hanya dapat diulang oleh pustaka ini. Dari pasien mana suatu kasus berasal hanya disimpan di pustaka ini.
+Case	Kasus
+New case	Kasus baru
+Reference	Referensi
+Case name	Nama kasus
+Title (optional)	Judul (opsional)
+Becomes the study description	Menjadi deskripsi studi
+Keep the season (move dates by whole years)	Pertahankan musim (geser tanggal dalam tahun penuh)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Referensi dan nama: hanya huruf, angka, spasi, - dan ' (^ juga di nama), paling banyak 64 karakter.
+That reference or name is already in the register.	Referensi atau nama itu sudah ada di register.
+Export…	Ekspor…
+Teaching register ({n} cases)	Register pengajaran ({n} kasus)
+{n} studies	{n} studi
+Remove from register	Hapus dari register
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Salinan tetap di tempatnya, tetapi tidak dapat lagi dilacak atau diekspor ulang dengan tanggal dan UID yang sama
+Export as Teaching Case…	Ekspor sebagai Kasus Pengajaran…

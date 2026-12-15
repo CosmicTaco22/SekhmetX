@@ -15,10 +15,12 @@
 //! copy from an allowlist and also refuses any attribute not on it; SekhmetX's
 //! anonymizer removes a list of attributes instead, so that check is left out.
 //! UIDs and dates are checked only when the export replaced them, and
-//! private attributes only when it removed them. Ruthos shifts dates; SekhmetX
-//! replaces them, so there is no expected shift to allow for.
+//! private attributes only when it removed them. Dates are replaced in an
+//! ordinary anonymized copy and shifted in a teaching copy, where, as in
+//! Ruthos, a correctly shifted date that lands on another original date is
+//! not a leak (`is_expected_shift`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use dicom_core::value::Value;
@@ -56,6 +58,10 @@ pub struct VerifyContext {
     pub original_dates: HashSet<String>,
     /// Whether private attributes must be gone.
     pub no_private: bool,
+    /// The original dates of each date attribute (DA, and the date part of DT).
+    pub dates_by_tag: HashMap<Tag, HashSet<String>>,
+    /// The shift a teaching copy applies.
+    pub date_shift: Option<crate::teaching::DateShift>,
 }
 
 impl VerifyContext {
@@ -69,6 +75,19 @@ impl VerifyContext {
         self.original_uids.extend(other.original_uids);
         self.original_dates.extend(other.original_dates);
         self.no_private |= other.no_private;
+        for (tag, dates) in other.dates_by_tag {
+            self.dates_by_tag.entry(tag).or_default().extend(dates);
+        }
+        if self.date_shift.is_none() {
+            self.date_shift = other.date_shift;
+        }
+    }
+
+    /// Whether `digits` in attribute `tag` is exactly the shifted value of
+    /// one of that attribute's own original dates (Ruthos).
+    fn is_expected_shift(&self, tag: Tag, digits: &str) -> bool {
+        let Some(shift) = self.date_shift else { return false };
+        self.dates_by_tag.get(&tag).is_some_and(|orig| orig.iter().any(|o| shift.shift(o).is_some_and(|d| d == digits)))
     }
 }
 
@@ -187,6 +206,7 @@ pub fn collect_context(src: &InMemDicomObject, uids: bool, dates: bool) -> Verif
     }
     if !dates {
         ctx.original_dates.clear();
+        ctx.dates_by_tag.clear();
     }
     ctx
 }
@@ -210,11 +230,14 @@ fn collect_uids_and_dates(obj: &InMemDicomObject, ctx: &mut VerifyContext) {
                         }
                     }
                 }
-                VR::DA => {
+                VR::DA | VR::DT => {
                     for d in e.value().to_multi_str().map(|v| v.to_vec()).unwrap_or_default() {
                         let digits: String = d.chars().filter(|c| c.is_ascii_digit()).take(8).collect();
                         if digits.len() == 8 {
-                            ctx.original_dates.insert(digits);
+                            if e.vr() == VR::DA {
+                                ctx.original_dates.insert(digits.clone());
+                            }
+                            ctx.dates_by_tag.entry(tag).or_default().insert(digits);
                         }
                     }
                 }
@@ -327,7 +350,7 @@ pub fn check_dataset(obj: &InMemDicomObject, prefix: &str, file: &str, ctx: &Ver
                 } else if vr == VR::DA || vr == VR::DT {
                     for d in &values {
                         let digits: String = d.chars().filter(|c| c.is_ascii_digit()).take(8).collect();
-                        if ctx.original_dates.contains(&digits) {
+                        if ctx.original_dates.contains(&digits) && !ctx.is_expected_shift(tag, &digits) {
                             push(FindingKind::Date, digits, false);
                         }
                     }
@@ -365,6 +388,33 @@ mod tests {
         check_dataset(&obj, "", "f", &ctx, &mut out);
         assert!(start.elapsed() < std::time::Duration::from_secs(2), "took {:?}", start.elapsed());
         assert!(out.iter().any(|f| f.matched == "Ashby" && !f.overridable), "names are still checked: {out:?}");
+    }
+
+    /// Ruthos `a_shift_landing_on_another_original_date_is_not_a_leak`.
+    #[test]
+    fn a_shift_landing_on_another_original_date_is_not_a_leak() {
+        use crate::teaching::DateShift;
+        let el = |tag, v: &str| DataElement::new(tag, VR::DA, PrimitiveValue::from(v));
+        let mut src = InMemDicomObject::new_empty();
+        src.put(el(tags::SERIES_DATE, "20150401"));
+        src.put(el(tags::CONTENT_DATE, "20240607"));
+        let mut ctx = collect_context(&src, true, true);
+        // The offset that moves 2024-06-07 onto 2015-04-01.
+        let offset = (365..=3650).find(|d| DateShift::new(*d, false).shift("20240607").as_deref() == Some("20150401")).unwrap();
+        let shift = DateShift::new(offset, false);
+        ctx.date_shift = Some(shift);
+        let dates = |out: &[Finding]| out.iter().filter(|f| f.kind == FindingKind::Date).count();
+        let mut good = InMemDicomObject::new_empty();
+        good.put(el(tags::CONTENT_DATE, "20150401"));
+        good.put(el(tags::SERIES_DATE, &shift.shift("20150401").unwrap()));
+        let mut out = Vec::new();
+        check_dataset(&good, "", "f", &ctx, &mut out);
+        assert_eq!(dates(&out), 0, "the content date is correctly shifted: {out:?}");
+        let mut leak = InMemDicomObject::new_empty();
+        leak.put(el(tags::SERIES_DATE, "20150401"));
+        let mut out = Vec::new();
+        check_dataset(&leak, "", "f", &ctx, &mut out);
+        assert_eq!(dates(&out), 1, "an unshifted series date is still a leak");
     }
 
     /// Ruthos `token_rules`.

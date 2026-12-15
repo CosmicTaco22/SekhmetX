@@ -781,3 +781,22 @@ Remove This Scanner's Template	この装置のテンプレートを削除
 Scale: corrected for magnification (estimated)	スケール：拡大率で補正（推定）
 Correct radiograph lengths for magnification (estimated)	X 線写真の長さを拡大率で補正（推定）
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	推定 X 線拡大係数が記録された X 線写真では長さをその係数で割り、検出器上ではなく患者体内の大きさを示します。値には ≈ が付き、Horos の値とは異なります
+ · Teaching case {reference}.	 · 教育用症例 {reference}。
+ · The register could not be updated: {e}	 · 登録簿を更新できませんでした：{e}
+Export as Teaching Case	教育用症例として書き出し
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	教育用の匿名化コピーです。患者の氏名と ID は症例のものになり、すべての日付は症例ごとのずらし幅だけ過去に移るため、年齢や間隔は正しく保たれます。UID はこのライブラリだけが再現できる方法で置き換えられます。どの患者の症例かはこのライブラリ内にのみ記録されます。
+Case	症例
+New case	新しい症例
+Reference	参照番号
+Case name	症例名
+Title (optional)	タイトル（任意）
+Becomes the study description	検査の説明になります
+Keep the season (move dates by whole years)	季節を保つ（日付を年単位でずらす）
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	参照番号と名前：文字、数字、スペース、- と ' のみ（名前は ^ も可）、64 文字まで。
+That reference or name is already in the register.	その参照番号または名前はすでに登録簿にあります。
+Export…	書き出し…
+Teaching register ({n} cases)	教育用登録簿（{n} 症例）
+{n} studies	{n} 件の検査
+Remove from register	登録簿から削除
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	コピーはそのまま残りますが、元をたどることも、同じ日付と UID で再書き出しすることもできなくなります
+Export as Teaching Case…	教育用症例として書き出し…

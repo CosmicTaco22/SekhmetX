@@ -1618,6 +1618,10 @@ impl ViewerApp {
                     self.export_active_anonymized_dicom();
                     ui.close();
                 }
+                if ui.button(crate::i18n::l("Export as Teaching Case…", "Exportar como caso docente…")).clicked() {
+                    self.open_teaching_export();
+                    ui.close();
+                }
                 ui.menu_button(crate::i18n::l("Scanner Blanking Template", "Plantilla de borrado del equipo"), |ui| {
                     if ui
                         .button(crate::i18n::l("Save Rectangles Drawn Here", "Guardar los rectángulos dibujados aquí"))

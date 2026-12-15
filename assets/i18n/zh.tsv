@@ -781,3 +781,22 @@ Remove This Scanner's Template	删除此设备的模板
 Scale: corrected for magnification (estimated)	比例：已按放大率校正（估计）
 Correct radiograph lengths for magnification (estimated)	按放大率校正 X 线片长度（估计）
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	对于标明估计放射放大系数的 X 线片，长度会除以该系数，得到患者体内的尺寸而非探测器上的尺寸；数值标记为 ≈，与 Horos 不同
+ · Teaching case {reference}.	 · 教学病例 {reference}。
+ · The register could not be updated: {e}	 · 无法更新登记册：{e}
+Export as Teaching Case	导出为教学病例
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	用于教学的匿名化副本。患者姓名和 ID 改为病例的；所有日期按该病例自己的偏移量向前推移，因此年龄和间隔保持真实；UID 以只有本资料库能重复的方式替换。病例来自哪位患者只保存在本资料库中。
+Case	病例
+New case	新病例
+Reference	编号
+Case name	病例名称
+Title (optional)	标题（可选）
+Becomes the study description	将作为检查描述
+Keep the season (move dates by whole years)	保留季节（日期按整年移动）
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	编号和名称：只能使用字母、数字、空格、- 和 '（名称中还可用 ^），最多 64 个字符。
+That reference or name is already in the register.	该编号或名称已在登记册中。
+Export…	导出…
+Teaching register ({n} cases)	教学登记册（{n} 个病例）
+{n} studies	{n} 个检查
+Remove from register	从登记册中移除
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	副本保留在原处，但无法再追溯，也无法以相同的日期和 UID 重新导出
+Export as Teaching Case…	导出为教学病例…

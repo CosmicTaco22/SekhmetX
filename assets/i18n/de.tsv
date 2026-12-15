@@ -781,3 +781,22 @@ Remove This Scanner's Template	Vorlage dieses Geräts entfernen
 Scale: corrected for magnification (estimated)	Maßstab: um Vergrößerung korrigiert (geschätzt)
 Correct radiograph lengths for magnification (estimated)	Längen auf Röntgenbildern um Vergrößerung korrigieren (geschätzt)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Bei Röntgenbildern, die ihren geschätzten radiografischen Vergrößerungsfaktor angeben, werden Längen durch ihn geteilt: die Größe im Patienten statt am Detektor; Werte sind mit ≈ markiert und weichen von Horos ab
+ · Teaching case {reference}.	 · Lehrfall {reference}.
+ · The register could not be updated: {e}	 · Das Register konnte nicht aktualisiert werden: {e}
+Export as Teaching Case	Als Lehrfall exportieren
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Eine anonymisierte Kopie für die Lehre. Name und ID des Patienten werden die des Falls; jedes Datum wird um den eigenen Versatz des Falls zurückverschoben, sodass Alter und Abstände stimmen; UIDs werden so ersetzt, dass nur diese Bibliothek es wiederholen kann. Von welchem Patienten ein Fall stammt, wird nur in dieser Bibliothek gespeichert.
+Case	Fall
+New case	Neuer Fall
+Reference	Referenz
+Case name	Fallname
+Title (optional)	Titel (optional)
+Becomes the study description	Wird die Studienbeschreibung
+Keep the season (move dates by whole years)	Jahreszeit beibehalten (Daten um ganze Jahre verschieben)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Referenz und Name: nur Buchstaben, Ziffern, Leerzeichen, - und ' (im Namen auch ^), höchstens 64 Zeichen.
+That reference or name is already in the register.	Diese Referenz oder dieser Name ist bereits im Register.
+Export…	Exportieren…
+Teaching register ({n} cases)	Lehrregister ({n} Fälle)
+{n} studies	{n} Studien
+Remove from register	Aus dem Register entfernen
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Die Kopien bleiben, wo sie sind, können aber nicht mehr zurückverfolgt oder mit denselben Daten und UIDs erneut exportiert werden
+Export as Teaching Case…	Als Lehrfall exportieren…

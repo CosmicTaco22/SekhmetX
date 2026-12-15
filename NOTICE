@@ -128,6 +128,11 @@ only (LGPL-3.0-only):
                         crates/ruthos-core/src/horos.rs, convert_predicate)
   src/share_package.rs, a study as a package with a page to open first
   src/app/share.rs      (Ruthos crates/ruthos-core/src/package.rs)
+  src/teaching.rs,      teaching cases: date shifting, UIDs from the case
+  src/app/teaching_view.rs  secret, the register (Ruthos
+                        crates/ruthos-dicom/src/deid/dates.rs and uid.rs,
+                        crates/ruthos-core/src/teaching.rs,
+                        crates/ruthos-ui/src/anonymize.rs)
   src/imaging/decimate.rs
                         fewer triangles for a surface (Ruthos
                         crates/ruthos-segment/src/decimate.rs)

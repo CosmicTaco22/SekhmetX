@@ -781,3 +781,22 @@ Remove This Scanner's Template	Удалить шаблон этого аппар
 Scale: corrected for magnification (estimated)	Масштаб: с поправкой на увеличение (оценка)
 Correct radiograph lengths for magnification (estimated)	Поправлять длины на рентгенограммах на увеличение (оценка)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	На рентгенограммах, где указан расчётный коэффициент рентгенографического увеличения, длины делятся на него, давая размер у пациента, а не на детекторе; значения помечаются ≈ и отличаются от Horos
+ · Teaching case {reference}.	 · Учебный случай {reference}.
+ · The register could not be updated: {e}	 · Не удалось обновить реестр: {e}
+Export as Teaching Case	Экспорт как учебный случай
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	Анонимизированная копия для обучения. Имя и ID пациента заменяются данными случая; все даты сдвигаются назад на собственное смещение случая, так что возраст и интервалы сохраняются; UID заменяются так, что повторить это может только эта библиотека. От какого пациента получен случай, хранится только в этой библиотеке.
+Case	Случай
+New case	Новый случай
+Reference	Номер
+Case name	Имя случая
+Title (optional)	Название (необязательно)
+Becomes the study description	Станет описанием исследования
+Keep the season (move dates by whole years)	Сохранить сезон (сдвигать даты на целые годы)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	Номер и имя: только буквы, цифры, пробелы, - и ' (в имени также ^), не более 64 символов.
+That reference or name is already in the register.	Такой номер или имя уже есть в реестре.
+Export…	Экспорт…
+Teaching register ({n} cases)	Учебный реестр (случаев: {n})
+{n} studies	Исследований: {n}
+Remove from register	Удалить из реестра
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Копии остаются на месте, но их уже нельзя отследить или повторно экспортировать с теми же датами и UID
+Export as Teaching Case…	Экспорт как учебный случай…

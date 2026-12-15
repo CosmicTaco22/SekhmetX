@@ -781,3 +781,22 @@ Remove This Scanner's Template	এই স্ক্যানারের টে�
 Scale: corrected for magnification (estimated)	স্কেল: বিবর্ধনের জন্য সংশোধিত (আনুমানিক)
 Correct radiograph lengths for magnification (estimated)	রেডিওগ্রাফের দৈর্ঘ্য বিবর্ধনের জন্য সংশোধন করুন (আনুমানিক)
 On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	যে রেডিওগ্রাফে আনুমানিক রেডিওগ্রাফিক বিবর্ধন গুণক লেখা থাকে, সেখানে দৈর্ঘ্যকে তা দিয়ে ভাগ করা হয়, ফলে ডিটেক্টরের বদলে রোগীর দেহে মাপ পাওয়া যায়; মানে ≈ চিহ্ন থাকে এবং Horos থেকে আলাদা হয়
+ · Teaching case {reference}.	 · শিক্ষণ কেস {reference}।
+ · The register could not be updated: {e}	 · রেজিস্টার হালনাগাদ করা যায়নি: {e}
+Export as Teaching Case	শিক্ষণ কেস হিসেবে রপ্তানি
+A de-identified copy for teaching. The patient's name and ID become the case's; every date moves back by the case's own offset, so ages and intervals stay true; UIDs are replaced in a way only this library can repeat. Which patient a case came from is kept only in this library.	শিক্ষার জন্য একটি বেনামী কপি। রোগীর নাম ও ID কেসের নাম ও ID হয়ে যায়; প্রতিটি তারিখ কেসের নিজস্ব ব্যবধানে পিছিয়ে যায়, তাই বয়স ও ব্যবধান ঠিক থাকে; UID এমনভাবে বদলানো হয় যা কেবল এই লাইব্রেরি পুনরাবৃত্তি করতে পারে। কেসটি কোন রোগীর, তা কেবল এই লাইব্রেরিতেই থাকে।
+Case	কেস
+New case	নতুন কেস
+Reference	রেফারেন্স
+Case name	কেসের নাম
+Title (optional)	শিরোনাম (ঐচ্ছিক)
+Becomes the study description	স্টাডির বিবরণ হয়ে যায়
+Keep the season (move dates by whole years)	ঋতু বজায় রাখুন (তারিখ পূর্ণ বছরে সরান)
+Reference and name: letters, digits, spaces, - and ' only (^ also in the name), up to 64 characters.	রেফারেন্স ও নাম: কেবল অক্ষর, অঙ্ক, স্পেস, - ও ' (নামে ^ ও), সর্বোচ্চ ৬৪ অক্ষর।
+That reference or name is already in the register.	এই রেফারেন্স বা নাম আগেই রেজিস্টারে আছে।
+Export…	রপ্তানি…
+Teaching register ({n} cases)	শিক্ষণ রেজিস্টার ({n}টি কেস)
+{n} studies	{n}টি স্টাডি
+Remove from register	রেজিস্টার থেকে সরান
+The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	কপিগুলো যেখানে আছে সেখানেই থাকে, তবে আর খুঁজে বের করা বা একই তারিখ ও UID দিয়ে আবার রপ্তানি করা যায় না
+Export as Teaching Case…	শিক্ষণ কেস হিসেবে রপ্তানি…

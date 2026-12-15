@@ -119,6 +119,12 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `ruthos-dicom/src/scale.rs` row 5 (`MagnificationEstimated`, test `row_5_magnification_estimate`) | `crate::scale_basis::magnification_corrected`, `crate::frame` | Behind a setting, off by default (owner, 15 Dec). |
 
+## Ported in 0.9.33
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `deid/dates.rs` (`DateShift`, tests), `deid/uid.rs` (`derive_uid`, tests incl. the fixed HMAC vector), `teaching.rs` (register, `random_offset_days`, `valid_label`), `deid/verify.rs` (`is_expected_shift`, test) | `src/teaching.rs`, `src/app/teaching_view.rs`, `crate::export::TeachingCopy`, `crate::deid_verify` | Teaching copies through SekhmetX's anonymizer. Not ported: sidecar with measurements, export log, answer-key option, animal names. |
+
 ## Not ported yet (for the owner to choose)
 
 2. Study status from Horos (SekhmetX has no study status).
@@ -127,10 +133,9 @@ comment) and are listed in `NOTICE`.
 4. Putting the viewer program itself in a share package (Ruthos ships its
    unchanged program with an ini file that opens the package): SekhmetX would
    need a portable mode first. The package itself is done (0.9.30).
-5. Teaching anonymiser extras: date shifting instead of replacing, the case
-   register (`ruthos-core/src/teaching.rs`). Ultrasound region masking
-   (0.9.23), the verification pass with its review (0.9.28) and device
-   templates (0.9.31) are done.
+5. Teaching copies: the sidecar carrying measurements and the export log.
+   Date shifting and the case register (0.9.33), ultrasound masking (0.9.23),
+   the verification pass (0.9.28) and device templates (0.9.31) are done.
 6. **3D**: segments as DICOM SEG (`ruthos-segment`; SekhmetX has no
    segments to save yet). Presets and OBJ/PLY/3MF export (0.9.22) and mesh
    decimation (0.9.29) are done.

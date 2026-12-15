@@ -161,6 +161,21 @@ impl Database {
                 study_uid TEXT PRIMARY KEY,
                 comment TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS teaching_case (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                reference TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL DEFAULT '',
+                secret BLOB NOT NULL,
+                offset_days INTEGER NOT NULL,
+                preserve_season INTEGER NOT NULL DEFAULT 0,
+                created INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS teaching_source (
+                case_id INTEGER NOT NULL REFERENCES teaching_case(id) ON DELETE CASCADE,
+                study_uid TEXT NOT NULL,
+                PRIMARY KEY (case_id, study_uid)
+            );
             CREATE TABLE IF NOT EXISTS loop_trims (
                 series_uid TEXT PRIMARY KEY,
                 first INTEGER NOT NULL,
@@ -713,6 +728,69 @@ impl Database {
         Ok(())
     }
 
+    /// The teaching-case register (Ruthos `teaching_cases`), by reference.
+    pub fn teaching_cases(&self) -> Result<Vec<crate::teaching::TeachingCase>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, reference, name, title, secret, offset_days, preserve_season FROM teaching_case ORDER BY reference",
+        )?;
+        let mut out: Vec<crate::teaching::TeachingCase> = stmt
+            .query_map([], |r| {
+                let secret: Vec<u8> = r.get(4)?;
+                Ok((
+                    crate::teaching::TeachingCase {
+                        id: r.get(0)?,
+                        reference: r.get(1)?,
+                        name: r.get(2)?,
+                        title: r.get(3)?,
+                        secret: [0u8; 32],
+                        offset_days: r.get(5)?,
+                        preserve_season: r.get(6)?,
+                        studies: Vec::new(),
+                    },
+                    secret,
+                ))
+            })?
+            .filter_map(|row| {
+                let (mut case, secret) = row.ok()?;
+                case.secret = <[u8; 32]>::try_from(secret.as_slice()).ok()?;
+                Some(case)
+            })
+            .collect();
+        for case in &mut out {
+            let mut q = self.conn.prepare_cached("SELECT study_uid FROM teaching_source WHERE case_id = ?1")?;
+            case.studies = q.query_map(params![case.id], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+        }
+        Ok(out)
+    }
+
+    /// Add a case to the register (written only once its first copy is
+    /// done), or with `id` add a source study to it; the case's id.
+    pub fn register_teaching_case(&self, case: &crate::teaching::TeachingCase, study_uid: &str) -> Result<i64> {
+        let id = if case.id > 0 {
+            case.id
+        } else {
+            let created = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+            self.conn.execute(
+                "INSERT INTO teaching_case (reference, name, title, secret, offset_days, preserve_season, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![case.reference, case.name, case.title, case.secret.to_vec(), case.offset_days, case.preserve_season, created],
+            )?;
+            self.conn.last_insert_rowid()
+        };
+        self.conn.execute(
+            "INSERT OR IGNORE INTO teaching_source (case_id, study_uid) VALUES (?1, ?2)",
+            params![id, study_uid],
+        )?;
+        Ok(id)
+    }
+
+    /// Remove a case from the register (its copies stay where they are, but
+    /// can no longer be traced back or re-exported with the same dates and UIDs).
+    pub fn delete_teaching_case(&self, id: i64) -> Result<()> {
+        self.conn.execute("DELETE FROM teaching_source WHERE case_id = ?1", params![id])?;
+        self.conn.execute("DELETE FROM teaching_case WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
     /// Study comments by study UID.
     pub fn load_comments(&self) -> Result<std::collections::HashMap<String, String>> {
         let mut stmt = self.conn.prepare("SELECT study_uid, comment FROM study_comments")?;
@@ -1193,6 +1271,25 @@ mod tests {
         assert!(db.load_comments().unwrap().is_empty());
         db.delete_album(a).unwrap();
         assert!(db.load_albums().unwrap().is_empty());
+
+        // The teaching register: a case, a second source study, removal.
+        let mut case = crate::teaching::TeachingCase {
+            id: 0,
+            reference: "TEACH-2026-0001".into(),
+            name: "CASE^0001".into(),
+            title: "Pneumothorax".into(),
+            secret: [3u8; 32],
+            offset_days: 800,
+            preserve_season: false,
+            studies: vec![],
+        };
+        case.id = db.register_teaching_case(&case, "2.25.1").unwrap();
+        db.register_teaching_case(&case, "2.25.2").unwrap();
+        let cases = db.teaching_cases().unwrap();
+        assert_eq!(cases.len(), 1);
+        assert_eq!((cases[0].secret, cases[0].offset_days, cases[0].studies.len()), ([3u8; 32], 800, 2));
+        db.delete_teaching_case(case.id).unwrap();
+        assert!(db.teaching_cases().unwrap().is_empty());
     }
 
     #[test]
