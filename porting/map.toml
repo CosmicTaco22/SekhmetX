@@ -117,9 +117,9 @@ decision = "skip"
 priority = 0
 progress = "todo"
 notes = "Plugins are Objective-C bundles and cannot load in a Rust app."
-paths = ['^Plugins/', '^IsiXPluginKit/', '^Modules/IsiXPluginLoading/']
+paths = ['\+(Later|Legacy)PluginSDK\.swift$', '^Plugins/', '^IsiXPluginKit/', '^Modules/IsiXPluginLoading/']
 names = ['OSIStudy',
-         'Plugin.*', 'HorosPlugin.*', 'IsiXPlugin.*', 'LegacyPluginIngest', 'pluginSDKAdditions']
+         'Plugin.*', 'HorosPlugin.*', 'IsiXPlugin.*', 'LegacyPluginIngest', 'pluginSDKAdditions', '.*PluginSDK.*', 'FormerSDKFacade', 'LegacyBrowserSDK', 'LegacyPlugin(IvarStorage|ZlibExports)', 'CatalogTransport']
 
 [[area]]
 id = "web-sharing"
@@ -164,7 +164,7 @@ names = ['DCMUSRegion', 'DCMWaveform', 'DicomCompressor', 'DicomImageDCMTKCatego
          'HorosDICOM(Probe|Representation|Identity|Writer|EditingStorage|GlobalAbort)', 'HorosDerivedUID',
          'HorosJPEG2000Codec', 'HorosJPEGColourModel', 'DicomDir(Parser)?', 'DicomdirReader', 'HorosDicomDirIcons',
          'WrappedImageFragments', 'H264.*', 'BioradHeader', 'Analyze', 'DicomData', 'DCMObject.*', 'HorosRasterSeriesFolder',
-         'HorosHVRVOL02', 'NiftiAtlasConversion', 'HorosAtlasConversion', 'PhilipsCTECG', 'DICOMTriageMetadata']
+         'HorosHVRVOL02', 'NiftiAtlasConversion', 'HorosAtlasConversion', 'PhilipsCTECG', 'DICOMTriageMetadata', 'JPEGXLCodecBridge']
 
 [[area]]
 id = "geometry"
@@ -234,7 +234,7 @@ notes = "Ported IsiXROI (ROIPlanarGeometry, ROIBoundingBox, ROIDragConstraint, R
 paths = ['^Modules/IsiXROI/']
 names = ['ROI.*', 'Viewer(ROI.*|BrushROIs|LengthRatio|PointsBetween|VolumeLengths)', 'OSI.*ROI.*', 'OSIROI.*', 'OSIMask.*', 'Brush.*', 'ViewROIEditing', 'StenosisMeasurement', 'StenosisTool',
          'CalciumScoringWindowController', 'HorosVolumeLengthROI', 'HorosMPRBrush', 'HorosLegacyROISeg', 'MyPoint',
-         'CurveFitter', 'Plot(View|Window)', 'Histo(View|gramWindow)', 'ROITemporalStatistics', 'OSIROIManager']
+         'CurveFitter', 'Plot(View|Window)', 'Histo(View|gramWindow)', 'ROITemporalStatistics', 'OSIROIManager', 'FormerROIManagerTable', 'HorosROIStatistics', 'VolumePathROI', 'ReconstructionPlaneROIs']
 
 [[area]]
 id = "database-import"
@@ -275,7 +275,7 @@ names = ['SearchWindowController',
          'Browser.*', 'StudyList.*', 'SeriesList.*', 'Thumbnail(Cell|Loader)', 'Preview(View|Window)?', 'O2.*', 'PatientList.*',
          'Album.*', 'SmartWindowController', 'Comparative.*', 'PreviousStudyMark', 'PreviousSeriesHold', 'Federated.*',
          'sourcesTableView', 'SourceList', 'StudyListExport', 'OutlineSelectionRestore', 'SeriesReplaceLoadPolicy',
-         'ScrollPositionPreviewGeometry', 'SeriesListColors']
+         'ScrollPositionPreviewGeometry', 'SeriesListColors', 'RelatedStudies', 'StoredThumbnailBacklog']
 
 # ---------------------------------------------------------------- priority 2
 
@@ -300,7 +300,7 @@ names = ['DCMTKServiceClassUser', 'DCMTKVerifySCU', 'MoveManager', 'OsiriXSCPDat
          'HorosDICOM(Services|StoreSource)', 'HorosDirectTransfer', 'DICOMTLS', 'HorosTLSConfiguration', 'TLSVerificationPolicy',
          'Network.*', 'NodeRequestLimiter', 'ReceivingIndicator', 'AutoQueryRestoration', 'CFindKeysCoding', 'SCPDatabaseSession',
          'ActivitySendTransport', 'RemoteDataNodeIdentifier', 'Bonjour(Browser|Discovery)', 'DICOMBonjourDiscovery',
-         'ModalityWorklist.*', 'RIS.*', 'ListenBindFailure', 'ProgressiveRetrieveState', 'DatabaseRouting.*']
+         'ModalityWorklist.*', 'RIS.*', 'ListenBindFailure', 'ProgressiveRetrieveState', 'DatabaseRouting.*', 'AsyncSocket.*', 'DCMNetServiceDelegate']
 
 [[area]]
 id = "dicomweb"
@@ -324,7 +324,7 @@ crates = "wgpu, rayon"
 notes = "In-place single-viewport 3D MPR (Axial/Coronal/Sagittal/Oblique 3D trackball rotation), hybrid multi-series (AX/COR/SAG) tri-planar resolution fusion, and Thick-Slab MIP/MinIP/Mean ray-marched projections."
 paths = ['^Modules/IsiXImaging/(Sources|Tests)/ViewerReconstruction/']
 names = ['Reconstruction(CrossDrag|UndoEntries)', 'ThickSlabSliderHost', 'MPR.*', 'OrthogonalMPR(Controller|View|Viewer)', 'OrthogonalReslice', 'ResliceCacheLayout', 'ThickSlab(Controller|Range|SliderScale)',
-         'HorosThickSlabSlider', 'ReconstructionPlanePreferences']
+         'HorosThickSlabSlider', 'ReconstructionPlanePreferences', 'PlanarThickSlabSlices', 'PlanePictureOrigin', 'ReconstructionViewerSeries']
 
 [[area]]
 id = "fusion-pet"
@@ -364,7 +364,7 @@ paths = ['^Modules/IsiXImaging/(Sources|Tests)/ViewerExport/']
 names = ['Anonymiz.*', 'HorosAnonymizationSafety', 'HorosGDCMAnonymizer', 'IsiXDCMTKAnonymizer', 'HorosSelectedAnonymizationCatalog',
          'DICOMExport', 'DICOMFolderExport', 'Export.*', 'ImageExportPath', 'ViewerImageExporter', 'ViewerMovieExport',
          'SelectionMovieExport', 'QuicktimeExport', 'QTExportHTMLSummary', 'MovieExportDiagnostics', 'RegisteredGIFExport', 'JPEGExif',
-         'BatchExportManifest', 'StudyMetadataExport', 'DatabaseDragExport', 'DatabaseFilePromiseWriter']
+         'BatchExportManifest', 'StudyMetadataExport', 'DatabaseDragExport', 'DatabaseFilePromiseWriter', 'ViewSecondaryCapture']
 
 [[area]]
 id = "preferences"
@@ -376,7 +376,7 @@ rdicom = "src/app.rs (PRESETS); src/settings.rs (planned)"
 notes = "Port the preference values and defaults (IsiXPreferences); rebuild only the settings screens that matter."
 paths = ['^Modules/IsiXPreferences/', '^Preference Panes/']
 names = ['Preference.*', 'Preferences.*', 'DefaultPreferences', 'DefaultsOsiriX', 'MenuShortcut.*', 'TemporaryPreferenceWork',
-         'ApplicationPreferencesSetup', 'LayoutDebuggingDefaults', 'ROIDefaultsWindow']
+         'ApplicationPreferencesSetup', 'LayoutDebuggingDefaults', 'ROIDefaultsWindow', 'PresetPullDownTitle']
 
 [[area]]
 id = "app-shell"
@@ -391,7 +391,7 @@ names = ['AppControllerDCMTKCategory', 'GetPrimaryMACAddress',
          'Notifications', 'UserNotificationDelivery', 'DockProgress', 'Activity(ProgressCount|Thread)', 'Threads.*', 'ThreadCell',
          'LogManager', 'Log.*', 'Crash.*', 'HorosApplicationInstaller', 'LicenseAttribution', 'ProtectedMode', 'DistributionChannel',
          'EventCapturePause', 'Keychain.*', 'NonInteractiveKeychainRead', 'BLAuthentication', 'SFHorosAuthorizationView',
-         'UnifiedLogNSLog', 'HorosSchemeURL', 'HorosOpenDocument', 'HorosPagesCompatibility', 'ProcessGraph']
+         'UnifiedLogNSLog', 'HorosSchemeURL', 'HorosOpenDocument', 'HorosPagesCompatibility', 'ProcessGraph', 'CompanionPanels', 'DDKeychain', 'ImageDrawingPause', 'IndependentDatabaseNotice', 'LaunchEnd', 'Link(SchemeRegistry|SchemeSettings|SchemeStartupCheck|TrustedHosts)', 'OrderlyQuit', 'StrayChildProcesses', 'Wait(IndeterminateBar|ProgressIndicator)', 'WindowNibCatalog', 'XMLEditingToolbarItem', 'LargeDescriptionText']
 
 # ---------------------------------------------------------------- priority 3
 
@@ -420,7 +420,7 @@ progress = "partial"
 ported_from = "087f2cd0f721"
 rdicom = "src/imaging/cpr.rs (path checks and straightened sampling), src/app/cpr_view.rs (window)"
 names = ['CurvedMPRVesselTrace', 'CurvedPathLibrary', 'Stenosis(Capture|Summary)', 'CurvedMPR', 'Centerline',
-         'CPR.*', 'CurvedMPRPath']
+         'CPR.*', 'CurvedMPRPath', 'StenosisChart']
 
 [[area]]
 id = "segmentation-registration"
@@ -436,7 +436,7 @@ paths = ['^MSRG/',
 names = ['LL(DCMView|MPRController|MPRView|MPRViewer|ScoutOrthogonalReslice|ScoutView|ScoutViewer|Subtraction)', 'MSRGSegmentation',
          'ITK.*', 'IsiXITK.*', 'Segmentation.*', 'TumorSegmentationJob', 'HornRegistration', 'LongitudinalRegistration',
          'MRIMotionCorrection', 'MaskSubtractionSession', 'DicomSEG', 'HorosSEGSurface', 'SEGViewerSession',
-         'ViewerRegistrationSession', 'ViewerSEGSurface']
+         'ViewerRegistrationSession', 'ViewerSEGSurface', 'MaskSegmentationStorage']
 
 [[area]]
 id = "advanced-mr"

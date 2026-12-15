@@ -26,6 +26,13 @@ IsiX, Horos and Ruthos. Phases (one build each, port with tests):
    settings, WADO retrieve rules, RIS requests.
 4. IsiX: DICOM print (`DICOMPrintJob*`), Bonjour shared library (last).
 
+## IsiX review (15 Dec)
+
+Reviewed to `a62f0a30` (IsiX 6.1.5); nothing ported yet. Choices for the
+owner in `porting/reports/2026-12-15-isix-review.md` (corrections to radiograph
+calibration export, half-pixel grid alignment, cross-slice ROI positions, ROI
+copy between spacings; then features).
+
 ## Also waiting on the owner (15 Dec)
 
 - Licence: do not relicense until the owner confirms (see the chat).
