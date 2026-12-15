@@ -2251,6 +2251,8 @@ impl ViewerApp {
 
         self.draw_receiver_settings(ui);
         ui.separator();
+        self.draw_auto_queries(ui);
+        ui.separator();
         ui.label(
             egui::RichText::new(crate::i18n::l("Add DICOM (DIMSE) Node", "Agregar nodo DICOM (DIMSE)"))
             .strong(),

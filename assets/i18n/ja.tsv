@@ -907,3 +907,12 @@ Last month	過去 1 か月
 Last 2 months	過去 2 か月
 Last 3 months	過去 3 か月
 Last year	過去 1 年
+Automatic search "{name}" failed: {e}	自動検索「{name}」に失敗しました：{e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	自動検索「{name}」：{n} 件見つかり、{r} 件取得しました。
+Automatic searches	自動検索
+every 	間隔 
+retrieve	取得する
+earlier: 	過去：
+Save this search as automatic	この検索を自動検索として保存
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	上の患者・モダリティ・日付をこのノードで 15 分ごとに検索し、ここに揃っていない新しい検査を取得します
+Search {n}	検索 {n}

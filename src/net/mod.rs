@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod dicomweb;
 pub mod dimse;
+pub mod auto_query;
 pub mod pacs_ops;
 pub mod qr_scp;
 pub mod query_window;

@@ -68,6 +68,9 @@ impl ViewerApp {
 
     /// Every minute, try again what failed (IsiX drains its queue regularly).
     pub(super) fn poll_routing(&mut self, ctx: &egui::Context) {
+        if self.routing_queue.try_lock().is_ok_and(|q| !q.orders.is_empty()) {
+            ctx.request_repaint_after(std::time::Duration::from_secs(30));
+        }
         if self.routing_next_drain.elapsed() < std::time::Duration::from_secs(60) {
             return;
         }
@@ -315,6 +318,159 @@ impl ViewerApp {
         }
         if changed {
             self.save_receiver_settings();
+        }
+    }
+}
+
+impl ViewerApp {
+    pub(super) fn load_auto_queries(&mut self) {
+        if let Some(db) = &self.db {
+            self.auto_queries = db.get_setting("auto_queries").and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default();
+        }
+    }
+
+    fn save_auto_queries(&self) {
+        if let (Some(db), Ok(j)) = (&self.db, serde_json::to_string(&self.auto_queries)) {
+            let _ = db.set_setting("auto_queries", &j);
+        }
+    }
+
+    /// Run the automatic searches that are due (IsiX auto query/retrieve),
+    /// and scan what they brought, one scan at a time.
+    pub(super) fn poll_auto_queries(&mut self, ctx: &egui::Context) {
+        // Wake up to check, even when nothing else redraws.
+        if self.auto_queries.iter().any(|q| q.enabled) {
+            ctx.request_repaint_after(std::time::Duration::from_secs(20));
+        }
+        if self.scan.is_none() && !self.auto_pending_scans.is_empty() {
+            let dirs = std::mem::take(&mut self.auto_pending_scans);
+            self.routing_pending.extend(dirs.iter().cloned());
+            self.start_scan(dirs);
+        }
+        if self.auto_running.load(std::sync::atomic::Ordering::Relaxed) {
+            return;
+        }
+        let now = std::time::Instant::now();
+        let Some(inst) = self
+            .auto_queries
+            .iter()
+            .find(|q| crate::net::auto_query::due(q, now.duration_since(*self.auto_last.get(&q.name).unwrap_or(&self.auto_started)).as_secs()))
+            .cloned()
+        else {
+            return;
+        };
+        self.auto_last.insert(inst.name.clone(), now);
+        let Some(node) = self.pacs_nodes.iter().find(|n| n.name == inst.node).cloned() else { return };
+        let local: std::collections::HashMap<String, i64> = self
+            .index
+            .as_ref()
+            .map(|ix| ix.studies.iter().map(|s| (s.uid.clone(), crate::net::routing_app::study_files(s, false).len() as i64)).collect())
+            .unwrap_or_default();
+        let (tx, ctx, me) = (self.pacs_tx.clone(), ctx.clone(), self.pacs_listener());
+        let (running, recent, transfer) = (self.auto_running.clone(), self.auto_recent.clone(), self.auto_in_transfer.clone());
+        running.store(true, std::sync::atomic::Ordering::Relaxed);
+        std::thread::spawn(move || {
+            let filter = crate::net::QueryFilter {
+                patient_name: inst.patient.clone(),
+                modality: inst.modality.clone(),
+                study_date: crate::net::query_window::study_date_for(inst.date_choice).unwrap_or_default(),
+                ..Default::default()
+            };
+            let message = match crate::net::pacs_ops::find_studies(&node, &filter, &me) {
+                Err(e) => lf("Automatic search \"{name}\" failed: {e}", "Falló la búsqueda automática \"{name}\": {e}", &[("name", &inst.name), ("e", &e)]),
+                Ok(found) => {
+                    let mut fetched = 0usize;
+                    if inst.auto_retrieve {
+                        let studies: Vec<_> = found.iter().map(crate::net::auto_query::from_result).collect();
+                        let mut patient_query = |pid: &str| {
+                            let f = crate::net::QueryFilter { patient_id: pid.to_string(), ..Default::default() };
+                            crate::net::pacs_ops::find_studies(&node, &f, &me).map(|v| v.iter().map(crate::net::auto_query::from_result).collect()).unwrap_or_default()
+                        };
+                        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+                        let chosen = match (transfer.lock(), recent.lock()) {
+                            (Ok(mut t), Ok(mut r)) => {
+                                let mut lib = crate::net::auto_query::RunLibrary { local: &local, in_transfer: &mut t, patient_query: &mut patient_query };
+                                crate::net::auto_query::choose(&inst, &crate::net::auto_query::Rules::default(), &studies, &mut lib, &mut r, now)
+                            }
+                            _ => Vec::new(),
+                        };
+                        for s in chosen {
+                            let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+                            let dir = crate::crash_log::app_data_dir().join("pacs_retrieved").join(format!("{nanos}"));
+                            if let Ok(r) = crate::net::pacs_ops::retrieve(&node, &s.uid, None, &dir, &me) {
+                                fetched += 1;
+                                if !r.files.is_empty() {
+                                    let _ = tx.send(super::PacsBgResult::AutoRetrieved(dir));
+                                }
+                            }
+                            if let Ok(mut t) = transfer.lock() {
+                                t.remove(&s.uid);
+                            }
+                        }
+                    }
+                    lf(
+                        "Automatic search \"{name}\": {n} studies found, {r} retrieved.",
+                        "Búsqueda automática \"{name}\": {n} estudios encontrados, {r} traídos.",
+                        &[("name", &inst.name), ("n", &found.len()), ("r", &fetched)],
+                    )
+                }
+            };
+            let _ = tx.send(super::PacsBgResult::Routing(message));
+            running.store(false, std::sync::atomic::Ordering::Relaxed);
+            ctx.request_repaint();
+        });
+    }
+
+    /// The automatic searches, in the DICOM PACS tab.
+    pub(super) fn draw_auto_queries(&mut self, ui: &mut egui::Ui) {
+        ui.label(egui::RichText::new(l("Automatic searches", "Búsquedas automáticas")).strong());
+        let (mut changed, mut remove) = (false, None);
+        let nodes: Vec<String> = self.pacs_nodes.iter().map(|n| n.name.clone()).collect();
+        egui::Grid::new("auto_queries").striped(true).num_columns(7).show(ui, |ui| {
+            for (i, q) in self.auto_queries.iter_mut().enumerate() {
+                changed |= ui.checkbox(&mut q.enabled, "").changed();
+                ui.label(format!("{} → {}", q.name, q.node));
+                ui.label(format!(
+                    "{} {} {}",
+                    q.patient,
+                    q.modality,
+                    crate::net::query_window::menu().iter().find(|(t, _)| *t == q.date_choice).map(|(_, l)| *l).unwrap_or("")
+                ));
+                changed |= ui.add(egui::DragValue::new(&mut q.every_minutes).range(1..=1440).prefix(l("every ", "cada ")).suffix(" min")).changed();
+                changed |= ui.checkbox(&mut q.auto_retrieve, l("retrieve", "traer")).changed();
+                changed |= ui.add(egui::DragValue::new(&mut q.previous).range(0..=10).prefix(l("earlier: ", "previos: "))).changed();
+                if ui.small_button("✕").clicked() {
+                    remove = Some(i);
+                }
+                ui.end_row();
+            }
+        });
+        if let Some(i) = remove {
+            self.auto_queries.remove(i);
+            changed = true;
+        }
+        if let Some(node) = nodes.get(self.selected_pacs_node)
+            && ui
+                .button(l("Save this search as automatic", "Guardar esta búsqueda como automática"))
+                .on_hover_text(l(
+                    "The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved",
+                    "El paciente, la modalidad y la fecha de arriba se buscan en este nodo cada 15 minutos; los estudios nuevos que no están completos aquí se traen",
+                ))
+                .clicked()
+        {
+            let n = self.auto_queries.len() + 1;
+            self.auto_queries.push(crate::net::auto_query::Instance {
+                name: lf("Search {n}", "Búsqueda {n}", &[("n", &n)]),
+                node: node.clone(),
+                patient: self.pacs_filter.patient_name.clone(),
+                modality: self.pacs_filter.modality.clone(),
+                date_choice: if self.pacs_date_preset == 0 { crate::net::query_window::tag::TODAY } else { self.pacs_date_preset },
+                ..Default::default()
+            });
+            changed = true;
+        }
+        if changed {
+            self.save_auto_queries();
         }
     }
 }

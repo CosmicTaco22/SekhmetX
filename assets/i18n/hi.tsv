@@ -907,3 +907,12 @@ Last month	पिछला महीना
 Last 2 months	पिछले 2 महीने
 Last 3 months	पिछले 3 महीने
 Last year	पिछला वर्ष
+Automatic search "{name}" failed: {e}	स्वचालित खोज "{name}" विफल: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	स्वचालित खोज "{name}": {n} अध्ययन मिले, {r} लाए गए।
+Automatic searches	स्वचालित खोजें
+every 	हर 
+retrieve	लाएँ
+earlier: 	पिछले: 
+Save this search as automatic	इस खोज को स्वचालित के रूप में सहेजें
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	ऊपर के मरीज़, मोडैलिटी और तिथि को इस नोड पर हर 15 मिनट खोजा जाता है; जो नए अध्ययन यहाँ पूरे नहीं हैं वे लाए जाते हैं
+Search {n}	खोज {n}

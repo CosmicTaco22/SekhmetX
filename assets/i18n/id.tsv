@@ -907,3 +907,12 @@ Last month	Bulan terakhir
 Last 2 months	2 bulan terakhir
 Last 3 months	3 bulan terakhir
 Last year	Tahun terakhir
+Automatic search "{name}" failed: {e}	Pencarian otomatis "{name}" gagal: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	Pencarian otomatis "{name}": {n} studi ditemukan, {r} diambil.
+Automatic searches	Pencarian otomatis
+every 	setiap 
+retrieve	ambil
+earlier: 	sebelumnya: 
+Save this search as automatic	Simpan pencarian ini sebagai otomatis
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Pasien, modalitas, dan tanggal di atas dicari di node ini setiap 15 menit; studi baru yang belum lengkap di sini diambil
+Search {n}	Pencarian {n}

@@ -907,3 +907,12 @@ Last month	Последний месяц
 Last 2 months	Последние 2 месяца
 Last 3 months	Последние 3 месяца
 Last year	Последний год
+Automatic search "{name}" failed: {e}	Автоматический поиск «{name}» не удался: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	Автоматический поиск «{name}»: найдено исследований: {n}, получено: {r}.
+Automatic searches	Автоматические поиски
+every 	каждые 
+retrieve	получать
+earlier: 	предыдущие: 
+Save this search as automatic	Сохранить этот поиск как автоматический
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Пациент, модальность и дата выше ищутся на этом узле каждые 15 минут; новые исследования, которых здесь нет полностью, получаются
+Search {n}	Поиск {n}

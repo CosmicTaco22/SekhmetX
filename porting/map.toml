@@ -285,10 +285,12 @@ name = "PACS networking: echo, query/retrieve, send, listener, TLS, worklist"
 decision = "port"
 priority = 2
 progress = "partial"
-rdicom = "src/net/mod.rs, src/net/dimse.rs, src/net/rnet/ (from Ruthos), src/net/pacs_ops.rs, src/net/routing.rs, src/net/routing_app.rs, src/net/query_window.rs, src/net/qr_scp.rs, src/net/rnet/scp.rs, src/app/modals.rs, src/app/routing_view.rs"
+rdicom = "src/net/mod.rs, src/net/dimse.rs, src/net/rnet/ (from Ruthos), src/net/pacs_ops.rs, src/net/routing.rs, src/net/routing_app.rs, src/net/query_window.rs, src/net/qr_scp.rs, src/net/auto_query.rs, src/net/rnet/scp.rs, src/app/modals.rs, src/app/routing_view.rs"
 crates = "dicom-ul 0.10 (Ruthos client: C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, MWL, storage commitment); pure-Rust DIMSE for TLS nodes and the listener"
 # Routing{Rule,Schedule,Destination,Selection,Queue}.swift, PreviousRoutingStudies.swift and Tests/RoutingTests.swift ported in 0.9.35;
-# QueryWindowRules.swift (date choices, field filters) and SCPQueryMatching.swift (as src/net/qr_scp.rs) in 0.9.36.
+# QueryWindowRules.swift (date choices, field filters) and SCPQueryMatching.swift (as src/net/qr_scp.rs) in 0.9.36;
+# AutoRetrieveChoice.swift and the AutoQueryScheduler schedule (src/net/auto_query.rs) in 0.10.0.
+# Not ported: DICOMSend* queue, Retrieve* inventory, TLS node settings, WADO rules, RIS requests, DICOM print, Bonjour sharing.
 ported_from = "087f2cd0f721"
 paths = ['^Modules/IsiXDICOMNetwork/', '^Preference Panes/OSILocationsPreferencePane/']
 names = ['DCMTKServiceClassUser', 'DCMTKVerifySCU', 'MoveManager', 'OsiriXSCPDataHandler', 'SimplePing',

@@ -288,7 +288,11 @@ series, worklist, storage commitment, plain-language errors; TLS nodes keep
 `routing_on`; history `previous_routing.json` in the data folder). In `v0.9.36`:
 new receiver `src/net/rnet/scp.rs` answering C-FIND/C-MOVE via `src/net/qr_scp.rs`
 (IsiX matching), allow list (settings `scp_share`, `scp_only_listed`,
-`scp_allow`), date choices `src/net/query_window.rs`; old receiver removed. The full list of what Ruthos has and
+`scp_allow`), date choices `src/net/query_window.rs`; old receiver removed.
+In `v0.10.0` (release): automatic searches `src/net/auto_query.rs` (setting
+`auto_queries`). PACS parts not ported (owner may ask): IsiX send queue,
+retrieve inventory, TLS on the new client, WADO rules, RIS requests, DICOM
+print, Bonjour library sharing. The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

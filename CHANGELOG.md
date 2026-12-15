@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.10.0] - 2026-12-15
+
+This release gathers the work of 0.9.19 to 0.9.36 (listed below) and adds:
+
+### Added: automatic searches (from IsiX/Horos), beta
+- **Automatic searches** (PACS window → DICOM PACS): save the current search (patient, modality, date choice) for a node; it runs every so many minutes, and with **retrieve** on, new studies that are not fully in the library are fetched and added, optionally with the patient's earlier studies of the same modality. IsiX's rules decide what is fetched: no two studies of the same accession number, nothing fetched in the last hour again, at most ten a run.
+
+### PACS work in this release, in short
+- A fuller PACS client from Ruthos (C-GET, series, worklist, storage commitment, network problems in plain words), autorouting from IsiX/Horos, a receiver that can answer other machines' searches and retrieves with an allowed-devices list, date choices in the search, and automatic searches. All are beta: tested against an in-process test PACS, not yet against a hospital PACS.
+
 ## [0.9.36] - 2026-12-15
 
 ### Added: a new receiver that also answers searches (Ruthos, IsiX/Horos), beta

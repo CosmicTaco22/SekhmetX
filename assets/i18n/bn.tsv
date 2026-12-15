@@ -907,3 +907,12 @@ Last month	শেষ মাস
 Last 2 months	শেষ ২ মাস
 Last 3 months	শেষ ৩ মাস
 Last year	শেষ বছর
+Automatic search "{name}" failed: {e}	স্বয়ংক্রিয় খোঁজ "{name}" ব্যর্থ: {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	স্বয়ংক্রিয় খোঁজ "{name}": {n}টি স্টাডি পাওয়া গেছে, {r}টি আনা হয়েছে।
+Automatic searches	স্বয়ংক্রিয় খোঁজ
+every 	প্রতি 
+retrieve	আনুন
+earlier: 	পূর্ববর্তী: 
+Save this search as automatic	এই খোঁজটি স্বয়ংক্রিয় হিসেবে সংরক্ষণ করুন
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	ওপরের রোগী, মোডালিটি ও তারিখ এই নোডে প্রতি ১৫ মিনিটে খোঁজা হয়; এখানে অসম্পূর্ণ নতুন স্টাডি আনা হয়
+Search {n}	খোঁজ {n}

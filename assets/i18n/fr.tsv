@@ -907,3 +907,12 @@ Last month	Dernier mois
 Last 2 months	2 derniers mois
 Last 3 months	3 derniers mois
 Last year	Dernière année
+Automatic search "{name}" failed: {e}	La recherche automatique « {name} » a échoué : {e}
+Automatic search "{name}": {n} studies found, {r} retrieved.	Recherche automatique « {name} » : {n} études trouvées, {r} récupérées.
+Automatic searches	Recherches automatiques
+every 	toutes les 
+retrieve	récupérer
+earlier: 	antérieures : 
+Save this search as automatic	Enregistrer cette recherche comme automatique
+The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Le patient, la modalité et la date ci-dessus sont recherchés sur ce nœud toutes les 15 minutes ; les nouvelles études incomplètes ici sont récupérées
+Search {n}	Recherche {n}

@@ -443,6 +443,8 @@ pub(crate) enum PacsBgResult {
     Worklist(Result<Vec<crate::net::pacs_ops::WorkItem>, String>),
     /// A routing problem to show.
     Routing(String),
+    /// A folder an automatic search retrieved into.
+    AutoRetrieved(PathBuf),
     ScpReceived(PathBuf, usize),
 }
 
@@ -703,6 +705,14 @@ pub(crate) struct ViewerApp {
     pub(crate) scp_share: bool,
     pub(crate) scp_only_listed: bool,
     pub(crate) scp_allow: Vec<crate::net::rnet::scp::AllowEntry>,
+    /// Automatic searches (IsiX auto query/retrieve) and their state.
+    pub(crate) auto_queries: Vec<crate::net::auto_query::Instance>,
+    pub(crate) auto_last: std::collections::HashMap<String, std::time::Instant>,
+    pub(crate) auto_started: std::time::Instant,
+    pub(crate) auto_running: Arc<std::sync::atomic::AtomicBool>,
+    pub(crate) auto_recent: Arc<std::sync::Mutex<crate::net::auto_query::Recent>>,
+    pub(crate) auto_in_transfer: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
+    pub(crate) auto_pending_scans: Vec<PathBuf>,
     pub(crate) new_dw_name: String,
     pub(crate) new_dw_url: String,
     pub(crate) new_dw_auth: crate::net::DicomWebAuth,
@@ -1143,6 +1153,13 @@ impl ViewerApp {
             scp_share: false,
             scp_only_listed: false,
             scp_allow: Vec::new(),
+            auto_queries: Vec::new(),
+            auto_last: Default::default(),
+            auto_started: std::time::Instant::now(),
+            auto_running: Default::default(),
+            auto_recent: Default::default(),
+            auto_in_transfer: Default::default(),
+            auto_pending_scans: Vec::new(),
             new_dw_name: String::new(),
             new_dw_url: String::new(),
             new_dw_auth: crate::net::DicomWebAuth::None,
@@ -1207,6 +1224,7 @@ impl ViewerApp {
         app.reload_albums_and_comments();
         app.load_routing();
         app.load_receiver_settings();
+        app.load_auto_queries();
         app.load_watch_settings();
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
@@ -2806,6 +2824,9 @@ impl ViewerApp {
                 }
                 PacsBgResult::Routing(m) => {
                     self.message = Some(m);
+                }
+                PacsBgResult::AutoRetrieved(dir) => {
+                    self.auto_pending_scans.push(dir);
                 }
                 PacsBgResult::ScpReceived(dir, count) => {
                     self.routing_pending.push(dir.clone());
@@ -5005,6 +5026,7 @@ impl eframe::App for ViewerApp {
         self.draw_smart_album_modal(&ctx);
         self.draw_routing_editor(&ctx);
         self.poll_routing(&ctx);
+        self.poll_auto_queries(&ctx);
         self.draw_anon_review(&ctx);
         self.draw_teaching_modal(&ctx);
         self.draw_remove_study_modal(&ctx);
