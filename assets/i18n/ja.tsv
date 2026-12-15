@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Horos ライブラリを読み込み中…
 Could not read the Horos library: {e}	Horos ライブラリを読み込めませんでした：{e}
 The Horos library has no images on this computer.	この Horos ライブラリにはこのコンピューター上の画像がありません。
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos ライブラリ（{studies} 件の検査）：{files} 枚の画像を開いています、キー画像 {keys} 枚をマーク。取り込まれなかったもの：検査コメント {comments} 件とアルバム {albums} 件（SekhmetX は未対応）；このコンピューターで見つからない画像 {missing} 枚。
 Image size	画像サイズ
 KEY IMAGE	キー画像
 Inverted	反転
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	M モードを保存できませんでした：{e}
 Anatomical M-mode along this line	この線に沿って解剖学的 M モード
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	最後の長さまたは開いた多角形に沿ってこのループから時間・深さのストリップを読み取り、検査に保存します
+MY ALBUMS	マイアルバム
+New album	新規アルバム
+Album name, then Enter	アルバム名を入力して Enter
+Delete album	アルバムを削除
+Add to album	アルバムに追加
+New album with this study…	この検査で新規アルバム…
+Remove from this album	このアルバムから外す
+Comment…	コメント…
+Contents	内容
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos ライブラリ（{studies} 件の検査）：{files} 枚の画像を開いています；キー画像 {keys} 枚、コメント {comments} 件、アルバム {albums} 件を取り込みました。取り込まなかったもの：スマートアルバム {smart} 件；このコンピューターで見つからない画像 {missing} 枚。
+Study comment	検査のコメント
+Watch folder: importing {n} new files.	監視フォルダー：新しいファイル {n} 件を取り込んでいます。
+Watch folders	監視フォルダー
+New DICOM files in these folders are imported every half minute while the library is shown.	ライブラリ表示中は、これらのフォルダーの新しい DICOM ファイルを 30 秒ごとに取り込みます。
+Stop watching	監視をやめる
+Watch a folder…	フォルダーを監視…

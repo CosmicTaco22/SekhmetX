@@ -14,9 +14,9 @@
 //! own files are not touched.
 //!
 //! The images are then opened through SekhmetX's normal folder scan, indexed
-//! where they are (like any opened folder), and Horos's key images are marked.
-//! SekhmetX has no study comments, status or user albums yet, so those are
-//! counted and reported rather than imported (Ruthos imports them).
+//! where they are (like any opened folder), Horos's key images are marked, its
+//! study comments kept (where SekhmetX has none) and its albums made with their
+//! studies. Smart albums (rules, not lists) and study status are counted only.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -77,9 +77,13 @@ pub struct HorosImage {
 #[derive(Debug, Clone, Default)]
 pub struct HorosCatalog {
     pub studies: usize,
-    pub commented_studies: usize,
     pub images: Vec<HorosImage>,
-    pub albums: usize,
+    /// (study UID, its comments joined).
+    pub comments: Vec<(String, String)>,
+    /// (name, the UIDs of its studies) for ordinary albums.
+    pub albums: Vec<(String, Vec<String>)>,
+    /// Smart albums, which are rules and are not brought over.
+    pub smart_albums: usize,
 }
 
 impl HorosCatalog {
@@ -217,26 +221,39 @@ fn read_from(conn: &Connection, data_dir: &Path) -> Result<HorosCatalog> {
         }
     }
 
-    // Studies: only counted (and their comments), see the top of the file.
+    // Studies: their UIDs (for albums) and comments.
     let c = columns(conn, "ZSTUDY")?;
     let sql = format!(
-        "SELECT {}, {}, {}, {} FROM ZSTUDY",
+        "SELECT Z_PK, {}, {}, {}, {}, {} FROM ZSTUDY",
+        col(&c, "ZSTUDYINSTANCEUID"),
         col(&c, "ZCOMMENT"),
         col(&c, "ZCOMMENT2"),
         col(&c, "ZCOMMENT3"),
         col(&c, "ZCOMMENT4"),
     );
     let mut stmt = conn.prepare(&sql)?;
-    let comments: Vec<bool> = stmt
+    let study_rows: Vec<(i64, String, String)> = stmt
         .query_map([], |r| {
-            Ok((0..4).any(|i| {
-                r.get::<_, Option<String>>(i).ok().flatten().is_some_and(|s| !s.trim().is_empty())
-            }))
+            let comments: Vec<String> = (2..=5)
+                .filter_map(|i| r.get::<_, Option<String>>(i).ok().flatten())
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, Option<String>>(1)?.unwrap_or_default().trim().to_string(),
+                comments.join(" · "),
+            ))
         })?
         .collect::<std::result::Result<_, _>>()?;
     drop(stmt);
-    let studies = comments.len();
-    let commented_studies = comments.iter().filter(|c| **c).count();
+    let studies = study_rows.len();
+    let comments: Vec<(String, String)> = study_rows
+        .iter()
+        .filter(|(_, uid, c)| !uid.is_empty() && !c.is_empty())
+        .map(|(_, uid, c)| (uid.clone(), c.clone()))
+        .collect();
+    let uid_of: HashMap<i64, String> = study_rows.iter().map(|(pk, uid, _)| (*pk, uid.clone())).collect();
 
     // Series: whether each is Horos's own.
     let c = columns(conn, "ZSERIES")?;
@@ -279,15 +296,63 @@ fn read_from(conn: &Connection, data_dir: &Path) -> Result<HorosCatalog> {
         .collect::<std::result::Result<_, _>>()?;
     drop(stmt);
 
-    // Albums: counted, not imported.
-    let albums = if table_exists(conn, "ZALBUM")? {
-        conn.query_row("SELECT COUNT(*) FROM ZALBUM", [], |r| r.get::<_, i64>(0))? as usize
-    } else {
-        0
-    };
+    // Albums, and the join table between albums and studies. Core Data
+    // names the join table after entity numbers that differ between versions,
+    // so it is found by its two columns (Ruthos `album_join_table`).
+    let mut albums = Vec::new();
+    let mut smart_albums = 0;
+    if table_exists(conn, "ZALBUM")? {
+        let c = columns(conn, "ZALBUM")?;
+        let sql = format!("SELECT Z_PK, {}, {} FROM ZALBUM", col(&c, "ZNAME"), col(&c, "ZSMARTALBUM"));
+        let mut stmt = conn.prepare(&sql)?;
+        let rows: Vec<(i64, String, bool)> = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                    r.get::<_, Option<i64>>(2).ok().flatten().unwrap_or(0) != 0,
+                ))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        drop(stmt);
+        let mut members: HashMap<i64, Vec<String>> = HashMap::new();
+        if let Some((table, album_col, study_col)) = album_join_table(conn)? {
+            let mut stmt = conn.prepare(&format!("SELECT \"{album_col}\", \"{study_col}\" FROM \"{table}\""))?;
+            for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))? {
+                let (a, st) = row?;
+                if let Some(uid) = uid_of.get(&st).filter(|u| !u.is_empty()) {
+                    members.entry(a).or_default().push(uid.clone());
+                }
+            }
+        }
+        for (pk, name, smart) in rows {
+            if smart {
+                smart_albums += 1;
+            } else if !name.trim().is_empty() {
+                albums.push((name.trim().to_string(), members.remove(&pk).unwrap_or_default()));
+            }
+        }
+    }
 
-    Ok(HorosCatalog { studies, commented_studies, images, albums })
+    Ok(HorosCatalog { studies, images, comments, albums, smart_albums })
 }
+
+/// The many-to-many table between albums and studies: a `Z_…` table with
+/// one column ending in ALBUMS and one ending in STUDIES (Ruthos).
+fn album_join_table(conn: &Connection) -> Result<Option<(String, String, String)>> {
+    let mut stmt = conn.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'Z\\_%' ESCAPE '\\'")?;
+    let tables: Vec<String> = stmt.query_map([], |r| r.get(0))?.flatten().collect();
+    for t in tables {
+        let cols = columns(conn, &t)?;
+        let album = cols.iter().find(|c| c.starts_with("Z_") && c.ends_with("ALBUMS"));
+        let study = cols.iter().find(|c| c.starts_with("Z_") && c.ends_with("STUDIES"));
+        if let (Some(a), Some(s)) = (album, study) {
+            return Ok(Some((t, a.clone(), s.clone())));
+        }
+    }
+    Ok(None)
+}
+
 
 #[cfg(test)]
 mod tests {
@@ -317,16 +382,18 @@ mod tests {
         std::fs::write(bucket.join("3.dcm"), b"x").unwrap();
         let conn = Connection::open(data.join("Database.sql")).unwrap();
         conn.execute_batch(
-            "CREATE TABLE ZSTUDY (Z_PK INTEGER PRIMARY KEY, ZCOMMENT TEXT, ZCOMMENT2 TEXT);
+            "CREATE TABLE ZSTUDY (Z_PK INTEGER PRIMARY KEY, ZSTUDYINSTANCEUID TEXT, ZCOMMENT TEXT, ZCOMMENT2 TEXT);
              CREATE TABLE ZSERIES (Z_PK INTEGER PRIMARY KEY, ZSTUDY INTEGER, ZNAME TEXT);
              CREATE TABLE ZIMAGE (Z_PK INTEGER PRIMARY KEY, ZSERIES INTEGER, ZPATHNUMBER INTEGER,
                                   ZPATHSTRING TEXT, ZSTOREDISKEYIMAGE INTEGER);
-             CREATE TABLE ZALBUM (Z_PK INTEGER PRIMARY KEY, ZNAME TEXT);
-             INSERT INTO ZSTUDY VALUES (1, 'follow up', NULL), (2, NULL, '');
+             CREATE TABLE ZALBUM (Z_PK INTEGER PRIMARY KEY, ZNAME TEXT, ZSMARTALBUM INTEGER);
+             CREATE TABLE Z_3STUDIES (Z_3ALBUMS INTEGER, Z_5STUDIES INTEGER);
+             INSERT INTO ZSTUDY VALUES (1, '2.25.71', 'follow up', NULL), (2, '2.25.72', NULL, '');
              INSERT INTO ZSERIES VALUES (1, 1, 'Axial'), (2, 1, 'OsiriX ROI SR');
              INSERT INTO ZIMAGE VALUES (1, 1, 1, NULL, 1), (2, 1, 2, NULL, 0),
                                        (3, 2, 3, NULL, 0), (4, 1, 99, NULL, 0);
-             INSERT INTO ZALBUM VALUES (1, 'Teaching');",
+             INSERT INTO ZALBUM VALUES (1, 'Teaching', 0), (2, 'Last week', 1);
+             INSERT INTO Z_3STUDIES VALUES (1, 2);",
         )
         .unwrap();
         drop(conn);
@@ -335,7 +402,9 @@ mod tests {
         let lib = locate(dir.path()).expect("library found");
         assert_eq!(lib.data_dir, data);
         let cat = read_catalog(&lib).unwrap();
-        assert_eq!((cat.studies, cat.commented_studies, cat.albums), (2, 1, 1));
+        assert_eq!((cat.studies, cat.smart_albums), (2, 1));
+        assert_eq!(cat.comments, vec![("2.25.71".to_string(), "follow up".to_string())]);
+        assert_eq!(cat.albums, vec![("Teaching".to_string(), vec!["2.25.72".to_string()])]);
         let files = cat.files();
         assert_eq!(files.len(), 2, "the private SR series is left out: {files:?}");
         assert!(files.contains(&bucket.join("1.dcm")) && files.contains(&bucket.join("2.dcm")));

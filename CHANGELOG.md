@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.25] - 2026-12-15
+
+### Added
+- **Your own albums** in the library sidebar (MY ALBUMS): make one with **+**, or right-click a study → **Add to album** (or **New album with this study…**); click an album to see its studies, right-click to delete it, and right-click a study in it to take it out.
+- **Study comments**: right-click a study → **Comment…**; the comment shows in the study details under the list.
+- **Horos import brings comments and albums**: a Horos library's study comments (where SekhmetX has none) and its albums, with their studies, come over too. Its smart albums (rules rather than lists) are counted but not brought over.
+- **Watch folders** (Settings): SekhmetX looks in the chosen folders every half minute while the library is shown and imports new DICOM files, for example from a scanner or a network share. Ported from Ruthos.
+
+### Changed
+- The study details pane is translated into every interface language.
+
 ## [0.9.24] - 2026-12-15
 
 ### Added: ultrasound tools from Ruthos

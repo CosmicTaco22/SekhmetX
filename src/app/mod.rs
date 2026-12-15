@@ -14,6 +14,7 @@ mod photo_view;
 mod report_view;
 mod sr_export;
 mod viewport;
+mod watch;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -87,6 +88,17 @@ pub(crate) enum Tool {
     Point,
     /// Curved MPR: click points along a structure, then Enter or double-click.
     CurvedPath,
+}
+
+/// What a library menu asked of albums and comments, applied after drawing.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum AlbumAction {
+    /// Make an album (and put a study in it).
+    Create(String, Option<String>),
+    Delete(i64),
+    /// Put a study in an album, or take it out.
+    Member(i64, String, bool),
+    EditComment(String),
 }
 
 #[derive(Clone)]
@@ -510,6 +522,16 @@ pub(crate) struct ViewerApp {
     pub(crate) key_images: std::collections::HashSet<(PathBuf, u32)>,
     /// Cine loop trims by series UID (`crate::loop_trim`, from Ruthos).
     pub(crate) loop_trims: HashMap<String, crate::loop_trim::LoopTrim>,
+    /// The user's albums: (id, name, study UIDs) (from Ruthos/Horos).
+    pub(crate) albums: Vec<(i64, String, std::collections::HashSet<String>)>,
+    /// Study comments by study UID.
+    pub(crate) study_comments: HashMap<String, String>,
+    /// The name being typed for a new album.
+    pub(crate) new_album_name: Option<String>,
+    /// The study the album being named will start with.
+    pub(crate) new_album_for: Option<String>,
+    /// The study whose comment is being edited, and the text.
+    pub(crate) comment_edit: Option<(String, String)>,
     pub(crate) key_images_only: bool,
     pub(crate) series_spacing_override: HashMap<(usize, usize), (f64, f64)>,
     pub(crate) show_calibrate_modal: bool,
@@ -545,6 +567,11 @@ pub(crate) struct ViewerApp {
     pub(crate) show_browser: bool,
     pub(crate) sidebar_compact: bool,
     pub(crate) show_database_view: bool,
+    /// Watch folders (`watch`): the folders, the last look, the look running, the next one.
+    pub(crate) watch_folders: Vec<PathBuf>,
+    pub(crate) watch_last_secs: u64,
+    pub(crate) watch_rx: Option<std::sync::mpsc::Receiver<(Vec<PathBuf>, u64)>>,
+    pub(crate) watch_next_check: f64,
     copy_shot: CopyShotState,
     shot_purpose: ShotPurpose,
     /// The open curved MPR, if any.
@@ -936,6 +963,11 @@ impl ViewerApp {
             prev_callout_hit_rects: Vec::new(),
             key_images: std::collections::HashSet::new(),
             loop_trims: HashMap::new(),
+            albums: Vec::new(),
+            study_comments: HashMap::new(),
+            new_album_name: None,
+            new_album_for: None,
+            comment_edit: None,
             key_images_only: false,
             series_spacing_override: HashMap::new(),
             show_calibrate_modal: false,
@@ -967,6 +999,10 @@ impl ViewerApp {
             show_browser: true,
             sidebar_compact: false,
             show_database_view: false,
+            watch_folders: Vec::new(),
+            watch_last_secs: 0,
+            watch_rx: None,
+            watch_next_check: 0.0,
             copy_shot: CopyShotState::Idle,
             shot_purpose: ShotPurpose::Clipboard,
             cpr: None,
@@ -1101,6 +1137,8 @@ impl ViewerApp {
         {
             app.loop_trims = trims;
         }
+        app.reload_albums_and_comments();
+        app.load_watch_settings();
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
                 for (k, list) in saved_rois {
@@ -1199,17 +1237,35 @@ impl ViewerApp {
             }
             self.key_images.insert((path.clone(), *frame));
         }
+        // Comments where SekhmetX has none yet, and ordinary albums with their studies.
+        let mut comments_kept = 0usize;
+        if let Some(db) = &self.db {
+            for (uid, text) in &cat.comments {
+                if !self.study_comments.contains_key(uid) && db.set_comment(uid, text).is_ok() {
+                    comments_kept += 1;
+                }
+            }
+            for (name, uids) in &cat.albums {
+                if let Ok(id) = db.album_id(name) {
+                    for uid in uids {
+                        let _ = db.set_in_album(id, uid, true);
+                    }
+                }
+            }
+        }
+        self.reload_albums_and_comments();
         let n_files = files.len();
         self.start_scan(files);
         self.message = Some(crate::i18n::lf(
-            "Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.",
-            "Biblioteca de Horos ({studies} estudios): abriendo {files} imágenes, {keys} imágenes clave marcadas. No se trajeron: {comments} comentarios de estudios y {albums} álbumes (SekhmetX aún no los tiene); {missing} imágenes no encontradas en este equipo.",
+            "Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.",
+            "Biblioteca de Horos ({studies} estudios): abriendo {files} imágenes; se trajeron {keys} imágenes clave, {comments} comentarios y {albums} álbumes. Quedaron fuera: {smart} álbumes inteligentes; {missing} imágenes no encontradas en este equipo.",
             &[
                 ("studies", &cat.studies),
                 ("files", &n_files),
                 ("keys", &keys.len()),
-                ("comments", &cat.commented_studies),
-                ("albums", &cat.albums),
+                ("comments", &comments_kept),
+                ("albums", &cat.albums.len()),
+                ("smart", &cat.smart_albums),
                 ("missing", &cat.missing()),
             ],
         ));
@@ -2635,6 +2691,7 @@ impl ViewerApp {
             }
         }
 
+        self.poll_watch_folders(ctx);
         if let Some(rx) = &self.horos_rx
             && let Ok(result) = rx.try_recv()
         {
@@ -3970,6 +4027,70 @@ impl ViewerApp {
         })
     }
 
+    /// Re-read albums and study comments from the library.
+    pub(crate) fn reload_albums_and_comments(&mut self) {
+        if let Some(db) = &self.db {
+            self.albums = db.load_albums().unwrap_or_default();
+            self.study_comments = db.load_comments().unwrap_or_default();
+        }
+    }
+
+    pub(crate) fn apply_album_action(&mut self, action: AlbumAction) {
+        if let Some(db) = &self.db {
+            match &action {
+                AlbumAction::Create(name, study) => {
+                    if let Ok(id) = db.album_id(name.trim())
+                        && let Some(uid) = study
+                    {
+                        let _ = db.set_in_album(id, uid, true);
+                    }
+                }
+                AlbumAction::Delete(id) => {
+                    let _ = db.delete_album(*id);
+                    if self.browser_modality == format!("ALBUM:{id}") {
+                        self.browser_modality = "ALL".into();
+                    }
+                }
+                AlbumAction::Member(id, uid, member) => {
+                    let _ = db.set_in_album(*id, uid, *member);
+                }
+                AlbumAction::EditComment(uid) => {
+                    let text = self.study_comments.get(uid).cloned().unwrap_or_default();
+                    self.comment_edit = Some((uid.clone(), text));
+                }
+            }
+        }
+        self.reload_albums_and_comments();
+    }
+
+    /// The window for a study's comment.
+    pub(super) fn draw_comment_modal(&mut self, ctx: &egui::Context) {
+        let Some((uid, mut text)) = self.comment_edit.take() else { return };
+        let (mut save, mut keep) = (false, true);
+        egui::Window::new(crate::i18n::l("Study comment", "Comentario del estudio"))
+            .collapsible(false)
+            .resizable(false)
+            .show(ctx, |ui| {
+                ui.add(egui::TextEdit::multiline(&mut text).desired_width(320.0).desired_rows(4));
+                ui.horizontal(|ui| {
+                    if ui.button(crate::i18n::l("Save", "Guardar")).clicked() {
+                        save = true;
+                        keep = false;
+                    }
+                    if ui.button(crate::i18n::l("Cancel", "Cancelar")).clicked() {
+                        keep = false;
+                    }
+                });
+            });
+        if save && let Some(db) = &self.db {
+            let _ = db.set_comment(&uid, &text);
+            self.study_comments = db.load_comments().unwrap_or_default();
+        }
+        if keep {
+            self.comment_edit = Some((uid, text));
+        }
+    }
+
     /// The cine trim of the series in `vp_idx`, held to its current length.
     pub(crate) fn viewport_loop_trim(&self, vp_idx: usize) -> Option<crate::loop_trim::LoopTrim> {
         let se = self.viewport_series(vp_idx)?;
@@ -4570,6 +4691,7 @@ impl eframe::App for ViewerApp {
         self.draw_cpr_window(&ctx);
         self.draw_calibrate_modal(&ctx);
         self.draw_photo_modal(&ctx);
+        self.draw_comment_modal(&ctx);
         self.draw_remove_study_modal(&ctx);
         self.draw_clear_library_modal(&ctx);
         self.draw_arrow_edit_modal(&ctx);

@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Horos-Bibliothek wird gelesen…
 Could not read the Horos library: {e}	Die Horos-Bibliothek konnte nicht gelesen werden: {e}
 The Horos library has no images on this computer.	Die Horos-Bibliothek hat auf diesem Computer keine Bilder.
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos-Bibliothek ({studies} Studien): {files} Bilder werden geöffnet, {keys} Schlüsselbilder markiert. Nicht übernommen: {comments} Studienkommentare und {albums} Alben (SekhmetX hat diese noch nicht); {missing} Bilder auf diesem Computer nicht gefunden.
 Image size	Bildgröße
 KEY IMAGE	SCHLÜSSELBILD
 Inverted	Invertiert
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	Der M-Mode konnte nicht gespeichert werden: {e}
 Anatomical M-mode along this line	Anatomischer M-Mode entlang dieser Linie
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Liest einen Zeit-Tiefen-Streifen aus dieser Schleife entlang der letzten Länge oder des offenen Polygons und speichert ihn in der Studie
+MY ALBUMS	MEINE ALBEN
+New album	Neues Album
+Album name, then Enter	Albumname, dann Enter
+Delete album	Album löschen
+Add to album	Zum Album hinzufügen
+New album with this study…	Neues Album mit dieser Studie…
+Remove from this album	Aus diesem Album entfernen
+Comment…	Kommentar…
+Contents	Inhalt
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos-Bibliothek ({studies} Studien): {files} Bilder werden geöffnet; übernommen: {keys} Schlüsselbilder, {comments} Kommentare und {albums} Alben. Ausgelassen: {smart} intelligente Alben; {missing} Bilder auf diesem Computer nicht gefunden.
+Study comment	Studienkommentar
+Watch folder: importing {n} new files.	Überwachter Ordner: {n} neue Dateien werden importiert.
+Watch folders	Überwachte Ordner
+New DICOM files in these folders are imported every half minute while the library is shown.	Neue DICOM-Dateien in diesen Ordnern werden alle 30 Sekunden importiert, solange die Bibliothek angezeigt wird.
+Stop watching	Nicht mehr überwachen
+Watch a folder…	Ordner überwachen…

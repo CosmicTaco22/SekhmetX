@@ -138,6 +138,19 @@ impl Database {
                 frame INTEGER NOT NULL,
                 PRIMARY KEY (file_path, frame)
             );
+            CREATE TABLE IF NOT EXISTS albums (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE
+            );
+            CREATE TABLE IF NOT EXISTS album_studies (
+                album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
+                study_uid TEXT NOT NULL,
+                PRIMARY KEY (album_id, study_uid)
+            );
+            CREATE TABLE IF NOT EXISTS study_comments (
+                study_uid TEXT PRIMARY KEY,
+                comment TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS loop_trims (
                 series_uid TEXT PRIMARY KEY,
                 first INTEGER NOT NULL,
@@ -629,6 +642,60 @@ impl Database {
         Ok(out)
     }
 
+    /// The user's albums: (id, name, the studies in it), by name.
+    pub fn load_albums(&self) -> Result<Vec<(i64, String, std::collections::HashSet<String>)>> {
+        let mut stmt = self.conn.prepare("SELECT id, name FROM albums ORDER BY name COLLATE NOCASE")?;
+        let albums: Vec<(i64, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+        let mut out = Vec::with_capacity(albums.len());
+        for (id, name) in albums {
+            let mut q = self.conn.prepare_cached("SELECT study_uid FROM album_studies WHERE album_id = ?1")?;
+            let uids = q.query_map(params![id], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+            out.push((id, name, uids));
+        }
+        Ok(out)
+    }
+
+    /// The album called `name`, made if it does not exist; its id.
+    pub fn album_id(&self, name: &str) -> Result<i64> {
+        self.conn.execute("INSERT OR IGNORE INTO albums (name) VALUES (?1)", params![name])?;
+        Ok(self.conn.query_row("SELECT id FROM albums WHERE name = ?1", params![name], |r| r.get(0))?)
+    }
+
+    pub fn delete_album(&self, id: i64) -> Result<()> {
+        self.conn.execute("DELETE FROM album_studies WHERE album_id = ?1", params![id])?;
+        self.conn.execute("DELETE FROM albums WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    pub fn set_in_album(&self, id: i64, study_uid: &str, member: bool) -> Result<()> {
+        if member {
+            self.conn.execute("INSERT OR IGNORE INTO album_studies (album_id, study_uid) VALUES (?1, ?2)", params![id, study_uid])?;
+        } else {
+            self.conn.execute("DELETE FROM album_studies WHERE album_id = ?1 AND study_uid = ?2", params![id, study_uid])?;
+        }
+        Ok(())
+    }
+
+    /// Study comments by study UID.
+    pub fn load_comments(&self) -> Result<std::collections::HashMap<String, String>> {
+        let mut stmt = self.conn.prepare("SELECT study_uid, comment FROM study_comments")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Set a study's comment; an empty one is removed.
+    pub fn set_comment(&self, study_uid: &str, comment: &str) -> Result<()> {
+        if comment.trim().is_empty() {
+            self.conn.execute("DELETE FROM study_comments WHERE study_uid = ?1", params![study_uid])?;
+        } else {
+            self.conn.execute(
+                "INSERT INTO study_comments (study_uid, comment) VALUES (?1, ?2) ON CONFLICT(study_uid) DO UPDATE SET comment = excluded.comment",
+                params![study_uid, comment.trim()],
+            )?;
+        }
+        Ok(())
+    }
+
     /// Save (or with `None` remove) a series' cine loop trim.
     pub fn set_loop_trim(&self, series_uid: &str, trim: Option<crate::loop_trim::LoopTrim>) -> Result<()> {
         match trim {
@@ -1061,6 +1128,26 @@ mod tests {
         assert_eq!(loaded.studies[0].series.len(), 3, "rescanned, not doubled");
         let count: i64 = db.conn.query_row("SELECT image_count FROM studies WHERE uid = '2.25.50'", [], |r| r.get(0)).unwrap();
         assert_eq!(count, 4, "counted from what is stored");
+    }
+
+    #[test]
+    fn albums_and_comments_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open_at(&dir.path().join("t.db")).unwrap();
+        let a = db.album_id("Teaching").unwrap();
+        assert_eq!(db.album_id("Teaching").unwrap(), a, "made once");
+        db.set_in_album(a, "2.25.1", true).unwrap();
+        db.set_in_album(a, "2.25.2", true).unwrap();
+        db.set_in_album(a, "2.25.2", false).unwrap();
+        let albums = db.load_albums().unwrap();
+        assert_eq!(albums.len(), 1);
+        assert_eq!((albums[0].1.as_str(), albums[0].2.len()), ("Teaching", 1));
+        db.set_comment("2.25.1", "  follow up in 3 months ").unwrap();
+        assert_eq!(db.load_comments().unwrap().get("2.25.1").map(String::as_str), Some("follow up in 3 months"));
+        db.set_comment("2.25.1", "").unwrap();
+        assert!(db.load_comments().unwrap().is_empty());
+        db.delete_album(a).unwrap();
+        assert!(db.load_albums().unwrap().is_empty());
     }
 
     #[test]

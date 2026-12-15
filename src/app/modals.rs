@@ -389,6 +389,8 @@ impl ViewerApp {
                 {
                     let _ = db.set_setting("loupe", if self.loupe_enabled { "1" } else { "0" });
                 }
+                ui.separator();
+                self.draw_watch_settings(ui);
                 ui.add_space(4.0);
                 ui.separator();
                 ui.label(

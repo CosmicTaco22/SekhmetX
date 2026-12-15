@@ -65,20 +65,28 @@ comment) and are listed in `NOTICE`.
 | Echo timeline (`viewer.rs`) | `crate::dicom_index` series key | US multi-frame files each get their own series entry, sorted by instance number; stills stay together. |
 | A loop per tile (`viewer.rs`) | cine tick in `src/app/mod.rs` | Other visible tiles showing a US loop advance with the active one. |
 
+## Ported in 0.9.25
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-core/src/horos.rs` (comments, albums, `album_join_table`) | `src/horos_import.rs`, `finish_horos_import` | Comments where SekhmetX has none; ordinary albums with their studies. Smart-album rules (`convert_predicate`) and study status not ported. |
+| Albums and comments (`db.rs`) | `albums`, `album_studies`, `study_comments` tables; library sidebar and row menu | Own design on SekhmetX's library. |
+| `crates/ruthos-core/src/watch.rs` | `src/app/watch.rs` | A look every 30 s while the library is shown, files changed since the last look. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
    change values from Horos's; for the owner to decide.
-2. Horos/OsiriX comments, study status and albums: the import (0.9.19)
-   counts them, but SekhmetX needs study comments and user albums first.
+2. Horos smart albums (rules) and study status (the import counts them).
 3. Reading DICOM measurement reports back into editable measurements
    (writing them is done in 0.9.21).
 4. Ultrasound: colour-flow badge on thumbnails; LV M-mode calculations
    (`ruthos-core/src/mmode.rs`, veterinary-oriented). Timeline, loop per
    tile and anatomical M-mode are done (0.9.24).
-5. **More ROI tools**: brush, repulsor (open polygon done in 0.9.19) (`ruthos-ui/src/roi.rs`).
+5. **More ROI tools**: brush and repulsor need painted (mask) ROIs, which
+   SekhmetX does not have yet (`ruthos-ui/src/roi.rs`). Open polygon done (0.9.19).
 6. Share package with a viewer page (`ruthos-core/src/package.rs`); the
    DICOMDIR export itself is done (0.9.23).
 7. Teaching anonymiser extras: mask templates per device, a review screen,
@@ -86,7 +94,7 @@ Most useful for a radiologist first:
    region masking is done (0.9.23).
 8. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
    presets and OBJ/PLY/3MF export are done (0.9.22).
-9. Photos (JPEG/PNG) imported as DICOM; catalogue a drive; watch folders.
+9. Catalogue a drive (photos as DICOM and watch folders are done).
 10. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
     owner's PACS plan.
 11. Surface Dial / ASUS Dial support (Windows hardware).

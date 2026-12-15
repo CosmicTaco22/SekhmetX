@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Lecture de la bibliothèque Horos…
 Could not read the Horos library: {e}	Impossible de lire la bibliothèque Horos : {e}
 The Horos library has no images on this computer.	La bibliothèque Horos n’a aucune image sur cet ordinateur.
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Bibliothèque Horos ({studies} examens) : ouverture de {files} images, {keys} images clés marquées. Non repris : {comments} commentaires d’examens et {albums} albums (SekhmetX n’en a pas encore) ; {missing} images introuvables sur cet ordinateur.
 Image size	Taille de l’image
 KEY IMAGE	IMAGE CLÉ
 Inverted	Inversée
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	Impossible d’enregistrer le mode M : {e}
 Anatomical M-mode along this line	Mode M anatomique le long de cette ligne
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Lit une bande temps-profondeur de cette boucle le long de la dernière longueur ou du dernier polygone ouvert, et l’enregistre dans l’examen
+MY ALBUMS	MES ALBUMS
+New album	Nouvel album
+Album name, then Enter	Nom de l’album, puis Entrée
+Delete album	Supprimer l’album
+Add to album	Ajouter à l’album
+New album with this study…	Nouvel album avec cet examen…
+Remove from this album	Retirer de cet album
+Comment…	Commentaire…
+Contents	Contenu
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Bibliothèque Horos ({studies} examens) : ouverture de {files} images ; repris {keys} images clés, {comments} commentaires et {albums} albums. Laissés de côté : {smart} albums intelligents ; {missing} images introuvables sur cet ordinateur.
+Study comment	Commentaire de l’examen
+Watch folder: importing {n} new files.	Dossier surveillé : import de {n} nouveaux fichiers.
+Watch folders	Dossiers surveillés
+New DICOM files in these folders are imported every half minute while the library is shown.	Les nouveaux fichiers DICOM de ces dossiers sont importés toutes les trente secondes tant que la bibliothèque est affichée.
+Stop watching	Ne plus surveiller
+Watch a folder…	Surveiller un dossier…

@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Horos লাইব্রেরি পড়া হচ্ছে…
 Could not read the Horos library: {e}	Horos লাইব্রেরি পড়া যায়নি: {e}
 The Horos library has no images on this computer.	এই কম্পিউটারে Horos লাইব্রেরিতে কোনো ছবি নেই।
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos লাইব্রেরি ({studies}টি স্টাডি): {files}টি ছবি খোলা হচ্ছে, {keys}টি মূল ছবি চিহ্নিত। আনা হয়নি: {comments}টি স্টাডি মন্তব্য ও {albums}টি অ্যালবাম (SekhmetX-এ এখনো নেই); {missing}টি ছবি এই কম্পিউটারে পাওয়া যায়নি।
 Image size	ছবির আকার
 KEY IMAGE	মূল ছবি
 Inverted	বিপরীত
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	M-মোড সংরক্ষণ করা যায়নি: {e}
 Anatomical M-mode along this line	এই রেখা বরাবর অ্যানাটমিক্যাল M-মোড
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	শেষ দৈর্ঘ্য বা খোলা বহুভুজ বরাবর এই লুপ থেকে সময়-গভীরতার স্ট্রিপ পড়ে স্টাডিতে সংরক্ষণ করে
+MY ALBUMS	আমার অ্যালবাম
+New album	নতুন অ্যালবাম
+Album name, then Enter	অ্যালবামের নাম, তারপর Enter
+Delete album	অ্যালবাম মুছুন
+Add to album	অ্যালবামে যোগ করুন
+New album with this study…	এই স্টাডি দিয়ে নতুন অ্যালবাম…
+Remove from this album	এই অ্যালবাম থেকে সরান
+Comment…	মন্তব্য…
+Contents	বিষয়বস্তু
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos লাইব্রেরি ({studies}টি স্টাডি): {files}টি ছবি খোলা হচ্ছে; {keys}টি মূল ছবি, {comments}টি মন্তব্য ও {albums}টি অ্যালবাম আনা হয়েছে। বাদ পড়েছে: {smart}টি স্মার্ট অ্যালবাম; {missing}টি ছবি এই কম্পিউটারে পাওয়া যায়নি।
+Study comment	স্টাডির মন্তব্য
+Watch folder: importing {n} new files.	নজরে রাখা ফোল্ডার: {n}টি নতুন ফাইল আমদানি হচ্ছে।
+Watch folders	নজরে রাখা ফোল্ডার
+New DICOM files in these folders are imported every half minute while the library is shown.	লাইব্রেরি দেখানোর সময় এই ফোল্ডারগুলোর নতুন DICOM ফাইল প্রতি আধা মিনিটে আমদানি হয়।
+Stop watching	নজর রাখা বন্ধ করুন
+Watch a folder…	একটি ফোল্ডারে নজর রাখুন…

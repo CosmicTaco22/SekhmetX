@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Lendo a biblioteca do Horos…
 Could not read the Horos library: {e}	Não foi possível ler a biblioteca do Horos: {e}
 The Horos library has no images on this computer.	A biblioteca do Horos não tem imagens neste computador.
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Biblioteca do Horos ({studies} estudos): abrindo {files} imagens, {keys} imagens-chave marcadas. Não trazidos: {comments} comentários de estudos e {albums} álbuns (o SekhmetX ainda não os tem); {missing} imagens não encontradas neste computador.
 Image size	Tamanho da imagem
 KEY IMAGE	IMAGEM-CHAVE
 Inverted	Invertida
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	Não foi possível salvar o modo M: {e}
 Anatomical M-mode along this line	Modo M anatômico ao longo desta linha
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Lê uma faixa de tempo e profundidade deste loop ao longo do último comprimento ou polígono aberto e a salva no estudo
+MY ALBUMS	MEUS ÁLBUNS
+New album	Novo álbum
+Album name, then Enter	Nome do álbum e Enter
+Delete album	Excluir álbum
+Add to album	Adicionar ao álbum
+New album with this study…	Novo álbum com este estudo…
+Remove from this album	Remover deste álbum
+Comment…	Comentário…
+Contents	Conteúdo
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Biblioteca do Horos ({studies} estudos): abrindo {files} imagens; trazidos {keys} imagens-chave, {comments} comentários e {albums} álbuns. Ficaram de fora: {smart} álbuns inteligentes; {missing} imagens não encontradas neste computador.
+Study comment	Comentário do estudo
+Watch folder: importing {n} new files.	Pasta vigiada: importando {n} arquivos novos.
+Watch folders	Pastas vigiadas
+New DICOM files in these folders are imported every half minute while the library is shown.	Os novos arquivos DICOM destas pastas são importados a cada meio minuto enquanto a biblioteca está aberta.
+Stop watching	Parar de vigiar
+Watch a folder…	Vigiar uma pasta…

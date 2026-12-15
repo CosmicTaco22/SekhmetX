@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	正在读取 Horos 库…
 Could not read the Horos library: {e}	无法读取 Horos 库：{e}
 The Horos library has no images on this computer.	该 Horos 库在此电脑上没有图像。
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Horos 库（{studies} 个检查）：正在打开 {files} 幅图像，已标记 {keys} 幅关键图像。未导入：{comments} 条检查备注和 {albums} 个相册（SekhmetX 暂不支持）；{missing} 幅图像在此电脑上未找到。
 Image size	图像尺寸
 KEY IMAGE	关键图像
 Inverted	已反转
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	无法保存 M 型：{e}
 Anatomical M-mode along this line	沿此线生成解剖 M 型
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	沿最后一条长度或开放多边形从此循环读取时间-深度条带，并保存到检查中
+MY ALBUMS	我的相册
+New album	新建相册
+Album name, then Enter	输入相册名后按 Enter
+Delete album	删除相册
+Add to album	添加到相册
+New album with this study…	用此检查新建相册…
+Remove from this album	从此相册移除
+Comment…	备注…
+Contents	内容
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos 库（{studies} 个检查）：正在打开 {files} 幅图像；已导入 {keys} 幅关键图像、{comments} 条备注和 {albums} 个相册。未导入：{smart} 个智能相册；{missing} 幅图像在此电脑上未找到。
+Study comment	检查备注
+Watch folder: importing {n} new files.	监视文件夹：正在导入 {n} 个新文件。
+Watch folders	监视文件夹
+New DICOM files in these folders are imported every half minute while the library is shown.	显示库时，每半分钟导入这些文件夹中的新 DICOM 文件。
+Stop watching	停止监视
+Watch a folder…	监视一个文件夹…

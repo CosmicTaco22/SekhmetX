@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Чтение библиотеки Horos…
 Could not read the Horos library: {e}	Не удалось прочитать библиотеку Horos: {e}
 The Horos library has no images on this computer.	В библиотеке Horos нет изображений на этом компьютере.
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Библиотека Horos ({studies} исследований): открывается {files} изображений, отмечено {keys} ключевых изображений. Не перенесено: {comments} комментариев к исследованиям и {albums} альбомов (в SekhmetX их пока нет); {missing} изображений не найдено на этом компьютере.
 Image size	Размер изображения
 KEY IMAGE	КЛЮЧЕВОЕ ИЗОБРАЖЕНИЕ
 Inverted	Инвертировано
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	Не удалось сохранить М-режим: {e}
 Anatomical M-mode along this line	Анатомический М-режим вдоль этой линии
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Считывает полосу время–глубина из этого цикла вдоль последней длины или открытого многоугольника и сохраняет её в исследование
+MY ALBUMS	МОИ АЛЬБОМЫ
+New album	Новый альбом
+Album name, then Enter	Название альбома, затем Enter
+Delete album	Удалить альбом
+Add to album	Добавить в альбом
+New album with this study…	Новый альбом с этим исследованием…
+Remove from this album	Убрать из этого альбома
+Comment…	Комментарий…
+Contents	Содержимое
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Библиотека Horos ({studies} исследований): открывается {files} изображений; перенесено {keys} ключевых изображений, {comments} комментариев и {albums} альбомов. Не перенесено: {smart} умных альбомов; {missing} изображений не найдено на этом компьютере.
+Study comment	Комментарий к исследованию
+Watch folder: importing {n} new files.	Отслеживаемая папка: импорт {n} новых файлов.
+Watch folders	Отслеживаемые папки
+New DICOM files in these folders are imported every half minute while the library is shown.	Новые файлы DICOM из этих папок импортируются каждые полминуты, пока открыта библиотека.
+Stop watching	Перестать отслеживать
+Watch a folder…	Отслеживать папку…

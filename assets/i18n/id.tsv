@@ -655,7 +655,6 @@ No Horos or OsiriX library here: choose the "Horos Data" folder or the folder th
 Reading the Horos library…	Membaca pustaka Horos…
 Could not read the Horos library: {e}	Pustaka Horos tidak dapat dibaca: {e}
 The Horos library has no images on this computer.	Pustaka Horos tidak memiliki gambar di komputer ini.
-Horos library ({studies} studies): opening {files} images, {keys} key images marked. Not brought over: {comments} study comments and {albums} albums (SekhmetX has none yet); {missing} images not found on this computer.	Pustaka Horos ({studies} studi): membuka {files} gambar, {keys} gambar kunci ditandai. Tidak dibawa: {comments} komentar studi dan {albums} album (SekhmetX belum memilikinya); {missing} gambar tidak ditemukan di komputer ini.
 Image size	Ukuran gambar
 KEY IMAGE	GAMBAR KUNCI
 Inverted	Terbalik
@@ -705,3 +704,19 @@ Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm al
 Could not save the strip: {e}	Mode-M tidak dapat disimpan: {e}
 Anatomical M-mode along this line	Mode-M anatomis sepanjang garis ini
 Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Membaca pita waktu-kedalaman dari loop ini sepanjang panjang atau poligon terbuka terakhir, lalu menyimpannya ke studi
+MY ALBUMS	ALBUM SAYA
+New album	Album baru
+Album name, then Enter	Nama album, lalu Enter
+Delete album	Hapus album
+Add to album	Tambahkan ke album
+New album with this study…	Album baru dengan studi ini…
+Remove from this album	Hapus dari album ini
+Comment…	Komentar…
+Contents	Isi
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Pustaka Horos ({studies} studi): membuka {files} gambar; dibawa {keys} gambar kunci, {comments} komentar, dan {albums} album. Tidak dibawa: {smart} album pintar; {missing} gambar tidak ditemukan di komputer ini.
+Study comment	Komentar studi
+Watch folder: importing {n} new files.	Folder dipantau: mengimpor {n} berkas baru.
+Watch folders	Folder dipantau
+New DICOM files in these folders are imported every half minute while the library is shown.	Berkas DICOM baru di folder ini diimpor setiap setengah menit selama pustaka ditampilkan.
+Stop watching	Berhenti memantau
+Watch a folder…	Pantau folder…
