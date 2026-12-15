@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.22] - 2026-12-15
+
+### Added
+- **Horos's 29 volume-rendering presets** in the 3D preset menu, under Horos's own groups (Basic, Bone CT, Soft Tissue CT): Bone + Skin, Soft + Skin, Vascular, Airways, Glossy, Gold Bone and the rest, with their colours and opacity as Horos draws them. Choosing one loads it into the curve editor, so it can be adjusted and shifted like the others. Ported from Ruthos, with its tests.
+- **3D surface export as 3MF, OBJ or PLY** as well as STL: pick the type in the save dialog. 3MF is what most current 3D-printing software prefers, OBJ suits 3D programs, and PLY and 3MF carry a bone colour. Ported from Ruthos.
+
 ## [0.9.21] - 2026-12-15
 
 ### Added

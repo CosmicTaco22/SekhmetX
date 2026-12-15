@@ -950,6 +950,7 @@ impl ViewerApp {
                         let sel = self.viewports[vp_idx].vr_preset == preset;
                         if ui.selectable_label(sel, preset.label()).clicked() {
                             self.viewports[vp_idx].vr_preset = preset;
+                            self.viewports[vp_idx].vr_horos = None;
                             self.viewports[vp_idx].window = Some(preset.default_window());
                             self.viewports[vp_idx].vr_custom_stops = preset.default_stops();
                             self.vr_tf_selected_stop = 0;

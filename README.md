@@ -101,7 +101,7 @@ or Pixmeo. It does not use their names or icons in the application.
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and plot an interactive **Vessel Stenosis** lumen area chart (MLA, reference area, `% Area` & `% Diameter Stenosis`; an estimate from one HU threshold, in which calcium counts as lumen).
 - **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard NIfTI (`.nii`/`.nii.gz`) and 3D Slicer NRRD (`.nrrd`) masks with semi-transparent colored overlays and live cursor hover anatomy identification.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
-- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves), a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
+- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
 - Side-by-side comparison of studies from different dates:
   - automatic 3D alignment that matches the body outline, so a patient lying
     rolled, or a scan covering a different stretch of the body, still lines up;
@@ -143,7 +143,7 @@ or Pixmeo. It does not use their names or icons in the application.
 **Export, networking and privacy**
 - **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline HTML5 slide viewer with no patient details (it warns when text may be burned into the images) with live Window/Level, presets, scroll, cine, zoom, and invert.
 - **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
-- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface `.stl` mesh export, and anonymized DICOM export (private
+- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`), and anonymized DICOM export (private
   tags removed, identifiers scrubbed, UIDs remapped consistently, with burned-in pixel text warnings).
 - Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (C-ECHO, C-FIND, C-MOVE, C-STORE SCU, and a built-in local C-STORE SCP receiver).
 - Optional compressed `.zip` storage for studies copied into the local library.
@@ -325,7 +325,7 @@ Credit for the work SekhmetX ports and draws inspiration from belongs to:
 - **Yves Starreveld**, whose Horos work IsiX incorporates;
 - the **3D Slicer** community ([3D Slicer](https://www.slicer.org) / [Slicer/Slicer](https://github.com/Slicer/Slicer), BSD-style licence), whose Volume Rendering Transfer Function Shift, clinical presets, Keep Largest Island sculpting, 3D seeded lesion volumetry (*Grow from Seeds*), 3D Markups, and NRRD labelmap interoperability inspired SekhmetX's 3D clinical toolkit;
 - **TotalSegmentator** ([wasserth/TotalSegmentator](https://github.com/wasserth/TotalSegmentator)) for multi-organ CT/MR segmentation models used by Study Mode's optional external Python integration;
-- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import, loop trimming and DICOM measurement reports SekhmetX ports (see [`NOTICE`](NOTICE));
+- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import, loop trimming, DICOM measurement reports, Horos 3D presets and 3MF/OBJ/PLY export SekhmetX ports (see [`NOTICE`](NOTICE));
 - **lcd1232** for maintaining the Arch Linux [`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin) AUR package;
 - and everyone else credited in the IsiX, Horos, and 3D Slicer repositories.
 

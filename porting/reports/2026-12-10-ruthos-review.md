@@ -42,6 +42,13 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `crates/ruthos-dicom/src/sr.rs` (writing), `crates/ruthos-core/src/structured.rs` (`build`, `outline`) | `src/sr_write.rs`, `src/app/sr_export.rs` | TID 1500 measurement report (lengths, path lengths, angles, Cobb, areas, with SCOORD outlines) and TID 2010 KOS, written into the study folder. `decimal` keeps whole numbers plain (Ruthos writes 3 as 3.000000e0). Reading reports back and the private "as drawn" item are not ported. |
 
+## Ported in 0.9.22
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-dicom/src/vr_presets.rs` | `src/imaging/horos_vr_presets.rs`, preset menu | The 29 Horos presets, converted once from their `.plist` files into a Rust table (no plist reader at run time); classic presets use SekhmetX's Horos colour tables. Loaded into the curve editor's stops over the window the points span. End values hold beyond the points (Horos fades advanced presets to clear at the volume's range). Tests ported. |
+| `crates/ruthos-segment/src/mesh_io.rs` | `src/imaging/mesh_io.rs` | OBJ, binary PLY and 3MF writers, after merging shared corners of SekhmetX's triangle list. Ruthos's decimation and smoothing are not ported. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
@@ -60,8 +67,8 @@ Most useful for a radiologist first:
    (`ruthos-dicom/src/dicomdir.rs`, `ruthos-core/src/package.rs`).
 7. **Teaching anonymiser** with pixel masking of burned-in text and an
    independent verification pass (`ruthos-dicom/src/deid/`, `teaching.rs`).
-8. **3D**: Horos's 29 volume-rendering presets (`vr_presets.rs`), segments as
-   DICOM SEG, mesh export OBJ/PLY/3MF with decimation (`ruthos-segment`).
+8. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
+   presets and OBJ/PLY/3MF export are done (0.9.22).
 9. Photos (JPEG/PNG) imported as DICOM; catalogue a drive; watch folders.
 10. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
     owner's PACS plan.

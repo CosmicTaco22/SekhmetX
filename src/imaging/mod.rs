@@ -14,6 +14,8 @@ pub mod drag;
 pub mod endoscopy;
 pub mod fusion;
 pub mod grow_seeds;
+pub mod mesh_io;
+pub mod horos_vr_presets;
 pub mod mr_maps;
 pub mod photometry;
 pub mod presets;

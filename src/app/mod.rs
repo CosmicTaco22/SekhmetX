@@ -291,6 +291,8 @@ pub(crate) struct ViewportCell {
     pub(crate) vr_pitch: f32,
     pub(crate) vr_mip: bool,
     pub(crate) vr_preset: VrPreset,
+    /// A Horos preset chosen from the menu (`crate::imaging::horos_vr_presets`), by name.
+    pub(crate) vr_horos: Option<&'static str>,
     pub(crate) vr_shift: f32,
     pub(crate) vr_custom_stops: Vec<TfStop>,
     pub(crate) vr_shading: bool,
@@ -337,6 +339,7 @@ impl ViewportCell {
             vr_pitch: -0.25,
             vr_mip: false,
             vr_preset: VrPreset::Default,
+            vr_horos: None,
             vr_shift: 0.0,
             vr_custom_stops: VrPreset::Default.default_stops(),
             vr_shading: true,
@@ -1835,7 +1838,10 @@ impl ViewerApp {
             .map(|w| w.level)
             .unwrap_or(250.0);
         let Some(path) = rfd::FileDialog::new()
-            .add_filter("STL 3D Mesh", &["stl"])
+            .add_filter("STL", &["stl"])
+            .add_filter("3MF", &["3mf"])
+            .add_filter("OBJ", &["obj"])
+            .add_filter("PLY", &["ply"])
             .set_file_name("surface.stl")
             .save_file()
         else {
@@ -1846,7 +1852,8 @@ impl ViewerApp {
             self.message = Some(crate::i18n::lf("No iso-surface found at threshold {threshold} HU.", "No se encontró superficie en el umbral {threshold} HU.", &[("threshold", &format!("{:.0}", threshold))]));
             return;
         }
-        match crate::imaging::stl::write_binary_stl(&path, &tris) {
+        let note = format!("SekhmetX surface at {threshold:.0} HU, millimetres in patient coordinates (LPS)");
+        match crate::imaging::mesh_io::write_mesh(&path, &tris, &note, "Surface") {
             Ok(()) => {
                 self.message = Some(crate::i18n::lf("Exported 3D STL surface: {v0} triangles ({threshold} HU)", "Superficie 3D exportada: {v0} triángulos ({threshold} HU)", &[("v0", &tris.len()), ("threshold", &format!("{:.0}", threshold))]));
             }

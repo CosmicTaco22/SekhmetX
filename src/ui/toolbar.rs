@@ -922,7 +922,7 @@ impl ViewerApp {
                             self.export_active_anonymized_dicom();
                             ui.close();
                         }
-                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl)…", "Exportar Superficie 3D (.stl)…");
+                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)…", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)…");
                         if ui.button(stl_lbl).clicked() {
                             self.export_active_3d_stl();
                             ui.close();
@@ -1451,20 +1451,44 @@ impl ViewerApp {
                     ui.separator();
                     let cur_preset = self.viewports[vp_idx].vr_preset;
                     let mut chosen_preset = None;
+                    let cur_horos = self.viewports[vp_idx].vr_horos;
+                    let mut chosen_horos = None;
                     egui::ComboBox::from_id_salt("vr_preset_selector")
-                        .selected_text(cur_preset.label())
+                        .selected_text(cur_horos.unwrap_or(cur_preset.label()))
                         .width(136.0)
+                        .height(520.0)
                         .show_ui(ui, |ui| {
                             for preset in crate::imaging::vr_presets::VrPreset::ALL {
                                 if ui
-                                    .selectable_label(cur_preset == preset, preset.label())
+                                    .selectable_label(cur_horos.is_none() && cur_preset == preset, preset.label())
                                     .clicked()
                                 {
                                     chosen_preset = Some(preset);
                                 }
                             }
+                            // Horos's own presets, in its groups (from Ruthos).
+                            let mut group = "";
+                            for hp in crate::imaging::horos_vr_presets::HOROS_VR_PRESETS {
+                                if hp.group != group {
+                                    group = hp.group;
+                                    ui.separator();
+                                    ui.label(egui::RichText::new(format!("Horos · {group}")).size(10.0).color(theme::dim_text(ui)));
+                                }
+                                if ui.selectable_label(cur_horos == Some(hp.name), hp.name).clicked() {
+                                    chosen_horos = Some(hp);
+                                }
+                            }
                         });
+                    if let Some(hp) = chosen_horos {
+                        let (window, stops) = hp.window_and_stops();
+                        let vp = &mut self.viewports[vp_idx];
+                        vp.vr_horos = Some(hp.name);
+                        vp.window = Some(window);
+                        vp.vr_shift = 0.0;
+                        vp.vr_custom_stops = stops;
+                    }
                     if let Some(p) = chosen_preset {
+                        self.viewports[vp_idx].vr_horos = None;
                         self.viewports[vp_idx].vr_preset = p;
                         self.viewports[vp_idx].window = Some(p.default_window());
                         self.viewports[vp_idx].vr_shift = 0.0;

@@ -102,6 +102,13 @@ only (LGPL-3.0-only):
   src/sr_write.rs,      DICOM measurement reports and key-image documents
   src/app/sr_export.rs  (Ruthos crates/ruthos-dicom/src/sr.rs and
                         crates/ruthos-core/src/structured.rs)
+  src/imaging/horos_vr_presets.rs
+                        Horos's volume-rendering presets (Ruthos
+                        crates/ruthos-dicom/src/vr_presets.rs; the preset
+                        values come from Horos, LGPL-3.0)
+  src/imaging/mesh_io.rs
+                        3MF, OBJ and PLY surface export (Ruthos
+                        crates/ruthos-segment/src/mesh_io.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

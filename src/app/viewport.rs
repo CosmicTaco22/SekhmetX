@@ -1352,7 +1352,7 @@ impl ViewerApp {
             let mode_str = if self.viewports[vp_idx].vr_mip {
                 "3D MIP".to_string()
             } else {
-                format!("3D VR · {}", self.viewports[vp_idx].vr_preset.label())
+                format!("3D VR · {}", self.viewports[vp_idx].vr_horos.unwrap_or(self.viewports[vp_idx].vr_preset.label()))
             };
             let tl = format!(
                 "{mode_str}\nWL: {:.0}  WW: {:.0}\nZoom: {:.0}%  (Drag to orbit · Right-drag WL/WW)",
