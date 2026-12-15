@@ -800,3 +800,54 @@ Teaching register ({n} cases)	教学登记册（{n} 个病例）
 Remove from register	从登记册中移除
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	副本保留在原处，但无法再追溯，也无法以相同的日期和 UID 重新导出
 Export as Teaching Case…	导出为教学病例…
+ {n} stored with a warning from the PACS.	 其中 {n} 个已存储但 PACS 给出警告。
+ {n} not taken ({first}).	 {n} 个未被接受（{first}）。
+ Asking the PACS to confirm…	 正在请求 PACS 确认…
+Storage commitment failed: {e}	存储确认失败：{e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}：PACS 报告已发送 {n} 幅图像，将通过下方的接收器到达。
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}：PACS 会发送到本机的接收器，但接收器未开启：请在下方开启后重新获取。
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}：已获取 {n} 个文件{failed}。正在打开…
+, {n} failed	，{n} 个失败
+Retrieve failed: {e}	获取失败：{e}
+{n} series.	{n} 个序列。
+Series search failed: {e}	序列查询失败：{e}
+Worklist: {n} scheduled procedure(s).	工作列表：{n} 项已排程检查。
+Worklist search failed: {e}	工作列表查询失败：{e}
+Automatic (C-GET, else C-MOVE)	自动（C-GET，否则 C-MOVE）
+Retrieve with	获取方式
+Ask it to confirm	请求确认
+After sending, ask the PACS to confirm it holds every image (storage commitment)	发送后请 PACS 确认已保存每幅图像（存储确认）
+Retrieve	获取
+Retrieving from the PACS…	正在从 PACS 获取…
+Worklist date:	列表日期：
+Worklist (MWL)	工作列表（MWL）
+this computer's address	本机地址
+This is not available yet for nodes that use TLS.	使用 TLS 的节点暂不支持此功能。
+The PACS confirms it holds all {n} images sent.	PACS 确认已保存全部 {n} 幅已发送图像。
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS 保存了 {n} 幅已发送图像，另有 {f} 幅未保存：请重新发送。
+The PACS took the request and will confirm later, to this computer's receiver.	PACS 已接受请求，稍后会向本机接收器确认。
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	请 PACS 管理员将 SekhmetX 添加为 DICOM 节点：AE title {ae}，地址 {address}，端口 {port}。
+SekhmetX can't find a computer called "{host}".	SekhmetX 找不到名为“{host}”的计算机。
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	请检查拼写，或改用 PACS 的 IP 地址（四个数字，如 192.168.1.20）。
+{host} answered, but nothing is listening on port {port}.	{host} 有应答，但端口 {port} 上没有服务在监听。
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	请检查端口号（许多 PACS 使用 104、11112 或 4242），并确认 PACS 软件正在运行。
+No answer from {host} on port {port}.	{host} 的端口 {port} 无应答。
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	请检查地址、本机是否与 PACS 在同一网络（或已连接 VPN），以及防火墙是否阻止了端口 {port}。
+This computer has no route to {host}.	本机没有到 {host} 的路由。
+Connect to the network the PACS is on (or the VPN), then try again.	请连接到 PACS 所在的网络（或 VPN）后重试。
+The PACS doesn't answer to the AE title "{ae}".	PACS 不响应 AE title“{ae}”。
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title 必须完全一致（包括大小写），最多 16 个字符。请在 PACS 设置中查看其自身的 AE title。
+The PACS doesn't know SekhmetX yet.	PACS 还不认识 SekhmetX。
+The PACS refused the connection ({reason}).	PACS 拒绝了连接（{reason}）。
+It may be busy, or only accept computers it has been told about. {tell}	它可能正忙，或只接受已登记的计算机。{tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS 已连接，但不向 SekhmetX 提供 {what}。
+It may not allow this from unknown computers. {tell}	它可能不允许陌生计算机这样做。{tell}
+The PACS ended the conversation without saying why.	PACS 未说明原因就中断了通信。
+This is usually a permissions problem. {tell}	这通常是权限问题。{tell}
+The PACS doesn't know where to send the images.	PACS 不知道要把图像发到哪里。
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	请将此节点的“获取方式”设为 C-GET，或在 PACS 中添加 SekhmetX：AE title {ae}，地址 {address}，端口 {port}。
+The PACS reported a problem ({words}).	PACS 报告了问题（{words}）。
+Try again; if it keeps happening, the PACS's own log will say more.	请重试；如果仍然出现，PACS 自身的日志会有更多信息。
+Cancelled.	已取消。
+Something went wrong: {text}.	出现问题：{text}。
+Try again; if it keeps happening, the crash log (Settings) has details.	请重试；如果仍然出现，崩溃日志（设置）中有详细信息。

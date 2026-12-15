@@ -6,12 +6,36 @@ released; v0.9.18 is the last release): 0.9.19 Horos import, open polygon;
 0.9.23 photos as DICOM, DICOMDIR export, US text masking; 0.9.24 anatomical
 M-mode, US timeline, loop per tile, library fix; 0.9.25 albums, comments,
 watch folders; 0.9.26 reports read back, CF badge, dial keys; 0.9.27 smart
-albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation; 0.9.30 share package; 0.9.31 scanner blanking templates; 0.9.32 magnification correction (setting, off); 0.9.33 teaching cases. 261 tests, clippy (Linux, tests, Windows), build and cargo audit
-green at 0.9.33.
+albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation; 0.9.30 share package; 0.9.31 scanner blanking templates; 0.9.32 magnification correction (setting, off); 0.9.33 teaching cases; 0.9.34 PACS phase 1 (Ruthos client). 275 tests, clippy (Linux, tests, Windows), build and cargo audit
+green at 0.9.34.
+
+## In progress (owner, 15 Dec): all PACS features, beta for testers
+
+Owner: "add all of the PACS stuff now… somebody has to beta test it", from
+IsiX, Horos and Ruthos. Phases (one build each, port with tests):
+1. Done in 0.9.34: Ruthos client (`src/net/rnet/`, `src/net/pacs_ops.rs`).
+   Left from Ruthos: its listener `scp.rs` (allow list, commitment reports
+   later; restore the test `a_commitment_answered_later_reaches_the_listener`),
+   which could replace `crate::net::dimse::handle_scp_connection`.
+2. IsiX `Modules/IsiXDICOMNetwork` (Horos behaviour): routing rules
+   (`Routing*`, `PreviousRoutingStudies`), send queue (`DICOMSend*`),
+   retrieve queue and inventory (`Retrieve*`), auto-query scheduler
+   (`AutoQuery*`), query window filters (`QueryWindow*`).
+3. IsiX: Q/R SCP answering C-FIND/C-MOVE on our library (`SCPLocalQuery`,
+   `SCPQueryMatching`, `SCPResponseIdentifiers`), listener rules, TLS node
+   settings, WADO retrieve rules, RIS requests.
+4. IsiX: DICOM print (`DICOMPrintJob*`), Bonjour shared library (last).
+
+## Also waiting on the owner (15 Dec)
+
+- Licence: do not relicense until the owner confirms (see the chat).
+- Dictation project: waits for its licence to appear in its repository.
+- Deleting the previous work branch on GitHub needs the owner's OK; work
+  continues on `claude/sekhmetx-work-179736012027294`.
 
 ## Waiting on the owner
 
-- Push 0.9.19–0.9.33 to master and release?
+- Push 0.9.19–0.9.34 to master and release?
 - Their own report templates;
   ONNX explanation; PACS plan.
 

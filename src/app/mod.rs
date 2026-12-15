@@ -434,8 +434,12 @@ pub(crate) enum PacsBgResult {
     Wado(Result<(PathBuf, usize), String>),
     Echo(Result<u128, String>),
     Find(Result<Vec<crate::net::StudyQueryResult>, String>),
-    Store(Result<usize, String>),
-    Move(Result<u16, String>),
+    Store(Result<crate::net::pacs_ops::Sent, String>),
+    Retrieved(Result<(PathBuf, crate::net::pacs_ops::Retrieved), String>),
+    /// A study's series (study UID).
+    Series(String, Result<Vec<crate::net::pacs_ops::SeriesResult>, String>),
+    Committed(Result<String, String>),
+    Worklist(Result<Vec<crate::net::pacs_ops::WorkItem>, String>),
     ScpReceived(PathBuf, usize),
 }
 
@@ -674,6 +678,12 @@ pub(crate) struct ViewerApp {
     pub(crate) pacs_results: Vec<crate::net::StudyQueryResult>,
     pub(crate) pacs_status: Option<String>,
     pub(crate) pacs_busy: bool,
+    /// Series listed per study UID (from Ruthos's client).
+    pub(crate) pacs_series: std::collections::HashMap<String, Vec<crate::net::pacs_ops::SeriesResult>>,
+    /// Ask the PACS to confirm what was sent (storage commitment).
+    pub(crate) pacs_commit: bool,
+    pub(crate) pacs_worklist: Vec<crate::net::pacs_ops::WorkItem>,
+    pub(crate) pacs_worklist_date: String,
     pub(crate) new_dw_name: String,
     pub(crate) new_dw_url: String,
     pub(crate) new_dw_auth: crate::net::DicomWebAuth,
@@ -1096,6 +1106,10 @@ impl ViewerApp {
             pacs_results: Vec::new(),
             pacs_status: None,
             pacs_busy: false,
+            pacs_series: Default::default(),
+            pacs_commit: false,
+            pacs_worklist: Vec::new(),
+            pacs_worklist_date: crate::sr_write::dicom_now().0,
             new_dw_name: String::new(),
             new_dw_url: String::new(),
             new_dw_auth: crate::net::DicomWebAuth::None,
@@ -2682,17 +2696,78 @@ impl ViewerApp {
                 PacsBgResult::Find(Err(e)) => {
                     self.pacs_status = Some(crate::i18n::lf("C-FIND failed: {e}", "Error C-FIND: {e}", &[("e", &e)]));
                 }
-                PacsBgResult::Store(Ok(count)) => {
-                    self.pacs_status = Some(crate::i18n::lf("Sent {count} DICOM file(s) successfully.", "Enviados {count} archivo(s) DICOM exitosamente.", &[("count", &count)]));
+                PacsBgResult::Store(Ok(sent)) => {
+                    let mut m = crate::i18n::lf("Sent {count} DICOM file(s) successfully.", "Enviados {count} archivo(s) DICOM exitosamente.", &[("count", &sent.sent)]);
+                    if sent.warned > 0 {
+                        m.push_str(&crate::i18n::lf(" {n} stored with a warning from the PACS.", " {n} guardados con un aviso del PACS.", &[("n", &sent.warned)]));
+                    }
+                    if sent.failed > 0 {
+                        m.push_str(&crate::i18n::lf(
+                            " {n} not taken ({first}).",
+                            " {n} no aceptados ({first}).",
+                            &[("n", &sent.failed), ("first", &sent.first_problem.clone().unwrap_or_default())],
+                        ));
+                    }
+                    if self.pacs_commit && !sent.stored.is_empty() {
+                        m.push_str(crate::i18n::l(" Asking the PACS to confirm…", " Pidiendo confirmación al PACS…"));
+                        self.pacs_busy = true;
+                    }
+                    self.pacs_status = Some(m);
                 }
                 PacsBgResult::Store(Err(e)) => {
                     self.pacs_status = Some(crate::i18n::lf("Send failed: {e}", "Error al enviar: {e}", &[("e", &e)]));
                 }
-                PacsBgResult::Move(Ok(_)) => {
-                    self.pacs_status = Some(crate::i18n::l("C-MOVE completed. Check received study.", "C-MOVE completado. Revise los archivos recibidos.").into());
+                PacsBgResult::Committed(r) => {
+                    self.pacs_status = Some(match r {
+                        Ok(m) => m,
+                        Err(e) => crate::i18n::lf("Storage commitment failed: {e}", "Falló la confirmación de almacenamiento: {e}", &[("e", &e)]),
+                    });
                 }
-                PacsBgResult::Move(Err(e)) => {
-                    self.pacs_status = Some(crate::i18n::lf("C-MOVE failed: {e}", "Error C-MOVE: {e}", &[("e", &e)]));
+                PacsBgResult::Retrieved(Ok((dir, r))) => {
+                    if r.files.is_empty() {
+                        self.pacs_status = Some(if self.scp_stop.is_some() {
+                            crate::i18n::lf(
+                                "{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.",
+                                "{method}: el PACS informa {n} imagen(es) enviadas; llegan por el receptor de abajo.",
+                                &[("method", &r.method), ("n", &r.completed)],
+                            )
+                        } else {
+                            crate::i18n::lf(
+                                "{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.",
+                                "{method}: el PACS envía al receptor de este equipo, que está apagado: enciéndalo abajo y vuelva a traer.",
+                                &[("method", &r.method)],
+                            )
+                        });
+                    } else {
+                        self.pacs_status = Some(crate::i18n::lf(
+                            "{method}: {n} file(s) retrieved{failed}. Opening…",
+                            "{method}: {n} archivo(s) recibidos{failed}. Abriendo…",
+                            &[
+                                ("method", &r.method),
+                                ("n", &r.files.len()),
+                                ("failed", &if r.failed > 0 { crate::i18n::lf(", {n} failed", ", {n} fallidos", &[("n", &r.failed)]) } else { String::new() }),
+                            ],
+                        ));
+                        self.show_database_view = false;
+                        self.start_scan(vec![dir]);
+                    }
+                }
+                PacsBgResult::Retrieved(Err(e)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Retrieve failed: {e}", "Error al traer: {e}", &[("e", &e)]));
+                }
+                PacsBgResult::Series(uid, Ok(series)) => {
+                    self.pacs_status = Some(crate::i18n::lf("{n} series.", "{n} series.", &[("n", &series.len())]));
+                    self.pacs_series.insert(uid, series);
+                }
+                PacsBgResult::Series(_, Err(e)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Series search failed: {e}", "Error al buscar series: {e}", &[("e", &e)]));
+                }
+                PacsBgResult::Worklist(Ok(items)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Worklist: {n} scheduled procedure(s).", "Lista de trabajo: {n} procedimiento(s) programados.", &[("n", &items.len())]));
+                    self.pacs_worklist = items;
+                }
+                PacsBgResult::Worklist(Err(e)) => {
+                    self.pacs_status = Some(crate::i18n::lf("Worklist search failed: {e}", "Error al buscar la lista de trabajo: {e}", &[("e", &e)]));
                 }
                 PacsBgResult::ScpReceived(dir, count) => {
                     self.pacs_status = Some(crate::i18n::lf("Received {count} DICOM file(s) via C-STORE SCP. Opening…", "Recibidos {count} archivo(s) DICOM por C-STORE SCP. Abriendo…", &[("count", &count)]));
@@ -4111,6 +4186,11 @@ impl ViewerApp {
                 && se.slices.len() > 1
                 && se.slices.iter().all(|sl| sl.path == se.slices[0].path)
         })
+    }
+
+    /// This computer's receiver, as a PACS must be told about it.
+    pub(crate) fn pacs_listener(&self) -> crate::net::pacs_ops::Listener {
+        crate::net::pacs_ops::Listener { port: self.scp_port.trim().parse().unwrap_or(11112), on: self.scp_stop.is_some() }
     }
 
     /// Re-read albums and study comments from the library.

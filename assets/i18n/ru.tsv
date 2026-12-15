@@ -800,3 +800,54 @@ Teaching register ({n} cases)	Учебный реестр (случаев: {n})
 Remove from register	Удалить из реестра
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Копии остаются на месте, но их уже нельзя отследить или повторно экспортировать с теми же датами и UID
 Export as Teaching Case…	Экспорт как учебный случай…
+ {n} stored with a warning from the PACS.	 Сохранено с предупреждением PACS: {n}.
+ {n} not taken ({first}).	 Не принято: {n} ({first}).
+ Asking the PACS to confirm…	 Запрос подтверждения у PACS…
+Storage commitment failed: {e}	Ошибка подтверждения хранения: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS сообщает об отправке изображений: {n}; они придут через приёмник ниже.
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS отправляет на приёмник этого компьютера, а он выключен: включите его ниже и запросите снова.
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: получено файлов: {n}{failed}. Открывается…
+, {n} failed	, с ошибкой: {n}
+Retrieve failed: {e}	Ошибка получения: {e}
+{n} series.	Серий: {n}.
+Series search failed: {e}	Ошибка поиска серий: {e}
+Worklist: {n} scheduled procedure(s).	Рабочий список: запланировано процедур: {n}.
+Worklist search failed: {e}	Ошибка поиска в рабочем списке: {e}
+Automatic (C-GET, else C-MOVE)	Автоматически (C-GET, иначе C-MOVE)
+Retrieve with	Получать через
+Ask it to confirm	Запросить подтверждение
+After sending, ask the PACS to confirm it holds every image (storage commitment)	После отправки попросить PACS подтвердить, что он хранит каждое изображение (подтверждение хранения)
+Retrieve	Получить
+Retrieving from the PACS…	Получение из PACS…
+Worklist date:	Дата списка:
+Worklist (MWL)	Рабочий список (MWL)
+this computer's address	адрес этого компьютера
+This is not available yet for nodes that use TLS.	Для узлов с TLS это пока недоступно.
+The PACS confirms it holds all {n} images sent.	PACS подтверждает, что хранит все отправленные изображения ({n}).
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS хранит {n} из отправленных изображений и не хранит {f}: отправьте их снова.
+The PACS took the request and will confirm later, to this computer's receiver.	PACS принял запрос и подтвердит позже, на приёмник этого компьютера.
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	Попросите администратора PACS добавить SekhmetX как узел DICOM: AE title {ae}, адрес {address}, порт {port}.
+SekhmetX can't find a computer called "{host}".	SekhmetX не находит компьютер с именем «{host}».
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	Проверьте написание или укажите IP-адрес PACS (четыре числа, например 192.168.1.20).
+{host} answered, but nothing is listening on port {port}.	{host} ответил, но на порту {port} ничего не слушает.
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	Проверьте номер порта (многие PACS используют 104, 11112 или 4242) и что программа PACS запущена.
+No answer from {host} on port {port}.	Нет ответа от {host} на порту {port}.
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	Проверьте адрес, что компьютер в той же сети, что и PACS (или что VPN подключён), и что брандмауэр не блокирует порт {port}.
+This computer has no route to {host}.	У этого компьютера нет маршрута к {host}.
+Connect to the network the PACS is on (or the VPN), then try again.	Подключитесь к сети PACS (или к VPN) и попробуйте снова.
+The PACS doesn't answer to the AE title "{ae}".	PACS не отвечает на AE title «{ae}».
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title должны совпадать точно, с учётом регистра, и не длиннее 16 символов. Проверьте собственный AE title PACS в его настройках.
+The PACS doesn't know SekhmetX yet.	PACS ещё не знает SekhmetX.
+The PACS refused the connection ({reason}).	PACS отклонил соединение ({reason}).
+It may be busy, or only accept computers it has been told about. {tell}	Возможно, он занят или принимает только известные компьютеры. {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS подключился, но не предоставляет SekhmetX {what}.
+It may not allow this from unknown computers. {tell}	Возможно, он не разрешает это неизвестным компьютерам. {tell}
+The PACS ended the conversation without saying why.	PACS прервал обмен без объяснения.
+This is usually a permissions problem. {tell}	Обычно это проблема прав доступа. {tell}
+The PACS doesn't know where to send the images.	PACS не знает, куда отправить изображения.
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	Выберите C-GET в поле «Получать через» для этого узла или добавьте SekhmetX в PACS: AE title {ae}, адрес {address}, порт {port}.
+The PACS reported a problem ({words}).	PACS сообщил о проблеме ({words}).
+Try again; if it keeps happening, the PACS's own log will say more.	Попробуйте снова; если повторится, подробности будут в журнале PACS.
+Cancelled.	Отменено.
+Something went wrong: {text}.	Что-то пошло не так: {text}.
+Try again; if it keeps happening, the crash log (Settings) has details.	Попробуйте снова; если повторится, подробности есть в журнале сбоев (Настройки).

@@ -800,3 +800,54 @@ Teaching register ({n} cases)	Register pengajaran ({n} kasus)
 Remove from register	Hapus dari register
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Salinan tetap di tempatnya, tetapi tidak dapat lagi dilacak atau diekspor ulang dengan tanggal dan UID yang sama
 Export as Teaching Case…	Ekspor sebagai Kasus Pengajaran…
+ {n} stored with a warning from the PACS.	 {n} disimpan dengan peringatan dari PACS.
+ {n} not taken ({first}).	 {n} tidak diterima ({first}).
+ Asking the PACS to confirm…	 Meminta konfirmasi ke PACS…
+Storage commitment failed: {e}	Konfirmasi penyimpanan gagal: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS melaporkan {n} gambar terkirim; gambar akan tiba melalui penerima di bawah.
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS mengirim ke penerima komputer ini, yang sedang mati: nyalakan di bawah lalu ambil lagi.
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: {n} berkas diterima{failed}. Membuka…
+, {n} failed	, {n} gagal
+Retrieve failed: {e}	Gagal mengambil: {e}
+{n} series.	{n} seri.
+Series search failed: {e}	Pencarian seri gagal: {e}
+Worklist: {n} scheduled procedure(s).	Worklist: {n} prosedur terjadwal.
+Worklist search failed: {e}	Pencarian worklist gagal: {e}
+Automatic (C-GET, else C-MOVE)	Otomatis (C-GET, jika tidak C-MOVE)
+Retrieve with	Ambil dengan
+Ask it to confirm	Minta konfirmasi
+After sending, ask the PACS to confirm it holds every image (storage commitment)	Setelah mengirim, minta PACS mengonfirmasi bahwa setiap gambar disimpan (konfirmasi penyimpanan)
+Retrieve	Ambil
+Retrieving from the PACS…	Mengambil dari PACS…
+Worklist date:	Tanggal daftar:
+Worklist (MWL)	Worklist (MWL)
+this computer's address	alamat komputer ini
+This is not available yet for nodes that use TLS.	Ini belum tersedia untuk node yang memakai TLS.
+The PACS confirms it holds all {n} images sent.	PACS mengonfirmasi menyimpan semua {n} gambar yang dikirim.
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS menyimpan {n} dari gambar yang dikirim dan tidak menyimpan {f}: kirim ulang gambar itu.
+The PACS took the request and will confirm later, to this computer's receiver.	PACS menerima permintaan dan akan mengonfirmasi nanti, ke penerima komputer ini.
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	Minta pengelola PACS menambahkan SekhmetX sebagai node DICOM: AE title {ae}, alamat {address}, port {port}.
+SekhmetX can't find a computer called "{host}".	SekhmetX tidak menemukan komputer bernama "{host}".
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	Periksa ejaannya, atau gunakan alamat IP PACS (empat angka, seperti 192.168.1.20).
+{host} answered, but nothing is listening on port {port}.	{host} menjawab, tetapi tidak ada yang mendengarkan di port {port}.
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	Periksa nomor port (banyak PACS memakai 104, 11112 atau 4242) dan bahwa perangkat lunak PACS berjalan.
+No answer from {host} on port {port}.	Tidak ada jawaban dari {host} di port {port}.
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	Periksa alamat, bahwa komputer ini satu jaringan dengan PACS (atau VPN tersambung), dan tidak ada firewall yang memblokir port {port}.
+This computer has no route to {host}.	Komputer ini tidak punya rute ke {host}.
+Connect to the network the PACS is on (or the VPN), then try again.	Sambungkan ke jaringan PACS (atau VPN), lalu coba lagi.
+The PACS doesn't answer to the AE title "{ae}".	PACS tidak menjawab AE title "{ae}".
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title harus sama persis, termasuk huruf besar, dan paling banyak 16 karakter. Periksa AE title PACS itu sendiri di pengaturannya.
+The PACS doesn't know SekhmetX yet.	PACS belum mengenal SekhmetX.
+The PACS refused the connection ({reason}).	PACS menolak sambungan ({reason}).
+It may be busy, or only accept computers it has been told about. {tell}	Mungkin sedang sibuk, atau hanya menerima komputer yang dikenalnya. {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS tersambung tetapi tidak menawarkan {what} kepada SekhmetX.
+It may not allow this from unknown computers. {tell}	Mungkin tidak mengizinkannya bagi komputer yang tidak dikenal. {tell}
+The PACS ended the conversation without saying why.	PACS mengakhiri percakapan tanpa alasan.
+This is usually a permissions problem. {tell}	Biasanya ini masalah izin. {tell}
+The PACS doesn't know where to send the images.	PACS tidak tahu ke mana mengirim gambar.
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	Pilih C-GET pada "Ambil dengan" untuk node ini, atau tambahkan SekhmetX ke PACS: AE title {ae}, alamat {address}, port {port}.
+The PACS reported a problem ({words}).	PACS melaporkan masalah ({words}).
+Try again; if it keeps happening, the PACS's own log will say more.	Coba lagi; jika terus terjadi, log PACS itu sendiri akan memberi keterangan.
+Cancelled.	Dibatalkan.
+Something went wrong: {text}.	Terjadi kesalahan: {text}.
+Try again; if it keeps happening, the crash log (Settings) has details.	Coba lagi; jika terus terjadi, log kerusakan (Pengaturan) berisi rinciannya.

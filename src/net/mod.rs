@@ -9,14 +9,18 @@ use serde::{Deserialize, Serialize};
 
 pub mod dicomweb;
 pub mod dimse;
+pub mod pacs_ops;
+pub mod rnet;
 
 /// How a DICOM DIMSE PACS node delivers requested studies.
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum RetrieveMethod {
-    #[default]
     CMove,
     CGet,
+    /// C-GET when the PACS offers it, else C-MOVE (Ruthos's default).
+    #[default]
+    Auto,
 }
 
 /// Configuration for a standard DICOM PACS peer (C-ECHO / C-FIND / C-MOVE / C-GET / C-STORE).

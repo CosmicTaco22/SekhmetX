@@ -800,3 +800,54 @@ Teaching register ({n} cases)	শিক্ষণ রেজিস্টার ({n
 Remove from register	রেজিস্টার থেকে সরান
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	কপিগুলো যেখানে আছে সেখানেই থাকে, তবে আর খুঁজে বের করা বা একই তারিখ ও UID দিয়ে আবার রপ্তানি করা যায় না
 Export as Teaching Case…	শিক্ষণ কেস হিসেবে রপ্তানি…
+ {n} stored with a warning from the PACS.	 {n}টি PACS-এর সতর্কবার্তাসহ সংরক্ষিত।
+ {n} not taken ({first}).	 {n}টি গৃহীত হয়নি ({first})।
+ Asking the PACS to confirm…	 PACS-এর কাছে নিশ্চিতকরণ চাওয়া হচ্ছে…
+Storage commitment failed: {e}	সংরক্ষণ নিশ্চিতকরণ ব্যর্থ: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS জানাচ্ছে {n}টি ছবি পাঠানো হয়েছে; সেগুলো নিচের রিসিভারের মাধ্যমে আসবে।
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS এই কম্পিউটারের রিসিভারে পাঠায়, যেটি বন্ধ: নিচে চালু করে আবার আনুন।
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: {n}টি ফাইল আনা হয়েছে{failed}। খোলা হচ্ছে…
+, {n} failed	, {n}টি ব্যর্থ
+Retrieve failed: {e}	আনা ব্যর্থ: {e}
+{n} series.	{n}টি সিরিজ।
+Series search failed: {e}	সিরিজ খোঁজা ব্যর্থ: {e}
+Worklist: {n} scheduled procedure(s).	ওয়ার্কলিস্ট: {n}টি নির্ধারিত প্রক্রিয়া।
+Worklist search failed: {e}	ওয়ার্কলিস্ট খোঁজা ব্যর্থ: {e}
+Automatic (C-GET, else C-MOVE)	স্বয়ংক্রিয় (C-GET, না হলে C-MOVE)
+Retrieve with	যেভাবে আনবেন
+Ask it to confirm	নিশ্চিত করতে বলুন
+After sending, ask the PACS to confirm it holds every image (storage commitment)	পাঠানোর পর PACS-কে নিশ্চিত করতে বলুন যে প্রতিটি ছবি রাখা আছে (সংরক্ষণ নিশ্চিতকরণ)
+Retrieve	আনুন
+Retrieving from the PACS…	PACS থেকে আনা হচ্ছে…
+Worklist date:	তালিকার তারিখ:
+Worklist (MWL)	ওয়ার্কলিস্ট (MWL)
+this computer's address	এই কম্পিউটারের ঠিকানা
+This is not available yet for nodes that use TLS.	TLS ব্যবহারকারী নোডের জন্য এটি এখনও উপলব্ধ নয়।
+The PACS confirms it holds all {n} images sent.	PACS নিশ্চিত করছে যে পাঠানো সব {n}টি ছবি রাখা আছে।
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS পাঠানো ছবির {n}টি রেখেছে, {f}টি রাখেনি: সেগুলো আবার পাঠান।
+The PACS took the request and will confirm later, to this computer's receiver.	PACS অনুরোধটি নিয়েছে এবং পরে এই কম্পিউটারের রিসিভারে নিশ্চিত করবে।
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	PACS-এর দায়িত্বে থাকা ব্যক্তিকে SekhmetX-কে DICOM নোড হিসেবে যোগ করতে বলুন: AE title {ae}, ঠিকানা {address}, পোর্ট {port}।
+SekhmetX can't find a computer called "{host}".	SekhmetX "{host}" নামের কোনো কম্পিউটার খুঁজে পাচ্ছে না।
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	বানান দেখুন, অথবা PACS-এর IP ঠিকানা ব্যবহার করুন (চারটি সংখ্যা, যেমন 192.168.1.20)।
+{host} answered, but nothing is listening on port {port}.	{host} সাড়া দিয়েছে, কিন্তু পোর্ট {port}-এ কিছু শুনছে না।
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	পোর্ট নম্বর দেখুন (অনেক PACS 104, 11112 বা 4242 ব্যবহার করে) এবং PACS সফটওয়্যার চলছে কি না।
+No answer from {host} on port {port}.	{host} থেকে পোর্ট {port}-এ কোনো সাড়া নেই।
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	ঠিকানা দেখুন, এই কম্পিউটার PACS-এর একই নেটওয়ার্কে আছে কি না (বা VPN যুক্ত কি না), এবং কোনো ফায়ারওয়াল পোর্ট {port} আটকাচ্ছে কি না।
+This computer has no route to {host}.	এই কম্পিউটার থেকে {host}-এ যাওয়ার পথ নেই।
+Connect to the network the PACS is on (or the VPN), then try again.	PACS-এর নেটওয়ার্কে (বা VPN-এ) যুক্ত হয়ে আবার চেষ্টা করুন।
+The PACS doesn't answer to the AE title "{ae}".	PACS AE title "{ae}"-এ সাড়া দেয় না।
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title হুবহু মিলতে হবে, বড় হাতের অক্ষরসহ, এবং সর্বোচ্চ ১৬ অক্ষর। PACS-এর সেটিংসে তার নিজের AE title দেখুন।
+The PACS doesn't know SekhmetX yet.	PACS এখনও SekhmetX-কে চেনে না।
+The PACS refused the connection ({reason}).	PACS সংযোগ প্রত্যাখ্যান করেছে ({reason})।
+It may be busy, or only accept computers it has been told about. {tell}	এটি ব্যস্ত হতে পারে, বা কেবল চেনা কম্পিউটার গ্রহণ করে। {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS যুক্ত হয়েছে কিন্তু SekhmetX-কে {what} দেয় না।
+It may not allow this from unknown computers. {tell}	অচেনা কম্পিউটারকে হয়তো এটি অনুমতি দেয় না। {tell}
+The PACS ended the conversation without saying why.	PACS কারণ না জানিয়েই যোগাযোগ শেষ করেছে।
+This is usually a permissions problem. {tell}	এটি সাধারণত অনুমতির সমস্যা। {tell}
+The PACS doesn't know where to send the images.	PACS জানে না ছবিগুলো কোথায় পাঠাবে।
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	এই নোডের "যেভাবে আনবেন"-এ C-GET বেছে নিন, অথবা PACS-এ SekhmetX যোগ করুন: AE title {ae}, ঠিকানা {address}, পোর্ট {port}।
+The PACS reported a problem ({words}).	PACS একটি সমস্যা জানিয়েছে ({words})।
+Try again; if it keeps happening, the PACS's own log will say more.	আবার চেষ্টা করুন; বারবার হলে PACS-এর নিজের লগে আরও তথ্য থাকবে।
+Cancelled.	বাতিল করা হয়েছে।
+Something went wrong: {text}.	কিছু ভুল হয়েছে: {text}।
+Try again; if it keeps happening, the crash log (Settings) has details.	আবার চেষ্টা করুন; বারবার হলে ক্র্যাশ লগে (সেটিংস) বিস্তারিত আছে।

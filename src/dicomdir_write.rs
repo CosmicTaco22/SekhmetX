@@ -17,7 +17,7 @@ use anyhow::{bail, Result};
 pub const FILE_NAME: &str = "DICOMDIR";
 const MEDIA_STORAGE_DIRECTORY: &str = "1.2.840.10008.1.3.10";
 const EXPLICIT_LE: &str = "1.2.840.10008.1.2.1";
-const IMPLEMENTATION_CLASS: &str = "1.2.826.0.1.3680043.10.1465.1";
+pub(crate) const IMPLEMENTATION_CLASS: &str = "1.2.826.0.1.3680043.10.1465.1";
 const IMPLEMENTATION_VERSION: &str = "SEKHMETX";
 /// What the standard allows in a file written here.
 const MOST_FILE_ID_PARTS: usize = 8;

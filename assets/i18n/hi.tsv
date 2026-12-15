@@ -800,3 +800,54 @@ Teaching register ({n} cases)	शिक्षण रजिस्टर ({n} क�
 Remove from register	रजिस्टर से हटाएँ
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	प्रतियाँ जहाँ हैं वहीं रहती हैं, पर उन्हें अब न तो खोजा जा सकता है और न ही उन्हीं तिथियों और UID के साथ दोबारा निर्यात किया जा सकता है
 Export as Teaching Case…	शिक्षण केस के रूप में निर्यात करें…
+ {n} stored with a warning from the PACS.	 {n} PACS की चेतावनी के साथ सहेजे गए।
+ {n} not taken ({first}).	 {n} स्वीकार नहीं हुए ({first})।
+ Asking the PACS to confirm…	 PACS से पुष्टि माँगी जा रही है…
+Storage commitment failed: {e}	संग्रहण पुष्टि विफल: {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}: PACS के अनुसार {n} छवि(याँ) भेजी गईं; वे नीचे के रिसीवर से आएँगी।
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}: PACS इस कंप्यूटर के रिसीवर को भेजता है, जो बंद है: नीचे उसे चालू करें और फिर से लाएँ।
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}: {n} फ़ाइल(ें) प्राप्त हुईं{failed}। खोली जा रही हैं…
+, {n} failed	, {n} विफल
+Retrieve failed: {e}	लाना विफल: {e}
+{n} series.	{n} सीरीज़।
+Series search failed: {e}	सीरीज़ खोज विफल: {e}
+Worklist: {n} scheduled procedure(s).	वर्कलिस्ट: {n} निर्धारित प्रक्रिया(एँ)।
+Worklist search failed: {e}	वर्कलिस्ट खोज विफल: {e}
+Automatic (C-GET, else C-MOVE)	स्वचालित (C-GET, नहीं तो C-MOVE)
+Retrieve with	किससे लाएँ
+Ask it to confirm	पुष्टि माँगें
+After sending, ask the PACS to confirm it holds every image (storage commitment)	भेजने के बाद PACS से पुष्टि माँगें कि उसने हर छवि रखी है (संग्रहण पुष्टि)
+Retrieve	लाएँ
+Retrieving from the PACS…	PACS से लाया जा रहा है…
+Worklist date:	सूची की तिथि:
+Worklist (MWL)	वर्कलिस्ट (MWL)
+this computer's address	इस कंप्यूटर का पता
+This is not available yet for nodes that use TLS.	TLS वाले नोड के लिए यह अभी उपलब्ध नहीं है।
+The PACS confirms it holds all {n} images sent.	PACS पुष्टि करता है कि उसने भेजी गई सभी {n} छवियाँ रखी हैं।
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS ने भेजी गई छवियों में से {n} रखी हैं और {f} नहीं: उन्हें फिर भेजें।
+The PACS took the request and will confirm later, to this computer's receiver.	PACS ने अनुरोध ले लिया है और बाद में इस कंप्यूटर के रिसीवर को पुष्टि भेजेगा।
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	PACS चलाने वाले से SekhmetX को DICOM नोड के रूप में जोड़ने को कहें: AE title {ae}, पता {address}, पोर्ट {port}।
+SekhmetX can't find a computer called "{host}".	SekhmetX को "{host}" नाम का कंप्यूटर नहीं मिला।
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	वर्तनी जाँचें, या PACS का IP पता इस्तेमाल करें (चार संख्याएँ, जैसे 192.168.1.20)।
+{host} answered, but nothing is listening on port {port}.	{host} ने जवाब दिया, पर पोर्ट {port} पर कुछ नहीं सुन रहा।
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	पोर्ट संख्या जाँचें (कई PACS 104, 11112 या 4242 इस्तेमाल करते हैं) और कि PACS सॉफ़्टवेयर चल रहा है।
+No answer from {host} on port {port}.	{host} से पोर्ट {port} पर कोई जवाब नहीं।
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	पता जाँचें, कि यह कंप्यूटर PACS वाले नेटवर्क पर है (या VPN जुड़ा है), और कोई फ़ायरवॉल पोर्ट {port} नहीं रोक रहा।
+This computer has no route to {host}.	इस कंप्यूटर से {host} तक कोई रास्ता नहीं है।
+Connect to the network the PACS is on (or the VPN), then try again.	PACS वाले नेटवर्क (या VPN) से जुड़ें, फिर दोबारा कोशिश करें।
+The PACS doesn't answer to the AE title "{ae}".	PACS AE title "{ae}" का जवाब नहीं देता।
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title बिल्कुल मेल खाने चाहिए, बड़े अक्षरों समेत, और अधिकतम 16 अक्षर के होते हैं। PACS की सेटिंग में उसका अपना AE title जाँचें।
+The PACS doesn't know SekhmetX yet.	PACS अभी SekhmetX को नहीं जानता।
+The PACS refused the connection ({reason}).	PACS ने कनेक्शन अस्वीकार किया ({reason})।
+It may be busy, or only accept computers it has been told about. {tell}	वह व्यस्त हो सकता है, या केवल जाने-पहचाने कंप्यूटर स्वीकार करता हो। {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS जुड़ गया, पर SekhmetX को {what} उपलब्ध नहीं कराता।
+It may not allow this from unknown computers. {tell}	हो सकता है वह अनजान कंप्यूटरों को इसकी अनुमति न देता हो। {tell}
+The PACS ended the conversation without saying why.	PACS ने बिना कारण बताए बातचीत समाप्त कर दी।
+This is usually a permissions problem. {tell}	यह आमतौर पर अनुमति की समस्या होती है। {tell}
+The PACS doesn't know where to send the images.	PACS नहीं जानता कि छवियाँ कहाँ भेजनी हैं।
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	इस नोड के लिए "किससे लाएँ" में C-GET चुनें, या PACS में SekhmetX जोड़ें: AE title {ae}, पता {address}, पोर्ट {port}।
+The PACS reported a problem ({words}).	PACS ने एक समस्या बताई ({words})।
+Try again; if it keeps happening, the PACS's own log will say more.	फिर कोशिश करें; बार-बार हो तो PACS के अपने लॉग में अधिक जानकारी होगी।
+Cancelled.	रद्द किया गया।
+Something went wrong: {text}.	कुछ गलत हो गया: {text}।
+Try again; if it keeps happening, the crash log (Settings) has details.	फिर कोशिश करें; बार-बार हो तो क्रैश लॉग (सेटिंग्स) में विवरण है।

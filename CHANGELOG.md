@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.34] - 2026-12-15
+
+### Added: a fuller PACS client (from Ruthos), beta
+- **Retrieve with C-GET** as well as C-MOVE: C-GET brings the images back over the same connection, so the PACS does not need to know this computer's address. Each node has **Retrieve with**: Automatic (C-GET, else C-MOVE, the new default), C-GET or C-MOVE.
+- **Series**: list a study's series on the PACS and retrieve just one.
+- **Modality worklist (MWL)**: the procedures scheduled for a date (and modality), with patient, ID, accession and procedure.
+- **Storage commitment**: tick **Ask it to confirm** and, after sending, the PACS is asked to confirm it holds every image.
+- Sending converts compressed images the PACS does not accept, after the same safety checks as opening them.
+- **Network problems in plain words**: a wrong address, closed port, unknown AE title, unreachable network or a PACS that does not know SekhmetX each get a sentence saying what to check, with this computer's AE title, address and port to give the PACS administrator.
+- Nodes set to TLS keep the previous client for echo, search, send and C-MOVE.
+
 ## [0.9.33] - 2026-12-15
 
 ### Added: teaching cases (from Ruthos)

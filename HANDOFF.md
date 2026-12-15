@@ -280,7 +280,10 @@ In `v0.9.31`: scanner blanking templates (`src/deid_mask.rs`, saved in the data
 folder under `mask_templates/`). In `v0.9.32`: magnification correction of
 radiograph lengths, a setting off by default (`crate::scale_basis`). In
 `v0.9.33`: teaching cases (`src/teaching.rs`, `src/app/teaching_view.rs`,
-tables `teaching_case` and `teaching_source`). The full list of what Ruthos has and
+tables `teaching_case` and `teaching_source`). In `v0.9.34`: PACS phase 1, the
+Ruthos client on dicom-ul (`src/net/rnet/`, glue `src/net/pacs_ops.rs`): C-GET,
+series, worklist, storage commitment, plain-language errors; TLS nodes keep
+`src/net/dimse.rs`. The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

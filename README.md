@@ -154,7 +154,7 @@ or Pixmeo. It does not use their names or icons in the application.
   case's own offset (ages and intervals kept) and repeatable UIDs, with a register kept only in the library.
   Each anonymized copy is then read back and checked against the originals: any name, ID, institution or station word, original UID or date left anywhere
   is listed, and can be blanked and checked again before the copy is kept.
-- Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (C-ECHO, C-FIND, C-MOVE, C-STORE SCU, and a built-in local C-STORE SCP receiver).
+- Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (echo, study and series search, retrieve by C-GET or C-MOVE, send with conversion, modality worklist, storage commitment, network problems explained in plain words, and a built-in local C-STORE receiver).
 - Optional compressed `.zip` storage for studies copied into the local library.
 - `Ctrl+C` / `Cmd+C` copies the active viewport to the clipboard without
   patient details.

@@ -125,6 +125,12 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `deid/dates.rs` (`DateShift`, tests), `deid/uid.rs` (`derive_uid`, tests incl. the fixed HMAC vector), `teaching.rs` (register, `random_offset_days`, `valid_label`), `deid/verify.rs` (`is_expected_shift`, test) | `src/teaching.rs`, `src/app/teaching_view.rs`, `crate::export::TeachingCopy`, `crate::deid_verify` | Teaching copies through SekhmetX's anonymizer. Not ported: sidecar with measurements, export log, answer-key option, animal names. |
 
+## Ported in 0.9.34
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `ruthos-net/src/dimse.rs`, `error.rs`, `scu.rs`, `workflow.rs`, parts of `scp.rs`; `tests/pacs.rs`, `tests/workflow.rs` | `src/net/rnet/`, `src/net/pacs_ops.rs`, PACS window | Client on dicom-ul; explanations translated and naming SekhmetX. Not yet: Ruthos's listener (with its commitment-later test) and its DICOMweb client; the two `scu` tests that need pydicom's JPEG 2000 sample. |
+
 ## Not ported yet (for the owner to choose)
 
 2. Study status from Horos (SekhmetX has no study status).
@@ -139,8 +145,8 @@ comment) and are listed in `NOTICE`.
 6. **3D**: segments as DICOM SEG (`ruthos-segment`; SekhmetX has no
    segments to save yet). Presets and OBJ/PLY/3MF export (0.9.22) and mesh
    decimation (0.9.29) are done.
-7. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
-   owner's PACS plan.
+7. PACS: Ruthos's listener (allow list, commitment reports arriving
+   later) and DICOMweb client. The client side is done (0.9.34).
 8. The native Windows RadialController hookup for dials (the keys are done).
 
 Done since this list was first written: reading measurement reports back and

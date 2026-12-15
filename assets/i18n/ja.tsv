@@ -800,3 +800,54 @@ Teaching register ({n} cases)	教育用登録簿（{n} 症例）
 Remove from register	登録簿から削除
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	コピーはそのまま残りますが、元をたどることも、同じ日付と UID で再書き出しすることもできなくなります
 Export as Teaching Case…	教育用症例として書き出し…
+ {n} stored with a warning from the PACS.	 {n} 件は PACS の警告付きで保存されました。
+ {n} not taken ({first}).	 {n} 件は受け付けられませんでした（{first}）。
+ Asking the PACS to confirm…	 PACS に確認を依頼中…
+Storage commitment failed: {e}	保存確認に失敗しました：{e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method}：PACS は {n} 枚の画像を送信したと報告しています。下の受信機を通じて届きます。
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method}：PACS はこのコンピューターの受信機に送りますが、受信機が停止しています。下で開始してから再取得してください。
+{method}: {n} file(s) retrieved{failed}. Opening…	{method}：{n} 件のファイルを取得しました{failed}。開いています…
+, {n} failed	、{n} 件失敗
+Retrieve failed: {e}	取得に失敗しました：{e}
+{n} series.	{n} シリーズ。
+Series search failed: {e}	シリーズ検索に失敗しました：{e}
+Worklist: {n} scheduled procedure(s).	ワークリスト：予定検査 {n} 件。
+Worklist search failed: {e}	ワークリスト検索に失敗しました：{e}
+Automatic (C-GET, else C-MOVE)	自動（C-GET、なければ C-MOVE）
+Retrieve with	取得方法
+Ask it to confirm	確認を依頼
+After sending, ask the PACS to confirm it holds every image (storage commitment)	送信後、各画像を保存したことを PACS に確認してもらう（保存確認）
+Retrieve	取得
+Retrieving from the PACS…	PACS から取得中…
+Worklist date:	リストの日付：
+Worklist (MWL)	ワークリスト（MWL）
+this computer's address	このコンピューターのアドレス
+This is not available yet for nodes that use TLS.	TLS を使うノードではまだ利用できません。
+The PACS confirms it holds all {n} images sent.	PACS は送信した {n} 枚すべてを保存したと確認しました。
+The PACS holds {n} of the images sent and not {f}: send those again.	PACS は送信した画像のうち {n} 枚を保存し、{f} 枚は保存していません。それらを再送してください。
+The PACS took the request and will confirm later, to this computer's receiver.	PACS は依頼を受け付け、後でこのコンピューターの受信機に確認を送ります。
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	PACS の管理者に SekhmetX を DICOM ノードとして追加するよう依頼してください：AE title {ae}、アドレス {address}、ポート {port}。
+SekhmetX can't find a computer called "{host}".	SekhmetX は「{host}」というコンピューターを見つけられません。
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	綴りを確認するか、PACS の IP アドレス（192.168.1.20 のような 4 つの数字）を使ってください。
+{host} answered, but nothing is listening on port {port}.	{host} は応答しましたが、ポート {port} で待ち受けているものがありません。
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	ポート番号（多くの PACS は 104、11112、4242 を使用）と、PACS のソフトが動いているかを確認してください。
+No answer from {host} on port {port}.	{host} のポート {port} から応答がありません。
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	アドレス、このコンピューターが PACS と同じネットワークにあるか（または VPN が接続されているか）、ファイアウォールがポート {port} を塞いでいないかを確認してください。
+This computer has no route to {host}.	このコンピューターから {host} への経路がありません。
+Connect to the network the PACS is on (or the VPN), then try again.	PACS のあるネットワーク（または VPN）に接続してから再試行してください。
+The PACS doesn't answer to the AE title "{ae}".	PACS は AE title「{ae}」に応答しません。
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	AE title は大文字小文字を含め完全に一致する必要があり、16 文字までです。PACS 自身の AE title を設定で確認してください。
+The PACS doesn't know SekhmetX yet.	PACS はまだ SekhmetX を知りません。
+The PACS refused the connection ({reason}).	PACS が接続を拒否しました（{reason}）。
+It may be busy, or only accept computers it has been told about. {tell}	混雑しているか、登録済みのコンピューターしか受け付けていない可能性があります。{tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	PACS に接続しましたが、SekhmetX に {what} を提供していません。
+It may not allow this from unknown computers. {tell}	未知のコンピューターには許可していない可能性があります。{tell}
+The PACS ended the conversation without saying why.	PACS が理由を告げずに通信を終了しました。
+This is usually a permissions problem. {tell}	通常は権限の問題です。{tell}
+The PACS doesn't know where to send the images.	PACS は画像の送り先を知りません。
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	このノードの「取得方法」を C-GET にするか、PACS に SekhmetX を追加してください：AE title {ae}、アドレス {address}、ポート {port}。
+The PACS reported a problem ({words}).	PACS が問題を報告しました（{words}）。
+Try again; if it keeps happening, the PACS's own log will say more.	再試行してください。繰り返す場合は PACS 自身のログに詳細があります。
+Cancelled.	キャンセルしました。
+Something went wrong: {text}.	問題が発生しました：{text}。
+Try again; if it keeps happening, the crash log (Settings) has details.	再試行してください。繰り返す場合はクラッシュログ（設定）に詳細があります。

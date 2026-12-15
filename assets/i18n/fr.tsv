@@ -800,3 +800,54 @@ Teaching register ({n} cases)	Registre d'enseignement ({n} cas)
 Remove from register	Retirer du registre
 The copies stay where they are, but can no longer be traced back or re-exported with the same dates and UIDs	Les copies restent où elles sont, mais ne peuvent plus être retracées ni réexportées avec les mêmes dates et UID
 Export as Teaching Case…	Exporter comme cas d'enseignement…
+ {n} stored with a warning from the PACS.	 {n} enregistrés avec un avertissement du PACS.
+ {n} not taken ({first}).	 {n} refusés ({first}).
+ Asking the PACS to confirm…	 Demande de confirmation au PACS…
+Storage commitment failed: {e}	Échec de l'engagement de stockage : {e}
+{method}: the PACS reports {n} image(s) sent; they arrive through the receiver below.	{method} : le PACS indique {n} image(s) envoyée(s) ; elles arrivent par le récepteur ci-dessous.
+{method}: the PACS sends to this computer's receiver, which is off: start it below and retrieve again.	{method} : le PACS envoie au récepteur de cet ordinateur, qui est arrêté : démarrez-le ci-dessous et récupérez à nouveau.
+{method}: {n} file(s) retrieved{failed}. Opening…	{method} : {n} fichier(s) récupéré(s){failed}. Ouverture…
+, {n} failed	, {n} en échec
+Retrieve failed: {e}	Échec de la récupération : {e}
+{n} series.	{n} séries.
+Series search failed: {e}	Échec de la recherche des séries : {e}
+Worklist: {n} scheduled procedure(s).	Liste de travail : {n} procédure(s) planifiée(s).
+Worklist search failed: {e}	Échec de la recherche dans la liste de travail : {e}
+Automatic (C-GET, else C-MOVE)	Automatique (C-GET, sinon C-MOVE)
+Retrieve with	Récupérer par
+Ask it to confirm	Demander confirmation
+After sending, ask the PACS to confirm it holds every image (storage commitment)	Après l'envoi, demander au PACS de confirmer qu'il conserve chaque image (engagement de stockage)
+Retrieve	Récupérer
+Retrieving from the PACS…	Récupération depuis le PACS…
+Worklist date:	Date de la liste :
+Worklist (MWL)	Liste de travail (MWL)
+this computer's address	l'adresse de cet ordinateur
+This is not available yet for nodes that use TLS.	Pas encore disponible pour les nœuds qui utilisent TLS.
+The PACS confirms it holds all {n} images sent.	Le PACS confirme qu'il conserve les {n} images envoyées.
+The PACS holds {n} of the images sent and not {f}: send those again.	Le PACS conserve {n} des images envoyées et pas {f} : renvoyez-les.
+The PACS took the request and will confirm later, to this computer's receiver.	Le PACS a pris la demande et confirmera plus tard, au récepteur de cet ordinateur.
+Ask whoever runs the PACS to add SekhmetX as a DICOM node: AE title {ae}, address {address}, port {port}.	Demandez à l'administrateur du PACS d'ajouter SekhmetX comme nœud DICOM : AE title {ae}, adresse {address}, port {port}.
+SekhmetX can't find a computer called "{host}".	SekhmetX ne trouve pas d'ordinateur nommé « {host} ».
+Check the spelling, or use the PACS's IP address instead (four numbers, like 192.168.1.20).	Vérifiez l'orthographe, ou utilisez l'adresse IP du PACS (quatre nombres, comme 192.168.1.20).
+{host} answered, but nothing is listening on port {port}.	{host} a répondu, mais rien n'écoute sur le port {port}.
+Check the port number (many PACS use 104, 11112 or 4242) and that the PACS software is running.	Vérifiez le numéro de port (beaucoup de PACS utilisent 104, 11112 ou 4242) et que le logiciel du PACS fonctionne.
+No answer from {host} on port {port}.	Pas de réponse de {host} sur le port {port}.
+Check the address, that this computer is on the same network as the PACS (or that the VPN is connected), and that no firewall blocks port {port}.	Vérifiez l'adresse, que cet ordinateur est sur le même réseau que le PACS (ou que le VPN est connecté) et qu'aucun pare-feu ne bloque le port {port}.
+This computer has no route to {host}.	Cet ordinateur n'a pas de route vers {host}.
+Connect to the network the PACS is on (or the VPN), then try again.	Connectez-vous au réseau du PACS (ou au VPN), puis réessayez.
+The PACS doesn't answer to the AE title "{ae}".	Le PACS ne répond pas à l'AE title « {ae} ».
+AE titles must match exactly, capitals included, and are at most 16 characters. Check the PACS's own AE title in its settings.	Les AE title doivent correspondre exactement, majuscules comprises, et font au plus 16 caractères. Vérifiez l'AE title propre du PACS dans ses réglages.
+The PACS doesn't know SekhmetX yet.	Le PACS ne connaît pas encore SekhmetX.
+The PACS refused the connection ({reason}).	Le PACS a refusé la connexion ({reason}).
+It may be busy, or only accept computers it has been told about. {tell}	Il est peut-être occupé, ou n'accepte que les ordinateurs qu'il connaît. {tell}
+The PACS connected but doesn't offer {what} to SekhmetX.	Le PACS s'est connecté mais n'offre pas {what} à SekhmetX.
+It may not allow this from unknown computers. {tell}	Il ne l'autorise peut-être pas aux ordinateurs inconnus. {tell}
+The PACS ended the conversation without saying why.	Le PACS a mis fin à l'échange sans dire pourquoi.
+This is usually a permissions problem. {tell}	C'est généralement un problème d'autorisations. {tell}
+The PACS doesn't know where to send the images.	Le PACS ne sait pas où envoyer les images.
+Either set "Retrieve with" to C-GET for this node, or add SekhmetX to the PACS: AE title {ae}, address {address}, port {port}.	Choisissez C-GET dans « Récupérer par » pour ce nœud, ou ajoutez SekhmetX au PACS : AE title {ae}, adresse {address}, port {port}.
+The PACS reported a problem ({words}).	Le PACS a signalé un problème ({words}).
+Try again; if it keeps happening, the PACS's own log will say more.	Réessayez ; si cela se reproduit, le journal du PACS en dira plus.
+Cancelled.	Annulé.
+Something went wrong: {text}.	Une erreur s'est produite : {text}.
+Try again; if it keeps happening, the crash log (Settings) has details.	Réessayez ; si cela se reproduit, le journal des plantages (Réglages) donne des détails.
