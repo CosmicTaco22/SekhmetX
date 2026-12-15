@@ -6,12 +6,12 @@ released; v0.9.18 is the last release): 0.9.19 Horos import, open polygon;
 0.9.23 photos as DICOM, DICOMDIR export, US text masking; 0.9.24 anatomical
 M-mode, US timeline, loop per tile, library fix; 0.9.25 albums, comments,
 watch folders; 0.9.26 reports read back, CF badge, dial keys; 0.9.27 smart
-albums; 0.9.28 check of anonymized copies. 240 tests, clippy (Linux, tests, Windows), build and cargo audit
-green at 0.9.28.
+albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation. 244 tests, clippy (Linux, tests, Windows), build and cargo audit
+green at 0.9.29.
 
 ## Waiting on the owner
 
-- Push 0.9.19–0.9.28 to master and release?
+- Push 0.9.19–0.9.29 to master and release?
 - Their own report templates; magnification correction of radiograph lengths;
   ONNX explanation; PACS plan.
 
@@ -23,6 +23,6 @@ green at 0.9.28.
 ## Ruthos items left (see `porting/reports/2026-12-10-ruthos-review.md`)
 
 Brush and repulsor ROIs (need painted/mask ROIs), share package with a
-viewer page, anonymiser mask templates, DICOM SEG, mesh decimation.
+viewer page, anonymiser mask templates, DICOM SEG.
 (Smart albums, reading SR back, colour-flow badge and dial keys are done;
 "catalogue a drive" is covered by indexing folders in place.)

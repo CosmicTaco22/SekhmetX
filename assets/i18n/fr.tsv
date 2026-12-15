@@ -577,7 +577,7 @@ Logarithmic	Logarithmique
 Inverse Log	Log inverse
 Flat	Plate
 Export Series (MP4 / AVI Video)…	Exporter la série (vidéo MP4 / AVI)…
-Export 3D Surface (.stl, .3mf, .obj, .ply)…	Exporter la surface 3D (.stl, .3mf, .obj, .ply)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	Exporter la surface 3D (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	Rédiger un compte rendu (PDF)…
 Subtract Series (Mask)	Soustraire une série (masque)
 4D Phase {v0}/{num_phases}	Phase 4D {v0}/{num_phases}
@@ -753,3 +753,7 @@ identifying word	mot identifiant
 original UID	UID d'origine
 original date	date d'origine
 cannot be read back	ne peut pas être relu
+All triangles	Tous les triangles
+Half the triangles	La moitié des triangles
+A quarter of the triangles	Un quart des triangles
+A tenth of the triangles	Un dixième des triangles

@@ -577,7 +577,7 @@ Logarithmic	Логарифмическая
 Inverse Log	Обратная логарифмическая
 Flat	Плоская
 Export Series (MP4 / AVI Video)…	Экспорт серии (видео MP4 / AVI)…
-Export 3D Surface (.stl, .3mf, .obj, .ply)…	Экспорт 3D-поверхности (.stl, .3mf, .obj, .ply)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	Экспорт 3D-поверхности (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	Написать заключение (PDF)…
 Subtract Series (Mask)	Вычесть серию (маска)
 4D Phase {v0}/{num_phases}	4D-фаза {v0}/{num_phases}
@@ -753,3 +753,7 @@ identifying word	идентифицирующее слово
 original UID	исходный UID
 original date	исходная дата
 cannot be read back	не удаётся прочитать заново
+All triangles	Все треугольники
+Half the triangles	Половина треугольников
+A quarter of the triangles	Четверть треугольников
+A tenth of the triangles	Десятая часть треугольников

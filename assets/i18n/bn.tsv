@@ -577,7 +577,7 @@ Logarithmic	লগারিদমিক
 Inverse Log	বিপরীত লগ
 Flat	সমতল
 Export Series (MP4 / AVI Video)…	সিরিজ রপ্তানি (MP4 / AVI ভিডিও)…
-Export 3D Surface (.stl, .3mf, .obj, .ply)…	3D পৃষ্ঠ রপ্তানি (.stl, .3mf, .obj, .ply)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	3D পৃষ্ঠ রপ্তানি (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	রিপোর্ট লিখুন (PDF)…
 Subtract Series (Mask)	সিরিজ বিয়োগ (মাস্ক)
 4D Phase {v0}/{num_phases}	4D পর্যায় {v0}/{num_phases}
@@ -753,3 +753,7 @@ identifying word	শনাক্তকারী শব্দ
 original UID	মূল UID
 original date	মূল তারিখ
 cannot be read back	আবার পড়া যায় না
+All triangles	সব ত্রিভুজ
+Half the triangles	অর্ধেক ত্রিভুজ
+A quarter of the triangles	এক-চতুর্থাংশ ত্রিভুজ
+A tenth of the triangles	এক-দশমাংশ ত্রিভুজ

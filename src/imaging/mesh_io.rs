@@ -63,6 +63,14 @@ impl IndexedMesh {
         mesh
     }
 
+    /// Back to separate triangles (for STL).
+    pub fn to_triangles(&self) -> Vec<Triangle3D> {
+        self.triangles
+            .iter()
+            .map(|t| (self.vertices[t[0] as usize], self.vertices[t[1] as usize], self.vertices[t[2] as usize]))
+            .collect()
+    }
+
     /// Wavefront OBJ: text, one line a vertex and one a triangle.
     pub fn to_obj(&self, note: &str, name: &str) -> Vec<u8> {
         let mut out = String::with_capacity(self.vertices.len() * 40 + self.triangles.len() * 24);
@@ -179,22 +187,30 @@ fn xml(text: &str) -> String {
 }
 
 /// Write `tris` to `path` in the format its extension names.
-pub fn write_mesh(path: &Path, tris: &[Triangle3D], note: &str, name: &str) -> Result<()> {
+/// Save a surface, keeping about `share` of its triangles (1 = all;
+/// `super::decimate`). Returns how many triangles were written.
+pub fn write_mesh(path: &Path, tris: &[Triangle3D], note: &str, name: &str, share: f64) -> Result<usize> {
     const BONE: [u8; 3] = [230, 220, 200];
     let Some(format) = MeshFormat::of(path) else {
         bail!("unknown 3D file type (use .stl, .obj, .ply or .3mf)");
     };
-    if format == MeshFormat::Stl {
-        return super::stl::write_binary_stl(path, tris);
+    if format == MeshFormat::Stl && share >= 1.0 {
+        super::stl::write_binary_stl(path, tris)?;
+        return Ok(tris.len());
     }
-    let mesh = IndexedMesh::from_triangles(tris);
+    let mut mesh = IndexedMesh::from_triangles(tris);
+    mesh.decimate(share);
+    if format == MeshFormat::Stl {
+        super::stl::write_binary_stl(path, &mesh.to_triangles())?;
+        return Ok(mesh.triangles.len());
+    }
     let bytes = match format {
         MeshFormat::Obj => mesh.to_obj(note, name),
         MeshFormat::Ply => mesh.to_ply(note, BONE),
         _ => mesh.to_3mf(note, name, BONE)?,
     };
     std::fs::write(path, bytes)?;
-    Ok(())
+    Ok(mesh.triangles.len())
 }
 
 #[cfg(test)]
@@ -205,6 +221,23 @@ mod tests {
     fn tetra() -> Vec<Triangle3D> {
         let (a, b, c, d) = ([0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [0.0, 10.0, 0.0], [0.0, 0.0, 10.0]);
         vec![(a, c, b), (a, b, d), (a, d, c), (b, c, d)]
+    }
+
+    /// Saving with fewer triangles writes fewer, in every format (STL too).
+    #[test]
+    fn fewer_triangles_on_request() {
+        let vol = crate::imaging::stl::tests::sphere_volume(40, 15.0);
+        let tris = crate::imaging::stl::extract_isosurface_triangles(&vol, 0.0, 64);
+        let dir = tempfile::tempdir().unwrap();
+        for ext in ["stl", "obj", "ply", "3mf"] {
+            let path = dir.path().join(format!("ball.{ext}"));
+            assert_eq!(write_mesh(&path, &tris, "", "Ball", 1.0).unwrap(), tris.len(), "{ext}");
+            let n = write_mesh(&path, &tris, "", "Ball", 0.25).unwrap();
+            assert!(n * 4 <= tris.len() + tris.len() / 50 && n > 8, "{ext}: {n} of {}", tris.len());
+        }
+        let stl = std::fs::metadata(dir.path().join("ball.stl")).unwrap().len() as usize;
+        let n = write_mesh(&dir.path().join("ball.stl"), &tris, "", "Ball", 0.25).unwrap();
+        assert_eq!(stl, 84 + 50 * n, "the STL holds the decimated triangles");
     }
 
     #[test]

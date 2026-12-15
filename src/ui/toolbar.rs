@@ -944,11 +944,16 @@ impl ViewerApp {
                             self.export_study_dicomdir();
                             ui.close();
                         }
-                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)…", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)…");
-                        if ui.button(stl_lbl).clicked() {
-                            self.export_active_3d_stl();
-                            ui.close();
-                        }
+                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)");
+                        ui.menu_button(stl_lbl, |ui| {
+                            // Fewer triangles make smaller files for printing and sharing (from Ruthos).
+                            for detail in crate::imaging::decimate::Detail::ALL {
+                                if ui.button(format!("{}…", detail.label())).clicked() {
+                                    self.export_active_3d_stl(detail);
+                                    ui.close();
+                                }
+                            }
+                        });
                         let slides_lbl = crate::i18n::l("Export Interactive Slides (.html)…", "Exportar Diapositivas Interactivas (.html)…");
                         if ui.button(slides_lbl).clicked() {
                             let vp_idx = self.active_viewport;

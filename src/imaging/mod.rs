@@ -10,6 +10,7 @@ pub mod clut_tables;
 pub mod colour_flow;
 pub mod convolution;
 pub mod cpr;
+pub mod decimate;
 pub mod defaults;
 pub mod drag;
 pub mod endoscopy;

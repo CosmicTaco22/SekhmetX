@@ -577,7 +577,7 @@ Logarithmic	对数
 Inverse Log	反对数
 Flat	平坦
 Export Series (MP4 / AVI Video)…	导出序列（MP4 / AVI 视频）…
-Export 3D Surface (.stl, .3mf, .obj, .ply)…	导出 3D 表面（.stl, .3mf, .obj, .ply）…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	导出 3D 表面（.stl, .3mf, .obj, .ply）
 Write Report (PDF)…	撰写报告（PDF）…
 Subtract Series (Mask)	减影序列（蒙片）
 4D Phase {v0}/{num_phases}	4D 时相 {v0}/{num_phases}
@@ -753,3 +753,7 @@ identifying word	可识别身份的词
 original UID	原始 UID
 original date	原始日期
 cannot be read back	无法重新读取
+All triangles	全部三角形
+Half the triangles	一半三角形
+A quarter of the triangles	四分之一三角形
+A tenth of the triangles	十分之一三角形

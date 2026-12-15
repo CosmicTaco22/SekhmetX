@@ -95,6 +95,12 @@ comment) and are listed in `NOTICE`.
 | `ruthos-dicom/src/deid/verify.rs` (`collect_context`, `token_hit`, `verify_file`, `check_dataset`, tests) | `src/deid_verify.rs`, `crate::export::anonymize_series` | Every anonymized copy read back and checked; no allowlist check (SekhmetX removes a list of attributes); UIDs/dates/private checked only when the export replaced or removed them. |
 | `ruthos-ui/src/anonymize.rs` (findings list, "Blank this attribute", "Verify again") | `src/app/anon_review.rs` | Review window: blank and check again, keep, delete. No written reason to accept a word. |
 
+## Ported in 0.9.29
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `ruthos-segment/src/decimate.rs` (`Quadric`, `Mesh::decimate`, `Detail`, tests) | `src/imaging/decimate.rs`, `write_mesh`, Export 3D Surface submenu | Quadric edge collapse on SekhmetX's own iso-surface; Ruthos's tests run on a ball from `extract_isosurface_triangles`. |
+
 ## Not ported yet (for the owner to choose)
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
@@ -108,8 +114,9 @@ comment) and are listed in `NOTICE`.
    instead of replacing, the case register (`ruthos-core/src/teaching.rs`).
    Ultrasound region masking (0.9.23) and the verification pass with its
    review (0.9.28) are done.
-6. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
-   presets and OBJ/PLY/3MF export are done (0.9.22).
+6. **3D**: segments as DICOM SEG (`ruthos-segment`; SekhmetX has no
+   segments to save yet). Presets and OBJ/PLY/3MF export (0.9.22) and mesh
+   decimation (0.9.29) are done.
 7. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
    owner's PACS plan.
 8. The native Windows RadialController hookup for dials (the keys are done).

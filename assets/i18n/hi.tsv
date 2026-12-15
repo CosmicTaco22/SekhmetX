@@ -577,7 +577,7 @@ Logarithmic	लघुगणकीय
 Inverse Log	व्युत्क्रम लॉग
 Flat	समतल
 Export Series (MP4 / AVI Video)…	सीरीज़ निर्यात करें (MP4 / AVI वीडियो)…
-Export 3D Surface (.stl, .3mf, .obj, .ply)…	3D सतह निर्यात करें (.stl, .3mf, .obj, .ply)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	3D सतह निर्यात करें (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	रिपोर्ट लिखें (PDF)…
 Subtract Series (Mask)	सीरीज़ घटाएँ (मास्क)
 4D Phase {v0}/{num_phases}	4D चरण {v0}/{num_phases}
@@ -753,3 +753,7 @@ identifying word	पहचान कराने वाला शब्द
 original UID	मूल UID
 original date	मूल तिथि
 cannot be read back	फिर से पढ़ा नहीं जा सकता
+All triangles	सभी त्रिभुज
+Half the triangles	आधे त्रिभुज
+A quarter of the triangles	एक चौथाई त्रिभुज
+A tenth of the triangles	त्रिभुजों का दसवाँ हिस्सा

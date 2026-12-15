@@ -1922,7 +1922,7 @@ impl ViewerApp {
     }
 
     /// Extracts an iso-surface from the active 3D volume and saves it as a binary `.stl` mesh.
-    pub(crate) fn export_active_3d_stl(&mut self) {
+    pub(crate) fn export_active_3d_stl(&mut self, detail: crate::imaging::decimate::Detail) {
         let vp_idx = self.active_viewport;
         let Some(vol) = self.viewport_volume(vp_idx).cloned() else {
             self.message = Some(crate::i18n::l("Open a 3D volume series first to export a 3D STL surface.", "Active una serie 3D / volumen primero para exportar superficie STL.").into());
@@ -1948,9 +1948,9 @@ impl ViewerApp {
             return;
         }
         let note = format!("SekhmetX surface at {threshold:.0} HU, millimetres in patient coordinates (LPS)");
-        match crate::imaging::mesh_io::write_mesh(&path, &tris, &note, "Surface") {
-            Ok(()) => {
-                self.message = Some(crate::i18n::lf("Exported 3D STL surface: {v0} triangles ({threshold} HU)", "Superficie 3D exportada: {v0} triángulos ({threshold} HU)", &[("v0", &tris.len()), ("threshold", &format!("{:.0}", threshold))]));
+        match crate::imaging::mesh_io::write_mesh(&path, &tris, &note, "Surface", detail.share()) {
+            Ok(n) => {
+                self.message = Some(crate::i18n::lf("Exported 3D STL surface: {v0} triangles ({threshold} HU)", "Superficie 3D exportada: {v0} triángulos ({threshold} HU)", &[("v0", &n), ("threshold", &format!("{:.0}", threshold))]));
             }
             Err(e) => {
                 self.message = Some(format!("STL export failed: {e}"));

@@ -577,7 +577,7 @@ Logarithmic	Logaritmik
 Inverse Log	Log terbalik
 Flat	Datar
 Export Series (MP4 / AVI Video)…	Ekspor seri (video MP4 / AVI)…
-Export 3D Surface (.stl, .3mf, .obj, .ply)…	Ekspor permukaan 3D (.stl, .3mf, .obj, .ply)…
+Export 3D Surface (.stl, .3mf, .obj, .ply)	Ekspor permukaan 3D (.stl, .3mf, .obj, .ply)
 Write Report (PDF)…	Tulis laporan (PDF)…
 Subtract Series (Mask)	Kurangi seri (masker)
 4D Phase {v0}/{num_phases}	Fase 4D {v0}/{num_phases}
@@ -753,3 +753,7 @@ identifying word	kata pengenal
 original UID	UID asli
 original date	tanggal asli
 cannot be read back	tidak dapat dibaca ulang
+All triangles	Semua segitiga
+Half the triangles	Separuh segitiga
+A quarter of the triangles	Seperempat segitiga
+A tenth of the triangles	Sepersepuluh segitiga

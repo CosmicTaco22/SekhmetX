@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.29] - 2026-12-15
+
+### Added: lighter 3D surfaces (from Ruthos)
+- **Export 3D Surface** now asks how much detail to keep: all triangles, half, a quarter or a tenth. Fewer triangles make much smaller files for 3D printing and sharing while keeping the shape (a ball keeps its volume within 2% with a tenth of its triangles), and the surface stays closed, so a printable model stays printable. Works for STL, 3MF, OBJ and PLY.
+
 ## [0.9.28] - 2026-12-15
 
 ### Added: a check of every anonymized copy (from Ruthos)

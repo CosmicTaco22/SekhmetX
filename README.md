@@ -146,7 +146,7 @@ or Pixmeo. It does not use their names or icons in the application.
 **Export, networking and privacy**
 - **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline HTML5 slide viewer with no patient details (it warns when text may be burned into the images) with live Window/Level, presets, scroll, cine, zoom, and invert.
 - **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
-- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`), and anonymized DICOM export (private
+- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`; all triangles or a half, quarter or tenth of them for smaller files), and anonymized DICOM export (private
   tags removed, identifiers scrubbed, UIDs remapped consistently; text outside ultrasound image areas blanked, and a warning for other burned-in text).
   Each anonymized copy is then read back and checked against the originals: any name, ID, institution or station word, original UID or date left anywhere
   is listed, and can be blanked and checked again before the copy is kept.
