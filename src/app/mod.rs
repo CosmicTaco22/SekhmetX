@@ -9,6 +9,7 @@ mod metadata;
 mod modals;
 mod mpr_sync;
 mod overlays;
+mod photo_view;
 mod report_view;
 mod sr_export;
 mod viewport;
@@ -511,6 +512,11 @@ pub(crate) struct ViewerApp {
     pub(crate) key_images_only: bool,
     pub(crate) series_spacing_override: HashMap<(usize, usize), (f64, f64)>,
     pub(crate) show_calibrate_modal: bool,
+    /// "Import Photos as DICOM" (`photo_view`).
+    pub(crate) show_photo_modal: bool,
+    pub(crate) photo_files: Vec<PathBuf>,
+    pub(crate) photo_info: crate::photo_import::PictureInfo,
+    pub(crate) photo_add_to_study: bool,
     pub(crate) pending_remove_studies: Vec<(String, String)>,
     pub(crate) selected_db_studies: std::collections::HashSet<String>,
     pub(crate) pending_clear_library: bool,
@@ -932,6 +938,10 @@ impl ViewerApp {
             key_images_only: false,
             series_spacing_override: HashMap::new(),
             show_calibrate_modal: false,
+            show_photo_modal: false,
+            photo_files: Vec::new(),
+            photo_info: Default::default(),
+            photo_add_to_study: false,
             pending_remove_studies: Vec::new(),
             selected_db_studies: std::collections::HashSet::new(),
             pending_clear_library: false,
@@ -2340,6 +2350,38 @@ impl ViewerApp {
         }
     }
 
+    /// Copy the active study into a chosen folder with a DICOMDIR index
+    /// (`crate::dicomdir_write`, from Ruthos), for a CD or a USB stick.
+    pub(crate) fn export_study_dicomdir(&mut self) {
+        let Some((si, _)) = self.viewports[self.active_viewport].selected else {
+            return;
+        };
+        let Some(study) = self.index.as_ref().and_then(|i| i.studies.get(si)).cloned() else {
+            return;
+        };
+        let Some(dir) = rfd::FileDialog::new().pick_folder() else {
+            return;
+        };
+        if dir.join(crate::dicomdir_write::FILE_NAME).exists() || dir.join("DICOM").exists() {
+            self.message = Some(
+                crate::i18n::l(
+                    "That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.",
+                    "Esa carpeta ya tiene un DICOMDIR o una carpeta DICOM: elija una vacía.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        self.message = Some(match crate::dicomdir_write::export_study(&study, &dir) {
+            Ok(n) => crate::i18n::lf(
+                "Study exported with a DICOMDIR ({n} files): {dir}",
+                "Estudio exportado con DICOMDIR ({n} archivos): {dir}",
+                &[("n", &n), ("dir", &dir.display())],
+            ),
+            Err(e) => crate::i18n::lf("Export failed: {e}", "La exportación falló: {e}", &[("e", &e)]),
+        });
+    }
+
     pub(crate) fn export_active_anonymized_dicom(&mut self) {
         let vp_idx = self.active_viewport;
         let Some((si, ri)) = self.viewports[vp_idx].selected else {
@@ -2351,33 +2393,45 @@ impl ViewerApp {
         let Some(se) = idx.studies.get(si).and_then(|st| st.series.get(ri)) else {
             return;
         };
-        let es = self.lang == crate::i18n::Lang::Es;
         if let Some(dir) = rfd::FileDialog::new().pick_folder() {
             let opts = crate::export::AnonymizeOptions::default();
             // Header anonymization cannot remove text burned into the pixels (ultrasound,
-            // screen captures, `BurnedInAnnotation = YES`): warn so the user checks the images.
-            let burned_in = se
-                .slices
-                .first()
-                .is_some_and(|sl| crate::export::has_likely_burned_in_text(&sl.path));
+            // screen captures, `BurnedInAnnotation = YES`): ultrasound with image regions is
+            // masked outside them (`crate::deid_mask`); otherwise warn so the user checks.
+            let first = se.slices.first().map(|sl| sl.path.clone());
+            let burned_in = first.as_deref().is_some_and(crate::export::has_likely_burned_in_text);
+            let masked = first.as_deref().is_some_and(|p| {
+                dicom_object::OpenFileOptions::new()
+                    .read_until(dicom_dictionary_std::tags::PIXEL_DATA)
+                    .open_file(p)
+                    .is_ok_and(|o| !crate::deid_mask::regions_union(&crate::frame::read_us_regions(&o)).is_empty())
+            });
             let result = crate::export::anonymize_series(&se.slices, &dir, &opts);
-            self.message = Some(match (result, es) {
-                (Ok(n), true) => {
-                    let mut m = format!("{n} imágenes anonimizadas exportadas a {}", dir.display());
-                    if burned_in {
-                        m.push_str(" · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir.");
+            self.message = Some(match result {
+                Ok(n) => {
+                    let mut m = crate::i18n::lf(
+                        "{n} anonymized images exported to {dir}",
+                        "{n} imágenes anonimizadas exportadas a {dir}",
+                        &[("n", &n), ("dir", &dir.display())],
+                    );
+                    if masked {
+                        m.push_str(crate::i18n::l(
+                            " · Text outside the ultrasound image areas was blanked; check the images before sharing.",
+                            " · Se borró el texto fuera de las áreas de imagen de la ecografía; revise las imágenes antes de compartir.",
+                        ));
+                    } else if burned_in {
+                        m.push_str(crate::i18n::l(
+                            " · Warning: patient text may be burned into the pixels; check the images before sharing.",
+                            " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir.",
+                        ));
                     }
                     m
                 }
-                (Ok(n), false) => {
-                    let mut m = format!("{n} anonymized images exported to {}", dir.display());
-                    if burned_in {
-                        m.push_str(" · Warning: patient text may be burned into the pixels; check the images before sharing.");
-                    }
-                    m
-                }
-                (Err(e), true) => format!("Error al exportar DICOM anonimizado: {e}"),
-                (Err(e), false) => format!("Anonymized DICOM export failed: {e}"),
+                Err(e) => crate::i18n::lf(
+                    "Anonymized DICOM export failed: {e}",
+                    "Error al exportar DICOM anonimizado: {e}",
+                    &[("e", &e)],
+                ),
             });
         }
     }
@@ -4490,6 +4544,7 @@ impl eframe::App for ViewerApp {
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);
         self.draw_calibrate_modal(&ctx);
+        self.draw_photo_modal(&ctx);
         self.draw_remove_study_modal(&ctx);
         self.draw_clear_library_modal(&ctx);
         self.draw_arrow_edit_modal(&ctx);

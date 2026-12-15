@@ -49,6 +49,14 @@ comment) and are listed in `NOTICE`.
 | `crates/ruthos-dicom/src/vr_presets.rs` | `src/imaging/horos_vr_presets.rs`, preset menu | The 29 Horos presets, converted once from their `.plist` files into a Rust table (no plist reader at run time); classic presets use SekhmetX's Horos colour tables. Loaded into the curve editor's stops over the window the points span. End values hold beyond the points (Horos fades advanced presets to clear at the volume's range). Tests ported. |
 | `crates/ruthos-segment/src/mesh_io.rs` | `src/imaging/mesh_io.rs` | OBJ, binary PLY and 3MF writers, after merging shared corners of SekhmetX's triangle list. Ruthos's decimation and smoothing are not ported. |
 
+## Ported in 0.9.23
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-dicom/src/sc.rs` | `src/photo_import.rs`, `src/app/photo_view.rs` | JPEG/PNG to Secondary Capture (EXIF orientation, greyscale detection), without the veterinary fields; a form prefilled from the open study. Worklist lookup not ported. |
+| `crates/ruthos-dicom/src/dicomdir.rs` (writing) | `src/dicomdir_write.rs` | DICOMDIR bytes with record offsets; `export_study` copies a study into `DICOM/PT000001/ST000001/SE…/IM…`. SekhmetX keeps its dicom-rs reader. The share package (viewer page, renamed app copy) is not ported. |
+| `crates/ruthos-dicom/src/deid/mask.rs` | `src/deid_mask.rs`, `crate::export::anonymize_dicom_file` | Ultrasound: keep only the image regions, blank the rest, write uncompressed, BurnedInAnnotation NO. Device templates, review screen and verification pass not ported. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
@@ -63,10 +71,11 @@ Most useful for a radiologist first:
    of stills and loops, colour-flow badge, one loop per tile, anatomical M-mode
    (`ruthos-core/src/mmode.rs`).
 5. **More ROI tools**: brush, repulsor (open polygon done in 0.9.19) (`ruthos-ui/src/roi.rs`).
-6. **Share on CD/USB**: DICOMDIR writer and a package with a viewer page
-   (`ruthos-dicom/src/dicomdir.rs`, `ruthos-core/src/package.rs`).
-7. **Teaching anonymiser** with pixel masking of burned-in text and an
-   independent verification pass (`ruthos-dicom/src/deid/`, `teaching.rs`).
+6. Share package with a viewer page (`ruthos-core/src/package.rs`); the
+   DICOMDIR export itself is done (0.9.23).
+7. Teaching anonymiser extras: mask templates per device, a review screen,
+   an independent verification pass (`ruthos-dicom/src/deid/`); ultrasound
+   region masking is done (0.9.23).
 8. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
    presets and OBJ/PLY/3MF export are done (0.9.22).
 9. Photos (JPEG/PNG) imported as DICOM; catalogue a drive; watch folders.

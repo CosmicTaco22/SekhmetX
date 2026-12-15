@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	Impossible d’enregistrer dans le dossier de l’examen : {e}
 Save Measurements to Study (DICOM SR)	Enregistrer les mesures dans l’examen (DICOM SR)
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Écrit les mesures et les images clés sous forme de documents DICOM dans le dossier de l’examen, pour qu’elles l’accompagnent vers un PACS ou une autre visionneuse
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	Ce dossier contient déjà un DICOMDIR ou un dossier DICOM : choisissez-en un vide.
+Study exported with a DICOMDIR ({n} files): {dir}	Examen exporté avec un DICOMDIR ({n} fichiers) : {dir}
+Export failed: {e}	Échec de l’export : {e}
+{n} anonymized images exported to {dir}	{n} images anonymisées exportées vers {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Le texte hors des zones d’image échographique a été effacé ; vérifiez les images avant de les partager.
+Anonymized DICOM export failed: {e}	Échec de l’export DICOM anonymisé : {e}
+Pictures	Images
+Import Photos as DICOM	Importer des photos en DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} images deviennent une série DICOM (capture secondaire).
+Add them to the open study	Les ajouter à l’examen ouvert
+Surname, Name	Nom, Prénom
+Sex (M/F/O)	Sexe (M/F/O)
+Accession number	Numéro d’accès
+Series	Série
+Convert and open	Convertir et ouvrir
+{n} pictures converted to DICOM: {dir}	{n} images converties en DICOM : {dir}
+Could not convert the pictures: {e}	Impossible de convertir les images : {e}
+Export Study for CD / USB (DICOMDIR)…	Exporter l’examen pour CD / USB (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Copie l’examen dans un dossier avec un index DICOMDIR, la structure attendue par les autres visionneuses et les CD
+Import Photos as DICOM…	Importer des photos en DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Des images JPEG ou PNG (photos cliniques, films numérisés) deviennent une série DICOM d’un patient

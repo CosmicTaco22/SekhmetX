@@ -262,7 +262,7 @@ impl Frame {
 }
 
 /// Reads `SequenceOfUltrasoundRegions` `(0018,6011)` for calibrated US measurements.
-fn read_us_regions(obj: &DefaultDicomObject) -> Vec<UsRegion> {
+pub(crate) fn read_us_regions(obj: &DefaultDicomObject) -> Vec<UsRegion> {
     let Some(seq) = obj
         .element_opt(tags::SEQUENCE_OF_ULTRASOUND_REGIONS)
         .ok()

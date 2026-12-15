@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	স্টাডি ফোল্ডারে সংরক্ষণ করা যায়নি: {e}
 Save Measurements to Study (DICOM SR)	পরিমাপ স্টাডিতে সংরক্ষণ (DICOM SR)
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	পরিমাপ ও মূল ছবিগুলো DICOM নথি হিসেবে স্টাডি ফোল্ডারে লেখে, যাতে সেগুলো স্টাডির সাথে PACS বা অন্য ভিউয়ারে যায়
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	এই ফোল্ডারে আগে থেকেই DICOMDIR বা DICOM ফোল্ডার আছে: একটি খালি ফোল্ডার বেছে নিন।
+Study exported with a DICOMDIR ({n} files): {dir}	DICOMDIR সহ স্টাডি রপ্তানি হয়েছে ({n}টি ফাইল): {dir}
+Export failed: {e}	রপ্তানি ব্যর্থ: {e}
+{n} anonymized images exported to {dir}	{n}টি বেনামি ছবি {dir}-এ রপ্তানি হয়েছে
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · আল্ট্রাসাউন্ড ছবির এলাকার বাইরের লেখা মুছে ফেলা হয়েছে; শেয়ারের আগে ছবি যাচাই করুন।
+Anonymized DICOM export failed: {e}	বেনামি DICOM রপ্তানি ব্যর্থ: {e}
+Pictures	ছবি
+Import Photos as DICOM	ফটো DICOM হিসেবে আমদানি
+{n} pictures become one DICOM series (secondary capture).	{n}টি ছবি একটি DICOM সিরিজ (সেকেন্ডারি ক্যাপচার) হবে।
+Add them to the open study	খোলা স্টাডিতে যোগ করুন
+Surname, Name	পদবি, নাম
+Sex (M/F/O)	লিঙ্গ (M/F/O)
+Accession number	অ্যাকসেশন নম্বর
+Series	সিরিজ
+Convert and open	রূপান্তর করে খুলুন
+{n} pictures converted to DICOM: {dir}	{n}টি ছবি DICOM-এ রূপান্তরিত: {dir}
+Could not convert the pictures: {e}	ছবি রূপান্তর করা যায়নি: {e}
+Export Study for CD / USB (DICOMDIR)…	CD / USB-এর জন্য স্টাডি রপ্তানি (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	স্টাডিকে DICOMDIR সূচিসহ একটি ফোল্ডারে কপি করে, যে কাঠামো অন্য ভিউয়ার ও CD প্রত্যাশা করে
+Import Photos as DICOM…	ফটো DICOM হিসেবে আমদানি…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG বা PNG ছবি (ক্লিনিক্যাল ফটো, স্ক্যান করা ফিল্ম) একজন রোগীর DICOM সিরিজে পরিণত হয়

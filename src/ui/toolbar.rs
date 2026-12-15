@@ -268,6 +268,17 @@ impl ViewerApp {
                         }
                         ui.close();
                     }
+                    if ui
+                        .button(crate::i18n::l("Import Photos as DICOM…", "Importar fotos como DICOM…"))
+                        .on_hover_text(crate::i18n::l(
+                            "JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient",
+                            "Imágenes JPEG o PNG (fotos clínicas, películas escaneadas) se convierten en una serie DICOM de un paciente",
+                        ))
+                        .clicked()
+                    {
+                        self.open_photo_import();
+                        ui.close();
+                    }
                     ui.separator();
                     let lbl_horos = crate::i18n::l("Import Horos / OsiriX Library…", "Importar biblioteca de Horos / OsiriX…");
                     if ui
@@ -920,6 +931,17 @@ impl ViewerApp {
                         }
                         if ui.button(tr.export_anon_dicom).clicked() {
                             self.export_active_anonymized_dicom();
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l("Export Study for CD / USB (DICOMDIR)…", "Exportar estudio para CD / USB (DICOMDIR)…"))
+                            .on_hover_text(crate::i18n::l(
+                                "Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect",
+                                "Copia el estudio en una carpeta con un índice DICOMDIR, la estructura que esperan otros visores y los CD",
+                            ))
+                            .clicked()
+                        {
+                            self.export_study_dicomdir();
                             ui.close();
                         }
                         let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)…", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)…");

@@ -265,7 +265,9 @@ unchanged, see `DEVIATIONS.md`). In `v0.9.19`: Horos/OsiriX library import
 and the open polygon tool. In `v0.9.20`: cine loop trimming
 (`src/loop_trim.rs`). In `v0.9.21`: measurements and key images saved into
 the study as DICOM SR/KOS (`src/sr_write.rs`, `src/app/sr_export.rs`). In
-`v0.9.22`: Horos's 29 VR presets and 3MF/OBJ/PLY surface export. The full list of what Ruthos has and
+`v0.9.22`: Horos's 29 VR presets and 3MF/OBJ/PLY surface export. In
+`v0.9.23`: photos as DICOM, DICOMDIR export, ultrasound text masking in
+anonymized export. The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

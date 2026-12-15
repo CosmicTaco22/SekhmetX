@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	Speichern im Studienordner nicht möglich: {e}
 Save Measurements to Study (DICOM SR)	Messungen in der Studie speichern (DICOM SR)
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Schreibt Messungen und Schlüsselbilder als DICOM-Dokumente in den Studienordner, damit sie mit der Studie in ein PACS oder einen anderen Viewer gelangen
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	Dieser Ordner enthält bereits ein DICOMDIR oder einen DICOM-Ordner: Wählen Sie einen leeren.
+Study exported with a DICOMDIR ({n} files): {dir}	Studie mit DICOMDIR exportiert ({n} Dateien): {dir}
+Export failed: {e}	Export fehlgeschlagen: {e}
+{n} anonymized images exported to {dir}	{n} anonymisierte Bilder exportiert nach {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Text außerhalb der Ultraschall-Bildbereiche wurde entfernt; prüfen Sie die Bilder vor der Weitergabe.
+Anonymized DICOM export failed: {e}	Export als anonymisiertes DICOM fehlgeschlagen: {e}
+Pictures	Bilder
+Import Photos as DICOM	Fotos als DICOM importieren
+{n} pictures become one DICOM series (secondary capture).	{n} Bilder werden zu einer DICOM-Serie (Secondary Capture).
+Add them to the open study	Zur geöffneten Studie hinzufügen
+Surname, Name	Nachname, Vorname
+Sex (M/F/O)	Geschlecht (M/F/O)
+Accession number	Accession-Nummer
+Series	Serie
+Convert and open	Konvertieren und öffnen
+{n} pictures converted to DICOM: {dir}	{n} Bilder in DICOM umgewandelt: {dir}
+Could not convert the pictures: {e}	Die Bilder konnten nicht umgewandelt werden: {e}
+Export Study for CD / USB (DICOMDIR)…	Studie für CD / USB exportieren (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Kopiert die Studie in einen Ordner mit DICOMDIR-Index, wie ihn andere Viewer und CDs erwarten
+Import Photos as DICOM…	Fotos als DICOM importieren…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG- oder PNG-Bilder (klinische Fotos, gescannte Filme) werden zu einer DICOM-Serie eines Patienten

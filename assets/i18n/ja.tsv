@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	検査フォルダーに保存できませんでした：{e}
 Save Measurements to Study (DICOM SR)	計測を検査に保存（DICOM SR）
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	計測とキー画像を DICOM 文書として検査フォルダーに書き込み、PACS や他のビューアーへ検査と一緒に送れるようにします
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	このフォルダーにはすでに DICOMDIR または DICOM フォルダーがあります：空のフォルダーを選んでください。
+Study exported with a DICOMDIR ({n} files): {dir}	DICOMDIR 付きで検査を書き出しました（{n} ファイル）：{dir}
+Export failed: {e}	書き出しに失敗しました：{e}
+{n} anonymized images exported to {dir}	匿名化した画像 {n} 枚を {dir} に書き出しました
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · 超音波の画像領域外の文字を消去しました。共有前に画像を確認してください。
+Anonymized DICOM export failed: {e}	匿名化 DICOM の書き出しに失敗しました：{e}
+Pictures	画像
+Import Photos as DICOM	写真を DICOM として取り込む
+{n} pictures become one DICOM series (secondary capture).	{n} 枚の画像が 1 つの DICOM シリーズ（セカンダリキャプチャ）になります。
+Add them to the open study	開いている検査に追加
+Surname, Name	姓, 名
+Sex (M/F/O)	性別 (M/F/O)
+Accession number	受付番号
+Series	シリーズ
+Convert and open	変換して開く
+{n} pictures converted to DICOM: {dir}	{n} 枚の画像を DICOM に変換しました：{dir}
+Could not convert the pictures: {e}	画像を変換できませんでした：{e}
+Export Study for CD / USB (DICOMDIR)…	CD / USB 用に検査を書き出す（DICOMDIR）…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	DICOMDIR 索引付きのフォルダーに検査をコピーします。他のビューアーや CD が想定する構成です
+Import Photos as DICOM…	写真を DICOM として取り込む…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG や PNG の画像（臨床写真、スキャンしたフィルム）を患者の DICOM シリーズにします

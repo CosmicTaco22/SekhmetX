@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.23] - 2026-12-15
+
+### Added
+- **Import Photos as DICOM** (Open menu): JPEG or PNG pictures, such as clinical photos or scanned films, become a DICOM series for a patient, as Horos does. A short form asks for the patient (filled in from the open study, with the choice to add the pictures to it); colour pictures stay colour, grey ones become ordinary greyscale images that take window/level. Ported from Ruthos.
+- **Export Study for CD / USB (DICOMDIR)** (Export menus): copies the study into a folder in the standard disc layout, with a DICOMDIR index, so it opens in other viewers and disc players. Ported from Ruthos.
+
+### Changed
+- **Anonymized DICOM export blanks burned-in ultrasound text.** When an ultrasound file describes its image areas, everything outside them, where scanners print the patient's name, ID and date, is blanked in the copy, which then says it has no burned-in text. Other images keep the warning to check them. Ported from Ruthos. The export's messages are now translated into every interface language.
+
 ## [0.9.22] - 2026-12-15
 
 ### Added

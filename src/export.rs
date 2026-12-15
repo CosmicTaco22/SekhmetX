@@ -21,6 +21,9 @@ pub struct AnonymizeOptions {
     pub strip_private_tags: bool,
     pub regenerate_uids: bool,
     pub clear_dates: bool,
+    /// Blank the pixels outside an ultrasound file's image regions, where the
+    /// scanner burns in the patient's details (`crate::deid_mask`, from Ruthos).
+    pub mask_outside_us_regions: bool,
 }
 
 impl Default for AnonymizeOptions {
@@ -31,6 +34,7 @@ impl Default for AnonymizeOptions {
             strip_private_tags: true,
             regenerate_uids: true,
             clear_dates: true,
+            mask_outside_us_regions: true,
         }
     }
 }
@@ -571,9 +575,24 @@ pub fn anonymize_dicom_file(
     uid_counter: &mut usize,
 ) -> Result<()> {
     let obj = open_file(src).with_context(|| format!("open DICOM {}", src.display()))?;
-    let meta = obj.meta().clone();
+    let mut meta = obj.meta().clone();
+    // Ultrasound: blank everything outside the image regions before the header goes.
+    let masked = if opts.mask_outside_us_regions {
+        let keep = crate::deid_mask::regions_union(&crate::frame::read_us_regions(&obj));
+        if keep.is_empty() {
+            None
+        } else {
+            Some(crate::deid_mask::apply_mask(&obj, &crate::deid_mask::MaskPlan::KeepOnly(keep))?)
+        }
+    } else {
+        None
+    };
     let mut ds = obj.into_inner();
     anonymize_dataset(&mut ds, opts, uid_map, uid_counter, true);
+    if let Some(m) = masked {
+        crate::deid_mask::store(&mut ds, m);
+        meta.transfer_syntax = dicom_dictionary_std::uids::EXPLICIT_VR_LITTLE_ENDIAN.to_string();
+    }
 
     let sop_instance_uid = if opts.regenerate_uids {
         ds.element(tags::SOP_INSTANCE_UID)

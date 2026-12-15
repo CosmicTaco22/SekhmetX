@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	无法保存到检查文件夹：{e}
 Save Measurements to Study (DICOM SR)	将测量保存到检查（DICOM SR）
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	将测量和关键图像作为 DICOM 文档写入检查文件夹，使其随检查一起发送到 PACS 或其他查看器
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	该文件夹已包含 DICOMDIR 或 DICOM 文件夹：请选择一个空文件夹。
+Study exported with a DICOMDIR ({n} files): {dir}	已导出带 DICOMDIR 的检查（{n} 个文件）：{dir}
+Export failed: {e}	导出失败：{e}
+{n} anonymized images exported to {dir}	已将 {n} 幅匿名化图像导出到 {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · 已擦除超声图像区域以外的文字；分享前请检查图像。
+Anonymized DICOM export failed: {e}	匿名化 DICOM 导出失败：{e}
+Pictures	图片
+Import Photos as DICOM	将照片导入为 DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} 张图片将成为一个 DICOM 序列（二次采集）。
+Add them to the open study	添加到当前打开的检查
+Surname, Name	姓, 名
+Sex (M/F/O)	性别 (M/F/O)
+Accession number	检查号
+Series	序列
+Convert and open	转换并打开
+{n} pictures converted to DICOM: {dir}	已将 {n} 张图片转换为 DICOM：{dir}
+Could not convert the pictures: {e}	无法转换图片：{e}
+Export Study for CD / USB (DICOMDIR)…	导出检查用于 CD / USB（DICOMDIR）…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	将检查复制到带有 DICOMDIR 索引的文件夹中，这是其他查看器和光盘所需的结构
+Import Photos as DICOM…	将照片导入为 DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG 或 PNG 图片（临床照片、扫描胶片）将成为某位患者的 DICOM 序列

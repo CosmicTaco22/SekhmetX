@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	Tidak dapat menyimpan ke folder studi: {e}
 Save Measurements to Study (DICOM SR)	Simpan pengukuran ke studi (DICOM SR)
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Menulis pengukuran dan gambar kunci sebagai dokumen DICOM ke folder studi, agar ikut bersama studi ke PACS atau penampil lain
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	Folder itu sudah berisi DICOMDIR atau folder DICOM: pilih folder kosong.
+Study exported with a DICOMDIR ({n} files): {dir}	Studi diekspor dengan DICOMDIR ({n} berkas): {dir}
+Export failed: {e}	Ekspor gagal: {e}
+{n} anonymized images exported to {dir}	{n} gambar anonim diekspor ke {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Teks di luar area gambar ultrasonografi telah dihapus; periksa gambar sebelum membagikan.
+Anonymized DICOM export failed: {e}	Ekspor DICOM anonim gagal: {e}
+Pictures	Gambar
+Import Photos as DICOM	Impor foto sebagai DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} gambar menjadi satu seri DICOM (secondary capture).
+Add them to the open study	Tambahkan ke studi yang terbuka
+Surname, Name	Nama belakang, Nama
+Sex (M/F/O)	Jenis kelamin (M/F/O)
+Accession number	Nomor aksesi
+Series	Seri
+Convert and open	Konversi dan buka
+{n} pictures converted to DICOM: {dir}	{n} gambar dikonversi ke DICOM: {dir}
+Could not convert the pictures: {e}	Gambar tidak dapat dikonversi: {e}
+Export Study for CD / USB (DICOMDIR)…	Ekspor studi untuk CD / USB (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Menyalin studi ke folder dengan indeks DICOMDIR, struktur yang diharapkan penampil lain dan CD
+Import Photos as DICOM…	Impor foto sebagai DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Gambar JPEG atau PNG (foto klinis, film yang dipindai) menjadi seri DICOM seorang pasien

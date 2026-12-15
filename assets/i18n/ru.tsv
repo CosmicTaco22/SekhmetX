@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	Не удалось сохранить в папку исследования: {e}
 Save Measurements to Study (DICOM SR)	Сохранить измерения в исследование (DICOM SR)
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Записывает измерения и ключевые изображения как документы DICOM в папку исследования, чтобы они передавались вместе с ним в PACS или другой просмотрщик
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	В этой папке уже есть DICOMDIR или папка DICOM: выберите пустую.
+Study exported with a DICOMDIR ({n} files): {dir}	Исследование экспортировано с DICOMDIR ({n} файлов): {dir}
+Export failed: {e}	Ошибка экспорта: {e}
+{n} anonymized images exported to {dir}	{n} анонимизированных изображений экспортировано в {dir}
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · Текст вне областей изображения УЗИ стёрт; проверьте изображения перед передачей.
+Anonymized DICOM export failed: {e}	Ошибка экспорта анонимизированного DICOM: {e}
+Pictures	Изображения
+Import Photos as DICOM	Импорт фото как DICOM
+{n} pictures become one DICOM series (secondary capture).	{n} изображений станут одной серией DICOM (вторичный захват).
+Add them to the open study	Добавить в открытое исследование
+Surname, Name	Фамилия, Имя
+Sex (M/F/O)	Пол (M/F/O)
+Accession number	Номер доступа
+Series	Серия
+Convert and open	Преобразовать и открыть
+{n} pictures converted to DICOM: {dir}	{n} изображений преобразовано в DICOM: {dir}
+Could not convert the pictures: {e}	Не удалось преобразовать изображения: {e}
+Export Study for CD / USB (DICOMDIR)…	Экспорт исследования для CD / USB (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Копирует исследование в папку с индексом DICOMDIR — структуру, которую ожидают другие просмотрщики и CD
+Import Photos as DICOM…	Импорт фото как DICOM…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Изображения JPEG или PNG (клинические фото, отсканированные плёнки) становятся серией DICOM пациента

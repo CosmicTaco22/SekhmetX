@@ -92,7 +92,7 @@ pub fn new_uid() -> String {
 }
 
 /// Today's date and the time now (UTC) as DICOM DA and TM.
-fn dicom_now() -> (String, String) {
+pub fn dicom_now() -> (String, String) {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)

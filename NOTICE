@@ -109,6 +109,12 @@ only (LGPL-3.0-only):
   src/imaging/mesh_io.rs
                         3MF, OBJ and PLY surface export (Ruthos
                         crates/ruthos-segment/src/mesh_io.rs)
+  src/photo_import.rs   pictures as DICOM secondary capture (Ruthos
+                        crates/ruthos-dicom/src/sc.rs)
+  src/dicomdir_write.rs DICOMDIR writing (Ruthos
+                        crates/ruthos-dicom/src/dicomdir.rs)
+  src/deid_mask.rs      blanking burned-in ultrasound text (Ruthos
+                        crates/ruthos-dicom/src/deid/mask.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

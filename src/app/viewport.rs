@@ -1618,6 +1618,17 @@ impl ViewerApp {
                     self.export_active_anonymized_dicom();
                     ui.close();
                 }
+                if ui
+                    .button(crate::i18n::l("Export Study for CD / USB (DICOMDIR)…", "Exportar estudio para CD / USB (DICOMDIR)…"))
+                    .on_hover_text(crate::i18n::l(
+                        "Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect",
+                        "Copia el estudio en una carpeta con un índice DICOMDIR, la estructura que esperan otros visores y los CD",
+                    ))
+                    .clicked()
+                {
+                    self.export_study_dicomdir();
+                    ui.close();
+                }
                 if self.viewports[vp_idx].selected.is_some() {
                     ui.separator();
                     let report_lbl = crate::i18n::l("Write Report…", "Escribir informe…");

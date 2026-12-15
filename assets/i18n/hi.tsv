@@ -674,3 +674,24 @@ Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS
 Could not save into the study folder: {e}	स्टडी फ़ोल्डर में सहेजा नहीं जा सका: {e}
 Save Measurements to Study (DICOM SR)	माप स्टडी में सहेजें (DICOM SR)
 Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	माप और मुख्य छवियों को DICOM दस्तावेज़ों के रूप में स्टडी फ़ोल्डर में लिखता है, ताकि वे स्टडी के साथ PACS या दूसरे व्यूअर तक जाएँ
+That folder already holds a DICOMDIR or a DICOM folder: choose an empty one.	इस फ़ोल्डर में पहले से DICOMDIR या DICOM फ़ोल्डर है: कोई ख़ाली फ़ोल्डर चुनें।
+Study exported with a DICOMDIR ({n} files): {dir}	DICOMDIR के साथ स्टडी निर्यात हुई ({n} फ़ाइलें): {dir}
+Export failed: {e}	निर्यात विफल: {e}
+{n} anonymized images exported to {dir}	{n} अनामित छवियाँ {dir} में निर्यात हुईं
+ · Text outside the ultrasound image areas was blanked; check the images before sharing.	 · अल्ट्रासाउंड छवि क्षेत्रों के बाहर का टेक्स्ट मिटा दिया गया; साझा करने से पहले छवियाँ जाँचें।
+Anonymized DICOM export failed: {e}	अनामित DICOM निर्यात विफल: {e}
+Pictures	चित्र
+Import Photos as DICOM	फ़ोटो को DICOM के रूप में आयात करें
+{n} pictures become one DICOM series (secondary capture).	{n} चित्र एक DICOM सीरीज़ (सेकेंडरी कैप्चर) बनेंगे।
+Add them to the open study	इन्हें खुली स्टडी में जोड़ें
+Surname, Name	उपनाम, नाम
+Sex (M/F/O)	लिंग (M/F/O)
+Accession number	एक्सेशन संख्या
+Series	सीरीज़
+Convert and open	बदलें और खोलें
+{n} pictures converted to DICOM: {dir}	{n} चित्र DICOM में बदले गए: {dir}
+Could not convert the pictures: {e}	चित्र बदले नहीं जा सके: {e}
+Export Study for CD / USB (DICOMDIR)…	CD / USB के लिए स्टडी निर्यात करें (DICOMDIR)…
+Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	स्टडी को DICOMDIR सूचकांक वाले फ़ोल्डर में कॉपी करता है, वह संरचना जो दूसरे व्यूअर और CD अपेक्षित करते हैं
+Import Photos as DICOM…	फ़ोटो को DICOM के रूप में आयात करें…
+JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG या PNG चित्र (क्लिनिकल फ़ोटो, स्कैन की गई फ़िल्में) किसी रोगी की DICOM सीरीज़ बनते हैं
