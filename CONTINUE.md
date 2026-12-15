@@ -1,34 +1,26 @@
-# CONTINUE: owner's batch of 10 Dec 2026
+# CONTINUE: owner's batch of 10–15 Dec 2026
 
-Done: report editor (0.9.14), HTJ2K (0.9.15), translations (0.9.16), Ruthos
-pieces: 12-bit JPEG and magnifier (0.9.17), decode guard and scale basis
-(0.9.18), Horos library import, open polygon and translated corner text
-(0.9.19), loop trimming (0.9.20). Released: v0.9.18 (10 Dec). 0.9.19 and
-0.9.20 are only on the work branch
-`claude/fervent-johnson-ekq5ps` (not on master, not released): 208 tests, clippy (Linux,
-tests, Windows) and build green, cargo audit clean.
-
-## Next (owner, 10 Dec: "I'll do 1 and 3 tomorrow")
-
-1. **Port IsiX StenosisMeasurement** to replace the temporary estimate in the
-   curved MPR (`DEVIATIONS.md`, "Vessel stenosis"), with IsiX's tests.
-2. **IsiX sync**: the bug-first workflow in `AGENTS.md` (BUGS.md, `upstream.py
-   fetch/report isix`, port fixes, report, mark-reviewed, coverage --strict).
-
-## Left from item 4 ("smaller items") of the same request
-
-- Ultrasound loop tools from Ruthos (timeline, one loop per tile, anatomical
-  M-mode); trimming done in 0.9.20.
-- Measurements and key images saved into the study as DICOM SR / KOS.
-- See `porting/reports/2026-12-10-ruthos-review.md` for the full list.
+Done on the work branch `claude/fervent-johnson-ekq5ps` (not on master, not
+released; v0.9.18 is the last release): 0.9.19 Horos import, open polygon;
+0.9.20 loop trim; 0.9.21 DICOM SR/KOS; 0.9.22 Horos VR presets, 3MF/OBJ/PLY;
+0.9.23 photos as DICOM, DICOMDIR export, US text masking; 0.9.24 anatomical
+M-mode, US timeline, loop per tile, library fix; 0.9.25 albums, comments,
+watch folders. 233 tests, clippy (Linux, tests, Windows), build and cargo
+audit green at 0.9.25.
 
 ## Waiting on the owner
 
-- Their own report templates (neutralize, list first).
-- Whether radiograph lengths should be corrected for magnification (Ruthos
-  rule 5); now only marked `†`.
-- ONNX explanation for TotalSegmentator without Python.
+- Push 0.9.19–0.9.25 to master and release?
+- Their own report templates; magnification correction of radiograph lengths;
+  ONNX explanation; PACS plan.
 
-Later, by the owner's choice: PACS ideas from rusty-dicom-node, plugin
-template, OsiriX-Backup and dcmtag2table ideas. Dictation (AZIG Speak) waits
-for its author to add a licence.
+## Next (owner, 10 Dec)
+
+1. Port IsiX StenosisMeasurement (replace the temporary estimate).
+2. IsiX sync (bug-first workflow in `AGENTS.md`).
+
+## Ruthos items left (see `porting/reports/2026-12-10-ruthos-review.md`)
+
+Brush and repulsor ROIs (need painted/mask ROIs), smart albums, reading SR
+back, share package with a viewer page, anonymiser templates/review, DICOM
+SEG, mesh decimation, colour-flow badge, catalogue a drive, Surface Dial.
