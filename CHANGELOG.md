@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.10.0] - 2026-12-15
+## [0.9.37] - 2026-12-15
 
 This release gathers the work of 0.9.19 to 0.9.36 (listed below) and adds:
 

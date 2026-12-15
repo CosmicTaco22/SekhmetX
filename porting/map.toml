@@ -289,7 +289,7 @@ rdicom = "src/net/mod.rs, src/net/dimse.rs, src/net/rnet/ (from Ruthos), src/net
 crates = "dicom-ul 0.10 (Ruthos client: C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, MWL, storage commitment); pure-Rust DIMSE for TLS nodes and the listener"
 # Routing{Rule,Schedule,Destination,Selection,Queue}.swift, PreviousRoutingStudies.swift and Tests/RoutingTests.swift ported in 0.9.35;
 # QueryWindowRules.swift (date choices, field filters) and SCPQueryMatching.swift (as src/net/qr_scp.rs) in 0.9.36;
-# AutoRetrieveChoice.swift and the AutoQueryScheduler schedule (src/net/auto_query.rs) in 0.10.0.
+# AutoRetrieveChoice.swift and the AutoQueryScheduler schedule (src/net/auto_query.rs) in 0.9.37.
 # Not ported: DICOMSend* queue, Retrieve* inventory, TLS node settings, WADO rules, RIS requests, DICOM print, Bonjour sharing.
 ported_from = "087f2cd0f721"
 paths = ['^Modules/IsiXDICOMNetwork/', '^Preference Panes/OSILocationsPreferencePane/']

@@ -289,7 +289,8 @@ series, worklist, storage commitment, plain-language errors; TLS nodes keep
 new receiver `src/net/rnet/scp.rs` answering C-FIND/C-MOVE via `src/net/qr_scp.rs`
 (IsiX matching), allow list (settings `scp_share`, `scp_only_listed`,
 `scp_allow`), date choices `src/net/query_window.rs`; old receiver removed.
-In `v0.10.0` (release): automatic searches `src/net/auto_query.rs` (setting
+Versioning (owner, 15 Dec): stay on 0.9.x, do not move to 0.10 until the owner
+says so. In `v0.9.37` (released): automatic searches `src/net/auto_query.rs` (setting
 `auto_queries`). PACS parts not ported (owner may ask): IsiX send queue,
 retrieve inventory, TLS on the new client, WADO rules, RIS requests, DICOM
 print, Bonjour library sharing. The full list of what Ruthos has and
