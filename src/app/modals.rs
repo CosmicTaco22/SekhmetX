@@ -1990,6 +1990,14 @@ impl ViewerApp {
                     .desired_width(90.0)
                     .hint_text("YYYYMMDD"),
             );
+            // IsiX's date choices (Today, Last 7 days…).
+            let menu = crate::net::query_window::menu();
+            let current = menu.iter().find(|(t, _)| *t == self.pacs_date_preset).map(|(_, l)| *l).unwrap_or(menu[0].1);
+            egui::ComboBox::from_id_salt("pacs_date_preset").selected_text(current).show_ui(ui, |ui| {
+                for (t, label) in menu {
+                    ui.selectable_value(&mut self.pacs_date_preset, t, label);
+                }
+            });
             let can_find = !self.pacs_busy && !self.pacs_nodes.is_empty();
             if ui
                 .add_enabled(
@@ -1999,7 +2007,10 @@ impl ViewerApp {
                 .clicked()
             {
                 let node = self.pacs_nodes[self.selected_pacs_node].clone();
-                let filter = self.pacs_filter.clone();
+                let mut filter = self.pacs_filter.clone();
+                if let Some(date) = crate::net::query_window::study_date_for(self.pacs_date_preset) {
+                    filter.study_date = date;
+                }
                 let tx = self.pacs_tx.clone();
                 let ctx_c = ctx.clone();
                 let me = self.pacs_listener();
@@ -2185,38 +2196,51 @@ impl ViewerApp {
             {
                 match std::net::TcpListener::bind(("0.0.0.0", port)) {
                     Ok(listener) => {
-                        let _ = listener.set_nonblocking(true);
+                        // The receiver (from Ruthos), answering searches and
+                        // retrieves of this library when allowed (from IsiX).
                         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
                         self.scp_stop = Some(stop.clone());
                         let tx = self.pacs_tx.clone();
                         let ctx_c = ctx.clone();
-                        let base_dir = crate::db::managed_studies_dir().join("pacs_scp_incoming");
+                        let config = crate::net::rnet::scp::ScpConfig {
+                            ae_title: self.pacs_nodes.first().map(|n| n.local_ae_title.trim().to_string()).filter(|a| !a.is_empty()).unwrap_or_else(|| "SEKHMETX".into()),
+                            out_dir: crate::db::managed_studies_dir().join("pacs_scp_incoming"),
+                            library: self.scp_share.then(|| crate::db::default_db_dir().join("sekhmetx.db")),
+                            nodes: self.pacs_nodes.clone(),
+                            only_listed: self.scp_only_listed,
+                            allow: self.scp_allow.clone(),
+                        };
                         self.pacs_status = Some(crate::i18n::lf("Listening for C-STORE SCP on port {port}…", "Escuchando C-STORE SCP en puerto {port}…", &[("port", &port)]));
-                        std::thread::spawn(move || {
-                            let mut batch = 0usize;
-                            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
-                                match listener.accept() {
-                                    Ok((stream, _)) => {
-                                        let _ = stream.set_nonblocking(false);
-                                        batch += 1;
-                                        let dest = base_dir.join(format!("recv_{batch:04}"));
-                                        if let Ok(n) =
-                                            crate::net::dimse::handle_scp_connection(stream, &dest)
-                                            && n > 0
-                                        {
-                                            let _ = tx.send(
-                                                crate::app::PacsBgResult::ScpReceived(dest, n),
-                                            );
-                                            ctx_c.request_repaint();
-                                        }
-                                    }
-                                    Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                                        std::thread::sleep(std::time::Duration::from_millis(120));
-                                    }
-                                    Err(_) => break,
+                        let events: std::sync::Arc<dyn Fn(crate::net::rnet::scp::Event) + Send + Sync> = std::sync::Arc::new(move |e| {
+                            use crate::net::rnet::scp::Event;
+                            let msg = match e {
+                                Event::Received { dir, count, .. } => {
+                                    let _ = tx.send(crate::app::PacsBgResult::ScpReceived(dir, count));
+                                    None
                                 }
+                                Event::Refused { peer_ae, peer_addr } => Some(crate::i18n::lf(
+                                    "Refused {ae} ({address}): it is not in the list of devices allowed to connect.",
+                                    "Se rechazó a {ae} ({address}): no está en la lista de equipos autorizados.",
+                                    &[("ae", &peer_ae), ("address", &peer_addr)],
+                                )),
+                                Event::Committed { peer_ae, commitment } => Some(crate::i18n::lf(
+                                    "{ae} confirms it holds {n} images; {f} not held.",
+                                    "{ae} confirma que guarda {n} imágenes; {f} no guardadas.",
+                                    &[("ae", &peer_ae), ("n", &commitment.committed.len()), ("f", &commitment.failed.len())],
+                                )),
+                                Event::Moved { peer_ae, destination, sent, failed } => Some(crate::i18n::lf(
+                                    "At {ae}'s request, sent {n} images to {dest} ({f} failed).",
+                                    "A pedido de {ae}, se enviaron {n} imágenes a {dest} ({f} fallidas).",
+                                    &[("ae", &peer_ae), ("n", &sent), ("dest", &destination), ("f", &failed)],
+                                )),
+                                Event::Answered { .. } | Event::Error(_) => None,
+                            };
+                            if let Some(m) = msg {
+                                let _ = tx.send(crate::app::PacsBgResult::Routing(m));
                             }
+                            ctx_c.request_repaint();
                         });
+                        std::thread::spawn(move || crate::net::rnet::scp::serve(listener, stop, config, events));
                     }
                     Err(e) => {
                         self.pacs_status = Some(format!("SCP bind error: {e}"));
@@ -2225,6 +2249,7 @@ impl ViewerApp {
             }
         });
 
+        self.draw_receiver_settings(ui);
         ui.separator();
         ui.label(
             egui::RichText::new(crate::i18n::l("Add DICOM (DIMSE) Node", "Agregar nodo DICOM (DIMSE)"))

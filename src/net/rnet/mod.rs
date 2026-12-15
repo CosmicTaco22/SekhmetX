@@ -15,6 +15,7 @@
 #![allow(dead_code)]
 pub mod dimse;
 pub mod error;
+pub mod scp;
 pub mod scu;
 pub mod storage;
 pub mod workflow;

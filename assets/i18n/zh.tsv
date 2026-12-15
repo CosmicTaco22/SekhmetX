@@ -889,3 +889,21 @@ The routing rule "{rule}"	路由规则“{rule}”
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} 指向“{name}”，该节点存在但未启用。未发送任何内容。
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} 指向“{name}”，但没有该名称的 DICOM 节点。未发送任何内容：节点被重命名或删除后，引用它的规则就没有了目标。
 Routing to {node} failed: {reason}	路由到 {node} 失败：{reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	已拒绝 {ae}（{address}）：它不在允许连接的设备列表中。
+{ae} confirms it holds {n} images; {f} not held.	{ae} 确认已保存 {n} 幅图像；{f} 幅未保存。
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	应 {ae} 的请求，已向 {dest} 发送 {n} 幅图像（{f} 幅失败）。
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	回应其他设备的查询，并发送其请求的检查（C-FIND、C-MOVE）
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	其他 DICOM 设备将能查看并获取本资料库的检查：仅在可信网络中开启，最好配合下方设备列表。C-MOVE 只按 AE title 发送到上方配置的节点。
+Accept only these devices	只接受这些设备
+address or subnet (any)	地址或子网（任意）
+Add device	添加设备
+Stop the listener to change these.	停止接收器后才能更改。
+Any date (or as typed)	任意日期（或按输入）
+Yesterday	昨天
+Day before yesterday	前天
+Last 2 days	最近 2 天
+Last 7 days	最近 7 天
+Last month	最近一个月
+Last 2 months	最近 2 个月
+Last 3 months	最近 3 个月
+Last year	最近一年

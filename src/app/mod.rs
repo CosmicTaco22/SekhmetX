@@ -696,6 +696,13 @@ pub(crate) struct ViewerApp {
     pub(crate) pacs_commit: bool,
     pub(crate) pacs_worklist: Vec<crate::net::pacs_ops::WorkItem>,
     pub(crate) pacs_worklist_date: String,
+    /// The study-date choice of the DIMSE search (IsiX tags; 0 = as typed).
+    pub(crate) pacs_date_preset: i32,
+    /// The receiver: answer other machines' searches of the library, and
+    /// accept only listed devices (from Ruthos/IsiX).
+    pub(crate) scp_share: bool,
+    pub(crate) scp_only_listed: bool,
+    pub(crate) scp_allow: Vec<crate::net::rnet::scp::AllowEntry>,
     pub(crate) new_dw_name: String,
     pub(crate) new_dw_url: String,
     pub(crate) new_dw_auth: crate::net::DicomWebAuth,
@@ -1132,6 +1139,10 @@ impl ViewerApp {
             pacs_commit: false,
             pacs_worklist: Vec::new(),
             pacs_worklist_date: crate::sr_write::dicom_now().0,
+            pacs_date_preset: 0,
+            scp_share: false,
+            scp_only_listed: false,
+            scp_allow: Vec::new(),
             new_dw_name: String::new(),
             new_dw_url: String::new(),
             new_dw_auth: crate::net::DicomWebAuth::None,
@@ -1195,6 +1206,7 @@ impl ViewerApp {
         }
         app.reload_albums_and_comments();
         app.load_routing();
+        app.load_receiver_settings();
         app.load_watch_settings();
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {

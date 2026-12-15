@@ -889,3 +889,21 @@ The routing rule "{rule}"	Die Weiterleitungsregel „{rule}“
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} ist an „{name}“ gerichtet, der existiert, aber nicht aktiviert ist. Nichts wurde gesendet.
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} ist an „{name}“ gerichtet, und es gibt keinen DICOM-Knoten dieses Namens. Nichts wurde gesendet: Ein umbenannter oder entfernter Knoten lässt die Regeln, die ihn nannten, ins Leere zeigen.
 Routing to {node} failed: {reason}	Weiterleitung an {node} fehlgeschlagen: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) abgelehnt: nicht in der Liste der zugelassenen Geräte.
+{ae} confirms it holds {n} images; {f} not held.	{ae} bestätigt {n} Bilder; {f} nicht gespeichert.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	Auf Anfrage von {ae} {n} Bilder an {dest} gesendet ({f} fehlgeschlagen).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Suchen anderer Geräte beantworten und angeforderte Studien senden (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Andere DICOM-Geräte können dann die Studien dieser Bibliothek sehen und abrufen: nur in einem vertrauenswürdigen Netz einschalten, am besten mit der Geräteliste unten. C-MOVE sendet nur an die oben eingerichteten Knoten, nach ihrem AE-Titel.
+Accept only these devices	Nur diese Geräte zulassen
+address or subnet (any)	Adresse oder Subnetz (beliebig)
+Add device	Gerät hinzufügen
+Stop the listener to change these.	Zum Ändern den Empfänger stoppen.
+Any date (or as typed)	Beliebiges Datum (oder wie eingegeben)
+Yesterday	Gestern
+Day before yesterday	Vorgestern
+Last 2 days	Letzte 2 Tage
+Last 7 days	Letzte 7 Tage
+Last month	Letzter Monat
+Last 2 months	Letzte 2 Monate
+Last 3 months	Letzte 3 Monate
+Last year	Letztes Jahr

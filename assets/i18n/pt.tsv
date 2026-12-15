@@ -889,3 +889,21 @@ The routing rule "{rule}"	A regra de encaminhamento "{rule}"
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} é dirigida a "{name}", que existe mas não está ativado. Nada foi enviado.
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} é dirigida a "{name}", e não há nenhum nó DICOM com esse nome. Nada foi enviado: um nó renomeado ou removido deixa sem destino as regras que o nomeavam.
 Routing to {node} failed: {reason}	Falhou o encaminhamento para {node}: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) foi recusado: não está na lista de equipamentos autorizados.
+{ae} confirms it holds {n} images; {f} not held.	{ae} confirma que guarda {n} imagens; {f} não guardadas.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	A pedido de {ae}, foram enviadas {n} imagens para {dest} ({f} falharam).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Responder a pesquisas de outros equipamentos e enviar os estudos que pedirem (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Outros equipamentos DICOM poderão ver e trazer os estudos desta biblioteca: ative só numa rede de confiança, de preferência com a lista de equipamentos abaixo. O C-MOVE envia só para os nós configurados acima, pelo seu AE title.
+Accept only these devices	Aceitar só estes equipamentos
+address or subnet (any)	endereço ou sub-rede (qualquer)
+Add device	Adicionar equipamento
+Stop the listener to change these.	Pare o recetor para alterar isto.
+Any date (or as typed)	Qualquer data (ou a escrita)
+Yesterday	Ontem
+Day before yesterday	Anteontem
+Last 2 days	Últimos 2 dias
+Last 7 days	Últimos 7 dias
+Last month	Último mês
+Last 2 months	Últimos 2 meses
+Last 3 months	Últimos 3 meses
+Last year	Último ano

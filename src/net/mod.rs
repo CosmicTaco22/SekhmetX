@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 pub mod dicomweb;
 pub mod dimse;
 pub mod pacs_ops;
+pub mod qr_scp;
+pub mod query_window;
 pub mod routing;
 pub mod routing_app;
 pub mod rnet;

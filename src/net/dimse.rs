@@ -528,7 +528,9 @@ pub fn c_move_study(node: &PacsNode, study_uid: &str, move_dest_ae: &str) -> Res
     Ok(final_status)
 }
 
-/// Builds a DICOM `A-ASSOCIATE-AC` PDU accepting all presentation contexts proposed in `rq_body`.
+/// Builds a DICOM `A-ASSOCIATE-AC` PDU accepting all presentation contexts proposed in `rq_body`
+/// (the old receiver's; kept for the encoding tests).
+#[cfg(test)]
 pub fn build_associate_ac(rq_body: &[u8]) -> Vec<u8> {
     let mut body = Vec::with_capacity(256);
     if rq_body.len() >= 68 {
@@ -588,6 +590,7 @@ pub fn build_associate_ac(rq_body: &[u8]) -> Vec<u8> {
 }
 
 /// Builds a `P-DATA-TF` PDU carrying a `C-STORE-RSP` (`0x8001`, status `0x0000`).
+#[cfg(test)]
 pub fn build_c_store_rsp_pdu(
     pc_id: u8,
     sop_class: &[u8],
@@ -602,125 +605,6 @@ pub fn build_c_store_rsp_pdu(
     push_implicit_elem(&mut cmd, 0x0000, 0x0900, &0x0000_u16.to_le_bytes(), 0x00); // Success
     push_implicit_elem(&mut cmd, 0x0000, 0x1000, sop_instance, 0x00);
     wrap_pdata(pc_id, 0x03, &finish_command_group(&cmd))
-}
-
-fn parse_cmd_fields(cmd: &[u8]) -> (u16, u16, Vec<u8>, Vec<u8>) {
-    let mut cmd_field = 0u16;
-    let mut msg_id = 1u16;
-    let mut sop_class = Vec::new();
-    let mut sop_inst = Vec::new();
-    let mut pos = 0;
-    while pos + 8 <= cmd.len() {
-        let g = u16::from_le_bytes([cmd[pos], cmd[pos + 1]]);
-        let e = u16::from_le_bytes([cmd[pos + 2], cmd[pos + 3]]);
-        let len = u32::from_le_bytes([cmd[pos + 4], cmd[pos + 5], cmd[pos + 6], cmd[pos + 7]]) as usize;
-        pos += 8;
-        if pos + len > cmd.len() {
-            break;
-        }
-        let val = &cmd[pos..pos + len];
-        pos += len;
-        if g == 0x0000 {
-            match e {
-                0x0002 => sop_class = val.to_vec(),
-                0x0100 if len >= 2 => cmd_field = u16::from_le_bytes([val[0], val[1]]),
-                0x0110 if len >= 2 => msg_id = u16::from_le_bytes([val[0], val[1]]),
-                0x1000 => sop_inst = val.to_vec(),
-                _ => {}
-            }
-        }
-    }
-    (cmd_field, msg_id, sop_class, sop_inst)
-}
-
-/// Handles one incoming DICOM `C-STORE` / `C-ECHO` SCP association on `stream`,
-/// saving any received instances as Part-10 `.dcm` files in `dest_dir`.
-pub fn handle_scp_connection(mut stream: TcpStream, dest_dir: &std::path::Path) -> Result<usize> {
-    stream.set_read_timeout(Some(Duration::from_secs(15)))?;
-    stream.set_write_timeout(Some(Duration::from_secs(15)))?;
-    let (pdu_type, rq_body) = read_pdu(&mut stream)?;
-    if pdu_type != 0x01 {
-        return Ok(0);
-    }
-    let ac = build_associate_ac(&rq_body);
-    stream.write_all(&ac)?;
-    std::fs::create_dir_all(dest_dir)?;
-
-    let mut received = 0usize;
-    loop {
-        let Ok((pt, body)) = read_pdu(&mut stream) else {
-            break;
-        };
-        if pt == 0x05 {
-            // A-RELEASE-RQ -> A-RELEASE-RP
-            let _ = stream.write_all(&[0x06, 0x00, 0x00, 0x00, 0x00, 0x04, 0, 0, 0, 0]);
-            break;
-        }
-        if pt != 0x04 || body.len() < 6 {
-            continue;
-        }
-        let pc_id = body[4];
-        let mut cmd_bytes = Vec::new();
-        let mut pos = 0;
-        while pos + 6 <= body.len() {
-            let pdv_len = u32::from_be_bytes([body[pos], body[pos + 1], body[pos + 2], body[pos + 3]]) as usize;
-            pos += 4;
-            if pdv_len < 2 || pos + pdv_len > body.len() {
-                break;
-            }
-            cmd_bytes.extend_from_slice(&body[pos + 2..pos + pdv_len]);
-            pos += pdv_len;
-        }
-        let (cmd_field, msg_id, sop_class, sop_inst) = parse_cmd_fields(&cmd_bytes);
-        if cmd_field == 0x0030 {
-            // C-ECHO-RQ -> C-ECHO-RSP
-            let mut rsp = Vec::new();
-            push_implicit_elem(&mut rsp, 0x0000, 0x0002, VERIFICATION_SOP_CLASS, 0x00);
-            push_implicit_elem(&mut rsp, 0x0000, 0x0100, &0x8030_u16.to_le_bytes(), 0x00);
-            push_implicit_elem(&mut rsp, 0x0000, 0x0120, &msg_id.to_le_bytes(), 0x00);
-            push_implicit_elem(&mut rsp, 0x0000, 0x0800, &0x0101_u16.to_le_bytes(), 0x00);
-            push_implicit_elem(&mut rsp, 0x0000, 0x0900, &0x0000_u16.to_le_bytes(), 0x00);
-            let _ = stream.write_all(&wrap_pdata(pc_id, 0x03, &finish_command_group(&rsp)));
-        } else if cmd_field == 0x0001 {
-            // C-STORE-RQ: read dataset fragments and wrap in minimal Part-10 file header
-            let (_is_cmd, ds_bytes) = read_dimse_fragment(&mut stream)?;
-            let mut file_bytes = Vec::with_capacity(256 + ds_bytes.len());
-            file_bytes.extend_from_slice(&[0u8; 128]);
-            file_bytes.extend_from_slice(b"DICM");
-            // Explicit VR LE File Meta Information (0002,0002), (0002,0003), (0002,0010)
-            let push_meta_ui = |buf: &mut Vec<u8>, elem: u16, val: &[u8]| {
-                buf.extend_from_slice(&0x0002_u16.to_le_bytes());
-                buf.extend_from_slice(&elem.to_le_bytes());
-                buf.extend_from_slice(b"UI");
-                let pad = val.len() % 2;
-                buf.extend_from_slice(&((val.len() + pad) as u16).to_le_bytes());
-                buf.extend_from_slice(val);
-                if pad == 1 {
-                    buf.push(0x00);
-                }
-            };
-            let mut meta = Vec::new();
-            push_meta_ui(&mut meta, 0x0002, &sop_class);
-            push_meta_ui(&mut meta, 0x0003, &sop_inst);
-            push_meta_ui(&mut meta, 0x0010, IMPLICIT_VR_LE);
-            // (0002,0000) FileMetaInformationGroupLength (UL)
-            file_bytes.extend_from_slice(&0x0002_u16.to_le_bytes());
-            file_bytes.extend_from_slice(&0x0000_u16.to_le_bytes());
-            file_bytes.extend_from_slice(b"UL");
-            file_bytes.extend_from_slice(&4_u16.to_le_bytes());
-            file_bytes.extend_from_slice(&(meta.len() as u32).to_le_bytes());
-            file_bytes.extend_from_slice(&meta);
-            file_bytes.extend_from_slice(&ds_bytes);
-
-            let fname = format!("scp_{:05}.dcm", received);
-            std::fs::write(dest_dir.join(fname), &file_bytes)?;
-            received += 1;
-
-            let rsp = build_c_store_rsp_pdu(pc_id, &sop_class, &sop_inst, msg_id);
-            let _ = stream.write_all(&rsp);
-        }
-    }
-    Ok(received)
 }
 
 #[cfg(test)]

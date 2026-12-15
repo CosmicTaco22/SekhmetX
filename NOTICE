@@ -135,8 +135,8 @@ only (LGPL-3.0-only):
                         crates/ruthos-ui/src/anonymize.rs)
   src/net/rnet/         the PACS client: echo, search, C-GET and C-MOVE,
                         send, worklist, storage commitment, error
-                        explanations and the test PACS (Ruthos
-                        crates/ruthos-net)
+                        explanations, the receiver and the test PACS
+                        (Ruthos crates/ruthos-net)
   src/imaging/decimate.rs
                         fewer triangles for a surface (Ruthos
                         crates/ruthos-segment/src/decimate.rs)

@@ -889,3 +889,21 @@ The routing rule "{rule}"	Aturan perutean "{rule}"
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} ditujukan ke "{name}", yang ada tetapi tidak aktif. Tidak ada yang dikirim.
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} ditujukan ke "{name}", dan tidak ada node DICOM dengan nama itu. Tidak ada yang dikirim: node yang diganti nama atau dihapus membuat aturan yang menyebutnya tanpa tujuan.
 Routing to {node} failed: {reason}	Perutean ke {node} gagal: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) ditolak: tidak ada di daftar perangkat yang diizinkan.
+{ae} confirms it holds {n} images; {f} not held.	{ae} mengonfirmasi menyimpan {n} gambar; {f} tidak tersimpan.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	Atas permintaan {ae}, {n} gambar dikirim ke {dest} ({f} gagal).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Jawab pencarian perangkat lain dan kirim studi yang mereka minta (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Perangkat DICOM lain lalu dapat melihat dan mengambil studi di pustaka ini: nyalakan hanya di jaringan tepercaya, sebaiknya dengan daftar perangkat di bawah. C-MOVE hanya mengirim ke node yang diatur di atas, menurut AE title-nya.
+Accept only these devices	Terima hanya perangkat ini
+address or subnet (any)	alamat atau subnet (apa saja)
+Add device	Tambah perangkat
+Stop the listener to change these.	Hentikan penerima untuk mengubah ini.
+Any date (or as typed)	Tanggal apa saja (atau yang diketik)
+Yesterday	Kemarin
+Day before yesterday	Kemarin lusa
+Last 2 days	2 hari terakhir
+Last 7 days	7 hari terakhir
+Last month	Bulan terakhir
+Last 2 months	2 bulan terakhir
+Last 3 months	3 bulan terakhir
+Last year	Tahun terakhir

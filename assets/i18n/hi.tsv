@@ -889,3 +889,21 @@ The routing rule "{rule}"	रूटिंग नियम "{rule}"
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} "{name}" को भेजा गया है, जो मौजूद है पर सक्रिय नहीं है। कुछ नहीं भेजा गया।
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} "{name}" को भेजा गया है, और इस नाम का कोई DICOM नोड नहीं है। कुछ नहीं भेजा गया: नाम बदला या हटाया गया नोड उसे नामित करने वाले नियमों को बिना गंतव्य छोड़ देता है।
 Routing to {node} failed: {reason}	{node} को रूटिंग विफल: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) अस्वीकार: यह जुड़ने की अनुमति वाले उपकरणों की सूची में नहीं है।
+{ae} confirms it holds {n} images; {f} not held.	{ae} पुष्टि करता है कि उसके पास {n} छवियाँ हैं; {f} नहीं।
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	{ae} के अनुरोध पर {dest} को {n} छवियाँ भेजी गईं ({f} विफल)।
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	दूसरे उपकरणों की खोज का जवाब दें और माँगे गए अध्ययन भेजें (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	तब दूसरे DICOM उपकरण इस लाइब्रेरी के अध्ययन देख और ला सकेंगे: इसे केवल भरोसेमंद नेटवर्क पर चालू करें, बेहतर है नीचे की उपकरण सूची के साथ। C-MOVE केवल ऊपर सेट किए गए नोड को, उनके AE title से, भेजता है।
+Accept only these devices	केवल इन उपकरणों को स्वीकार करें
+address or subnet (any)	पता या सबनेट (कोई भी)
+Add device	उपकरण जोड़ें
+Stop the listener to change these.	इसे बदलने के लिए रिसीवर रोकें।
+Any date (or as typed)	कोई भी तिथि (या जैसी लिखी)
+Yesterday	कल
+Day before yesterday	परसों
+Last 2 days	पिछले 2 दिन
+Last 7 days	पिछले 7 दिन
+Last month	पिछला महीना
+Last 2 months	पिछले 2 महीने
+Last 3 months	पिछले 3 महीने
+Last year	पिछला वर्ष

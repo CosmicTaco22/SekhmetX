@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.36] - 2026-12-15
+
+### Added: a new receiver that also answers searches (Ruthos, IsiX/Horos), beta
+- The DICOM receiver is rebuilt on the dicom-rs network library (after Ruthos): images sent to it (C-STORE), echo, and a PACS's later confirmation of what it holds (storage commitment).
+- **Answer other machines' searches and send studies they ask for** (off by default): other DICOM devices can search this library at study, series and image level (C-FIND, with IsiX's matching rules for wildcards, date ranges, modalities and UID lists) and have studies sent to one of the configured nodes (C-MOVE, by its AE title).
+- **Accept only these devices**: a list of allowed AE titles, each optionally from an address or subnet (`192.168.1.0/24`); others are refused and named in the status line.
+- **Date choices in the PACS search** (from IsiX): today, yesterday, the day before, the last 2 or 7 days, last month, 2 or 3 months, last year.
+
+### Removed
+- The old hand-written receiver.
+
 ## [0.9.35] - 2026-12-15
 
 ### Added: autorouting (from IsiX/Horos), beta

@@ -285,7 +285,10 @@ Ruthos client on dicom-ul (`src/net/rnet/`, glue `src/net/pacs_ops.rs`): C-GET,
 series, worklist, storage commitment, plain-language errors; TLS nodes keep
 `src/net/dimse.rs`. In `v0.9.35`: autorouting from IsiX (`src/net/routing.rs`,
 `src/net/routing_app.rs`, `src/app/routing_view.rs`; settings `routing_rules`,
-`routing_on`; history `previous_routing.json` in the data folder). The full list of what Ruthos has and
+`routing_on`; history `previous_routing.json` in the data folder). In `v0.9.36`:
+new receiver `src/net/rnet/scp.rs` answering C-FIND/C-MOVE via `src/net/qr_scp.rs`
+(IsiX matching), allow list (settings `scp_share`, `scp_only_listed`,
+`scp_allow`), date choices `src/net/query_window.rs`; old receiver removed. The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

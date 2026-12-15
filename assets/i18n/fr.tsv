@@ -889,3 +889,21 @@ The routing rule "{rule}"	La règle de routage « {rule} »
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} vise « {name} », qui existe mais n'est pas activé. Rien n'a été envoyé.
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} vise « {name} », et aucun nœud DICOM ne porte ce nom. Rien n'a été envoyé : un nœud renommé ou supprimé laisse sans destination les règles qui le nommaient.
 Routing to {node} failed: {reason}	Échec du routage vers {node} : {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) refusé : il n'est pas dans la liste des appareils autorisés.
+{ae} confirms it holds {n} images; {f} not held.	{ae} confirme conserver {n} images ; {f} non conservées.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	À la demande de {ae}, {n} images envoyées à {dest} ({f} en échec).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Répondre aux recherches d'autres appareils et envoyer les études demandées (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	D'autres appareils DICOM pourront voir et récupérer les études de cette bibliothèque : n'activez que sur un réseau de confiance, de préférence avec la liste d'appareils ci-dessous. C-MOVE n'envoie qu'aux nœuds configurés ci-dessus, par leur AE title.
+Accept only these devices	N'accepter que ces appareils
+address or subnet (any)	adresse ou sous-réseau (tous)
+Add device	Ajouter un appareil
+Stop the listener to change these.	Arrêtez le récepteur pour modifier ceci.
+Any date (or as typed)	Toute date (ou celle saisie)
+Yesterday	Hier
+Day before yesterday	Avant-hier
+Last 2 days	2 derniers jours
+Last 7 days	7 derniers jours
+Last month	Dernier mois
+Last 2 months	2 derniers mois
+Last 3 months	3 derniers mois
+Last year	Dernière année

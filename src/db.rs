@@ -1131,7 +1131,7 @@ fn dir_size_bytes(dir: &Path) -> u64 {
     total
 }
 
-fn default_db_dir() -> PathBuf {
+pub(crate) fn default_db_dir() -> PathBuf {
     crate::crash_log::app_data_dir()
 }
 

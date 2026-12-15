@@ -889,3 +889,21 @@ The routing rule "{rule}"	রাউটিং নিয়ম "{rule}"
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} "{name}"-এর উদ্দেশে, যা আছে কিন্তু সক্রিয় নয়। কিছুই পাঠানো হয়নি।
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} "{name}"-এর উদ্দেশে, কিন্তু এই নামে কোনো DICOM নোড নেই। কিছুই পাঠানো হয়নি: নাম বদলানো বা সরানো নোড তাকে উল্লেখ করা নিয়মগুলোকে গন্তব্যহীন করে।
 Routing to {node} failed: {reason}	{node}-এ রাউটিং ব্যর্থ: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) প্রত্যাখ্যাত: এটি সংযোগের অনুমতিপ্রাপ্ত যন্ত্রের তালিকায় নেই।
+{ae} confirms it holds {n} images; {f} not held.	{ae} নিশ্চিত করছে {n}টি ছবি রাখা আছে; {f}টি নেই।
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	{ae}-এর অনুরোধে {dest}-এ {n}টি ছবি পাঠানো হয়েছে ({f}টি ব্যর্থ)।
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	অন্য যন্ত্রের খোঁজের উত্তর দিন এবং তাদের চাওয়া স্টাডি পাঠান (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	তখন অন্য DICOM যন্ত্র এই লাইব্রেরির স্টাডি দেখতে ও আনতে পারবে: শুধু বিশ্বস্ত নেটওয়ার্কে চালু করুন, ভালো হয় নিচের যন্ত্র তালিকাসহ। C-MOVE কেবল ওপরে সেট করা নোডে, তাদের AE title অনুযায়ী, পাঠায়।
+Accept only these devices	কেবল এই যন্ত্রগুলো গ্রহণ করুন
+address or subnet (any)	ঠিকানা বা সাবনেট (যেকোনো)
+Add device	যন্ত্র যোগ করুন
+Stop the listener to change these.	এটি বদলাতে রিসিভার থামান।
+Any date (or as typed)	যেকোনো তারিখ (বা লেখা তারিখ)
+Yesterday	গতকাল
+Day before yesterday	গত পরশু
+Last 2 days	শেষ ২ দিন
+Last 7 days	শেষ ৭ দিন
+Last month	শেষ মাস
+Last 2 months	শেষ ২ মাস
+Last 3 months	শেষ ৩ মাস
+Last year	শেষ বছর

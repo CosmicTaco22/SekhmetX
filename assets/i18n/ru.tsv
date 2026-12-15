@@ -889,3 +889,21 @@ The routing rule "{rule}"	Правило маршрутизации «{rule}»
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} адресовано «{name}», который существует, но не активирован. Ничего не отправлено.
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} адресовано «{name}», но узла DICOM с таким именем нет. Ничего не отправлено: переименованный или удалённый узел оставляет ссылавшиеся на него правила без адресата.
 Routing to {node} failed: {reason}	Маршрутизация на {node} не удалась: {reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae} ({address}) отклонён: его нет в списке разрешённых устройств.
+{ae} confirms it holds {n} images; {f} not held.	{ae} подтверждает хранение изображений: {n}; не хранится: {f}.
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	По запросу {ae} отправлено изображений на {dest}: {n} (с ошибкой: {f}).
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	Отвечать на поиск других устройств и отправлять запрошенные исследования (C-FIND, C-MOVE)
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	Другие устройства DICOM смогут видеть и получать исследования этой библиотеки: включайте только в доверенной сети, лучше со списком устройств ниже. C-MOVE отправляет только на узлы, настроенные выше, по их AE title.
+Accept only these devices	Принимать только эти устройства
+address or subnet (any)	адрес или подсеть (любой)
+Add device	Добавить устройство
+Stop the listener to change these.	Остановите приёмник, чтобы изменить это.
+Any date (or as typed)	Любая дата (или введённая)
+Yesterday	Вчера
+Day before yesterday	Позавчера
+Last 2 days	Последние 2 дня
+Last 7 days	Последние 7 дней
+Last month	Последний месяц
+Last 2 months	Последние 2 месяца
+Last 3 months	Последние 3 месяца
+Last year	Последний год

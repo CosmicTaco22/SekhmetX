@@ -252,3 +252,69 @@ impl ViewerApp {
         }
     }
 }
+
+impl ViewerApp {
+    pub(super) fn load_receiver_settings(&mut self) {
+        if let Some(db) = &self.db {
+            self.scp_share = db.get_setting("scp_share").is_some_and(|v| v == "1");
+            self.scp_only_listed = db.get_setting("scp_only_listed").is_some_and(|v| v == "1");
+            self.scp_allow = db.get_setting("scp_allow").and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default();
+        }
+    }
+
+    fn save_receiver_settings(&self) {
+        if let Some(db) = &self.db {
+            let _ = db.set_setting("scp_share", if self.scp_share { "1" } else { "0" });
+            let _ = db.set_setting("scp_only_listed", if self.scp_only_listed { "1" } else { "0" });
+            if let Ok(j) = serde_json::to_string(&self.scp_allow) {
+                let _ = db.set_setting("scp_allow", &j);
+            }
+        }
+    }
+
+    /// The receiver's settings: answering searches, and which devices may connect.
+    pub(super) fn draw_receiver_settings(&mut self, ui: &mut egui::Ui) {
+        let running = self.scp_stop.is_some();
+        let mut changed = false;
+        ui.add_enabled_ui(!running, |ui| {
+            changed |= ui
+                .checkbox(&mut self.scp_share, l("Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)", "Responder búsquedas de otros equipos y enviar los estudios que pidan (C-FIND, C-MOVE)"))
+                .on_hover_text(l(
+                    "Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.",
+                    "Otros equipos DICOM podrán ver y traer los estudios de esta biblioteca: actívelo solo en una red de confianza, idealmente con la lista de equipos de abajo. C-MOVE envía solo a los nodos configurados arriba, por su AE title.",
+                ))
+                .changed();
+            changed |= ui.checkbox(&mut self.scp_only_listed, l("Accept only these devices", "Aceptar solo estos equipos")).changed();
+            if self.scp_only_listed {
+                let mut remove = None;
+                egui::Grid::new("scp_allow").num_columns(4).show(ui, |ui| {
+                    for (i, e) in self.scp_allow.iter_mut().enumerate() {
+                        changed |= ui.add(egui::TextEdit::singleline(&mut e.name).desired_width(110.0).hint_text(l("Name", "Nombre"))).changed();
+                        changed |= ui.add(egui::TextEdit::singleline(&mut e.ae_title).desired_width(110.0).hint_text("AE title")).changed();
+                        changed |= ui
+                            .add(egui::TextEdit::singleline(&mut e.address).desired_width(140.0).hint_text(l("address or subnet (any)", "dirección o subred (cualquiera)")))
+                            .changed();
+                        if ui.small_button("✕").clicked() {
+                            remove = Some(i);
+                        }
+                        ui.end_row();
+                    }
+                });
+                if let Some(i) = remove {
+                    self.scp_allow.remove(i);
+                    changed = true;
+                }
+                if ui.small_button(l("Add device", "Agregar equipo")).clicked() {
+                    self.scp_allow.push(Default::default());
+                    changed = true;
+                }
+            }
+        });
+        if running {
+            ui.label(egui::RichText::new(l("Stop the listener to change these.", "Detenga el receptor para cambiar esto.")).small());
+        }
+        if changed {
+            self.save_receiver_settings();
+        }
+    }
+}

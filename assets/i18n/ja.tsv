@@ -889,3 +889,21 @@ The routing rule "{rule}"	ルーティングルール「{rule}」
 {rule} is addressed to "{name}", which exists but is not activated. Nothing was sent.	{rule} の送信先「{name}」は存在しますが有効になっていません。何も送信していません。
 {rule} is addressed to "{name}", and there is no DICOM node of that name. Nothing was sent: a node that was renamed or removed leaves the rules that named it pointing at nothing.	{rule} の送信先は「{name}」ですが、その名前の DICOM ノードはありません。何も送信していません。名前を変えたり削除したりしたノードを指すルールは、送り先を失います。
 Routing to {node} failed: {reason}	{node} へのルーティングに失敗しました：{reason}
+Refused {ae} ({address}): it is not in the list of devices allowed to connect.	{ae}（{address}）を拒否しました：接続を許可された装置の一覧にありません。
+{ae} confirms it holds {n} images; {f} not held.	{ae} が {n} 枚の保存を確認しました。{f} 枚は未保存です。
+At {ae}'s request, sent {n} images to {dest} ({f} failed).	{ae} の依頼により {dest} へ {n} 枚を送信しました（{f} 枚失敗）。
+Answer other machines' searches and send studies they ask for (C-FIND, C-MOVE)	他の装置からの検索に応答し、依頼された検査を送信する（C-FIND、C-MOVE）
+Other DICOM devices can then see and retrieve this library's studies: turn on only on a trusted network, ideally with the device list below. C-MOVE sends only to the nodes configured above, by their AE title.	他の DICOM 装置がこのライブラリの検査を閲覧・取得できるようになります。信頼できるネットワークでのみ、できれば下の装置一覧と併せて有効にしてください。C-MOVE は上で設定したノードにのみ、その AE title で送信します。
+Accept only these devices	これらの装置のみ受け付ける
+address or subnet (any)	アドレスまたはサブネット（任意）
+Add device	装置を追加
+Stop the listener to change these.	変更するには受信機を停止してください。
+Any date (or as typed)	任意の日付（または入力した日付）
+Yesterday	昨日
+Day before yesterday	一昨日
+Last 2 days	過去 2 日
+Last 7 days	過去 7 日
+Last month	過去 1 か月
+Last 2 months	過去 2 か月
+Last 3 months	過去 3 か月
+Last year	過去 1 年
