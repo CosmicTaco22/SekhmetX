@@ -9,6 +9,7 @@ mod db;
 mod decode_guard;
 mod deid_mask;
 mod deid_verify;
+mod share_package;
 mod dicom_index;
 mod dicomdir_write;
 mod export;

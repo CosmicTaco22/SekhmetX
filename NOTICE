@@ -124,6 +124,8 @@ only (LGPL-3.0-only):
                         crates/ruthos-core/src/watch.rs)
   src/smart_album.rs    Horos smart-album rules as filters (Ruthos
                         crates/ruthos-core/src/horos.rs, convert_predicate)
+  src/share_package.rs, a study as a package with a page to open first
+  src/app/share.rs      (Ruthos crates/ruthos-core/src/package.rs)
   src/imaging/decimate.rs
                         fewer triangles for a surface (Ruthos
                         crates/ruthos-segment/src/decimate.rs)

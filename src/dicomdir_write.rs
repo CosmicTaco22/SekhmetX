@@ -425,7 +425,7 @@ pub fn export_study(study: &crate::dicom_index::Study, dest: &Path) -> Result<us
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     // From Ruthos dicomdir.rs tests.
@@ -496,13 +496,11 @@ mod tests {
     }
 
     /// A two-image study exported with a DICOMDIR opens again through
-    /// SekhmetX's own folder/DICOMDIR reader, with the same study and images.
-    #[test]
-    fn an_exported_study_opens_from_its_dicomdir() {
+    /// Two small synthetic images in `dir`, scanned as one study.
+    pub(crate) fn two_image_study(dir: &Path) -> crate::dicom_index::Study {
         use dicom_core::{DataElement, PrimitiveValue, VR};
         use dicom_dictionary_std::{tags, uids};
         use dicom_object::{FileMetaTableBuilder, InMemDicomObject};
-        let src = tempfile::tempdir().unwrap();
         for i in 1..=2u16 {
             let mut o = InMemDicomObject::new_empty();
             let s = |o: &mut InMemDicomObject, t, vr, v: &str| o.put(DataElement::new(t, vr, PrimitiveValue::from(v)));
@@ -526,14 +524,23 @@ mod tests {
                     .media_storage_sop_instance_uid(format!("2.25.22{i}")),
             )
             .unwrap()
-            .write_to_file(src.path().join(format!("img{i}.dcm")))
+            .write_to_file(dir.join(format!("img{i}.dcm")))
             .unwrap();
         }
         let (done, total) = (std::sync::atomic::AtomicUsize::new(0), std::sync::atomic::AtomicUsize::new(0));
-        let index = crate::dicom_index::scan(&[src.path().to_path_buf()], &done, &total);
+        let index = crate::dicom_index::scan(&[dir.to_path_buf()], &done, &total);
         assert_eq!(index.studies.len(), 1);
+        index.studies.into_iter().next().unwrap()
+    }
+
+    /// SekhmetX's own folder/DICOMDIR reader, with the same study and images.
+    #[test]
+    fn an_exported_study_opens_from_its_dicomdir() {
+        let src = tempfile::tempdir().unwrap();
+        let study = two_image_study(src.path());
+        let (done, total) = (std::sync::atomic::AtomicUsize::new(0), std::sync::atomic::AtomicUsize::new(0));
         let out = tempfile::tempdir().unwrap();
-        assert_eq!(export_study(&index.studies[0], out.path()).unwrap(), 2);
+        assert_eq!(export_study(&study, out.path()).unwrap(), 2);
         assert!(out.path().join("DICOM/PT000001/ST000001/SE000001/IM000002").is_file());
         let back = crate::dicom_index::scan(&[out.path().join(FILE_NAME)], &done, &total);
         assert_eq!(back.studies.len(), 1);

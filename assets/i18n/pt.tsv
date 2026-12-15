@@ -757,3 +757,13 @@ All triangles	Todos os triângulos
 Half the triangles	Metade dos triângulos
 A quarter of the triangles	Um quarto dos triângulos
 A tenth of the triangles	Um décimo dos triângulos
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	Estudo pronto para compartilhar ({n} imagens, {k} imagens-chave, uma página para abrir primeiro): {path}
+Share Study (with a page to open first)	Compartilhar estudo (com uma página para abrir primeiro)
+As a Folder…	Como pasta…
+As a Zip File…	Como arquivo zip…
+Date not recorded	Data não registrada
+{n} images	{n} imagens
+See every image	Ver todas as imagens
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Abra o arquivo DICOMDIR desta pasta com qualquer visualizador DICOM. Seu médico ou hospital também pode carregar a pasta DICOM no sistema deles.
+If this came as a zip file, extract it first and open the extracted folder.	Se chegou como arquivo zip, extraia-o primeiro e abra a pasta extraída.
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Feito com SekhmetX {v}, um visualizador DICOM gratuito. Não é um dispositivo médico.

@@ -101,6 +101,12 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `ruthos-segment/src/decimate.rs` (`Quadric`, `Mesh::decimate`, `Detail`, tests) | `src/imaging/decimate.rs`, `write_mesh`, Export 3D Surface submenu | Quadric edge collapse on SekhmetX's own iso-surface; Ruthos's tests run on a ball from `extract_isosurface_triangles`. |
 
+## Ported in 0.9.30
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `ruthos-core/src/package.rs` (`folder_name`, `escape`, `link`, `read_me`, `free_name`, `write_folder`, `write_zip`, tests) | `src/share_package.rs`, `src/app/share.rs`, Export → Share Study | DICOMDIR copy (`dicomdir_write::export_study`), key-image snapshots, the page, folder or zip. Not ported: the program in the package (needs a portable mode), the notes file (SR reports go instead), the owner-name option. |
+
 ## Not ported yet (for the owner to choose)
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
@@ -108,8 +114,9 @@ comment) and are listed in `NOTICE`.
 2. Study status from Horos (SekhmetX has no study status).
 3. **More ROI tools**: brush and repulsor need painted (mask) ROIs, which
    SekhmetX does not have yet (`ruthos-ui/src/roi.rs`). Open polygon done (0.9.19).
-4. Share package with a viewer page (`ruthos-core/src/package.rs`); the
-   DICOMDIR export itself is done (0.9.23).
+4. Putting the viewer program itself in a share package (Ruthos ships its
+   unchanged program with an ini file that opens the package): SekhmetX would
+   need a portable mode first. The package itself is done (0.9.30).
 5. Teaching anonymiser extras: mask templates per device, date shifting
    instead of replacing, the case register (`ruthos-core/src/teaching.rs`).
    Ultrasound region masking (0.9.23) and the verification pass with its

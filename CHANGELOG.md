@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.30] - 2026-12-15
+
+### Added: share a study with a page to open first (from Ruthos)
+- **Share Study (with a page to open first)** (Export menus), as a folder or as one zip file: the study as standard DICOM with a DICOMDIR (any viewer or PACS reads it), the study's key images as plain pictures with their measurements, and a **Read me first** page that opens on any phone, tablet or computer, listing the study and showing the key images. The folder is named after the patient, modality and date, and only takes its name once it is complete. Measurement reports saved in the study go with it.
+
 ## [0.9.29] - 2026-12-15
 
 ### Added: lighter 3D surfaces (from Ruthos)

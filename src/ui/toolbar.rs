@@ -944,6 +944,16 @@ impl ViewerApp {
                             self.export_study_dicomdir();
                             ui.close();
                         }
+                            ui.menu_button(crate::i18n::l("Share Study (with a page to open first)", "Compartir estudio (con una página para abrir primero)"), |ui| {
+                                if ui.button(crate::i18n::l("As a Folder…", "Como carpeta…")).clicked() {
+                                    self.export_share_package(false);
+                                    ui.close();
+                                }
+                                if ui.button(crate::i18n::l("As a Zip File…", "Como archivo zip…")).clicked() {
+                                    self.export_share_package(true);
+                                    ui.close();
+                                }
+                            });
                         let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)");
                         ui.menu_button(stl_lbl, |ui| {
                             // Fewer triangles make smaller files for printing and sharing (from Ruthos).

@@ -757,3 +757,13 @@ All triangles	सभी त्रिभुज
 Half the triangles	आधे त्रिभुज
 A quarter of the triangles	एक चौथाई त्रिभुज
 A tenth of the triangles	त्रिभुजों का दसवाँ हिस्सा
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	अध्ययन साझा करने के लिए तैयार ({n} छवियाँ, {k} मुख्य छवियाँ, पहले खोलने के लिए एक पेज): {path}
+Share Study (with a page to open first)	अध्ययन साझा करें (पहले खोलने के लिए एक पेज के साथ)
+As a Folder…	फ़ोल्डर के रूप में…
+As a Zip File…	zip फ़ाइल के रूप में…
+Date not recorded	तिथि दर्ज नहीं
+{n} images	{n} छवियाँ
+See every image	सभी छवियाँ देखें
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	इस फ़ोल्डर की DICOMDIR फ़ाइल को किसी भी DICOM व्यूअर में खोलें। आपके डॉक्टर या अस्पताल भी DICOM फ़ोल्डर को अपने सिस्टम में लोड कर सकते हैं।
+If this came as a zip file, extract it first and open the extracted folder.	अगर यह zip फ़ाइल के रूप में आया है, तो पहले उसे निकालें और निकाला गया फ़ोल्डर खोलें।
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	SekhmetX {v} से बनाया गया, जो एक मुफ़्त DICOM व्यूअर है। यह चिकित्सा उपकरण नहीं है।

@@ -757,3 +757,13 @@ All triangles	すべての三角形
 Half the triangles	三角形の半分
 A quarter of the triangles	三角形の4分の1
 A tenth of the triangles	三角形の10分の1
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	検査を共有する準備ができました（画像 {n} 枚、キー画像 {k} 枚、最初に開くページ付き）：{path}
+Share Study (with a page to open first)	検査を共有（最初に開くページ付き）
+As a Folder…	フォルダーとして…
+As a Zip File…	zip ファイルとして…
+Date not recorded	日付の記録なし
+{n} images	{n} 枚の画像
+See every image	すべての画像を見る
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	このフォルダーの DICOMDIR ファイルを任意の DICOM ビューアーで開いてください。主治医や病院も DICOM フォルダーを自分のシステムに読み込めます。
+If this came as a zip file, extract it first and open the extracted folder.	zip ファイルで届いた場合は、先に展開してから展開したフォルダーを開いてください。
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	無料の DICOM ビューアー SekhmetX {v} で作成。医療機器ではありません。

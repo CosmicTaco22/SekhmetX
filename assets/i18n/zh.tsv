@@ -757,3 +757,13 @@ All triangles	全部三角形
 Half the triangles	一半三角形
 A quarter of the triangles	四分之一三角形
 A tenth of the triangles	十分之一三角形
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	检查已可分享（{n} 幅图像，{k} 幅关键图像，附一个先打开的页面）：{path}
+Share Study (with a page to open first)	分享检查（附一个先打开的页面）
+As a Folder…	作为文件夹…
+As a Zip File…	作为 zip 文件…
+Date not recorded	日期未记录
+{n} images	{n} 幅图像
+See every image	查看全部图像
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	用任意 DICOM 查看器打开此文件夹中的 DICOMDIR 文件。您的医生或医院也可以将 DICOM 文件夹导入其系统。
+If this came as a zip file, extract it first and open the extracted folder.	如果收到的是 zip 文件，请先解压，再打开解压后的文件夹。
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	由免费 DICOM 查看器 SekhmetX {v} 制作。它不是医疗器械。

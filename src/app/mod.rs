@@ -13,6 +13,7 @@ mod mpr_sync;
 mod overlays;
 mod photo_view;
 mod report_view;
+mod share;
 mod sr_export;
 mod viewport;
 mod watch;

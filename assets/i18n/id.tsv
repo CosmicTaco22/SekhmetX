@@ -757,3 +757,13 @@ All triangles	Semua segitiga
 Half the triangles	Separuh segitiga
 A quarter of the triangles	Seperempat segitiga
 A tenth of the triangles	Sepersepuluh segitiga
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	Studi siap dibagikan ({n} gambar, {k} gambar kunci, satu halaman untuk dibuka lebih dulu): {path}
+Share Study (with a page to open first)	Bagikan studi (dengan halaman untuk dibuka lebih dulu)
+As a Folder…	Sebagai folder…
+As a Zip File…	Sebagai berkas zip…
+Date not recorded	Tanggal tidak tercatat
+{n} images	{n} gambar
+See every image	Lihat semua gambar
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Buka berkas DICOMDIR di folder ini dengan penampil DICOM apa pun. Dokter atau rumah sakit Anda juga dapat memuat folder DICOM ke sistem mereka.
+If this came as a zip file, extract it first and open the extracted folder.	Jika diterima sebagai berkas zip, ekstrak dulu lalu buka folder hasil ekstraksi.
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Dibuat dengan SekhmetX {v}, penampil DICOM gratis. Ini bukan alat kesehatan.

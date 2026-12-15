@@ -757,3 +757,13 @@ All triangles	সব ত্রিভুজ
 Half the triangles	অর্ধেক ত্রিভুজ
 A quarter of the triangles	এক-চতুর্থাংশ ত্রিভুজ
 A tenth of the triangles	এক-দশমাংশ ত্রিভুজ
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	স্টাডি শেয়ারের জন্য প্রস্তুত ({n}টি ছবি, {k}টি মূল ছবি, আগে খোলার জন্য একটি পেজ): {path}
+Share Study (with a page to open first)	স্টাডি শেয়ার করুন (আগে খোলার জন্য একটি পেজসহ)
+As a Folder…	ফোল্ডার হিসেবে…
+As a Zip File…	zip ফাইল হিসেবে…
+Date not recorded	তারিখ লেখা নেই
+{n} images	{n}টি ছবি
+See every image	সব ছবি দেখুন
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	এই ফোল্ডারের DICOMDIR ফাইলটি যেকোনো DICOM ভিউয়ারে খুলুন। আপনার চিকিৎসক বা হাসপাতালও DICOM ফোল্ডারটি তাদের সিস্টেমে লোড করতে পারে।
+If this came as a zip file, extract it first and open the extracted folder.	zip ফাইল হিসেবে এলে আগে সেটি এক্সট্র্যাক্ট করে এক্সট্র্যাক্ট করা ফোল্ডারটি খুলুন।
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	SekhmetX {v} দিয়ে তৈরি, একটি বিনামূল্যের DICOM ভিউয়ার। এটি কোনো চিকিৎসা যন্ত্র নয়।

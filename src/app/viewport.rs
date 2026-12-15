@@ -1629,6 +1629,16 @@ impl ViewerApp {
                     self.export_study_dicomdir();
                     ui.close();
                 }
+                    ui.menu_button(crate::i18n::l("Share Study (with a page to open first)", "Compartir estudio (con una página para abrir primero)"), |ui| {
+                        if ui.button(crate::i18n::l("As a Folder…", "Como carpeta…")).clicked() {
+                            self.export_share_package(false);
+                            ui.close();
+                        }
+                        if ui.button(crate::i18n::l("As a Zip File…", "Como archivo zip…")).clicked() {
+                            self.export_share_package(true);
+                            ui.close();
+                        }
+                    });
                 if self.viewports[vp_idx].selected.is_some() {
                     ui.separator();
                     let report_lbl = crate::i18n::l("Write Report…", "Escribir informe…");

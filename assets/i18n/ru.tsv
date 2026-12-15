@@ -757,3 +757,13 @@ All triangles	Все треугольники
 Half the triangles	Половина треугольников
 A quarter of the triangles	Четверть треугольников
 A tenth of the triangles	Десятая часть треугольников
+Study ready to share ({n} images, {k} key pictures, a page to open first): {path}	Исследование готово к отправке (изображений: {n}, ключевых: {k}, страница, которую нужно открыть первой): {path}
+Share Study (with a page to open first)	Поделиться исследованием (со страницей, которую нужно открыть первой)
+As a Folder…	Папкой…
+As a Zip File…	Zip-архивом…
+Date not recorded	Дата не указана
+{n} images	Изображений: {n}
+See every image	Все изображения
+Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Откройте файл DICOMDIR в этой папке в любом просмотрщике DICOM. Ваш врач или больница также могут загрузить папку DICOM в свою систему.
+If this came as a zip file, extract it first and open the extracted folder.	Если вы получили zip-архив, сначала распакуйте его и откройте распакованную папку.
+Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Сделано в SekhmetX {v}, бесплатном просмотрщике DICOM. Это не медицинское изделие.
