@@ -6,8 +6,8 @@ released; v0.9.18 is the last release): 0.9.19 Horos import, open polygon;
 0.9.23 photos as DICOM, DICOMDIR export, US text masking; 0.9.24 anatomical
 M-mode, US timeline, loop per tile, library fix; 0.9.25 albums, comments,
 watch folders; 0.9.26 reports read back, CF badge, dial keys; 0.9.27 smart
-albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation; 0.9.30 share package; 0.9.31 scanner blanking templates; 0.9.32 magnification correction (setting, off); 0.9.33 teaching cases; 0.9.34 PACS phase 1 (Ruthos client); 0.9.35 autorouting (IsiX); 0.9.36 receiver answering searches, date choices; 0.9.37 automatic searches (release). 310 tests, clippy (Linux, tests, Windows), build and cargo audit
-green at 0.9.37.
+albums; 0.9.28 check of anonymized copies; 0.9.29 mesh decimation; 0.9.30 share package; 0.9.31 scanner blanking templates; 0.9.32 magnification correction (setting, off); 0.9.33 teaching cases; 0.9.34 PACS phase 1 (Ruthos client); 0.9.35 autorouting (IsiX); 0.9.36 receiver answering searches, date choices; 0.9.37 automatic searches (released); 0.9.38 CI fix for Rust 1.100 (on the work branch). 310 tests, clippy (Linux, tests, Windows), build and cargo audit
+green at 0.9.38 with Rust 1.100.
 
 ## In progress (owner, 15 Dec): all PACS features, beta for testers
 
