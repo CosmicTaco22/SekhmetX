@@ -669,3 +669,8 @@ End	終了
 Loop ends at this image	ループはこの画像で終わります
 Play the whole series again	シリーズ全体を再び再生
 Loop	ループ
+This study has no measurements or key images to save.	この検査には保存する計測やキー画像がありません。
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	検査フォルダーに保存しました：計測 {n} 件（DICOM SR）とキー画像 {k} 枚（KOS）— {dir}
+Could not save into the study folder: {e}	検査フォルダーに保存できませんでした：{e}
+Save Measurements to Study (DICOM SR)	計測を検査に保存（DICOM SR）
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	計測とキー画像を DICOM 文書として検査フォルダーに書き込み、PACS や他のビューアーへ検査と一緒に送れるようにします

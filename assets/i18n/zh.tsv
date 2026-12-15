@@ -669,3 +669,8 @@ End	终点
 Loop ends at this image	循环在此图像结束
 Play the whole series again	重新播放整个序列
 Loop	循环
+This study has no measurements or key images to save.	此检查没有可保存的测量或关键图像。
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	已保存到检查文件夹：{n} 项测量（DICOM SR）和 {k} 幅关键图像（KOS）— {dir}
+Could not save into the study folder: {e}	无法保存到检查文件夹：{e}
+Save Measurements to Study (DICOM SR)	将测量保存到检查（DICOM SR）
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	将测量和关键图像作为 DICOM 文档写入检查文件夹，使其随检查一起发送到 PACS 或其他查看器

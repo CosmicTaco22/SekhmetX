@@ -950,6 +950,10 @@ impl ViewerApp {
                             self.open_report_editor();
                             ui.close();
                         }
+                        if ui.button(crate::i18n::l("Save Measurements to Study (DICOM SR)", "Guardar mediciones en el estudio (DICOM SR)")).on_hover_text(crate::i18n::l("Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer", "Escribe las mediciones y las imágenes clave como documentos DICOM en la carpeta del estudio, para que viajen con él a un PACS u otro visor")).clicked() {
+                            self.save_measurements_to_study();
+                            ui.close();
+                        }
                     });
                     let sub_lbl = crate::i18n::l("Subtract Series (Mask)", "Sustraer Serie (Máscara)");
                     if ui.button(sub_lbl).clicked() {

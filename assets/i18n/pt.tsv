@@ -669,3 +669,8 @@ End	Fim
 Loop ends at this image	O loop termina nesta imagem
 Play the whole series again	Reproduzir toda a série novamente
 Loop	Loop
+This study has no measurements or key images to save.	Este estudo não tem medidas nem imagens-chave para salvar.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Salvo na pasta do estudo: {n} medidas (DICOM SR) e {k} imagens-chave (KOS) — {dir}
+Could not save into the study folder: {e}	Não foi possível salvar na pasta do estudo: {e}
+Save Measurements to Study (DICOM SR)	Salvar medidas no estudo (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Grava as medidas e as imagens-chave como documentos DICOM na pasta do estudo, para que acompanhem o estudo até um PACS ou outro visualizador

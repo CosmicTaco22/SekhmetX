@@ -669,3 +669,8 @@ End	Конец
 Loop ends at this image	Цикл заканчивается на этом изображении
 Play the whole series again	Снова воспроизводить всю серию
 Loop	Цикл
+This study has no measurements or key images to save.	В этом исследовании нет измерений или ключевых изображений для сохранения.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Сохранено в папку исследования: {n} измерений (DICOM SR) и {k} ключевых изображений (KOS) — {dir}
+Could not save into the study folder: {e}	Не удалось сохранить в папку исследования: {e}
+Save Measurements to Study (DICOM SR)	Сохранить измерения в исследование (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Записывает измерения и ключевые изображения как документы DICOM в папку исследования, чтобы они передавались вместе с ним в PACS или другой просмотрщик

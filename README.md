@@ -124,6 +124,9 @@ or Pixmeo. It does not use their names or icons in the application.
 - A magnifier beside the pointer while a measurement is placed or a handle
   dragged (hold `Alt` to preview it), showing the pixels four times larger with
   a pixel grid; it can be turned off in Settings.
+- Measurements and key images can be saved into the study as DICOM documents
+  (a TID 1500 measurement report and a key-image document), so they travel
+  with it to a PACS or another viewer.
 - ROI histogram and line profile.
 - Calibration of an image without pixel spacing from a length of known size, and automatic ultrasound region calibration (`SequenceOfUltrasoundRegions`).
 - Structured Report (DICOM SR) and GSPS presentation state viewer inside the viewport, with one-click copy and apply-to-viewports.
@@ -322,7 +325,7 @@ Credit for the work SekhmetX ports and draws inspiration from belongs to:
 - **Yves Starreveld**, whose Horos work IsiX incorporates;
 - the **3D Slicer** community ([3D Slicer](https://www.slicer.org) / [Slicer/Slicer](https://github.com/Slicer/Slicer), BSD-style licence), whose Volume Rendering Transfer Function Shift, clinical presets, Keep Largest Island sculpting, 3D seeded lesion volumetry (*Grow from Seeds*), 3D Markups, and NRRD labelmap interoperability inspired SekhmetX's 3D clinical toolkit;
 - **TotalSegmentator** ([wasserth/TotalSegmentator](https://github.com/wasserth/TotalSegmentator)) for multi-organ CT/MR segmentation models used by Study Mode's optional external Python integration;
-- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import and loop trimming SekhmetX ports (see [`NOTICE`](NOTICE));
+- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import, loop trimming and DICOM measurement reports SekhmetX ports (see [`NOTICE`](NOTICE));
 - **lcd1232** for maintaining the Arch Linux [`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin) AUR package;
 - and everyone else credited in the IsiX, Horos, and 3D Slicer repositories.
 

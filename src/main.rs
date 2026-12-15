@@ -27,6 +27,7 @@ mod roi;
 mod scale_basis;
 mod sculpt;
 mod settings;
+mod sr_write;
 mod ui;
 mod updater;
 mod volume;

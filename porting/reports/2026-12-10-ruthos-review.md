@@ -36,6 +36,12 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `crates/ruthos-core/src/trim.rs` (`LoopTrim`) | `src/loop_trim.rs`, `loop_trims` table, Cine group buttons | Trim per series UID: cine wraps inside it, GIF/video export use it. Buttons instead of `[`/`]` (those switch series in SekhmetX, as in Horos). Trimmed DICOM copy not ported. |
 
+## Ported in 0.9.21
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-dicom/src/sr.rs` (writing), `crates/ruthos-core/src/structured.rs` (`build`, `outline`) | `src/sr_write.rs`, `src/app/sr_export.rs` | TID 1500 measurement report (lengths, path lengths, angles, Cobb, areas, with SCOORD outlines) and TID 2010 KOS, written into the study folder. `decimal` keeps whole numbers plain (Ruthos writes 3 as 3.000000e0). Reading reports back and the private "as drawn" item are not ported. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
@@ -44,9 +50,8 @@ Most useful for a radiologist first:
    change values from Horos's; for the owner to decide.
 2. Horos/OsiriX comments, study status and albums: the import (0.9.19)
    counts them, but SekhmetX needs study comments and user albums first.
-3. **Measurements saved into the study** as DICOM SR (TID 1500) and key images
-   as KOS (`ruthos-dicom/src/sr.rs`, `ruthos-core/src/structured.rs`), so
-   they travel to PACS and other viewers.
+3. Reading DICOM measurement reports back into editable measurements
+   (writing them is done in 0.9.21).
 4. **Ultrasound loops** (trimming done in 0.9.20): a timeline
    of stills and loops, colour-flow badge, one loop per tile, anatomical M-mode
    (`ruthos-core/src/mmode.rs`).

@@ -10,6 +10,7 @@ mod modals;
 mod mpr_sync;
 mod overlays;
 mod report_view;
+mod sr_export;
 mod viewport;
 
 use std::collections::HashMap;

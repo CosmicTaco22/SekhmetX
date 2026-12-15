@@ -669,3 +669,8 @@ End	अंत
 Loop ends at this image	लूप इस छवि पर समाप्त होता है
 Play the whole series again	पूरी सीरीज़ फिर से चलाएँ
 Loop	लूप
+This study has no measurements or key images to save.	इस स्टडी में सहेजने के लिए कोई माप या मुख्य छवि नहीं है।
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	स्टडी फ़ोल्डर में सहेजा गया: {n} माप (DICOM SR) और {k} मुख्य छवियाँ (KOS) — {dir}
+Could not save into the study folder: {e}	स्टडी फ़ोल्डर में सहेजा नहीं जा सका: {e}
+Save Measurements to Study (DICOM SR)	माप स्टडी में सहेजें (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	माप और मुख्य छवियों को DICOM दस्तावेज़ों के रूप में स्टडी फ़ोल्डर में लिखता है, ताकि वे स्टडी के साथ PACS या दूसरे व्यूअर तक जाएँ

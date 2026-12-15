@@ -669,3 +669,8 @@ End	Fin
 Loop ends at this image	La boucle se termine à cette image
 Play the whole series again	Relire toute la série
 Loop	Boucle
+This study has no measurements or key images to save.	Cet examen n’a ni mesures ni images clés à enregistrer.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Enregistré dans le dossier de l’examen : {n} mesures (DICOM SR) et {k} images clés (KOS) — {dir}
+Could not save into the study folder: {e}	Impossible d’enregistrer dans le dossier de l’examen : {e}
+Save Measurements to Study (DICOM SR)	Enregistrer les mesures dans l’examen (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Écrit les mesures et les images clés sous forme de documents DICOM dans le dossier de l’examen, pour qu’elles l’accompagnent vers un PACS ou une autre visionneuse

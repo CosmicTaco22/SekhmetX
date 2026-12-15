@@ -669,3 +669,8 @@ End	Akhir
 Loop ends at this image	Loop berakhir di gambar ini
 Play the whole series again	Putar seluruh seri lagi
 Loop	Loop
+This study has no measurements or key images to save.	Studi ini tidak memiliki pengukuran atau gambar kunci untuk disimpan.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Disimpan ke folder studi: {n} pengukuran (DICOM SR) dan {k} gambar kunci (KOS) — {dir}
+Could not save into the study folder: {e}	Tidak dapat menyimpan ke folder studi: {e}
+Save Measurements to Study (DICOM SR)	Simpan pengukuran ke studi (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Menulis pengukuran dan gambar kunci sebagai dokumen DICOM ke folder studi, agar ikut bersama studi ke PACS atau penampil lain

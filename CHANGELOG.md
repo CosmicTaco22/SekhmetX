@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.21] - 2026-12-15
+
+### Added
+- **Save Measurements to Study (DICOM SR)** in the Export menus: the study's lengths, path lengths, angles, Cobb angles and areas are written as a DICOM measurement report (the standard TID 1500 template, with each outline and the image it was drawn on), and its key images as a DICOM key-image document, into the study's folder. They then go with the study when it is sent to a PACS or opened in another viewer. Values use the same pixel spacing as on screen, including a hand calibration. Ported from Ruthos (writing only; reading such reports back into measurements is not included).
+
 ## [0.9.20] - 2026-12-14
 
 ### Added

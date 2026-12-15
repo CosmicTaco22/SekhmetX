@@ -669,3 +669,8 @@ End	Ende
 Loop ends at this image	Die Schleife endet bei diesem Bild
 Play the whole series again	Wieder die ganze Serie abspielen
 Loop	Schleife
+This study has no measurements or key images to save.	Diese Studie hat keine Messungen oder Schlüsselbilder zum Speichern.
+Saved into the study folder: {n} measurements (DICOM SR) and {k} key images (KOS) — {dir}	Im Studienordner gespeichert: {n} Messungen (DICOM SR) und {k} Schlüsselbilder (KOS) — {dir}
+Could not save into the study folder: {e}	Speichern im Studienordner nicht möglich: {e}
+Save Measurements to Study (DICOM SR)	Messungen in der Studie speichern (DICOM SR)
+Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer	Schreibt Messungen und Schlüsselbilder als DICOM-Dokumente in den Studienordner, damit sie mit der Studie in ein PACS oder einen anderen Viewer gelangen
