@@ -778,3 +778,6 @@ Scanner Blanking Template	装置の塗りつぶしテンプレート
 Save Rectangles Drawn Here	ここに描いた四角形を保存
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	この画像の焼き込み患者文字の上に描いた四角形は、同じ装置・同じ画像サイズのすべての匿名化コピーで塗りつぶされます
 Remove This Scanner's Template	この装置のテンプレートを削除
+Scale: corrected for magnification (estimated)	スケール：拡大率で補正（推定）
+Correct radiograph lengths for magnification (estimated)	X 線写真の長さを拡大率で補正（推定）
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	推定 X 線拡大係数が記録された X 線写真では長さをその係数で割り、検出器上ではなく患者体内の大きさを示します。値には ≈ が付き、Horos の値とは異なります

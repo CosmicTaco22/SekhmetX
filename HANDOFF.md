@@ -277,7 +277,8 @@ the check of anonymized copies (`src/deid_verify.rs`, `src/app/anon_review.rs`).
 In `v0.9.29`: fewer triangles on 3D surface export (`src/imaging/decimate.rs`).
 In `v0.9.30`: share package with a page (`src/share_package.rs`, `src/app/share.rs`).
 In `v0.9.31`: scanner blanking templates (`src/deid_mask.rs`, saved in the data
-folder under `mask_templates/`). The full list of what Ruthos has and
+folder under `mask_templates/`). In `v0.9.32`: magnification correction of
+radiograph lengths, a setting off by default (`crate::scale_basis`). The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

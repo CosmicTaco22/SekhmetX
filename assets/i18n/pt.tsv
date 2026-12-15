@@ -778,3 +778,6 @@ Scanner Blanking Template	Modelo de apagamento do equipamento
 Save Rectangles Drawn Here	Guardar os retângulos desenhados aqui
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Os retângulos desenhados sobre o texto do paciente gravado nesta imagem são apagados em cada cópia anonimizada do mesmo equipamento e tamanho de imagem
 Remove This Scanner's Template	Remover o modelo deste equipamento
+Scale: corrected for magnification (estimated)	Escala: corrigida pela magnificação (estimada)
+Correct radiograph lengths for magnification (estimated)	Corrigir comprimentos em radiografias pela magnificação (estimada)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Em radiografias que indicam o seu fator de magnificação radiográfica estimado, os comprimentos são divididos por ele, dando o tamanho no paciente e não no detector; os valores são marcados com ≈ e diferem dos do Horos

@@ -778,3 +778,6 @@ Scanner Blanking Template	Templat penutup pemindai
 Save Rectangles Drawn Here	Simpan persegi panjang yang digambar di sini
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Persegi panjang yang digambar di atas teks pasien yang tertanam pada gambar ini ditutup di setiap salinan anonim dari pemindai dan ukuran gambar yang sama
 Remove This Scanner's Template	Hapus templat pemindai ini
+Scale: corrected for magnification (estimated)	Skala: dikoreksi untuk pembesaran (perkiraan)
+Correct radiograph lengths for magnification (estimated)	Koreksi panjang pada radiografi untuk pembesaran (perkiraan)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Pada radiografi yang mencantumkan faktor pembesaran radiografis perkiraan, panjang dibagi dengan faktor itu sehingga memberi ukuran di tubuh pasien, bukan di detektor; nilai ditandai ≈ dan berbeda dari Horos

@@ -389,6 +389,30 @@ impl ViewerApp {
                 {
                     let _ = db.set_setting("loupe", if self.loupe_enabled { "1" } else { "0" });
                 }
+                // Ruthos's magnification estimate (off by default: values then differ from Horos).
+                let mut magnif = crate::scale_basis::magnification_correction();
+                if ui
+                    .checkbox(
+                        &mut magnif,
+                        crate::i18n::l(
+                            "Correct radiograph lengths for magnification (estimated)",
+                            "Corregir longitudes en radiografías por magnificación (estimada)",
+                        ),
+                    )
+                    .on_hover_text(crate::i18n::l(
+                        "On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's",
+                        "En radiografías que indican su factor de magnificación radiográfica estimada, las longitudes se dividen por él, dando el tamaño en el paciente y no en el detector; los valores se marcan con ≈ y difieren de los de Horos",
+                    ))
+                    .changed()
+                {
+                    crate::scale_basis::set_magnification_correction(magnif);
+                    if let Some(ref db) = self.db {
+                        let _ = db.set_setting("magnification_correction", if magnif { "1" } else { "0" });
+                    }
+                    // Images are read again with the new spacing.
+                    self.cache.clear();
+                    self.loader.reset();
+                }
                 ui.separator();
                 self.draw_watch_settings(ui);
                 ui.add_space(4.0);

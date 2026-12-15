@@ -113,10 +113,14 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `deid/mask.rs` (`MaskPlan::Combined`, `MaskTemplate`, tests), `teaching.rs` (`load_templates`, `save_template`, `find_template`) | `src/deid_mask.rs`, `anonymize_dicom_file`, `src/app/anon_review.rs` (save/remove) | Templates from Rectangle ROIs; applied with the ultrasound regions. Ruthos's per-series classification and review step are not ported. |
 
+## Ported in 0.9.32
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `ruthos-dicom/src/scale.rs` row 5 (`MagnificationEstimated`, test `row_5_magnification_estimate`) | `crate::scale_basis::magnification_corrected`, `crate::frame` | Behind a setting, off by default (owner, 15 Dec). |
+
 ## Not ported yet (for the owner to choose)
 
-1. Magnification correction of radiograph lengths (Ruthos rule 5): would
-   change values from Horos's; for the owner to decide.
 2. Study status from Horos (SekhmetX has no study status).
 3. **More ROI tools**: brush and repulsor need painted (mask) ROIs, which
    SekhmetX does not have yet (`ruthos-ui/src/roi.rs`). Open polygon done (0.9.19).

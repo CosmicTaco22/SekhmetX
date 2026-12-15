@@ -836,6 +836,9 @@ impl ViewerApp {
             .and_then(|d| d.get_setting("loupe"))
             .map(|s| s != "0")
             .unwrap_or(true);
+        crate::scale_basis::set_magnification_correction(
+            db.as_ref().and_then(|d| d.get_setting("magnification_correction")).is_some_and(|s| s == "1"),
+        );
         let saved_startup_updates = settings
             .as_ref()
             .map(|s| s.check_updates_on_startup())

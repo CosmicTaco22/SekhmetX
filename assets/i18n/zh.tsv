@@ -778,3 +778,6 @@ Scanner Blanking Template	设备遮盖模板
 Save Rectangles Drawn Here	保存此处绘制的矩形
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	在此图像上框住烧录患者文字的矩形，会在同一设备、同一图像尺寸的每个匿名化副本中被遮盖
 Remove This Scanner's Template	删除此设备的模板
+Scale: corrected for magnification (estimated)	比例：已按放大率校正（估计）
+Correct radiograph lengths for magnification (estimated)	按放大率校正 X 线片长度（估计）
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	对于标明估计放射放大系数的 X 线片，长度会除以该系数，得到患者体内的尺寸而非探测器上的尺寸；数值标记为 ≈，与 Horos 不同

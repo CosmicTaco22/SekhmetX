@@ -778,3 +778,6 @@ Scanner Blanking Template	Шаблон закрытия для аппарата
 Save Rectangles Drawn Here	Сохранить нарисованные здесь прямоугольники
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Прямоугольники, нарисованные поверх вшитого текста пациента, закрываются в каждой анонимизированной копии с того же аппарата и того же размера изображения
 Remove This Scanner's Template	Удалить шаблон этого аппарата
+Scale: corrected for magnification (estimated)	Масштаб: с поправкой на увеличение (оценка)
+Correct radiograph lengths for magnification (estimated)	Поправлять длины на рентгенограммах на увеличение (оценка)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	На рентгенограммах, где указан расчётный коэффициент рентгенографического увеличения, длины делятся на него, давая размер у пациента, а не на детекторе; значения помечаются ≈ и отличаются от Horos

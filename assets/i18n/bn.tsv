@@ -778,3 +778,6 @@ Scanner Blanking Template	স্ক্যানারের ঢাকার ট�
 Save Rectangles Drawn Here	এখানে আঁকা আয়তক্ষেত্র সংরক্ষণ
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	এই ছবিতে রোগীর বসানো লেখার ওপর আঁকা আয়তক্ষেত্র একই স্ক্যানার ও একই ছবির মাপের প্রতিটি বেনামী কপিতে ঢেকে দেওয়া হয়
 Remove This Scanner's Template	এই স্ক্যানারের টেমপ্লেট সরান
+Scale: corrected for magnification (estimated)	স্কেল: বিবর্ধনের জন্য সংশোধিত (আনুমানিক)
+Correct radiograph lengths for magnification (estimated)	রেডিওগ্রাফের দৈর্ঘ্য বিবর্ধনের জন্য সংশোধন করুন (আনুমানিক)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	যে রেডিওগ্রাফে আনুমানিক রেডিওগ্রাফিক বিবর্ধন গুণক লেখা থাকে, সেখানে দৈর্ঘ্যকে তা দিয়ে ভাগ করা হয়, ফলে ডিটেক্টরের বদলে রোগীর দেহে মাপ পাওয়া যায়; মানে ≈ চিহ্ন থাকে এবং Horos থেকে আলাদা হয়

@@ -124,6 +124,7 @@ or Pixmeo. It does not use their names or icons in the application.
 - Each image says what its measurements rest on: values measured at the
   detector of a radiograph (typically 5–15% larger than the structure) are
   marked `†`, and a pixel spacing with no stated calibration `?`.
+  Optionally (off by default), radiograph lengths are corrected by the image's stated magnification factor, marked `≈`.
 - A magnifier beside the pointer while a measurement is placed or a handle
   dragged (hold `Alt` to preview it), showing the pixels four times larger with
   a pixel grid; it can be turned off in Settings.

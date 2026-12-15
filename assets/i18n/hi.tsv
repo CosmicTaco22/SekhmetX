@@ -778,3 +778,6 @@ Scanner Blanking Template	स्कैनर का ढकने का टे�
 Save Rectangles Drawn Here	यहाँ बनाए आयत सहेजें
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	इस छवि पर मरीज़ के छपे पाठ के ऊपर बनाए आयत उसी स्कैनर और उसी छवि आकार की हर अनाम प्रति में ढक दिए जाते हैं
 Remove This Scanner's Template	इस स्कैनर का टेम्पलेट हटाएँ
+Scale: corrected for magnification (estimated)	स्केल: आवर्धन के लिए सुधारा गया (अनुमानित)
+Correct radiograph lengths for magnification (estimated)	रेडियोग्राफ़ की लंबाइयों को आवर्धन के लिए सुधारें (अनुमानित)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	जिन रेडियोग्राफ़ में अनुमानित रेडियोग्राफ़िक आवर्धन कारक दर्ज है, उनमें लंबाइयों को उससे भाग दिया जाता है, जिससे डिटेक्टर के बजाय मरीज़ में आकार मिलता है; मानों पर ≈ लगता है और वे Horos से अलग होते हैं

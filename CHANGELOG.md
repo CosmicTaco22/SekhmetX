@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.32] - 2026-12-15
+
+### Added: magnification correction (from Ruthos), off by default
+- Settings → **Correct radiograph lengths for magnification (estimated)**. On radiographs (CR, DX, RF, XA, MG…) that state their Estimated Radiographic Magnification Factor and whose spacing is not declared calibrated, lengths are divided by that factor, giving the size in the patient rather than at the detector. Such values are marked **≈** and the corner says "Scale: corrected for magnification (estimated)". Off by default, as values then differ from Horos's.
+
 ## [0.9.31] - 2026-12-15
 
 ### Added: scanner blanking templates (from Ruthos)

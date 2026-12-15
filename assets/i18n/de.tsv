@@ -778,3 +778,6 @@ Scanner Blanking Template	Schwärzungsvorlage des Geräts
 Save Rectangles Drawn Here	Hier gezeichnete Rechtecke speichern
 Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Über eingebranntem Patiententext gezeichnete Rechtecke werden in jeder anonymisierten Kopie desselben Geräts und derselben Bildgröße geschwärzt
 Remove This Scanner's Template	Vorlage dieses Geräts entfernen
+Scale: corrected for magnification (estimated)	Maßstab: um Vergrößerung korrigiert (geschätzt)
+Correct radiograph lengths for magnification (estimated)	Längen auf Röntgenbildern um Vergrößerung korrigieren (geschätzt)
+On radiographs that state their Estimated Radiographic Magnification Factor, lengths are divided by it, giving the size in the patient rather than at the detector; values are marked ≈ and differ from Horos's	Bei Röntgenbildern, die ihren geschätzten radiografischen Vergrößerungsfaktor angeben, werden Längen durch ihn geteilt: die Größe im Patienten statt am Detektor; Werte sind mit ≈ markiert und weichen von Horos ab
