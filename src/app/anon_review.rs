@@ -50,8 +50,88 @@ impl ViewerApp {
                 &[("n", &copy.findings.len())],
             ));
         }
+        for device in &copy.templates_used {
+            m.push_str(&crate::i18n::lf(
+                " · Burned-in text blanked with the template for {device}.",
+                " · Texto grabado borrado con la plantilla de {device}.",
+                &[("device", device)],
+            ));
+        }
         m.push_str(note);
         m
+    }
+
+    /// The active image's file header (no pixels) and its device.
+    fn active_device(&self) -> Option<(String, String, u32, u32)> {
+        let (path, _) = self.viewport_measure_key(self.active_viewport)?;
+        let obj = crate::deid_verify::read_header(&path)?;
+        Some(crate::deid_mask::device_of(&obj))
+    }
+
+    /// Save the rectangles drawn on the active image as its scanner's
+    /// blanking template (Ruthos "Save as the template for …").
+    pub(crate) fn save_blanking_template(&mut self) {
+        let Some(key) = self.viewport_measure_key(self.active_viewport) else { return };
+        let Some((manufacturer, model, columns, rows)) = self.active_device() else { return };
+        if manufacturer.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "This image does not name its scanner (Manufacturer), so no template can be saved for it.",
+                    "Esta imagen no indica su equipo (Manufacturer), así que no se puede guardar una plantilla para ella.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let rects: Vec<crate::deid_mask::Rect> = self
+            .measures
+            .get(&key)
+            .into_iter()
+            .flatten()
+            .filter_map(|m| match m {
+                super::Measure::Rect(a, b) => {
+                    let clamp = |v: f32, max: u32| (v.max(0.0) as u32).min(max.saturating_sub(1));
+                    Some(crate::deid_mask::Rect {
+                        x0: clamp(a.x.min(b.x).floor(), columns),
+                        y0: clamp(a.y.min(b.y).floor(), rows),
+                        x1: clamp(a.x.max(b.x).ceil(), columns),
+                        y1: clamp(a.y.max(b.y).ceil(), rows),
+                    })
+                }
+                _ => None,
+            })
+            .collect();
+        if rects.is_empty() || columns == 0 || rows == 0 {
+            self.message = Some(
+                crate::i18n::l(
+                    "Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).",
+                    "Primero dibuje rectángulos sobre el texto del paciente grabado en esta imagen (herramienta ROI rectángulo).",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let device = format!("{manufacturer} {model}").trim().to_string();
+        let t = crate::deid_mask::MaskTemplate { manufacturer, model, columns, rows, rects };
+        self.message = Some(match crate::deid_mask::save_template(&t) {
+            Ok(_) => crate::i18n::lf(
+                "Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.",
+                "Plantilla de borrado guardada para {device} ({w}×{h}): se borrarán {n} rectángulos en las copias anonimizadas de este equipo.",
+                &[("device", &device), ("w", &t.columns), ("h", &t.rows), ("n", &t.rects.len())],
+            ),
+            Err(e) => crate::i18n::lf("Could not save the template: {e}", "No se pudo guardar la plantilla: {e}", &[("e", &e)]),
+        });
+    }
+
+    /// Forget the active image's scanner template.
+    pub(crate) fn remove_blanking_template(&mut self) {
+        let Some((manufacturer, model, columns, rows)) = self.active_device() else { return };
+        let device = format!("{manufacturer} {model}").trim().to_string();
+        self.message = Some(if crate::deid_mask::remove_template(&manufacturer, &model, columns, rows) {
+            crate::i18n::lf("Blanking template removed for {device}.", "Plantilla de borrado eliminada para {device}.", &[("device", &device)])
+        } else {
+            crate::i18n::lf("{device} has no blanking template.", "{device} no tiene plantilla de borrado.", &[("device", &device)])
+        });
     }
 
     pub(super) fn draw_anon_review(&mut self, ctx: &egui::Context) {

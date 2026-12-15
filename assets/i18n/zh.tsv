@@ -767,3 +767,14 @@ See every image	查看全部图像
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	用任意 DICOM 查看器打开此文件夹中的 DICOMDIR 文件。您的医生或医院也可以将 DICOM 文件夹导入其系统。
 If this came as a zip file, extract it first and open the extracted folder.	如果收到的是 zip 文件，请先解压，再打开解压后的文件夹。
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	由免费 DICOM 查看器 SekhmetX {v} 制作。它不是医疗器械。
+ · Burned-in text blanked with the template for {device}.	 · 已用 {device} 的模板遮盖烧录文字。
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	此图像未标明设备（Manufacturer），无法为其保存模板。
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	请先在此图像上用矩形框住烧录的患者文字（矩形 ROI 工具）。
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	已为 {device}（{w}×{h}）保存遮盖模板：来自此设备的匿名化副本中将遮盖 {n} 个矩形。
+Could not save the template: {e}	无法保存模板：{e}
+Blanking template removed for {device}.	已删除 {device} 的遮盖模板。
+{device} has no blanking template.	{device} 没有遮盖模板。
+Scanner Blanking Template	设备遮盖模板
+Save Rectangles Drawn Here	保存此处绘制的矩形
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	在此图像上框住烧录患者文字的矩形，会在同一设备、同一图像尺寸的每个匿名化副本中被遮盖
+Remove This Scanner's Template	删除此设备的模板

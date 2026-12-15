@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.31] - 2026-12-15
+
+### Added: scanner blanking templates (from Ruthos)
+- For machines that burn the patient's details into the image: draw rectangles over that text with the Rectangle tool, then right-click → Export → **Scanner Blanking Template** → **Save Rectangles Drawn Here**. Every later anonymized copy from the same scanner (maker, model and image size) has those areas blanked, also inside an ultrasound image region when a machine puts its header band there. **Remove This Scanner's Template** forgets it. Images that do not name their scanner cannot get a template.
+
 ## [0.9.30] - 2026-12-15
 
 ### Added: share a study with a page to open first (from Ruthos)

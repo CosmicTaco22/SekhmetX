@@ -27,6 +27,9 @@ pub struct AnonymizeOptions {
     /// Attributes the user chose to blank after the check of the copy
     /// (`crate::deid_verify`), removed wherever they appear.
     pub blank_tags: Vec<Tag>,
+    /// Device templates of burned-in text to blank (`crate::deid_mask`),
+    /// applied to files of the same maker, model and image size.
+    pub templates: Vec<crate::deid_mask::MaskTemplate>,
 }
 
 impl Default for AnonymizeOptions {
@@ -39,6 +42,7 @@ impl Default for AnonymizeOptions {
             clear_dates: true,
             mask_outside_us_regions: true,
             blank_tags: Vec::new(),
+            templates: Vec::new(),
         }
     }
 }
@@ -583,7 +587,9 @@ fn anonymize_dataset(
     }
 }
 
-/// De-identifies a single DICOM file following DICOM PS3.15 Annex E Basic Profile and writes it to `dst`.
+/// De-identifies a single DICOM file following DICOM PS3.15 Annex E Basic
+/// Profile and writes it to `dst`; the device whose blanking template was
+/// applied, if any ("maker model").
 #[allow(deprecated)]
 pub fn anonymize_dicom_file(
     src: &Path,
@@ -591,19 +597,23 @@ pub fn anonymize_dicom_file(
     opts: &AnonymizeOptions,
     uid_map: &mut HashMap<String, String>,
     uid_counter: &mut usize,
-) -> Result<()> {
+) -> Result<Option<String>> {
     let obj = open_file(src).with_context(|| format!("open DICOM {}", src.display()))?;
     let mut meta = obj.meta().clone();
-    // Ultrasound: blank everything outside the image regions before the header goes.
-    let masked = if opts.mask_outside_us_regions {
-        let keep = crate::deid_mask::regions_union(&crate::frame::read_us_regions(&obj));
-        if keep.is_empty() {
-            None
-        } else {
-            Some(crate::deid_mask::apply_mask(&obj, &crate::deid_mask::MaskPlan::KeepOnly(keep))?)
-        }
+    // Burned-in text, before the header goes: ultrasound keeps only its image
+    // regions, and a device template blanks its rectangles.
+    let keep = if opts.mask_outside_us_regions {
+        crate::deid_mask::regions_union(&crate::frame::read_us_regions(&obj))
     } else {
-        None
+        Vec::new()
+    };
+    let (maker, model, columns, rows) = crate::deid_mask::device_of(&obj);
+    let template = crate::deid_mask::find_template(&opts.templates, &maker, &model, columns, rows);
+    let blank = template.map(|t| t.rects.clone()).unwrap_or_default();
+    let used = template.map(|t| format!("{} {}", t.manufacturer, t.model).trim().to_string());
+    let masked = match crate::deid_mask::MaskPlan::of(keep, blank) {
+        Some(plan) => Some(crate::deid_mask::apply_mask(&obj, &plan)?),
+        None => None,
     };
     let mut ds = obj.into_inner();
     anonymize_dataset(&mut ds, opts, uid_map, uid_counter, true);
@@ -634,7 +644,7 @@ pub fn anonymize_dicom_file(
     out_obj
         .write_to_file(dst)
         .with_context(|| format!("write anonymized DICOM {}", dst.display()))?;
-    Ok(())
+    Ok(used)
 }
 
 /// The result of an anonymized export: the files written, and what the
@@ -643,6 +653,8 @@ pub fn anonymize_dicom_file(
 pub struct AnonymizedCopy {
     pub files: Vec<PathBuf>,
     pub findings: Vec<crate::deid_verify::Finding>,
+    /// Devices whose blanking template was applied.
+    pub templates_used: std::collections::BTreeSet<String>,
 }
 
 /// De-identifies all unique DICOM files in `slices` into `out_dir`, preserving
@@ -665,7 +677,9 @@ pub fn anonymize_series(
             continue;
         }
         let dst = out_dir.join(format!("anon_{:04}.dcm", idx + 1));
-        anonymize_dicom_file(&sl.path, &dst, opts, &mut uid_map, &mut uid_counter)?;
+        if let Some(device) = anonymize_dicom_file(&sl.path, &dst, opts, &mut uid_map, &mut uid_counter)? {
+            copy.templates_used.insert(device);
+        }
         if let Some(src) = crate::deid_verify::read_header(&sl.path) {
             ctx.absorb(crate::deid_verify::collect_context(&src, opts.regenerate_uids, opts.clear_dates));
         }

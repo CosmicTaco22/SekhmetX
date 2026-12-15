@@ -767,3 +767,14 @@ See every image	Ver todas as imagens
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Abra o arquivo DICOMDIR desta pasta com qualquer visualizador DICOM. Seu médico ou hospital também pode carregar a pasta DICOM no sistema deles.
 If this came as a zip file, extract it first and open the extracted folder.	Se chegou como arquivo zip, extraia-o primeiro e abra a pasta extraída.
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Feito com SekhmetX {v}, um visualizador DICOM gratuito. Não é um dispositivo médico.
+ · Burned-in text blanked with the template for {device}.	 · Texto gravado apagado com o modelo de {device}.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	Esta imagem não indica o seu equipamento (Manufacturer), por isso não é possível guardar um modelo para ela.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Primeiro desenhe retângulos sobre o texto do paciente gravado nesta imagem (ferramenta ROI retângulo).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Modelo de apagamento guardado para {device} ({w}×{h}): {n} retângulos serão apagados nas cópias anonimizadas deste equipamento.
+Could not save the template: {e}	Não foi possível guardar o modelo: {e}
+Blanking template removed for {device}.	Modelo de apagamento removido para {device}.
+{device} has no blanking template.	{device} não tem modelo de apagamento.
+Scanner Blanking Template	Modelo de apagamento do equipamento
+Save Rectangles Drawn Here	Guardar os retângulos desenhados aqui
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Os retângulos desenhados sobre o texto do paciente gravado nesta imagem são apagados em cada cópia anonimizada do mesmo equipamento e tamanho de imagem
+Remove This Scanner's Template	Remover o modelo deste equipamento

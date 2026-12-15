@@ -3,19 +3,24 @@
 //!
 //! Ported from Ruthos (github.com/Ruthos/Ruthos64, LGPL-3.0-only),
 //! `crates/ruthos-dicom/src/deid/mask.rs` (`Rect`, `MaskPlan`,
-//! `regions_union`, `apply_mask`, and its tests). This file stays under
-//! Ruthos's licence. Ruthos's device templates, review screen and
-//! verification pass are not ported: SekhmetX masks only what an ultrasound
-//! file itself describes, its image regions, and blanks everything outside
-//! them, where scanners burn in the patient's name, ID and date.
+//! `regions_union`, `apply_mask`, `MaskTemplate`, and its tests; template
+//! storage after `crates/ruthos-core/src/teaching.rs`). This file stays under
+//! Ruthos's licence.
+//!
+//! An ultrasound file with image regions keeps only those regions; the
+//! scanner burns the patient's name, ID and date outside them. A device
+//! template (rectangles the user drew over burned-in text, saved for one
+//! maker, model and image size) is blanked as well, inside or outside the
+//! regions. The verification pass is in `crate::deid_verify`.
 
 use anyhow::{bail, Result};
+use serde::{Deserialize, Serialize};
 use dicom_pixeldata::{PhotometricInterpretation, PixelDecoder};
 
 use crate::imaging::us_region::UsRegion;
 
 /// A rectangle in pixel coordinates, inclusive of both corners.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rect {
     pub x0: u32,
     pub y0: u32,
@@ -34,9 +39,11 @@ impl Rect {
 pub enum MaskPlan {
     /// Keep only the pixels inside these rectangles (ultrasound regions).
     KeepOnly(Vec<Rect>),
-    /// Blank the pixels inside these rectangles.
-    #[allow(dead_code)]
+    /// Blank the pixels inside these rectangles (a device template).
     Blank(Vec<Rect>),
+    /// Keep only the regions, and blank these rectangles as well: for
+    /// machines whose region includes the header band.
+    Combined { keep: Vec<Rect>, blank: Vec<Rect> },
 }
 
 impl MaskPlan {
@@ -44,8 +51,95 @@ impl MaskPlan {
         match self {
             MaskPlan::KeepOnly(rects) => rects.iter().any(|r| r.contains(x, y)),
             MaskPlan::Blank(rects) => !rects.iter().any(|r| r.contains(x, y)),
+            MaskPlan::Combined { keep, blank } => {
+                keep.iter().any(|r| r.contains(x, y)) && !blank.iter().any(|r| r.contains(x, y))
+            }
         }
     }
+
+    /// The plan for a file: its regions to keep and rectangles to blank.
+    pub fn of(keep: Vec<Rect>, blank: Vec<Rect>) -> Option<Self> {
+        match (keep.is_empty(), blank.is_empty()) {
+            (true, true) => None,
+            (false, true) => Some(MaskPlan::KeepOnly(keep)),
+            (true, false) => Some(MaskPlan::Blank(blank)),
+            (false, false) => Some(MaskPlan::Combined { keep, blank }),
+        }
+    }
+}
+
+/// A device mask template: rectangles to blank for one machine and matrix.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MaskTemplate {
+    pub manufacturer: String,
+    pub model: String,
+    pub columns: u32,
+    pub rows: u32,
+    pub rects: Vec<Rect>,
+}
+
+impl MaskTemplate {
+    /// File stem the template is saved under.
+    pub fn key(manufacturer: &str, model: &str, columns: u32, rows: u32) -> String {
+        let clean = |s: &str| {
+            s.chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' })
+                .collect::<String>()
+                .trim_matches('-')
+                .to_string()
+        };
+        format!("{}__{}__{columns}x{rows}", clean(manufacturer), clean(model))
+    }
+
+    fn own_key(&self) -> String {
+        Self::key(&self.manufacturer, &self.model, self.columns, self.rows)
+    }
+}
+
+/// Where templates are kept: one JSON file each.
+fn template_dir() -> std::path::PathBuf {
+    crate::crash_log::app_data_dir().join("mask_templates")
+}
+
+/// Every saved template (Ruthos `teaching::load_templates`).
+pub fn load_templates() -> Vec<MaskTemplate> {
+    let Ok(dir) = std::fs::read_dir(template_dir()) else { return Vec::new() };
+    let mut out: Vec<MaskTemplate> = dir
+        .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+        .filter_map(|e| std::fs::read_to_string(e.path()).ok())
+        .filter_map(|t| serde_json::from_str(&t).ok())
+        .collect();
+    out.sort_by_key(MaskTemplate::own_key);
+    out
+}
+
+/// Save a template, replacing the one for the same device and size.
+pub fn save_template(t: &MaskTemplate) -> Result<std::path::PathBuf> {
+    let dir = template_dir();
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join(format!("{}.json", t.own_key()));
+    std::fs::write(&path, serde_json::to_string_pretty(t)?)?;
+    Ok(path)
+}
+
+/// Remove the template for a device and size; whether there was one.
+pub fn remove_template(manufacturer: &str, model: &str, columns: u32, rows: u32) -> bool {
+    std::fs::remove_file(template_dir().join(format!("{}.json", MaskTemplate::key(manufacturer, model, columns, rows)))).is_ok()
+}
+
+/// The template for a device and size among `templates`.
+pub fn find_template<'a>(templates: &'a [MaskTemplate], manufacturer: &str, model: &str, columns: u32, rows: u32) -> Option<&'a MaskTemplate> {
+    let key = MaskTemplate::key(manufacturer, model, columns, rows);
+    templates.iter().find(|t| t.own_key() == key)
+}
+
+/// A file's maker, model, columns and rows, for its template.
+pub fn device_of(obj: &dicom_object::InMemDicomObject) -> (String, String, u32, u32) {
+    use dicom_dictionary_std::tags;
+    let text = |t| obj.element(t).ok().and_then(|e| e.to_str().ok()).map(|s| s.trim().to_string()).unwrap_or_default();
+    let num = |t| obj.element(t).ok().and_then(|e| e.to_int::<u32>().ok()).unwrap_or(0);
+    (text(tags::MANUFACTURER), text(tags::MANUFACTURER_MODEL_NAME), num(tags::COLUMNS), num(tags::ROWS))
 }
 
 /// The rectangles of the ultrasound regions, the area to keep.
@@ -191,6 +285,26 @@ mod tests {
         assert!(blank.keep(0, 0));
     }
 
+    /// Ruthos `combined_keeps_regions_and_blanks_the_band`.
+    #[test]
+    fn combined_keeps_regions_and_blanks_the_band() {
+        let keep = Rect { x0: 0, y0: 0, x1: 9, y1: 9 };
+        let band = Rect { x0: 0, y0: 0, x1: 9, y1: 1 };
+        let plan = MaskPlan::Combined { keep: vec![keep], blank: vec![band] };
+        assert!(plan.keep(5, 5));
+        assert!(!plan.keep(5, 1), "the band inside the region is blanked");
+        assert!(!plan.keep(12, 5), "outside the region is blanked");
+        assert_eq!(MaskPlan::of(vec![], vec![]), None);
+        assert_eq!(MaskPlan::of(vec![keep], vec![]), Some(MaskPlan::KeepOnly(vec![keep])));
+        assert_eq!(MaskPlan::of(vec![], vec![band]), Some(MaskPlan::Blank(vec![band])));
+    }
+
+    /// Ruthos `template_key_is_filesystem_safe`.
+    #[test]
+    fn template_key_is_filesystem_safe() {
+        assert_eq!(MaskTemplate::key("GEMS Ultrasound", "Vivid q", 636, 422), "gems-ultrasound__vivid-q__636x422");
+    }
+
     /// An 8 × 6 ultrasound image with its region at columns 2–5, rows 2–4 and
     /// a bright "banner" at the top: the anonymised copy keeps the region,
     /// blanks the banner, and says the text is gone.
@@ -220,6 +334,8 @@ mod tests {
         s(&mut o, tags::SOP_INSTANCE_UID, VR::UI, "2.25.31");
         s(&mut o, tags::PHOTOMETRIC_INTERPRETATION, VR::CS, "MONOCHROME2");
         s(&mut o, tags::BURNED_IN_ANNOTATION, VR::CS, "YES");
+        s(&mut o, tags::MANUFACTURER, VR::LO, "ACME");
+        s(&mut o, tags::MANUFACTURER_MODEL_NAME, VR::LO, "Echo 1");
         for (t, v) in [(tags::ROWS, 6u16), (tags::COLUMNS, 8), (tags::BITS_ALLOCATED, 8), (tags::BITS_STORED, 8), (tags::HIGH_BIT, 7), (tags::PIXEL_REPRESENTATION, 0), (tags::SAMPLES_PER_PIXEL, 1)] {
             o.put(DataElement::new(t, VR::US, PrimitiveValue::from(v)));
         }
@@ -250,5 +366,18 @@ mod tests {
         }
         assert_eq!(out.element(tags::BURNED_IN_ANNOTATION).unwrap().to_str().unwrap().trim(), "NO");
         assert_ne!(out.element(tags::PATIENT_NAME).unwrap().to_str().unwrap().trim(), "PHANTOM^US");
+
+        // A template for this scanner blanks a band inside the region too;
+        // one for another image size does not apply.
+        let band = Rect { x0: 0, y0: 2, x1: 7, y1: 2 };
+        let template = |columns| MaskTemplate { manufacturer: "ACME".into(), model: "Echo 1".into(), columns, rows: 6, rects: vec![band] };
+        for (columns, used) in [(8, true), (10, false)] {
+            let opts = crate::export::AnonymizeOptions { templates: vec![template(columns)], ..Default::default() };
+            let got = crate::export::anonymize_dicom_file(&src, &dst, &opts, &mut map, &mut n).unwrap();
+            assert_eq!(got.is_some(), used);
+            let px = dicom_object::open_file(&dst).unwrap().element(tags::PIXEL_DATA).unwrap().to_bytes().unwrap().to_vec();
+            assert_eq!(px[2 * 8 + 3], if used { 0 } else { 200 }, "the band, {columns} columns");
+            assert_eq!(px[3 * 8 + 3], 200, "the rest of the region stays");
+        }
     }
 }

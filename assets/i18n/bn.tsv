@@ -767,3 +767,14 @@ See every image	সব ছবি দেখুন
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	এই ফোল্ডারের DICOMDIR ফাইলটি যেকোনো DICOM ভিউয়ারে খুলুন। আপনার চিকিৎসক বা হাসপাতালও DICOM ফোল্ডারটি তাদের সিস্টেমে লোড করতে পারে।
 If this came as a zip file, extract it first and open the extracted folder.	zip ফাইল হিসেবে এলে আগে সেটি এক্সট্র্যাক্ট করে এক্সট্র্যাক্ট করা ফোল্ডারটি খুলুন।
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	SekhmetX {v} দিয়ে তৈরি, একটি বিনামূল্যের DICOM ভিউয়ার। এটি কোনো চিকিৎসা যন্ত্র নয়।
+ · Burned-in text blanked with the template for {device}.	 · {device}-এর টেমপ্লেট দিয়ে ছবিতে বসানো লেখা ঢেকে দেওয়া হয়েছে।
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	এই ছবিতে স্ক্যানারের নাম (Manufacturer) নেই, তাই এর জন্য টেমপ্লেট সংরক্ষণ করা যায় না।
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	আগে এই ছবিতে রোগীর বসানো লেখার ওপর আয়তক্ষেত্র আঁকুন (আয়তক্ষেত্র ROI টুল)।
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	{device} ({w}×{h})-এর জন্য ঢাকার টেমপ্লেট সংরক্ষিত: এই স্ক্যানারের বেনামী কপিতে {n}টি আয়তক্ষেত্র ঢাকা হবে।
+Could not save the template: {e}	টেমপ্লেট সংরক্ষণ করা যায়নি: {e}
+Blanking template removed for {device}.	{device}-এর ঢাকার টেমপ্লেট সরানো হয়েছে।
+{device} has no blanking template.	{device}-এর কোনো ঢাকার টেমপ্লেট নেই।
+Scanner Blanking Template	স্ক্যানারের ঢাকার টেমপ্লেট
+Save Rectangles Drawn Here	এখানে আঁকা আয়তক্ষেত্র সংরক্ষণ
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	এই ছবিতে রোগীর বসানো লেখার ওপর আঁকা আয়তক্ষেত্র একই স্ক্যানার ও একই ছবির মাপের প্রতিটি বেনামী কপিতে ঢেকে দেওয়া হয়
+Remove This Scanner's Template	এই স্ক্যানারের টেমপ্লেট সরান

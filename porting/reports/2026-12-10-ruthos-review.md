@@ -107,6 +107,12 @@ comment) and are listed in `NOTICE`.
 |---|---|---|
 | `ruthos-core/src/package.rs` (`folder_name`, `escape`, `link`, `read_me`, `free_name`, `write_folder`, `write_zip`, tests) | `src/share_package.rs`, `src/app/share.rs`, Export → Share Study | DICOMDIR copy (`dicomdir_write::export_study`), key-image snapshots, the page, folder or zip. Not ported: the program in the package (needs a portable mode), the notes file (SR reports go instead), the owner-name option. |
 
+## Ported in 0.9.31
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `deid/mask.rs` (`MaskPlan::Combined`, `MaskTemplate`, tests), `teaching.rs` (`load_templates`, `save_template`, `find_template`) | `src/deid_mask.rs`, `anonymize_dicom_file`, `src/app/anon_review.rs` (save/remove) | Templates from Rectangle ROIs; applied with the ultrasound regions. Ruthos's per-series classification and review step are not ported. |
+
 ## Not ported yet (for the owner to choose)
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
@@ -117,10 +123,10 @@ comment) and are listed in `NOTICE`.
 4. Putting the viewer program itself in a share package (Ruthos ships its
    unchanged program with an ini file that opens the package): SekhmetX would
    need a portable mode first. The package itself is done (0.9.30).
-5. Teaching anonymiser extras: mask templates per device, date shifting
-   instead of replacing, the case register (`ruthos-core/src/teaching.rs`).
-   Ultrasound region masking (0.9.23) and the verification pass with its
-   review (0.9.28) are done.
+5. Teaching anonymiser extras: date shifting instead of replacing, the case
+   register (`ruthos-core/src/teaching.rs`). Ultrasound region masking
+   (0.9.23), the verification pass with its review (0.9.28) and device
+   templates (0.9.31) are done.
 6. **3D**: segments as DICOM SEG (`ruthos-segment`; SekhmetX has no
    segments to save yet). Presets and OBJ/PLY/3MF export (0.9.22) and mesh
    decimation (0.9.29) are done.

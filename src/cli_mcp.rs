@@ -243,7 +243,8 @@ fn dispatch_tool(name: &str, args: &Value) -> anyhow::Result<String> {
                 .flat_map(|st| st.series.iter())
                 .flat_map(|se| se.slices.iter().cloned())
                 .collect();
-            let copy = anonymize_series(&all_slices, &dst, &AnonymizeOptions::default())?;
+            let opts = AnonymizeOptions { templates: crate::deid_mask::load_templates(), ..Default::default() };
+            let copy = anonymize_series(&all_slices, &dst, &opts)?;
             let findings: Vec<_> = copy
                 .findings
                 .iter()

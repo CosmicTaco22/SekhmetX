@@ -767,3 +767,14 @@ See every image	すべての画像を見る
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	このフォルダーの DICOMDIR ファイルを任意の DICOM ビューアーで開いてください。主治医や病院も DICOM フォルダーを自分のシステムに読み込めます。
 If this came as a zip file, extract it first and open the extracted folder.	zip ファイルで届いた場合は、先に展開してから展開したフォルダーを開いてください。
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	無料の DICOM ビューアー SekhmetX {v} で作成。医療機器ではありません。
+ · Burned-in text blanked with the template for {device}.	 · {device} のテンプレートで焼き込み文字を塗りつぶしました。
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	この画像には装置名（Manufacturer）がないため、テンプレートを保存できません。
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	まずこの画像の焼き込まれた患者文字の上に四角形を描いてください（矩形 ROI ツール）。
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	{device}（{w}×{h}）の塗りつぶしテンプレートを保存しました：この装置の匿名化コピーで {n} 個の四角形を塗りつぶします。
+Could not save the template: {e}	テンプレートを保存できませんでした：{e}
+Blanking template removed for {device}.	{device} の塗りつぶしテンプレートを削除しました。
+{device} has no blanking template.	{device} には塗りつぶしテンプレートがありません。
+Scanner Blanking Template	装置の塗りつぶしテンプレート
+Save Rectangles Drawn Here	ここに描いた四角形を保存
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	この画像の焼き込み患者文字の上に描いた四角形は、同じ装置・同じ画像サイズのすべての匿名化コピーで塗りつぶされます
+Remove This Scanner's Template	この装置のテンプレートを削除

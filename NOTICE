@@ -113,8 +113,10 @@ only (LGPL-3.0-only):
                         crates/ruthos-dicom/src/sc.rs)
   src/dicomdir_write.rs DICOMDIR writing (Ruthos
                         crates/ruthos-dicom/src/dicomdir.rs)
-  src/deid_mask.rs      blanking burned-in ultrasound text (Ruthos
-                        crates/ruthos-dicom/src/deid/mask.rs)
+  src/deid_mask.rs      blanking burned-in text: ultrasound regions and
+                        scanner templates (Ruthos
+                        crates/ruthos-dicom/src/deid/mask.rs, template
+                        storage after crates/ruthos-core/src/teaching.rs)
   src/amm.rs            anatomical M-mode (Ruthos
                         crates/ruthos-dicom/src/amm.rs)
   src/imaging/colour_flow.rs

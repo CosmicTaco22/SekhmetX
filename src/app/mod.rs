@@ -2480,7 +2480,10 @@ impl ViewerApp {
             return;
         };
         if let Some(dir) = rfd::FileDialog::new().pick_folder() {
-            let opts = crate::export::AnonymizeOptions::default();
+            let opts = crate::export::AnonymizeOptions {
+                templates: crate::deid_mask::load_templates(),
+                ..Default::default()
+            };
             // Header anonymization cannot remove text burned into the pixels (ultrasound,
             // screen captures, `BurnedInAnnotation = YES`): ultrasound with image regions is
             // masked outside them (`crate::deid_mask`); otherwise warn so the user checks.

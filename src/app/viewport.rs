@@ -1618,6 +1618,23 @@ impl ViewerApp {
                     self.export_active_anonymized_dicom();
                     ui.close();
                 }
+                ui.menu_button(crate::i18n::l("Scanner Blanking Template", "Plantilla de borrado del equipo"), |ui| {
+                    if ui
+                        .button(crate::i18n::l("Save Rectangles Drawn Here", "Guardar los rectángulos dibujados aquí"))
+                        .on_hover_text(crate::i18n::l(
+                            "Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size",
+                            "Los rectángulos dibujados sobre el texto del paciente grabado en esta imagen se borran en cada copia anonimizada del mismo equipo y tamaño de imagen",
+                        ))
+                        .clicked()
+                    {
+                        self.save_blanking_template();
+                        ui.close();
+                    }
+                    if ui.button(crate::i18n::l("Remove This Scanner's Template", "Eliminar la plantilla de este equipo")).clicked() {
+                        self.remove_blanking_template();
+                        ui.close();
+                    }
+                });
                 if ui
                     .button(crate::i18n::l("Export Study for CD / USB (DICOMDIR)…", "Exportar estudio para CD / USB (DICOMDIR)…"))
                     .on_hover_text(crate::i18n::l(

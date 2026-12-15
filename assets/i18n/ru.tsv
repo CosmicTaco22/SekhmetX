@@ -767,3 +767,14 @@ See every image	Все изображения
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Откройте файл DICOMDIR в этой папке в любом просмотрщике DICOM. Ваш врач или больница также могут загрузить папку DICOM в свою систему.
 If this came as a zip file, extract it first and open the extracted folder.	Если вы получили zip-архив, сначала распакуйте его и откройте распакованную папку.
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Сделано в SekhmetX {v}, бесплатном просмотрщике DICOM. Это не медицинское изделие.
+ · Burned-in text blanked with the template for {device}.	 · Вшитый текст закрыт по шаблону для {device}.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	На этом изображении не указан аппарат (Manufacturer), поэтому шаблон для него сохранить нельзя.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Сначала нарисуйте прямоугольники поверх вшитого текста пациента на этом изображении (инструмент «Прямоугольная ROI»).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Шаблон закрытия сохранён для {device} ({w}×{h}): прямоугольников, закрываемых в анонимизированных копиях с этого аппарата: {n}.
+Could not save the template: {e}	Не удалось сохранить шаблон: {e}
+Blanking template removed for {device}.	Шаблон закрытия для {device} удалён.
+{device} has no blanking template.	У {device} нет шаблона закрытия.
+Scanner Blanking Template	Шаблон закрытия для аппарата
+Save Rectangles Drawn Here	Сохранить нарисованные здесь прямоугольники
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Прямоугольники, нарисованные поверх вшитого текста пациента, закрываются в каждой анонимизированной копии с того же аппарата и того же размера изображения
+Remove This Scanner's Template	Удалить шаблон этого аппарата

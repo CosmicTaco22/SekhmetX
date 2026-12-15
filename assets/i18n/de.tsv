@@ -767,3 +767,14 @@ See every image	Alle Bilder ansehen
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Öffnen Sie die Datei DICOMDIR in diesem Ordner mit einem beliebigen DICOM-Viewer. Ihr Arzt oder Krankenhaus kann den DICOM-Ordner auch in sein System laden.
 If this came as a zip file, extract it first and open the extracted folder.	Wenn Sie eine Zip-Datei erhalten haben, entpacken Sie sie zuerst und öffnen Sie den entpackten Ordner.
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Erstellt mit SekhmetX {v}, einem kostenlosen DICOM-Viewer. Kein Medizinprodukt.
+ · Burned-in text blanked with the template for {device}.	 · Eingebrannter Text mit der Vorlage für {device} geschwärzt.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	Dieses Bild nennt sein Gerät nicht (Manufacturer), daher kann keine Vorlage dafür gespeichert werden.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Zeichnen Sie zuerst Rechtecke über den eingebrannten Patiententext in diesem Bild (Werkzeug Rechteck-ROI).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Schwärzungsvorlage für {device} ({w}×{h}) gespeichert: {n} Rechtecke werden in anonymisierten Kopien von diesem Gerät geschwärzt.
+Could not save the template: {e}	Vorlage konnte nicht gespeichert werden: {e}
+Blanking template removed for {device}.	Schwärzungsvorlage für {device} entfernt.
+{device} has no blanking template.	{device} hat keine Schwärzungsvorlage.
+Scanner Blanking Template	Schwärzungsvorlage des Geräts
+Save Rectangles Drawn Here	Hier gezeichnete Rechtecke speichern
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Über eingebranntem Patiententext gezeichnete Rechtecke werden in jeder anonymisierten Kopie desselben Geräts und derselben Bildgröße geschwärzt
+Remove This Scanner's Template	Vorlage dieses Geräts entfernen

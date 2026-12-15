@@ -767,3 +767,14 @@ See every image	Lihat semua gambar
 Open the DICOMDIR file in this folder with any DICOM viewer. Your doctor or hospital can also load the DICOM folder into their system.	Buka berkas DICOMDIR di folder ini dengan penampil DICOM apa pun. Dokter atau rumah sakit Anda juga dapat memuat folder DICOM ke sistem mereka.
 If this came as a zip file, extract it first and open the extracted folder.	Jika diterima sebagai berkas zip, ekstrak dulu lalu buka folder hasil ekstraksi.
 Made with SekhmetX {v}, a free DICOM viewer. It is not a medical device.	Dibuat dengan SekhmetX {v}, penampil DICOM gratis. Ini bukan alat kesehatan.
+ · Burned-in text blanked with the template for {device}.	 · Teks yang tertanam ditutup dengan templat untuk {device}.
+This image does not name its scanner (Manufacturer), so no template can be saved for it.	Gambar ini tidak menyebut pemindainya (Manufacturer), jadi templat tidak dapat disimpan untuknya.
+Draw rectangles over the burned-in patient text on this image first (Rectangle ROI tool).	Gambar dulu persegi panjang di atas teks pasien yang tertanam pada gambar ini (alat ROI persegi panjang).
+Blanking template saved for {device} ({w}×{h}): {n} rectangles will be blanked in anonymized copies from this scanner.	Templat penutup disimpan untuk {device} ({w}×{h}): {n} persegi panjang akan ditutup pada salinan anonim dari pemindai ini.
+Could not save the template: {e}	Templat tidak dapat disimpan: {e}
+Blanking template removed for {device}.	Templat penutup untuk {device} dihapus.
+{device} has no blanking template.	{device} tidak punya templat penutup.
+Scanner Blanking Template	Templat penutup pemindai
+Save Rectangles Drawn Here	Simpan persegi panjang yang digambar di sini
+Rectangles drawn over burned-in patient text on this image are blanked in every anonymized copy from the same scanner and image size	Persegi panjang yang digambar di atas teks pasien yang tertanam pada gambar ini ditutup di setiap salinan anonim dari pemindai dan ukuran gambar yang sama
+Remove This Scanner's Template	Hapus templat pemindai ini
