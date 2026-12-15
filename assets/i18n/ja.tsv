@@ -733,3 +733,23 @@ Name, ID, description or accession	氏名、ID、説明、受付番号
 Last {n} days	過去 {n} 日
 Only studies with a comment	コメントのある検査のみ
 Could not save the album: {e}	アルバムを保存できませんでした：{e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · 確認済み：コピーしたヘッダーに元の患者情報は見つかりませんでした。
+ · Kept with {n} accepted words in descriptive texts.	 · 説明文中の {n} 語を許可して保存しました。
+Check of the anonymized copy	匿名化コピーの確認
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	コピーを読み直し、元のファイルと照合しました。患者を特定しうる情報がまだ {n} 件含まれています：
+{n} files	{n} ファイル
+Blank	空にする
+cannot be accepted	許可できません
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	空にした属性は、現れるすべての場所から削除されます。説明文中の語は許可できますが、氏名・ID・元の UID・日付は許可できません。
+Blank and check again	空にして再確認
+Keep the copy	コピーを保存
+Something that cannot be accepted is still in the copy.	許可できない内容がまだコピーに含まれています。
+Delete the copy	コピーを削除
+The anonymized copy was deleted.	匿名化コピーを削除しました。
+private attribute present	プライベート属性あり
+curve attribute present	カーブ属性あり
+overlay attribute present	オーバーレイ属性あり
+identifying word	識別につながる語
+original UID	元の UID
+original date	元の日付
+cannot be read back	読み直せません

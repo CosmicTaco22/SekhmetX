@@ -733,3 +733,23 @@ Name, ID, description or accession	Nama, ID, deskripsi, atau nomor aksesi
 Last {n} days	{n} hari terakhir
 Only studies with a comment	Hanya studi yang ada komentarnya
 Could not save the album: {e}	Album tidak dapat disimpan: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · Diperiksa: tidak ada data asli pasien yang ditemukan di header yang disalin.
+ · Kept with {n} accepted words in descriptive texts.	 · Disimpan dengan {n} kata yang diterima dalam teks deskriptif.
+Check of the anonymized copy	Pemeriksaan salinan anonim
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	Salinan dibaca ulang dan dibandingkan dengan aslinya. Masih ada {n} hal yang dapat mengidentifikasi pasien:
+{n} files	{n} berkas
+Blank	Kosongkan
+cannot be accepted	tidak dapat diterima
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	Atribut yang dikosongkan dihapus di mana pun muncul. Kata dalam teks deskriptif dapat diterima; nama, ID, UID asli, dan tanggal tidak.
+Blank and check again	Kosongkan dan periksa lagi
+Keep the copy	Simpan salinan
+Something that cannot be accepted is still in the copy.	Salinan masih berisi sesuatu yang tidak dapat diterima.
+Delete the copy	Hapus salinan
+The anonymized copy was deleted.	Salinan anonim telah dihapus.
+private attribute present	ada atribut privat
+curve attribute present	ada atribut kurva
+overlay attribute present	ada atribut overlay
+identifying word	kata pengenal
+original UID	UID asli
+original date	tanggal asli
+cannot be read back	tidak dapat dibaca ulang

@@ -733,3 +733,23 @@ Name, ID, description or accession	Nome, ID, descrição ou acesso
 Last {n} days	Últimos {n} dias
 Only studies with a comment	Só estudos com comentário
 Could not save the album: {e}	Não foi possível guardar o álbum: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · Verificado: nada dos dados originais do paciente foi encontrado nos cabeçalhos copiados.
+ · Kept with {n} accepted words in descriptive texts.	 · Mantida com {n} palavras aceitas em textos descritivos.
+Check of the anonymized copy	Verificação da cópia anonimizada
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	A cópia foi relida e comparada com os originais. Ainda contém {n} dados que podem identificar o paciente:
+{n} files	{n} arquivos
+Blank	Apagar
+cannot be accepted	não pode ser aceito
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	Os atributos apagados são removidos onde quer que apareçam. Palavras em textos descritivos podem ser aceitas; nomes, IDs, UIDs e datas originais não.
+Blank and check again	Apagar e verificar de novo
+Keep the copy	Manter a cópia
+Something that cannot be accepted is still in the copy.	A cópia ainda contém algo que não pode ser aceito.
+Delete the copy	Excluir a cópia
+The anonymized copy was deleted.	A cópia anonimizada foi excluída.
+private attribute present	atributo privado presente
+curve attribute present	atributo de curva presente
+overlay attribute present	atributo de sobreposição presente
+identifying word	palavra identificadora
+original UID	UID original
+original date	data original
+cannot be read back	não pode ser relido

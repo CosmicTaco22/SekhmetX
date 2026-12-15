@@ -4,6 +4,7 @@
 //! orientation edge markers in the center.
 
 mod amm_view;
+mod anon_review;
 mod browser;
 mod cpr_view;
 mod metadata;
@@ -530,6 +531,8 @@ pub(crate) struct ViewerApp {
     pub(crate) albums: Vec<crate::db::Album>,
     /// The smart-album window: (album being changed, name, rule).
     pub(crate) smart_album_edit: Option<(Option<i64>, String, crate::smart_album::SmartRule)>,
+    /// The review of an anonymized copy whose check found something.
+    pub(crate) anon_review: Option<anon_review::AnonReview>,
     /// Study comments by study UID.
     pub(crate) study_comments: HashMap<String, String>,
     /// The name being typed for a new album.
@@ -972,6 +975,7 @@ impl ViewerApp {
             loop_trims: HashMap::new(),
             albums: Vec::new(),
             smart_album_edit: None,
+            anon_review: None,
             study_comments: HashMap::new(),
             new_album_name: None,
             new_album_for: None,
@@ -2487,33 +2491,41 @@ impl ViewerApp {
                     .open_file(p)
                     .is_ok_and(|o| !crate::deid_mask::regions_union(&crate::frame::read_us_regions(&o)).is_empty())
             });
-            let result = crate::export::anonymize_series(&se.slices, &dir, &opts);
-            self.message = Some(match result {
-                Ok(n) => {
-                    let mut m = crate::i18n::lf(
-                        "{n} anonymized images exported to {dir}",
-                        "{n} imágenes anonimizadas exportadas a {dir}",
-                        &[("n", &n), ("dir", &dir.display())],
-                    );
-                    if masked {
-                        m.push_str(crate::i18n::l(
-                            " · Text outside the ultrasound image areas was blanked; check the images before sharing.",
-                            " · Se borró el texto fuera de las áreas de imagen de la ecografía; revise las imágenes antes de compartir.",
-                        ));
-                    } else if burned_in {
-                        m.push_str(crate::i18n::l(
-                            " · Warning: patient text may be burned into the pixels; check the images before sharing.",
-                            " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir.",
-                        ));
-                    }
-                    m
+            let mut note = String::new();
+            if masked {
+                note.push_str(crate::i18n::l(
+                    " · Text outside the ultrasound image areas was blanked; check the images before sharing.",
+                    " · Se borró el texto fuera de las áreas de imagen de la ecografía; revise las imágenes antes de compartir.",
+                ));
+            } else if burned_in {
+                note.push_str(crate::i18n::l(
+                    " · Warning: patient text may be burned into the pixels; check the images before sharing.",
+                    " · Atención: puede haber texto del paciente grabado en la imagen; revíselas antes de compartir.",
+                ));
+            }
+            let slices = se.slices.clone();
+            match crate::export::anonymize_series(&slices, &dir, &opts) {
+                Ok(copy) if copy.findings.is_empty() => {
+                    self.message = Some(Self::anonymized_message(&copy, &dir, &note));
                 }
-                Err(e) => crate::i18n::lf(
-                    "Anonymized DICOM export failed: {e}",
-                    "Error al exportar DICOM anonimizado: {e}",
-                    &[("e", &e)],
-                ),
-            });
+                Ok(copy) => {
+                    self.anon_review = Some(anon_review::AnonReview {
+                        slices,
+                        dir,
+                        opts,
+                        copy,
+                        blank: Default::default(),
+                        note,
+                    });
+                }
+                Err(e) => {
+                    self.message = Some(crate::i18n::lf(
+                        "Anonymized DICOM export failed: {e}",
+                        "Error al exportar DICOM anonimizado: {e}",
+                        &[("e", &e)],
+                    ));
+                }
+            }
         }
     }
 
@@ -4859,6 +4871,7 @@ impl eframe::App for ViewerApp {
         self.draw_photo_modal(&ctx);
         self.draw_comment_modal(&ctx);
         self.draw_smart_album_modal(&ctx);
+        self.draw_anon_review(&ctx);
         self.draw_remove_study_modal(&ctx);
         self.draw_clear_library_modal(&ctx);
         self.draw_arrow_edit_modal(&ctx);

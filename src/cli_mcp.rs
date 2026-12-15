@@ -243,8 +243,17 @@ fn dispatch_tool(name: &str, args: &Value) -> anyhow::Result<String> {
                 .flat_map(|st| st.series.iter())
                 .flat_map(|se| se.slices.iter().cloned())
                 .collect();
-            let count = anonymize_series(&all_slices, &dst, &AnonymizeOptions::default())?;
-            Ok(serde_json::to_string(&json!({ "ok": true, "anonymized_files": count }))?)
+            let copy = anonymize_series(&all_slices, &dst, &AnonymizeOptions::default())?;
+            let findings: Vec<_> = copy
+                .findings
+                .iter()
+                .map(|f| json!({ "file": f.file, "attribute": f.path, "what": format!("{:?}", f.kind) }))
+                .collect();
+            Ok(serde_json::to_string(&json!({
+                "ok": findings.is_empty(),
+                "anonymized_files": copy.files.len(),
+                "check_findings": findings,
+            }))?)
         }
         other => anyhow::bail!("unknown tool `{other}`"),
     }

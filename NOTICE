@@ -124,6 +124,9 @@ only (LGPL-3.0-only):
                         crates/ruthos-core/src/watch.rs)
   src/smart_album.rs    Horos smart-album rules as filters (Ruthos
                         crates/ruthos-core/src/horos.rs, convert_predicate)
+  src/deid_verify.rs,   the independent check of an anonymized copy and its
+  src/app/anon_review.rs  review (Ruthos crates/ruthos-dicom/src/deid/verify.rs
+                        and crates/ruthos-ui/src/anonymize.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

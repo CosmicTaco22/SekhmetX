@@ -733,3 +733,23 @@ Name, ID, description or accession	姓名、ID、描述或检查号
 Last {n} days	最近 {n} 天
 Only studies with a comment	仅限有备注的检查
 Could not save the album: {e}	无法保存相册：{e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · 已检查：在复制的文件头中未发现任何原始患者信息。
+ · Kept with {n} accepted words in descriptive texts.	 · 已保留，其中描述性文字里有 {n} 个已接受的词。
+Check of the anonymized copy	匿名化副本检查
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	已重新读取副本并与原始文件比对。其中仍有 {n} 项可能识别患者的信息：
+{n} files	{n} 个文件
+Blank	清空
+cannot be accepted	无法接受
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	清空的属性会在所有出现的位置被移除。描述性文字中的词可以接受；姓名、ID、原始 UID 和日期则不行。
+Blank and check again	清空并重新检查
+Keep the copy	保留副本
+Something that cannot be accepted is still in the copy.	副本中仍有无法接受的内容。
+Delete the copy	删除副本
+The anonymized copy was deleted.	匿名化副本已删除。
+private attribute present	存在私有属性
+curve attribute present	存在曲线属性
+overlay attribute present	存在叠加属性
+identifying word	可识别身份的词
+original UID	原始 UID
+original date	原始日期
+cannot be read back	无法重新读取

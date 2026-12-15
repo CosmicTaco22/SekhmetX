@@ -733,3 +733,23 @@ Name, ID, description or accession	নাম, ID, বিবরণ বা অ্�
 Last {n} days	শেষ {n} দিন
 Only studies with a comment	শুধু মন্তব্যসহ স্টাডি
 Could not save the album: {e}	অ্যালবাম সংরক্ষণ করা যায়নি: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · যাচাই করা হয়েছে: কপি করা হেডারে রোগীর মূল তথ্যের কিছুই পাওয়া যায়নি।
+ · Kept with {n} accepted words in descriptive texts.	 · বর্ণনামূলক লেখায় {n}টি গৃহীত শব্দসহ রাখা হয়েছে।
+Check of the anonymized copy	বেনামী কপির যাচাই
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	কপিটি আবার পড়ে মূল ফাইলের সঙ্গে মেলানো হয়েছে। এতে এখনও {n}টি তথ্য আছে যা রোগীকে শনাক্ত করতে পারে:
+{n} files	{n}টি ফাইল
+Blank	খালি করুন
+cannot be accepted	গ্রহণ করা যায় না
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	খালি করা অ্যাট্রিবিউট যেখানেই থাকুক সরানো হয়। বর্ণনামূলক লেখার শব্দ গ্রহণ করা যায়; নাম, ID, মূল UID ও তারিখ নয়।
+Blank and check again	খালি করে আবার যাচাই
+Keep the copy	কপি রাখুন
+Something that cannot be accepted is still in the copy.	কপিতে এখনও এমন কিছু আছে যা গ্রহণ করা যায় না।
+Delete the copy	কপি মুছুন
+The anonymized copy was deleted.	বেনামী কপি মুছে ফেলা হয়েছে।
+private attribute present	প্রাইভেট অ্যাট্রিবিউট আছে
+curve attribute present	কার্ভ অ্যাট্রিবিউট আছে
+overlay attribute present	ওভারলে অ্যাট্রিবিউট আছে
+identifying word	শনাক্তকারী শব্দ
+original UID	মূল UID
+original date	মূল তারিখ
+cannot be read back	আবার পড়া যায় না

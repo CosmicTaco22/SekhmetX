@@ -24,6 +24,9 @@ pub struct AnonymizeOptions {
     /// Blank the pixels outside an ultrasound file's image regions, where the
     /// scanner burns in the patient's details (`crate::deid_mask`, from Ruthos).
     pub mask_outside_us_regions: bool,
+    /// Attributes the user chose to blank after the check of the copy
+    /// (`crate::deid_verify`), removed wherever they appear.
+    pub blank_tags: Vec<Tag>,
 }
 
 impl Default for AnonymizeOptions {
@@ -35,6 +38,7 @@ impl Default for AnonymizeOptions {
             regenerate_uids: true,
             clear_dates: true,
             mask_outside_us_regions: true,
+            blank_tags: Vec::new(),
         }
     }
 }
@@ -413,12 +417,15 @@ fn anonymize_dataset(
     uid_counter: &mut usize,
     is_root: bool,
 ) {
-    // 1. Remove private tags (odd group numbers) and overlay groups (0x6000..=0x60FF).
+    // 1. Remove private tags (odd group numbers), curve (0x5000..=0x50FF) and
+    //    overlay groups (0x6000..=0x60FF), and attributes the user chose to blank.
     let to_remove: Vec<Tag> = ds
         .tags()
         .filter(|t| {
             (opts.strip_private_tags && (t.group() & 1) == 1)
                 || (t.group() & 0xFF00) == 0x6000
+                || (t.group() & 0xFF00) == 0x5000
+                || opts.blank_tags.contains(t)
         })
         .collect();
     for t in to_remove {
@@ -505,6 +512,17 @@ fn anonymize_dataset(
             (tags::CONTENT_TIME, VR::TM, "120000"),
         ] {
             replace_if_present(ds, t, vr, v);
+        }
+        // Every other date too (instance creation, calibration, procedure
+        // steps…): the check of the copy refuses any original date.
+        let dated: Vec<(Tag, VR)> = ds
+            .iter()
+            .filter(|e| matches!(e.vr(), VR::DA | VR::DT) && !matches!(e.value(), DicomValue::Sequence(_)))
+            .map(|e| (e.header().tag, e.vr()))
+            .collect();
+        for (t, vr) in dated {
+            let v = if vr == VR::DA { "19000101" } else { "19000101120000" };
+            ds.put(DataElement::new(t, vr, PrimitiveValue::from(v)));
         }
     }
 
@@ -619,17 +637,28 @@ pub fn anonymize_dicom_file(
     Ok(())
 }
 
-/// De-identifies all unique DICOM files in `slices` into `out_dir`, preserving UID consistency.
+/// The result of an anonymized export: the files written, and what the
+/// independent check (`crate::deid_verify`) found in them.
+#[derive(Debug, Clone, Default)]
+pub struct AnonymizedCopy {
+    pub files: Vec<PathBuf>,
+    pub findings: Vec<crate::deid_verify::Finding>,
+}
+
+/// De-identifies all unique DICOM files in `slices` into `out_dir`, preserving
+/// UID consistency, then reads every written file back and checks it against
+/// the originals (Ruthos's independent verification pass).
 pub fn anonymize_series(
     slices: &[SliceRef],
     out_dir: &Path,
     opts: &AnonymizeOptions,
-) -> Result<usize> {
+) -> Result<AnonymizedCopy> {
     std::fs::create_dir_all(out_dir)?;
     let mut uid_map = HashMap::new();
     let mut uid_counter = 0usize;
     let mut seen_paths: HashSet<PathBuf> = HashSet::new();
-    let mut written = 0usize;
+    let mut copy = AnonymizedCopy::default();
+    let mut ctx = crate::deid_verify::VerifyContext { no_private: opts.strip_private_tags, ..Default::default() };
 
     for (idx, sl) in slices.iter().enumerate() {
         if !seen_paths.insert(sl.path.clone()) {
@@ -637,9 +666,19 @@ pub fn anonymize_series(
         }
         let dst = out_dir.join(format!("anon_{:04}.dcm", idx + 1));
         anonymize_dicom_file(&sl.path, &dst, opts, &mut uid_map, &mut uid_counter)?;
-        written += 1;
+        if let Some(src) = crate::deid_verify::read_header(&sl.path) {
+            ctx.absorb(crate::deid_verify::collect_context(&src, opts.regenerate_uids, opts.clear_dates));
+        }
+        copy.files.push(dst);
     }
-    Ok(written)
+    // The user's own new name and ID are not a leak.
+    ctx.tokens.retain(|t| {
+        !crate::deid_verify::token_hit(t, &opts.patient_name) && !crate::deid_verify::token_hit(t, &opts.patient_id)
+    });
+    for f in &copy.files {
+        copy.findings.extend(crate::deid_verify::verify_file(f, &ctx));
+    }
+    Ok(copy)
 }
 
 #[cfg(test)]
@@ -703,6 +742,42 @@ mod tests {
             "1.2.3.4.5"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The check of the copy (from Ruthos) finds the patient's name left in a
+    /// comment and an original date nobody listed; blanking the comment passes.
+    #[test]
+    fn anonymized_copy_is_checked_and_blanking_passes() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("orig.dcm");
+        make_test_dicom(&src);
+        let mut obj = open_file(&src).unwrap();
+        obj.put(InMemElement::new(tags::IMAGE_COMMENTS, VR::LT, PrimitiveValue::from("Jane, follow up")));
+        obj.put(InMemElement::new(tags::INSTANCE_CREATION_DATE, VR::DA, PrimitiveValue::from("20240607")));
+        obj.put(InMemElement::new(Tag(0x5000, 0x0005), VR::US, PrimitiveValue::from(2u16)));
+        obj.write_to_file(&src).unwrap();
+        let slice = SliceRef {
+            path: src,
+            frame: 0,
+            instance: 1,
+            position: None,
+            orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            is_3d_plane: false,
+            spacing: None,
+            slice_location: None,
+            frame_of_reference_uid: None,
+        };
+        let out = dir.path().join("out");
+        let mut opts = AnonymizeOptions::default();
+        let copy = anonymize_series(std::slice::from_ref(&slice), &out, &opts).unwrap();
+        assert_eq!(copy.files.len(), 1);
+        let comment = Tag(0x0020, 0x4000);
+        assert_eq!(copy.findings.len(), 1, "only the comment: dates are all replaced, curves removed: {:?}", copy.findings);
+        let f = &copy.findings[0];
+        assert_eq!((f.tag, f.kind, f.matched.as_str(), f.overridable), (Some(comment), crate::deid_verify::FindingKind::Token, "JANE", true));
+        opts.blank_tags.push(comment);
+        let copy = anonymize_series(std::slice::from_ref(&slice), &out, &opts).unwrap();
+        assert!(copy.findings.is_empty(), "{:?}", copy.findings);
     }
 
     #[test]

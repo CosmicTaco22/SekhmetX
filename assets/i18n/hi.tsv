@@ -733,3 +733,23 @@ Name, ID, description or accession	नाम, ID, विवरण या एक�
 Last {n} days	पिछले {n} दिन
 Only studies with a comment	केवल टिप्पणी वाले अध्ययन
 Could not save the album: {e}	एल्बम सहेजा नहीं जा सका: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · जाँचा गया: कॉपी किए गए हेडर में मरीज़ की मूल जानकारी में से कुछ नहीं मिला।
+ · Kept with {n} accepted words in descriptive texts.	 · वर्णनात्मक पाठ में {n} स्वीकार किए गए शब्दों के साथ रखी गई।
+Check of the anonymized copy	अनाम प्रति की जाँच
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	प्रति को फिर से पढ़कर मूल फ़ाइलों से मिलाया गया। इसमें अब भी {n} ऐसी जानकारियाँ हैं जो मरीज़ की पहचान करा सकती हैं:
+{n} files	{n} फ़ाइलें
+Blank	खाली करें
+cannot be accepted	स्वीकार नहीं किया जा सकता
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	खाली किए गए गुण जहाँ भी हों, हटा दिए जाते हैं। वर्णनात्मक पाठ के शब्द स्वीकार किए जा सकते हैं; नाम, ID, मूल UID और तिथियाँ नहीं।
+Blank and check again	खाली करें और फिर जाँचें
+Keep the copy	प्रति रखें
+Something that cannot be accepted is still in the copy.	प्रति में अब भी कुछ ऐसा है जिसे स्वीकार नहीं किया जा सकता।
+Delete the copy	प्रति हटाएँ
+The anonymized copy was deleted.	अनाम प्रति हटा दी गई।
+private attribute present	निजी गुण मौजूद
+curve attribute present	वक्र गुण मौजूद
+overlay attribute present	ओवरले गुण मौजूद
+identifying word	पहचान कराने वाला शब्द
+original UID	मूल UID
+original date	मूल तिथि
+cannot be read back	फिर से पढ़ा नहीं जा सकता

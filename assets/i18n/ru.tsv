@@ -733,3 +733,23 @@ Name, ID, description or accession	Имя, ID, описание или номе�
 Last {n} days	Последние {n} дн.
 Only studies with a comment	Только исследования с комментарием
 Could not save the album: {e}	Не удалось сохранить альбом: {e}
+ · Checked: nothing from the original patient details was found in the copied headers.	 · Проверено: в скопированных заголовках не найдено ничего из исходных данных пациента.
+ · Kept with {n} accepted words in descriptive texts.	 · Сохранено с принятыми словами в описательных текстах: {n}.
+Check of the anonymized copy	Проверка анонимизированной копии
+The copy was read back and compared with the originals. {n} things that could identify the patient are still in it:	Копия была прочитана заново и сравнена с оригиналами. В ней ещё есть данные, которые могут указать на пациента ({n}):
+{n} files	Файлов: {n}
+Blank	Очистить
+cannot be accepted	нельзя принять
+Blanked attributes are removed wherever they appear. Words in descriptive texts can be accepted; names, IDs, original UIDs and dates cannot.	Очищенные атрибуты удаляются везде, где встречаются. Слова в описательных текстах можно принять; имена, ID, исходные UID и даты — нет.
+Blank and check again	Очистить и проверить снова
+Keep the copy	Сохранить копию
+Something that cannot be accepted is still in the copy.	В копии ещё есть то, что нельзя принять.
+Delete the copy	Удалить копию
+The anonymized copy was deleted.	Анонимизированная копия удалена.
+private attribute present	есть частный атрибут
+curve attribute present	есть атрибут кривой
+overlay attribute present	есть атрибут наложения
+identifying word	идентифицирующее слово
+original UID	исходный UID
+original date	исходная дата
+cannot be read back	не удаётся прочитать заново

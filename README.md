@@ -148,6 +148,8 @@ or Pixmeo. It does not use their names or icons in the application.
 - **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
 - PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`), and anonymized DICOM export (private
   tags removed, identifiers scrubbed, UIDs remapped consistently; text outside ultrasound image areas blanked, and a warning for other burned-in text).
+  Each anonymized copy is then read back and checked against the originals: any name, ID, institution or station word, original UID or date left anywhere
+  is listed, and can be blanked and checked again before the copy is kept.
 - Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (C-ECHO, C-FIND, C-MOVE, C-STORE SCU, and a built-in local C-STORE SCP receiver).
 - Optional compressed `.zip` storage for studies copied into the local library.
 - `Ctrl+C` / `Cmd+C` copies the active viewport to the clipboard without

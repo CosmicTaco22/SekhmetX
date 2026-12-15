@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.28] - 2026-12-15
+
+### Added: a check of every anonymized copy (from Ruthos)
+- After an anonymized DICOM export, each written file is read back and compared with the originals. Anything that could still identify the patient is listed: a word from the patient's name or ID, the accession number, institution, station, device serial number or staff names in any text at any depth, an original UID or date, or a private, curve or overlay attribute. Tick **Blank** beside a descriptive text and **Blank and check again**; **Keep the copy** accepts words left in descriptive texts; **Delete the copy** removes it. Names, IDs, original UIDs and dates can never be accepted.
+- The command-line tool interface (`--mcp`, `anonymize_study`) reports the same check.
+
+### Changed
+- Anonymized export now also replaces every other date (instance creation, calibration, procedure steps…), not only the study, series, acquisition, content and birth dates, and removes curve attributes (groups 50xx) as the DICOM basic profile asks.
+
 ## [0.9.27] - 2026-12-15
 
 ### Added: smart albums (from Ruthos)

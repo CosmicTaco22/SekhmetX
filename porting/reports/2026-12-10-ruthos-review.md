@@ -88,6 +88,13 @@ comment) and are listed in `NOTICE`.
 | `horos.rs` (`convert_predicate`, `split_and`, `split_operator`, `quoted`, `date_variable`) | `src/smart_album.rs`, `finish_horos_import` | Horos smart-album rules become SekhmetX smart albums (modality, name, ID, description, accession, study date, comments). Rules on date added/opened, OR, NOT and other fields are counted, not converted. |
 | Smart albums (`db.rs`) | `rule` column on `albums`; gear button in MY ALBUMS; "Edit rule…" | Own window: modality, text, study date (today/7/30/365 days), only with a comment. |
 
+## Ported in 0.9.28
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `ruthos-dicom/src/deid/verify.rs` (`collect_context`, `token_hit`, `verify_file`, `check_dataset`, tests) | `src/deid_verify.rs`, `crate::export::anonymize_series` | Every anonymized copy read back and checked; no allowlist check (SekhmetX removes a list of attributes); UIDs/dates/private checked only when the export replaced or removed them. |
+| `ruthos-ui/src/anonymize.rs` (findings list, "Blank this attribute", "Verify again") | `src/app/anon_review.rs` | Review window: blank and check again, keep, delete. No written reason to accept a word. |
+
 ## Not ported yet (for the owner to choose)
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
@@ -97,9 +104,10 @@ comment) and are listed in `NOTICE`.
    SekhmetX does not have yet (`ruthos-ui/src/roi.rs`). Open polygon done (0.9.19).
 4. Share package with a viewer page (`ruthos-core/src/package.rs`); the
    DICOMDIR export itself is done (0.9.23).
-5. Teaching anonymiser extras: mask templates per device, a review screen,
-   an independent verification pass (`ruthos-dicom/src/deid/`); ultrasound
-   region masking is done (0.9.23).
+5. Teaching anonymiser extras: mask templates per device, date shifting
+   instead of replacing, the case register (`ruthos-core/src/teaching.rs`).
+   Ultrasound region masking (0.9.23) and the verification pass with its
+   review (0.9.28) are done.
 6. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
    presets and OBJ/PLY/3MF export are done (0.9.22).
 7. PACS extras (C-GET, worklist, storage commitment, routing): waits for the

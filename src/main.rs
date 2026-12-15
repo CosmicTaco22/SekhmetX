@@ -8,6 +8,7 @@ mod crash_log;
 mod db;
 mod decode_guard;
 mod deid_mask;
+mod deid_verify;
 mod dicom_index;
 mod dicomdir_write;
 mod export;
