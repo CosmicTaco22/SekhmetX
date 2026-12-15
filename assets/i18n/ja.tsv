@@ -713,7 +713,6 @@ New album with this study…	この検査で新規アルバム…
 Remove from this album	このアルバムから外す
 Comment…	コメント…
 Contents	内容
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos ライブラリ（{studies} 件の検査）：{files} 枚の画像を開いています；キー画像 {keys} 枚、コメント {comments} 件、アルバム {albums} 件を取り込みました。取り込まなかったもの：スマートアルバム {smart} 件；このコンピューターで見つからない画像 {missing} 枚。
 Study comment	検査のコメント
 Watch folder: importing {n} new files.	監視フォルダー：新しいファイル {n} 件を取り込んでいます。
 Watch folders	監視フォルダー
@@ -723,3 +722,14 @@ Watch a folder…	フォルダーを監視…
 No measurement reports with outlines in this study.	この検査には輪郭付きの計測レポートがありません。
 {n} measurements loaded from the study's reports.	検査のレポートから計測を {n} 件読み込みました。
 Load Measurements from the Study's Reports	検査のレポートから計測を読み込む
+New smart album (filled by a rule)	新しいスマートアルバム（ルールで自動追加）
+Edit rule…	ルールを編集…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos ライブラリ（{studies} 件の検査）：{files} 枚の画像を開いています。キー画像 {keys} 枚、コメント {comments} 件、アルバム {albums} 個、スマートアルバム {smart_kept} 個を取り込みました。除外：SekhmetX が扱えないルールのスマートアルバム {smart} 個、このコンピューターに見つからない画像 {missing} 枚。
+Smart album	スマートアルバム
+Studies that match every condition are shown in it, as they arrive.	すべての条件に合う検査を、届いた順に表示します。
+Any	すべて
+Contains	含む
+Name, ID, description or accession	氏名、ID、説明、受付番号
+Last {n} days	過去 {n} 日
+Only studies with a comment	コメントのある検査のみ
+Could not save the album: {e}	アルバムを保存できませんでした：{e}

@@ -81,30 +81,33 @@ comment) and are listed in `NOTICE`.
 | `thumbs.rs` (`shows_colour_flow`), `widgets.rs` (`doppler_badge`) | `src/imaging/colour_flow.rs` | CF badge on thumbnails. |
 | Dial actions (`docs/dial.md`) | `handle_dial_keys` | The keyboard side: images, window width, level. The native Windows RadialController hookup is not ported; dial software maps to these keys. |
 
-## Not ported yet (for the owner to choose)
+## Ported in 0.9.27
 
-Most useful for a radiologist first:
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `horos.rs` (`convert_predicate`, `split_and`, `split_operator`, `quoted`, `date_variable`) | `src/smart_album.rs`, `finish_horos_import` | Horos smart-album rules become SekhmetX smart albums (modality, name, ID, description, accession, study date, comments). Rules on date added/opened, OR, NOT and other fields are counted, not converted. |
+| Smart albums (`db.rs`) | `rule` column on `albums`; gear button in MY ALBUMS; "Edit rule…" | Own window: modality, text, study date (today/7/30/365 days), only with a comment. |
+
+## Not ported yet (for the owner to choose)
 
 1. Magnification correction of radiograph lengths (Ruthos rule 5): would
    change values from Horos's; for the owner to decide.
-2. Horos smart albums (rules) and study status (the import counts them).
-3. Reading DICOM measurement reports back into editable measurements
-   (writing them is done in 0.9.21).
-4. Ultrasound: colour-flow badge on thumbnails; LV M-mode calculations
-   (`ruthos-core/src/mmode.rs`, veterinary-oriented). Timeline, loop per
-   tile and anatomical M-mode are done (0.9.24).
-5. **More ROI tools**: brush and repulsor need painted (mask) ROIs, which
+2. Study status from Horos (SekhmetX has no study status).
+3. **More ROI tools**: brush and repulsor need painted (mask) ROIs, which
    SekhmetX does not have yet (`ruthos-ui/src/roi.rs`). Open polygon done (0.9.19).
-6. Share package with a viewer page (`ruthos-core/src/package.rs`); the
+4. Share package with a viewer page (`ruthos-core/src/package.rs`); the
    DICOMDIR export itself is done (0.9.23).
-7. Teaching anonymiser extras: mask templates per device, a review screen,
+5. Teaching anonymiser extras: mask templates per device, a review screen,
    an independent verification pass (`ruthos-dicom/src/deid/`); ultrasound
    region masking is done (0.9.23).
-8. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
+6. **3D**: segments as DICOM SEG, mesh decimation (`ruthos-segment`); the
    presets and OBJ/PLY/3MF export are done (0.9.22).
-9. Catalogue a drive (photos as DICOM and watch folders are done).
-10. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
-    owner's PACS plan.
-11. Surface Dial / ASUS Dial support (Windows hardware).
+7. PACS extras (C-GET, worklist, storage commitment, routing): waits for the
+   owner's PACS plan.
+8. The native Windows RadialController hookup for dials (the keys are done).
 
-Not wanted: veterinary calculations (VHS, Teichholz), the guided-review relay.
+Done since this list was first written: reading measurement reports back and
+the colour-flow badge (0.9.26), smart albums (0.9.27). "Catalogue a drive" is
+covered by indexing folders in place.
+
+Not wanted: veterinary calculations (VHS, Teichholz, LV M-mode), the guided-review relay.

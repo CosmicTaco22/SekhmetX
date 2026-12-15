@@ -713,7 +713,6 @@ New album with this study…	用此检查新建相册…
 Remove from this album	从此相册移除
 Comment…	备注…
 Contents	内容
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos 库（{studies} 个检查）：正在打开 {files} 幅图像；已导入 {keys} 幅关键图像、{comments} 条备注和 {albums} 个相册。未导入：{smart} 个智能相册；{missing} 幅图像在此电脑上未找到。
 Study comment	检查备注
 Watch folder: importing {n} new files.	监视文件夹：正在导入 {n} 个新文件。
 Watch folders	监视文件夹
@@ -723,3 +722,14 @@ Watch a folder…	监视一个文件夹…
 No measurement reports with outlines in this study.	此检查中没有带轮廓的测量报告。
 {n} measurements loaded from the study's reports.	已从检查报告中载入 {n} 项测量。
 Load Measurements from the Study's Reports	从检查报告中载入测量
+New smart album (filled by a rule)	新建智能相册（按规则填充）
+Edit rule…	编辑规则…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos 资料库（{studies} 个检查）：正在打开 {files} 幅图像；已导入 {keys} 幅关键图像、{comments} 条备注、{albums} 个相册和 {smart_kept} 个智能相册。未导入：{smart} 个规则 SekhmetX 无法沿用的智能相册；{missing} 幅图像在此电脑上找不到。
+Smart album	智能相册
+Studies that match every condition are shown in it, as they arrive.	显示符合所有条件的检查，新检查到达时自动加入。
+Any	任意
+Contains	包含
+Name, ID, description or accession	姓名、ID、描述或检查号
+Last {n} days	最近 {n} 天
+Only studies with a comment	仅限有备注的检查
+Could not save the album: {e}	无法保存相册：{e}

@@ -16,7 +16,8 @@
 //! The images are then opened through SekhmetX's normal folder scan, indexed
 //! where they are (like any opened folder), Horos's key images are marked, its
 //! study comments kept (where SekhmetX has none) and its albums made with their
-//! studies. Smart albums (rules, not lists) and study status are counted only.
+//! studies. Smart albums keep their rule (made into a SekhmetX rule where it
+//! can be, `smart_album::SmartRule::from_horos`); study status is left out.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -82,8 +83,8 @@ pub struct HorosCatalog {
     pub comments: Vec<(String, String)>,
     /// (name, the UIDs of its studies) for ordinary albums.
     pub albums: Vec<(String, Vec<String>)>,
-    /// Smart albums, which are rules and are not brought over.
-    pub smart_albums: usize,
+    /// Smart albums: (name, the Horos rule as written).
+    pub smart_albums: Vec<(String, String)>,
 }
 
 impl HorosCatalog {
@@ -300,17 +301,23 @@ fn read_from(conn: &Connection, data_dir: &Path) -> Result<HorosCatalog> {
     // names the join table after entity numbers that differ between versions,
     // so it is found by its two columns (Ruthos `album_join_table`).
     let mut albums = Vec::new();
-    let mut smart_albums = 0;
+    let mut smart_albums = Vec::new();
     if table_exists(conn, "ZALBUM")? {
         let c = columns(conn, "ZALBUM")?;
-        let sql = format!("SELECT Z_PK, {}, {} FROM ZALBUM", col(&c, "ZNAME"), col(&c, "ZSMARTALBUM"));
+        let sql = format!(
+            "SELECT Z_PK, {}, {}, {} FROM ZALBUM",
+            col(&c, "ZNAME"),
+            col(&c, "ZSMARTALBUM"),
+            col(&c, "ZPREDICATESTRING")
+        );
         let mut stmt = conn.prepare(&sql)?;
-        let rows: Vec<(i64, String, bool)> = stmt
+        let rows: Vec<(i64, String, bool, String)> = stmt
             .query_map([], |r| {
                 Ok((
                     r.get::<_, i64>(0)?,
                     r.get::<_, Option<String>>(1)?.unwrap_or_default(),
                     r.get::<_, Option<i64>>(2).ok().flatten().unwrap_or(0) != 0,
+                    r.get::<_, Option<String>>(3).ok().flatten().unwrap_or_default(),
                 ))
             })?
             .collect::<std::result::Result<_, _>>()?;
@@ -325,9 +332,11 @@ fn read_from(conn: &Connection, data_dir: &Path) -> Result<HorosCatalog> {
                 }
             }
         }
-        for (pk, name, smart) in rows {
+        for (pk, name, smart, rule) in rows {
             if smart {
-                smart_albums += 1;
+                if !name.trim().is_empty() {
+                    smart_albums.push((name.trim().to_string(), rule));
+                }
             } else if !name.trim().is_empty() {
                 albums.push((name.trim().to_string(), members.remove(&pk).unwrap_or_default()));
             }
@@ -386,13 +395,13 @@ mod tests {
              CREATE TABLE ZSERIES (Z_PK INTEGER PRIMARY KEY, ZSTUDY INTEGER, ZNAME TEXT);
              CREATE TABLE ZIMAGE (Z_PK INTEGER PRIMARY KEY, ZSERIES INTEGER, ZPATHNUMBER INTEGER,
                                   ZPATHSTRING TEXT, ZSTOREDISKEYIMAGE INTEGER);
-             CREATE TABLE ZALBUM (Z_PK INTEGER PRIMARY KEY, ZNAME TEXT, ZSMARTALBUM INTEGER);
+             CREATE TABLE ZALBUM (Z_PK INTEGER PRIMARY KEY, ZNAME TEXT, ZSMARTALBUM INTEGER, ZPREDICATESTRING TEXT);
              CREATE TABLE Z_3STUDIES (Z_3ALBUMS INTEGER, Z_5STUDIES INTEGER);
              INSERT INTO ZSTUDY VALUES (1, '2.25.71', 'follow up', NULL), (2, '2.25.72', NULL, '');
              INSERT INTO ZSERIES VALUES (1, 1, 'Axial'), (2, 1, 'OsiriX ROI SR');
              INSERT INTO ZIMAGE VALUES (1, 1, 1, NULL, 1), (2, 1, 2, NULL, 0),
                                        (3, 2, 3, NULL, 0), (4, 1, 99, NULL, 0);
-             INSERT INTO ZALBUM VALUES (1, 'Teaching', 0), (2, 'Last week', 1);
+             INSERT INTO ZALBUM VALUES (1, 'Teaching', 0, NULL), (2, 'Last week', 1, 'date >= CAST($NSDATE_WEEK, \"NSDate\")');
              INSERT INTO Z_3STUDIES VALUES (1, 2);",
         )
         .unwrap();
@@ -402,7 +411,8 @@ mod tests {
         let lib = locate(dir.path()).expect("library found");
         assert_eq!(lib.data_dir, data);
         let cat = read_catalog(&lib).unwrap();
-        assert_eq!((cat.studies, cat.smart_albums), (2, 1));
+        assert_eq!(cat.studies, 2);
+        assert_eq!(cat.smart_albums, vec![("Last week".to_string(), "date >= CAST($NSDATE_WEEK, \"NSDate\")".to_string())]);
         assert_eq!(cat.comments, vec![("2.25.71".to_string(), "follow up".to_string())]);
         assert_eq!(cat.albums, vec![("Teaching".to_string(), vec!["2.25.72".to_string()])]);
         let files = cat.files();

@@ -15,12 +15,13 @@ use rayon::prelude::*;
 use crate::geometry::{ImagePlaneCoordinates, ImagePlaneGeometry};
 
 /// Dominant anatomical plane of a series computed from its 3D slice normal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum DominantPlane {
     Axial,
     Coronal,
     Sagittal,
     Oblique,
+    #[default]
     Unknown,
 }
 
@@ -85,7 +86,7 @@ pub struct SliceRef {
     pub frame_of_reference_uid: Option<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Series {
     #[allow(dead_code)]
     pub uid: String,
@@ -589,7 +590,7 @@ fn inside_fraction(s: &Series, lo: [f64; 3], hi: [f64; 3], margin: f64) -> f64 {
     if n == 0 { 0.0 } else { inside as f64 / n as f64 }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Study {
     pub uid: String,
     pub patient_name: String,

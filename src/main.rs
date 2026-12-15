@@ -31,6 +31,7 @@ mod roi;
 mod scale_basis;
 mod sculpt;
 mod settings;
+mod smart_album;
 mod sr_write;
 mod ui;
 mod updater;

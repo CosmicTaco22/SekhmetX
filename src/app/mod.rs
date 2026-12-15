@@ -99,6 +99,8 @@ pub(crate) enum AlbumAction {
     /// Put a study in an album, or take it out.
     Member(i64, String, bool),
     EditComment(String),
+    /// Open the smart-album window for a new one (`None`) or album `id`.
+    EditSmart(Option<i64>),
 }
 
 #[derive(Clone)]
@@ -524,8 +526,10 @@ pub(crate) struct ViewerApp {
     pub(crate) key_images: std::collections::HashSet<(PathBuf, u32)>,
     /// Cine loop trims by series UID (`crate::loop_trim`, from Ruthos).
     pub(crate) loop_trims: HashMap<String, crate::loop_trim::LoopTrim>,
-    /// The user's albums: (id, name, study UIDs) (from Ruthos/Horos).
-    pub(crate) albums: Vec<(i64, String, std::collections::HashSet<String>)>,
+    /// The user's albums and smart albums (from Ruthos/Horos).
+    pub(crate) albums: Vec<crate::db::Album>,
+    /// The smart-album window: (album being changed, name, rule).
+    pub(crate) smart_album_edit: Option<(Option<i64>, String, crate::smart_album::SmartRule)>,
     /// Study comments by study UID.
     pub(crate) study_comments: HashMap<String, String>,
     /// The name being typed for a new album.
@@ -967,6 +971,7 @@ impl ViewerApp {
             key_images: std::collections::HashSet::new(),
             loop_trims: HashMap::new(),
             albums: Vec::new(),
+            smart_album_edit: None,
             study_comments: HashMap::new(),
             new_album_name: None,
             new_album_for: None,
@@ -1256,19 +1261,31 @@ impl ViewerApp {
                 }
             }
         }
+        // Smart albums whose rule SekhmetX can follow; an album of the same name is kept.
+        let mut smart_kept = 0usize;
+        if let Some(db) = &self.db {
+            for (name, predicate) in &cat.smart_albums {
+                if let Some(rule) = crate::smart_album::SmartRule::from_horos(predicate)
+                    && (self.albums.iter().any(|a| a.name.eq_ignore_ascii_case(name)) || db.smart_album(None, name, &rule).is_ok())
+                {
+                    smart_kept += 1;
+                }
+            }
+        }
         self.reload_albums_and_comments();
         let n_files = files.len();
         self.start_scan(files);
         self.message = Some(crate::i18n::lf(
-            "Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.",
-            "Biblioteca de Horos ({studies} estudios): abriendo {files} imágenes; se trajeron {keys} imágenes clave, {comments} comentarios y {albums} álbumes. Quedaron fuera: {smart} álbumes inteligentes; {missing} imágenes no encontradas en este equipo.",
+            "Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.",
+            "Biblioteca de Horos ({studies} estudios): abriendo {files} imágenes; se trajeron {keys} imágenes clave, {comments} comentarios, {albums} álbumes y {smart_kept} álbumes inteligentes. Quedaron fuera: {smart} álbumes inteligentes con reglas que SekhmetX no puede seguir; {missing} imágenes no encontradas en este equipo.",
             &[
                 ("studies", &cat.studies),
                 ("files", &n_files),
                 ("keys", &keys.len()),
                 ("comments", &comments_kept),
                 ("albums", &cat.albums.len()),
-                ("smart", &cat.smart_albums),
+                ("smart_kept", &smart_kept),
+                ("smart", &(cat.smart_albums.len() - smart_kept)),
                 ("missing", &cat.missing()),
             ],
         ));
@@ -4103,9 +4120,113 @@ impl ViewerApp {
                     let text = self.study_comments.get(uid).cloned().unwrap_or_default();
                     self.comment_edit = Some((uid.clone(), text));
                 }
+                AlbumAction::EditSmart(id) => {
+                    let found = id.and_then(|id| self.albums.iter().find(|a| a.id == id));
+                    self.smart_album_edit = Some(match found {
+                        Some(a) => (Some(a.id), a.name.clone(), a.rule.clone().unwrap_or_default()),
+                        None => (None, String::new(), crate::smart_album::SmartRule::default()),
+                    });
+                }
             }
         }
         self.reload_albums_and_comments();
+    }
+
+    /// The window that makes or changes a smart album (Ruthos/Horos).
+    pub(super) fn draw_smart_album_modal(&mut self, ctx: &egui::Context) {
+        let Some((id, mut name, mut rule)) = self.smart_album_edit.take() else { return };
+        let (mut save, mut keep) = (false, true);
+        let modalities: Vec<String> = {
+            let mut m: Vec<String> = self
+                .index
+                .as_ref()
+                .map(|ix| ix.studies.iter().flat_map(|st| st.series.iter().map(|s| s.modality.trim().to_ascii_uppercase())).collect())
+                .unwrap_or_default();
+            m.retain(|x| !x.is_empty());
+            m.sort();
+            m.dedup();
+            m
+        };
+        egui::Window::new(crate::i18n::l("Smart album", "Álbum inteligente"))
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                ui.label(crate::i18n::l(
+                    "Studies that match every condition are shown in it, as they arrive.",
+                    "Muestra los estudios que cumplen todas las condiciones, a medida que llegan.",
+                ));
+                ui.add_space(6.0);
+                egui::Grid::new("smart_album_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.label(crate::i18n::l("Name", "Nombre"));
+                    ui.add(egui::TextEdit::singleline(&mut name).desired_width(220.0));
+                    ui.end_row();
+                    ui.label(crate::i18n::l("Modality", "Modalidad"));
+                    let any = crate::i18n::l("Any", "Cualquiera");
+                    egui::ComboBox::from_id_salt("smart_album_mod")
+                        .selected_text(if rule.modality.is_empty() { any.to_string() } else { rule.modality.clone() })
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut rule.modality, String::new(), any);
+                            let mut list = modalities.clone();
+                            if !rule.modality.is_empty() && !list.contains(&rule.modality) {
+                                list.push(rule.modality.clone());
+                            }
+                            for m in list {
+                                ui.selectable_value(&mut rule.modality, m.clone(), m);
+                            }
+                        });
+                    ui.end_row();
+                    ui.label(crate::i18n::l("Contains", "Contiene"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut rule.text)
+                            .desired_width(220.0)
+                            .hint_text(crate::i18n::l("Name, ID, description or accession", "Nombre, ID, descripción o acceso")),
+                    );
+                    ui.end_row();
+                    ui.label(crate::i18n::l("Study date", "Fecha del estudio"));
+                    let label = |d: Option<u32>| match d {
+                        None => crate::i18n::l("Any", "Cualquiera").to_string(),
+                        Some(0) => crate::i18n::l("Today", "Hoy").to_string(),
+                        Some(n) => crate::i18n::lf("Last {n} days", "Últimos {n} días", &[("n", &n.to_string())]),
+                    };
+                    egui::ComboBox::from_id_salt("smart_album_days").selected_text(label(rule.within_days)).show_ui(ui, |ui| {
+                        for d in [None, Some(0), Some(7), Some(30), Some(365)] {
+                            ui.selectable_value(&mut rule.within_days, d, label(d));
+                        }
+                    });
+                    ui.end_row();
+                    ui.label("");
+                    ui.checkbox(&mut rule.has_comment, crate::i18n::l("Only studies with a comment", "Solo estudios con comentario"));
+                    ui.end_row();
+                });
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    let ok = !name.trim().is_empty();
+                    if ui.add_enabled(ok, egui::Button::new(crate::i18n::l("Save", "Guardar"))).clicked() {
+                        save = true;
+                        keep = false;
+                    }
+                    if ui.button(crate::i18n::l("Cancel", "Cancelar")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                        keep = false;
+                    }
+                });
+            });
+        if save
+            && let Some(db) = &self.db
+        {
+            match db.smart_album(id, name.trim(), &rule) {
+                Ok(id) => {
+                    self.reload_albums_and_comments();
+                    self.browser_modality = format!("ALBUM:{id}");
+                }
+                Err(e) => {
+                    self.message = Some(crate::i18n::lf("Could not save the album: {e}", "No se pudo guardar el álbum: {e}", &[("e", &e)]));
+                }
+            }
+        }
+        if keep {
+            self.smart_album_edit = Some((id, name, rule));
+        }
     }
 
     /// The window for a study's comment.
@@ -4737,6 +4858,7 @@ impl eframe::App for ViewerApp {
         self.draw_calibrate_modal(&ctx);
         self.draw_photo_modal(&ctx);
         self.draw_comment_modal(&ctx);
+        self.draw_smart_album_modal(&ctx);
         self.draw_remove_study_modal(&ctx);
         self.draw_clear_library_modal(&ctx);
         self.draw_arrow_edit_modal(&ctx);

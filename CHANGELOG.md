@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.27] - 2026-12-15
+
+### Added: smart albums (from Ruthos)
+- **Smart albums**: in the library sidebar, the gear button beside MY ALBUMS makes an album filled by a rule instead of by hand: a modality, words in the patient's name or ID, the study description or accession, a study date (today, last 7, 30 or 365 days) and/or only studies with a comment. New studies that fit appear in it by themselves. Right-click it → **Edit rule…** to change it.
+- **Horos import brings smart albums**: a Horos smart album whose rule SekhmetX can follow (modality, name, ID, description, accession, study date, comments) comes over as a SekhmetX smart album; the others are counted in the import message.
+
 ## [0.9.26] - 2026-12-15
 
 ### Added: more from Ruthos

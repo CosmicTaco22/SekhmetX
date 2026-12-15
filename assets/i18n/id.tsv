@@ -713,7 +713,6 @@ New album with this study…	Album baru dengan studi ini…
 Remove from this album	Hapus dari album ini
 Comment…	Komentar…
 Contents	Isi
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Pustaka Horos ({studies} studi): membuka {files} gambar; dibawa {keys} gambar kunci, {comments} komentar, dan {albums} album. Tidak dibawa: {smart} album pintar; {missing} gambar tidak ditemukan di komputer ini.
 Study comment	Komentar studi
 Watch folder: importing {n} new files.	Folder dipantau: mengimpor {n} berkas baru.
 Watch folders	Folder dipantau
@@ -723,3 +722,14 @@ Watch a folder…	Pantau folder…
 No measurement reports with outlines in this study.	Tidak ada laporan pengukuran dengan kontur dalam studi ini.
 {n} measurements loaded from the study's reports.	{n} pengukuran dimuat dari laporan studi.
 Load Measurements from the Study's Reports	Muat pengukuran dari laporan studi
+New smart album (filled by a rule)	Album pintar baru (diisi menurut aturan)
+Edit rule…	Ubah aturan…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Pustaka Horos ({studies} studi): membuka {files} gambar; {keys} gambar kunci, {comments} komentar, {albums} album, dan {smart_kept} album pintar dibawa. Dilewati: {smart} album pintar dengan aturan yang tidak dapat diikuti SekhmetX; {missing} gambar tidak ditemukan di komputer ini.
+Smart album	Album pintar
+Studies that match every condition are shown in it, as they arrive.	Menampilkan studi yang memenuhi semua syarat, begitu studi itu masuk.
+Any	Semua
+Contains	Berisi
+Name, ID, description or accession	Nama, ID, deskripsi, atau nomor aksesi
+Last {n} days	{n} hari terakhir
+Only studies with a comment	Hanya studi yang ada komentarnya
+Could not save the album: {e}	Album tidak dapat disimpan: {e}

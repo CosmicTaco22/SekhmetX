@@ -713,7 +713,6 @@ New album with this study…	Novo álbum com este estudo…
 Remove from this album	Remover deste álbum
 Comment…	Comentário…
 Contents	Conteúdo
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Biblioteca do Horos ({studies} estudos): abrindo {files} imagens; trazidos {keys} imagens-chave, {comments} comentários e {albums} álbuns. Ficaram de fora: {smart} álbuns inteligentes; {missing} imagens não encontradas neste computador.
 Study comment	Comentário do estudo
 Watch folder: importing {n} new files.	Pasta vigiada: importando {n} arquivos novos.
 Watch folders	Pastas vigiadas
@@ -723,3 +722,14 @@ Watch a folder…	Vigiar uma pasta…
 No measurement reports with outlines in this study.	Não há relatórios de medidas com contornos neste estudo.
 {n} measurements loaded from the study's reports.	{n} medidas carregadas dos relatórios do estudo.
 Load Measurements from the Study's Reports	Carregar medidas dos relatórios do estudo
+New smart album (filled by a rule)	Novo álbum inteligente (preenchido por uma regra)
+Edit rule…	Editar regra…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Biblioteca do Horos ({studies} estudos): abrindo {files} imagens; foram trazidos {keys} imagens-chave, {comments} comentários, {albums} álbuns e {smart_kept} álbuns inteligentes. Ficaram de fora: {smart} álbuns inteligentes com regras que o SekhmetX não consegue seguir; {missing} imagens não encontradas neste computador.
+Smart album	Álbum inteligente
+Studies that match every condition are shown in it, as they arrive.	Mostra os estudos que cumprem todas as condições, à medida que chegam.
+Any	Qualquer
+Contains	Contém
+Name, ID, description or accession	Nome, ID, descrição ou acesso
+Last {n} days	Últimos {n} dias
+Only studies with a comment	Só estudos com comentário
+Could not save the album: {e}	Não foi possível guardar o álbum: {e}

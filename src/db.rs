@@ -56,6 +56,15 @@ pub enum PersistedMeasure {
     Point([f32; 2]),
 }
 
+/// A library album: a list of studies, or a rule (a smart album).
+#[derive(Debug, Clone)]
+pub struct Album {
+    pub id: i64,
+    pub name: String,
+    pub studies: std::collections::HashSet<String>,
+    pub rule: Option<crate::smart_album::SmartRule>,
+}
+
 pub struct Database {
     conn: Connection,
 }
@@ -140,7 +149,8 @@ impl Database {
             );
             CREATE TABLE IF NOT EXISTS albums (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL UNIQUE
+                name TEXT NOT NULL UNIQUE,
+                rule TEXT
             );
             CREATE TABLE IF NOT EXISTS album_studies (
                 album_id INTEGER NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
@@ -166,6 +176,14 @@ impl Database {
             ",
         )?;
         Self::migrate_if_needed(&conn)?;
+        // Smart albums (0.9.27): a rule column on libraries made before it.
+        let has_rule = conn
+            .prepare("PRAGMA table_info(albums);")?
+            .query_map([], |r| r.get::<_, String>(1))?
+            .any(|n| n.map(|n| n == "rule").unwrap_or(false));
+        if !has_rule {
+            conn.execute("ALTER TABLE albums ADD COLUMN rule TEXT;", [])?;
+        }
         Ok(Self { conn })
     }
 
@@ -642,17 +660,36 @@ impl Database {
         Ok(out)
     }
 
-    /// The user's albums: (id, name, the studies in it), by name.
-    pub fn load_albums(&self) -> Result<Vec<(i64, String, std::collections::HashSet<String>)>> {
-        let mut stmt = self.conn.prepare("SELECT id, name FROM albums ORDER BY name COLLATE NOCASE")?;
-        let albums: Vec<(i64, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+    /// The user's albums by name, with their studies (a plain album) or
+    /// their rule (a smart album).
+    pub fn load_albums(&self) -> Result<Vec<Album>> {
+        let mut stmt = self.conn.prepare("SELECT id, name, rule FROM albums ORDER BY name COLLATE NOCASE")?;
+        let albums: Vec<(i64, String, Option<String>)> =
+            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?;
         let mut out = Vec::with_capacity(albums.len());
-        for (id, name) in albums {
+        for (id, name, rule) in albums {
             let mut q = self.conn.prepare_cached("SELECT study_uid FROM album_studies WHERE album_id = ?1")?;
-            let uids = q.query_map(params![id], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
-            out.push((id, name, uids));
+            let studies = q.query_map(params![id], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<_>>()?;
+            let rule = rule.and_then(|j| serde_json::from_str(&j).ok());
+            out.push(Album { id, name, studies, rule });
         }
         Ok(out)
+    }
+
+    /// Save a smart album: change album `id`, or make one (an album already
+    /// called `name` gets the rule); its id.
+    pub fn smart_album(&self, id: Option<i64>, name: &str, rule: &crate::smart_album::SmartRule) -> Result<i64> {
+        let json = serde_json::to_string(rule)?;
+        if let Some(id) = id {
+            self.conn.execute("UPDATE albums SET name = ?1, rule = ?2 WHERE id = ?3", params![name, json, id])?;
+            self.conn.execute("DELETE FROM album_studies WHERE album_id = ?1", params![id])?;
+            return Ok(id);
+        }
+        self.conn.execute(
+            "INSERT INTO albums (name, rule) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET rule = excluded.rule",
+            params![name, json],
+        )?;
+        Ok(self.conn.query_row("SELECT id FROM albums WHERE name = ?1", params![name], |r| r.get(0))?)
     }
 
     /// The album called `name`, made if it does not exist; its id.
@@ -1141,7 +1178,15 @@ mod tests {
         db.set_in_album(a, "2.25.2", false).unwrap();
         let albums = db.load_albums().unwrap();
         assert_eq!(albums.len(), 1);
-        assert_eq!((albums[0].1.as_str(), albums[0].2.len()), ("Teaching", 1));
+        assert_eq!((albums[0].name.as_str(), albums[0].studies.len()), ("Teaching", 1));
+        assert!(albums[0].rule.is_none());
+        let rule = crate::smart_album::SmartRule { modality: "CT".into(), within_days: Some(7), ..Default::default() };
+        let s = db.smart_album(None, "Recent CT", &rule).unwrap();
+        assert_eq!(db.smart_album(Some(s), "Recent CT", &rule).unwrap(), s);
+        let albums = db.load_albums().unwrap();
+        let smart = albums.iter().find(|a| a.id == s).unwrap();
+        assert_eq!(smart.rule.as_ref(), Some(&rule));
+        db.delete_album(s).unwrap();
         db.set_comment("2.25.1", "  follow up in 3 months ").unwrap();
         assert_eq!(db.load_comments().unwrap().get("2.25.1").map(String::as_str), Some("follow up in 3 months"));
         db.set_comment("2.25.1", "").unwrap();

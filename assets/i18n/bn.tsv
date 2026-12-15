@@ -713,7 +713,6 @@ New album with this study…	এই স্টাডি দিয়ে নতু
 Remove from this album	এই অ্যালবাম থেকে সরান
 Comment…	মন্তব্য…
 Contents	বিষয়বস্তু
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos লাইব্রেরি ({studies}টি স্টাডি): {files}টি ছবি খোলা হচ্ছে; {keys}টি মূল ছবি, {comments}টি মন্তব্য ও {albums}টি অ্যালবাম আনা হয়েছে। বাদ পড়েছে: {smart}টি স্মার্ট অ্যালবাম; {missing}টি ছবি এই কম্পিউটারে পাওয়া যায়নি।
 Study comment	স্টাডির মন্তব্য
 Watch folder: importing {n} new files.	নজরে রাখা ফোল্ডার: {n}টি নতুন ফাইল আমদানি হচ্ছে।
 Watch folders	নজরে রাখা ফোল্ডার
@@ -723,3 +722,14 @@ Watch a folder…	একটি ফোল্ডারে নজর রাখু�
 No measurement reports with outlines in this study.	এই স্টাডিতে রূপরেখাসহ কোনো পরিমাপ রিপোর্ট নেই।
 {n} measurements loaded from the study's reports.	স্টাডির রিপোর্ট থেকে {n}টি পরিমাপ লোড হয়েছে।
 Load Measurements from the Study's Reports	স্টাডির রিপোর্ট থেকে পরিমাপ লোড করুন
+New smart album (filled by a rule)	নতুন স্মার্ট অ্যালবাম (নিয়ম অনুযায়ী পূর্ণ হয়)
+Edit rule…	নিয়ম সম্পাদনা…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos লাইব্রেরি ({studies}টি স্টাডি): {files}টি ছবি খোলা হচ্ছে; {keys}টি মূল ছবি, {comments}টি মন্তব্য, {albums}টি অ্যালবাম এবং {smart_kept}টি স্মার্ট অ্যালবাম আনা হয়েছে। বাদ পড়েছে: {smart}টি স্মার্ট অ্যালবাম যাদের নিয়ম SekhmetX অনুসরণ করতে পারে না; {missing}টি ছবি এই কম্পিউটারে পাওয়া যায়নি।
+Smart album	স্মার্ট অ্যালবাম
+Studies that match every condition are shown in it, as they arrive.	সব শর্ত পূরণ করা স্টাডিগুলো, আসার সঙ্গে সঙ্গে, এতে দেখায়।
+Any	যেকোনো
+Contains	রয়েছে
+Name, ID, description or accession	নাম, ID, বিবরণ বা অ্যাক্সেশন
+Last {n} days	শেষ {n} দিন
+Only studies with a comment	শুধু মন্তব্যসহ স্টাডি
+Could not save the album: {e}	অ্যালবাম সংরক্ষণ করা যায়নি: {e}

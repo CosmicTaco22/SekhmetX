@@ -713,7 +713,6 @@ New album with this study…	Nouvel album avec cet examen…
 Remove from this album	Retirer de cet album
 Comment…	Commentaire…
 Contents	Contenu
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Bibliothèque Horos ({studies} examens) : ouverture de {files} images ; repris {keys} images clés, {comments} commentaires et {albums} albums. Laissés de côté : {smart} albums intelligents ; {missing} images introuvables sur cet ordinateur.
 Study comment	Commentaire de l’examen
 Watch folder: importing {n} new files.	Dossier surveillé : import de {n} nouveaux fichiers.
 Watch folders	Dossiers surveillés
@@ -723,3 +722,14 @@ Watch a folder…	Surveiller un dossier…
 No measurement reports with outlines in this study.	Aucun rapport de mesures avec contours dans cet examen.
 {n} measurements loaded from the study's reports.	{n} mesures chargées depuis les rapports de l’examen.
 Load Measurements from the Study's Reports	Charger les mesures depuis les rapports de l’examen
+New smart album (filled by a rule)	Nouvel album intelligent (rempli par une règle)
+Edit rule…	Modifier la règle…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Bibliothèque Horos ({studies} études) : ouverture de {files} images ; {keys} images clés, {comments} commentaires, {albums} albums et {smart_kept} albums intelligents repris. Laissés de côté : {smart} albums intelligents dont SekhmetX ne peut pas suivre la règle ; {missing} images introuvables sur cet ordinateur.
+Smart album	Album intelligent
+Studies that match every condition are shown in it, as they arrive.	Affiche les études qui remplissent toutes les conditions, au fur et à mesure de leur arrivée.
+Any	Tous
+Contains	Contient
+Name, ID, description or accession	Nom, ID, description ou numéro d'accès
+Last {n} days	{n} derniers jours
+Only studies with a comment	Seulement les études avec un commentaire
+Could not save the album: {e}	Impossible d'enregistrer l'album : {e}

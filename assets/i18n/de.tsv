@@ -713,7 +713,6 @@ New album with this study…	Neues Album mit dieser Studie…
 Remove from this album	Aus diesem Album entfernen
 Comment…	Kommentar…
 Contents	Inhalt
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos-Bibliothek ({studies} Studien): {files} Bilder werden geöffnet; übernommen: {keys} Schlüsselbilder, {comments} Kommentare und {albums} Alben. Ausgelassen: {smart} intelligente Alben; {missing} Bilder auf diesem Computer nicht gefunden.
 Study comment	Studienkommentar
 Watch folder: importing {n} new files.	Überwachter Ordner: {n} neue Dateien werden importiert.
 Watch folders	Überwachte Ordner
@@ -723,3 +722,14 @@ Watch a folder…	Ordner überwachen…
 No measurement reports with outlines in this study.	Keine Messberichte mit Konturen in dieser Studie.
 {n} measurements loaded from the study's reports.	{n} Messungen aus den Berichten der Studie geladen.
 Load Measurements from the Study's Reports	Messungen aus den Berichten der Studie laden
+New smart album (filled by a rule)	Neues intelligentes Album (per Regel gefüllt)
+Edit rule…	Regel bearbeiten…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos-Bibliothek ({studies} Studien): {files} Bilder werden geöffnet; {keys} Schlüsselbilder, {comments} Kommentare, {albums} Alben und {smart_kept} intelligente Alben übernommen. Ausgelassen: {smart} intelligente Alben mit Regeln, denen SekhmetX nicht folgen kann; {missing} Bilder auf diesem Computer nicht gefunden.
+Smart album	Intelligentes Album
+Studies that match every condition are shown in it, as they arrive.	Zeigt die Studien, die alle Bedingungen erfüllen, sobald sie eintreffen.
+Any	Beliebig
+Contains	Enthält
+Name, ID, description or accession	Name, ID, Beschreibung oder Zugangsnummer
+Last {n} days	Letzte {n} Tage
+Only studies with a comment	Nur Studien mit Kommentar
+Could not save the album: {e}	Album konnte nicht gespeichert werden: {e}

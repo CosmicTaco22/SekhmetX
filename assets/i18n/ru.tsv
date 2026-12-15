@@ -713,7 +713,6 @@ New album with this study…	Новый альбом с этим исследо�
 Remove from this album	Убрать из этого альбома
 Comment…	Комментарий…
 Contents	Содержимое
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Библиотека Horos ({studies} исследований): открывается {files} изображений; перенесено {keys} ключевых изображений, {comments} комментариев и {albums} альбомов. Не перенесено: {smart} умных альбомов; {missing} изображений не найдено на этом компьютере.
 Study comment	Комментарий к исследованию
 Watch folder: importing {n} new files.	Отслеживаемая папка: импорт {n} новых файлов.
 Watch folders	Отслеживаемые папки
@@ -723,3 +722,14 @@ Watch a folder…	Отслеживать папку…
 No measurement reports with outlines in this study.	В этом исследовании нет отчётов об измерениях с контурами.
 {n} measurements loaded from the study's reports.	Загружено измерений из отчётов исследования: {n}.
 Load Measurements from the Study's Reports	Загрузить измерения из отчётов исследования
+New smart album (filled by a rule)	Новый умный альбом (заполняется по правилу)
+Edit rule…	Изменить правило…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Библиотека Horos ({studies} исследований): открывается {files} изображений; перенесено ключевых изображений: {keys}, комментариев: {comments}, альбомов: {albums}, умных альбомов: {smart_kept}. Пропущено: умных альбомов с правилами, которые SekhmetX не поддерживает: {smart}; изображений, не найденных на этом компьютере: {missing}.
+Smart album	Умный альбом
+Studies that match every condition are shown in it, as they arrive.	Показывает исследования, отвечающие всем условиям, по мере их поступления.
+Any	Любая
+Contains	Содержит
+Name, ID, description or accession	Имя, ID, описание или номер направления
+Last {n} days	Последние {n} дн.
+Only studies with a comment	Только исследования с комментарием
+Could not save the album: {e}	Не удалось сохранить альбом: {e}

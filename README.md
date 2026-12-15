@@ -66,7 +66,7 @@ or Pixmeo. It does not use their names or icons in the application.
 - Local SQLite library that opens instantly on later launches; studies grouped
   by patient, with manual linking of the same patient under different name
   spellings.
-- Your own albums and study comments, and watch folders that import new files by themselves.
+- Your own albums, smart albums filled by a rule (modality, text, study date, comments), study comments, and watch folders that import new files by themselves.
 - Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Key Images), a sortable study table, series
   thumbnails and a study details pane; search by patient, ID, accession, study
   or series.

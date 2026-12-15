@@ -1366,6 +1366,18 @@ impl ViewerApp {
         let cut_7d = yyyymmdd_days_ago(7);
         let cut_30d = yyyymmdd_days_ago(30);
 
+        // An album's studies; a smart album's are those its rule matches.
+        let album_cutoffs: std::collections::HashMap<i64, String> = self
+            .albums
+            .iter()
+            .filter_map(|a| Some((a.id, yyyymmdd_days_ago(i64::from(a.rule.as_ref()?.within_days?)))))
+            .collect();
+        let in_album = |a: &crate::db::Album, st: &crate::dicom_index::Study| -> bool {
+            match &a.rule {
+                Some(rule) => rule.matches(st, self.study_comments.contains_key(&st.uid), album_cutoffs.get(&a.id).map(String::as_str)),
+                None => a.studies.contains(&st.uid),
+            }
+        };
         let study_matches_album = |st: &crate::dicom_index::Study, code: &str| -> bool {
             let digits: String = st.date.chars().filter(|c| c.is_ascii_digit()).collect();
             match code {
@@ -1380,7 +1392,7 @@ impl ViewerApp {
                 }),
                 c if c.starts_with("ALBUM:") => {
                     let id: i64 = c[6..].parse().unwrap_or(-1);
-                    self.albums.iter().any(|(a, _, uids)| *a == id && uids.contains(&st.uid))
+                    self.albums.iter().any(|a| a.id == id && in_album(a, st))
                 }
                 m => st.series.iter().any(|se| modality_matches(se, m)),
             }
@@ -1594,6 +1606,16 @@ impl ViewerApp {
                             {
                                 self.new_album_name = Some(String::new());
                             }
+                            if ui
+                                .small_button("⚙")
+                                .on_hover_text(crate::i18n::l(
+                                    "New smart album (filled by a rule)",
+                                    "Nuevo álbum inteligente (se llena según una regla)",
+                                ))
+                                .clicked()
+                            {
+                                album_action = Some(crate::app::AlbumAction::EditSmart(None));
+                            }
                         });
                         if let Some(name) = self.new_album_name.as_mut() {
                             let r = ui.add(
@@ -1612,9 +1634,10 @@ impl ViewerApp {
                                 self.new_album_for = None;
                             }
                         }
-                        for (id, name, uids) in &self.albums {
+                        for album in &self.albums {
+                            let (id, name) = (&album.id, &album.name);
                             let code = format!("ALBUM:{id}");
-                            let cnt = index.studies.iter().filter(|st| uids.contains(&st.uid)).count();
+                            let cnt = index.studies.iter().filter(|st| in_album(album, st)).count();
                             let selected = self.browser_modality == code;
                             let (rect, resp) = ui.allocate_exact_size(vec2(162.0, 24.0), Sense::click());
                             let fill = if selected {
@@ -1644,6 +1667,12 @@ impl ViewerApp {
                                 self.browser_modality = code.clone();
                             }
                             resp.context_menu(|ui| {
+                                if album.rule.is_some()
+                                    && ui.button(crate::i18n::l("Edit rule…", "Editar regla…")).clicked()
+                                {
+                                    album_action = Some(crate::app::AlbumAction::EditSmart(Some(*id)));
+                                    ui.close();
+                                }
                                 if ui.button(crate::i18n::l("Delete album", "Eliminar álbum")).clicked() {
                                     album_action = Some(crate::app::AlbumAction::Delete(*id));
                                     ui.close();
@@ -2034,9 +2063,9 @@ impl ViewerApp {
                                 }
                                 row_resp.context_menu(|ui| {
                                     ui.menu_button(crate::i18n::l("Add to album", "Añadir al álbum"), |ui| {
-                                        for (id, name, uids) in &self.albums {
-                                            if !uids.contains(&st.uid) && ui.button(name).clicked() {
-                                                album_action = Some(crate::app::AlbumAction::Member(*id, st.uid.clone(), true));
+                                        for a in self.albums.iter().filter(|a| a.rule.is_none()) {
+                                            if !a.studies.contains(&st.uid) && ui.button(&a.name).clicked() {
+                                                album_action = Some(crate::app::AlbumAction::Member(a.id, st.uid.clone(), true));
                                                 ui.close();
                                             }
                                         }

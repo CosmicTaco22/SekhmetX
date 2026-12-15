@@ -713,7 +713,6 @@ New album with this study…	इस स्टडी के साथ नया �
 Remove from this album	इस एल्बम से हटाएँ
 Comment…	टिप्पणी…
 Contents	सामग्री
-Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments and {albums} albums brought over. Left out: {smart} smart albums; {missing} images not found on this computer.	Horos लाइब्रेरी ({studies} स्टडी): {files} छवियाँ खुल रही हैं; {keys} मुख्य छवियाँ, {comments} टिप्पणियाँ और {albums} एल्बम लाए गए। छोड़े गए: {smart} स्मार्ट एल्बम; {missing} छवियाँ इस कंप्यूटर पर नहीं मिलीं।
 Study comment	स्टडी टिप्पणी
 Watch folder: importing {n} new files.	निगरानी फ़ोल्डर: {n} नई फ़ाइलें आयात हो रही हैं।
 Watch folders	निगरानी फ़ोल्डर
@@ -723,3 +722,14 @@ Watch a folder…	एक फ़ोल्डर की निगरानी क�
 No measurement reports with outlines in this study.	इस स्टडी में रूपरेखा वाली कोई माप रिपोर्ट नहीं है।
 {n} measurements loaded from the study's reports.	स्टडी की रिपोर्टों से {n} माप लोड हुए।
 Load Measurements from the Study's Reports	स्टडी की रिपोर्टों से माप लोड करें
+New smart album (filled by a rule)	नया स्मार्ट एल्बम (नियम से भरा जाता है)
+Edit rule…	नियम बदलें…
+Horos library ({studies} studies): opening {files} images; {keys} key images, {comments} comments, {albums} albums and {smart_kept} smart albums brought over. Left out: {smart} smart albums with rules SekhmetX cannot follow; {missing} images not found on this computer.	Horos लाइब्रेरी ({studies} अध्ययन): {files} छवियाँ खोली जा रही हैं; {keys} मुख्य छवियाँ, {comments} टिप्पणियाँ, {albums} एल्बम और {smart_kept} स्मार्ट एल्बम लाए गए। छोड़े गए: {smart} स्मार्ट एल्बम जिनके नियम SekhmetX नहीं अपना सकता; {missing} छवियाँ इस कंप्यूटर पर नहीं मिलीं।
+Smart album	स्मार्ट एल्बम
+Studies that match every condition are shown in it, as they arrive.	सभी शर्तें पूरी करने वाले अध्ययन, आते ही, इसमें दिखते हैं।
+Any	कोई भी
+Contains	इसमें है
+Name, ID, description or accession	नाम, ID, विवरण या एक्सेशन
+Last {n} days	पिछले {n} दिन
+Only studies with a comment	केवल टिप्पणी वाले अध्ययन
+Could not save the album: {e}	एल्बम सहेजा नहीं जा सका: {e}
