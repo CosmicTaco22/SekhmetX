@@ -83,7 +83,7 @@ or Pixmeo. It does not use their names or icons in the application.
 - Horos window presets (keys `1`–`9`), 31 Horos colour tables and 22 Horos
   convolution filters.
 - Corner annotations, orientation letters, rulers and reference lines.
-- Cine playback with a trimmable loop (keep one cardiac cycle of an ultrasound clip); GIF and video export follow the trim.
+- Cine playback with a trimmable loop (keep one cardiac cycle of an ultrasound clip); GIF and video export follow the trim. Ultrasound loops are listed one by one in recorded order, several tiles can play different loops at once, and an anatomical M-mode strip can be read along a line drawn on a loop.
 - Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, and
   colour-coded link groups for zoom, window/level and slice position;
   double-click a viewport to enlarge it and again to go back.
@@ -326,7 +326,7 @@ Credit for the work SekhmetX ports and draws inspiration from belongs to:
 - **Yves Starreveld**, whose Horos work IsiX incorporates;
 - the **3D Slicer** community ([3D Slicer](https://www.slicer.org) / [Slicer/Slicer](https://github.com/Slicer/Slicer), BSD-style licence), whose Volume Rendering Transfer Function Shift, clinical presets, Keep Largest Island sculpting, 3D seeded lesion volumetry (*Grow from Seeds*), 3D Markups, and NRRD labelmap interoperability inspired SekhmetX's 3D clinical toolkit;
 - **TotalSegmentator** ([wasserth/TotalSegmentator](https://github.com/wasserth/TotalSegmentator)) for multi-organ CT/MR segmentation models used by Study Mode's optional external Python integration;
-- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import, loop trimming, DICOM measurement reports, Horos 3D presets, 3MF/OBJ/PLY export, photo import, DICOMDIR export and ultrasound masking SekhmetX ports (see [`NOTICE`](NOTICE));
+- **The Ruthos contributors** ([Ruthos](https://github.com/Ruthos/Ruthos64), a Horos-like DICOM viewer in Rust, LGPL-3.0-only), whose 12-bit JPEG decoding, decode checks, measurement magnifier, scale-basis labels, Horos library import, loop trimming, DICOM measurement reports, Horos 3D presets, 3MF/OBJ/PLY export, photo import, DICOMDIR export, ultrasound masking, anatomical M-mode and the ultrasound timeline SekhmetX ports (see [`NOTICE`](NOTICE));
 - **lcd1232** for maintaining the Arch Linux [`sekhmetx-bin`](https://aur.archlinux.org/packages/sekhmetx-bin) AUR package;
 - and everyone else credited in the IsiX, Horos, and 3D Slicer repositories.
 

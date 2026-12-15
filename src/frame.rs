@@ -658,6 +658,33 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
     })
 }
 
+/// A plain grey test image of `width` × `height` values, 1 mm pixels.
+#[cfg(test)]
+pub(crate) fn test_frame(width: u32, height: u32, values: Vec<f32>) -> Frame {
+    Frame {
+        width,
+        height,
+        pixels: Pixels::Gray(values),
+        stored_window: None,
+        full_window: Window { level: 0.0, width: 1000.0 },
+        bits_window: None,
+        inverts: false,
+        voi_lut_applied: false,
+        slope: 1.0,
+        spacing: Some((1.0, 1.0)),
+        pixel_ratio: 1.0,
+        origin: None,
+        orientation: ImagePlaneGeometry::DEFAULT_ORIENTATION,
+        is_3d_plane: false,
+        frame_of_reference_uid: None,
+        slice_thickness: None,
+        slice_location: None,
+        value_unit: "",
+        suv_factor: None,
+        scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

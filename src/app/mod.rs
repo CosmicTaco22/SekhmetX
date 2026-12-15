@@ -3,6 +3,7 @@
 //! synchronized scrolling, 3D cross-reference/scout lines, CLUTs, and
 //! orientation edge markers in the center.
 
+mod amm_view;
 mod browser;
 mod cpr_view;
 mod metadata;
@@ -3336,6 +3337,21 @@ impl ViewerApp {
                 {
                     self.set_viewport_slice(self.active_viewport, next as isize, true);
                     self.last_tick = now;
+                    // A loop per tile (after Ruthos): every other tile showing an
+                    // ultrasound loop plays at the same time, round its own loop.
+                    for v in 0..self.tiling.cell_count().min(self.viewports.len()) {
+                        if v == self.active_viewport || !self.viewport_is_loop(v) {
+                            continue;
+                        }
+                        let (cur, n) = (self.viewports[v].slice, self.viewport_slice_count(v));
+                        let next = match self.viewport_loop_trim(v) {
+                            Some(t) => t.after(cur as u32, 1) as usize,
+                            None => (cur + 1) % n,
+                        };
+                        if self.viewport_slice_key(v, next).is_some_and(|k| self.cache.contains_key(&k) || self.failed.contains_key(&k)) {
+                            self.set_viewport_slice(v, next as isize, false);
+                        }
+                    }
                 }
             }
             ctx.request_repaint();
@@ -3943,6 +3959,15 @@ impl ViewerApp {
             .and_then(|v| v.selected)
             .and_then(|sel| self.series_spacing_override.get(&sel).copied())
             .or(f.spacing)
+    }
+
+    /// Whether `vp_idx` shows an ultrasound loop: one multi-frame file.
+    pub(crate) fn viewport_is_loop(&self, vp_idx: usize) -> bool {
+        self.viewport_series(vp_idx).is_some_and(|se| {
+            se.modality.eq_ignore_ascii_case("US")
+                && se.slices.len() > 1
+                && se.slices.iter().all(|sl| sl.path == se.slices[0].path)
+        })
     }
 
     /// The cine trim of the series in `vp_idx`, held to its current length.

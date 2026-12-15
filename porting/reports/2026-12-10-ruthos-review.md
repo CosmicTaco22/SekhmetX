@@ -57,6 +57,14 @@ comment) and are listed in `NOTICE`.
 | `crates/ruthos-dicom/src/dicomdir.rs` (writing) | `src/dicomdir_write.rs` | DICOMDIR bytes with record offsets; `export_study` copies a study into `DICOM/PT000001/ST000001/SE…/IM…`. SekhmetX keeps its dicom-rs reader. The share package (viewer page, renamed app copy) is not ported. |
 | `crates/ruthos-dicom/src/deid/mask.rs` | `src/deid_mask.rs`, `crate::export::anonymize_dicom_file` | Ultrasound: keep only the image regions, blank the rest, write uncompressed, BurnedInAnnotation NO. Device templates, review screen and verification pass not ported. |
 
+## Ported in 0.9.24
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `crates/ruthos-dicom/src/amm.rs` | `src/amm.rs`, `src/app/amm_view.rs` | Anatomical M-mode along a length or open polygon; frame time from Frame Time / Frame Time Vector / Cine Rate; strip saved as a US image with an M-mode region. The "blend between frames" option is not ported. |
+| Echo timeline (`viewer.rs`) | `crate::dicom_index` series key | US multi-frame files each get their own series entry, sorted by instance number; stills stay together. |
+| A loop per tile (`viewer.rs`) | cine tick in `src/app/mod.rs` | Other visible tiles showing a US loop advance with the active one. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:
@@ -67,9 +75,9 @@ Most useful for a radiologist first:
    counts them, but SekhmetX needs study comments and user albums first.
 3. Reading DICOM measurement reports back into editable measurements
    (writing them is done in 0.9.21).
-4. **Ultrasound loops** (trimming done in 0.9.20): a timeline
-   of stills and loops, colour-flow badge, one loop per tile, anatomical M-mode
-   (`ruthos-core/src/mmode.rs`).
+4. Ultrasound: colour-flow badge on thumbnails; LV M-mode calculations
+   (`ruthos-core/src/mmode.rs`, veterinary-oriented). Timeline, loop per
+   tile and anatomical M-mode are done (0.9.24).
 5. **More ROI tools**: brush, repulsor (open polygon done in 0.9.19) (`ruthos-ui/src/roi.rs`).
 6. Share package with a viewer page (`ruthos-core/src/package.rs`); the
    DICOMDIR export itself is done (0.9.23).

@@ -1791,6 +1791,18 @@ impl ViewerApp {
                         ui.close();
                     }
                 }
+                if self.mmode_line(vp_idx).is_some()
+                    && ui
+                        .button(crate::i18n::l("Anatomical M-mode along this line", "Modo M anatómico a lo largo de esta línea"))
+                        .on_hover_text(crate::i18n::l(
+                            "Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study",
+                            "Lee una tira de tiempo y profundidad de este bucle a lo largo de la última longitud o polígono abierto, y la guarda en el estudio",
+                        ))
+                        .clicked()
+                {
+                    self.make_anatomical_mmode(vp_idx);
+                    ui.close();
+                }
                 if let Some(sel) = self.viewports[vp_idx].selected
                     && self.series_spacing_override.contains_key(&sel)
                 {

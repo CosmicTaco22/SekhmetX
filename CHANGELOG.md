@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.24] - 2026-12-15
+
+### Added: ultrasound tools from Ruthos
+- **Anatomical M-mode.** Draw a length (straight) or an open polygon (curved) across a moving structure on an ultrasound loop, right-click, and choose **Anatomical M-mode along this line**: a time-and-depth strip is read from every frame of the loop (or its trimmed part) and saved into the study as a new ultrasound image, so the calipers measure depth in millimetres and time in seconds on it. The strip is labelled with the frame rate it was derived at, and warns under 30 frames a second, since a true M-mode samples far faster. The loop must say how long a frame lasts and the line must stay inside a calibrated 2D region.
+- **Ultrasound timeline.** In an ultrasound series, each loop is now its own entry ("Loop #3 (45 fr)"), in the order it was recorded, instead of every loop run together as one long stack; the stills of the series stay together.
+- **A loop per tile.** With several tiles each showing a different ultrasound loop, Cine plays them all at once, each round its own loop (and its own trim).
+
+### Fixed
+- **Opening one new file of a study made the library forget its other series.** Saving a scan replaced every series of the study with the ones just scanned, so adding a single file (a measurement report, an M-mode strip, photos added to a study, or a single file opened on its own) dropped the rest of the study from the list; the files stayed on disk. Now only the series in the scan are replaced.
+
 ## [0.9.23] - 2026-12-15
 
 ### Added

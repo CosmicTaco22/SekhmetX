@@ -695,3 +695,13 @@ Export Study for CD / USB (DICOMDIR)…	Ekspor studi untuk CD / USB (DICOMDIR)�
 Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Menyalin studi ke folder dengan indeks DICOMDIR, struktur yang diharapkan penampil lain dan CD
 Import Photos as DICOM…	Impor foto sebagai DICOM…
 JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Gambar JPEG atau PNG (foto klinis, film yang dipindai) menjadi seri DICOM seorang pasien
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	Loop ini tidak menyebutkan durasi satu frame, sehingga mode-M tidak memiliki skala waktu.
+Draw a line on the loop first.	Gambar garis pada loop terlebih dahulu.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	Garis tidak dimulai di dalam wilayah ultrasonografi 2D yang terkalibrasi, sehingga mode-M tidak memiliki skala kedalaman.
+The line leaves the 2D image region: keep it inside the sector.	Garis keluar dari wilayah gambar 2D: jaga tetap di dalam sektor.
+Could not read the loop: {e}	Loop tidak dapat dibaca: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Mode-M anatomis disimpan ke studi ({frames} frame pada {fps} fps, {mm} mm sepanjang garis).
+ Under 30 frames a second: fast events can fall between frames.	 Kurang dari 30 frame per detik: kejadian cepat bisa terlewat di antara frame.
+Could not save the strip: {e}	Mode-M tidak dapat disimpan: {e}
+Anatomical M-mode along this line	Mode-M anatomis sepanjang garis ini
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Membaca pita waktu-kedalaman dari loop ini sepanjang panjang atau poligon terbuka terakhir, lalu menyimpannya ke studi

@@ -115,6 +115,8 @@ only (LGPL-3.0-only):
                         crates/ruthos-dicom/src/dicomdir.rs)
   src/deid_mask.rs      blanking burned-in ultrasound text (Ruthos
                         crates/ruthos-dicom/src/deid/mask.rs)
+  src/amm.rs            anatomical M-mode (Ruthos
+                        crates/ruthos-dicom/src/amm.rs)
 
 Those parts stay under LGPL-3.0-only. The rest of SekhmetX remains under
 LGPL-3.0-or-later; a program that includes these parts may be distributed

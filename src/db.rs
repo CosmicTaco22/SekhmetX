@@ -286,8 +286,16 @@ impl Database {
                 ],
             )?;
 
-            // Replace series & slices for this study atomically (ON DELETE CASCADE cleans slices).
-            tx.execute("DELETE FROM series WHERE study_uid = ?1", params![study.uid])?;
+            // Replace the series this scan holds (ON DELETE CASCADE cleans their
+            // slices) and keep the study's others: opening one new file of a
+            // study (a measurement report, an M-mode strip, added photos) must
+            // not make the library forget the rest of it.
+            let mut replaced = std::collections::HashSet::new();
+            for se in &study.series {
+                if replaced.insert(se.uid.as_str()) {
+                    tx.execute("DELETE FROM series WHERE study_uid = ?1 AND uid = ?2", params![study.uid, se.uid])?;
+                }
+            }
 
             for se in &study.series {
                 let (nx, ny, nz) = match se.normal {
@@ -362,6 +370,10 @@ impl Database {
                     ])?;
                 }
             }
+            tx.execute(
+                "UPDATE studies SET image_count = (SELECT COUNT(*) FROM slices WHERE series_id IN (SELECT id FROM series WHERE study_uid = ?1)) WHERE uid = ?1",
+                params![study.uid],
+            )?;
         }
         tx.commit()?;
         Ok(())
@@ -974,6 +986,82 @@ fn parse_orient(s: &str) -> [f64; 9] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Saving a scan of one new file of a study (a report, an M-mode strip)
+    /// adds its series and keeps the study's other series; a series scanned
+    /// again is replaced, not doubled.
+    #[test]
+    fn saving_part_of_a_study_keeps_its_other_series() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = |n: &str| {
+            let p = dir.path().join(n);
+            std::fs::write(&p, b"DICM").unwrap();
+            p
+        };
+        let series = |uid: &str, files: &[std::path::PathBuf]| Series {
+            uid: uid.into(),
+            number: 1,
+            description: uid.into(),
+            modality: "US".into(),
+            rows: 10,
+            columns: 10,
+            normal: None,
+            dominant_plane: DominantPlane::Axial,
+            frame_of_reference_uid: None,
+            acquisition_time_secs: None,
+            acquisition_number: None,
+            convolution_kernel: None,
+            window_center: None,
+            window_width: None,
+            mpr_group_id: None,
+            slices: files
+                .iter()
+                .map(|p| SliceRef {
+                    path: p.clone(),
+                    frame: 0,
+                    instance: 1,
+                    position: None,
+                    orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                    is_3d_plane: false,
+                    spacing: None,
+                    slice_location: None,
+                    frame_of_reference_uid: None,
+                })
+                .collect(),
+        };
+        let study = |series: Vec<Series>| Index {
+            studies: vec![Study {
+                uid: "2.25.50".into(),
+                patient_name: "PHANTOM^PART".into(),
+                patient_id: "P".into(),
+                birth_date: String::new(),
+                date: String::new(),
+                description: String::new(),
+                accession: String::new(),
+                mpr_groups: Vec::new(),
+                reformats: Vec::new(),
+                cut_badges: Vec::new(),
+                full_volumes: Vec::new(),
+                files_missing: false,
+                series,
+            }],
+            files_seen: 1,
+            files_skipped: 0,
+        };
+        let (a, b, c) = (file("a.dcm"), file("b.dcm"), file("c.dcm"));
+        let mut db = Database::open_at(&dir.path().join("t.db")).unwrap();
+        db.save_index(&study(vec![series("loop", std::slice::from_ref(&a)), series("still", std::slice::from_ref(&b))])).unwrap();
+        db.save_index(&study(vec![series("strip", std::slice::from_ref(&c))])).unwrap();
+        let loaded = db.load_index().unwrap();
+        let mut uids: Vec<&str> = loaded.studies[0].series.iter().map(|s| s.uid.as_str()).collect();
+        uids.sort();
+        assert_eq!(uids, ["loop", "still", "strip"]);
+        db.save_index(&study(vec![series("loop", &[a.clone(), b.clone()])])).unwrap();
+        let loaded = db.load_index().unwrap();
+        assert_eq!(loaded.studies[0].series.len(), 3, "rescanned, not doubled");
+        let count: i64 = db.conn.query_row("SELECT image_count FROM studies WHERE uid = '2.25.50'", [], |r| r.get(0)).unwrap();
+        assert_eq!(count, 4, "counted from what is stored");
+    }
 
     #[test]
     fn sqlite_wal_roundtrip_save_load_and_remove() {

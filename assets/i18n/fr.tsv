@@ -695,3 +695,13 @@ Export Study for CD / USB (DICOMDIR)…	Exporter l’examen pour CD / USB (DICOM
 Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Copie l’examen dans un dossier avec un index DICOMDIR, la structure attendue par les autres visionneuses et les CD
 Import Photos as DICOM…	Importer des photos en DICOM…
 JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Des images JPEG ou PNG (photos cliniques, films numérisés) deviennent une série DICOM d’un patient
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	Cette boucle n’indique pas la durée d’une image : le mode M n’a pas d’échelle de temps.
+Draw a line on the loop first.	Tracez d’abord une ligne sur la boucle.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	La ligne ne commence pas dans une région échographique 2D calibrée : le mode M n’a pas d’échelle de profondeur.
+The line leaves the 2D image region: keep it inside the sector.	La ligne sort de la région d’image 2D : gardez-la dans le secteur.
+Could not read the loop: {e}	Impossible de lire la boucle : {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Mode M anatomique enregistré dans l’examen ({frames} images à {fps} i/s, {mm} mm le long de la ligne).
+ Under 30 frames a second: fast events can fall between frames.	 Moins de 30 images par seconde : des événements rapides peuvent tomber entre deux images.
+Could not save the strip: {e}	Impossible d’enregistrer le mode M : {e}
+Anatomical M-mode along this line	Mode M anatomique le long de cette ligne
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Lit une bande temps-profondeur de cette boucle le long de la dernière longueur ou du dernier polygone ouvert, et l’enregistre dans l’examen

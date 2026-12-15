@@ -695,3 +695,13 @@ Export Study for CD / USB (DICOMDIR)…	Studie für CD / USB exportieren (DICOMD
 Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Kopiert die Studie in einen Ordner mit DICOMDIR-Index, wie ihn andere Viewer und CDs erwarten
 Import Photos as DICOM…	Fotos als DICOM importieren…
 JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG- oder PNG-Bilder (klinische Fotos, gescannte Filme) werden zu einer DICOM-Serie eines Patienten
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	Diese Schleife gibt die Dauer eines Bildes nicht an, daher hat der M-Mode keine Zeitskala.
+Draw a line on the loop first.	Zeichnen Sie zuerst eine Linie auf die Schleife.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	Die Linie beginnt nicht in einer kalibrierten 2D-Ultraschallregion, daher hat der M-Mode keine Tiefenskala.
+The line leaves the 2D image region: keep it inside the sector.	Die Linie verlässt die 2D-Bildregion: Halten Sie sie im Sektor.
+Could not read the loop: {e}	Die Schleife konnte nicht gelesen werden: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Anatomischer M-Mode in der Studie gespeichert ({frames} Bilder mit {fps} fps, {mm} mm entlang der Linie).
+ Under 30 frames a second: fast events can fall between frames.	 Unter 30 Bildern pro Sekunde: Schnelle Ereignisse können zwischen die Bilder fallen.
+Could not save the strip: {e}	Der M-Mode konnte nicht gespeichert werden: {e}
+Anatomical M-mode along this line	Anatomischer M-Mode entlang dieser Linie
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Liest einen Zeit-Tiefen-Streifen aus dieser Schleife entlang der letzten Länge oder des offenen Polygons und speichert ihn in der Studie

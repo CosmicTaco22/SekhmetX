@@ -695,3 +695,13 @@ Export Study for CD / USB (DICOMDIR)…	CD / USB 用に検査を書き出す（D
 Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	DICOMDIR 索引付きのフォルダーに検査をコピーします。他のビューアーや CD が想定する構成です
 Import Photos as DICOM…	写真を DICOM として取り込む…
 JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG や PNG の画像（臨床写真、スキャンしたフィルム）を患者の DICOM シリーズにします
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	このループには 1 フレームの長さが記録されていないため、M モードに時間スケールがありません。
+Draw a line on the loop first.	まずループ上に線を描いてください。
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	線が校正済みの 2D 超音波領域の中から始まっていないため、M モードに深さスケールがありません。
+The line leaves the 2D image region: keep it inside the sector.	線が 2D 画像領域の外に出ています：セクター内に収めてください。
+Could not read the loop: {e}	ループを読み込めませんでした：{e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	解剖学的 M モードを検査に保存しました（{frames} フレーム、{fps} fps、線に沿って {mm} mm）。
+ Under 30 frames a second: fast events can fall between frames.	 毎秒 30 フレーム未満：速い動きはフレームの間に入ることがあります。
+Could not save the strip: {e}	M モードを保存できませんでした：{e}
+Anatomical M-mode along this line	この線に沿って解剖学的 M モード
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	最後の長さまたは開いた多角形に沿ってこのループから時間・深さのストリップを読み取り、検査に保存します

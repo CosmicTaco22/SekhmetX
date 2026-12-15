@@ -695,3 +695,13 @@ Export Study for CD / USB (DICOMDIR)…	CD / USB के लिए स्टड�
 Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	स्टडी को DICOMDIR सूचकांक वाले फ़ोल्डर में कॉपी करता है, वह संरचना जो दूसरे व्यूअर और CD अपेक्षित करते हैं
 Import Photos as DICOM…	फ़ोटो को DICOM के रूप में आयात करें…
 JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	JPEG या PNG चित्र (क्लिनिकल फ़ोटो, स्कैन की गई फ़िल्में) किसी रोगी की DICOM सीरीज़ बनते हैं
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	यह लूप नहीं बताता कि एक फ़्रेम कितनी देर का है, इसलिए M-मोड का कोई समय पैमाना नहीं है।
+Draw a line on the loop first.	पहले लूप पर एक रेखा बनाएँ।
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	रेखा किसी कैलिब्रेटेड 2D अल्ट्रासाउंड क्षेत्र के अंदर से शुरू नहीं होती, इसलिए M-मोड का कोई गहराई पैमाना नहीं है।
+The line leaves the 2D image region: keep it inside the sector.	रेखा 2D छवि क्षेत्र से बाहर जाती है: इसे सेक्टर के अंदर रखें।
+Could not read the loop: {e}	लूप पढ़ा नहीं जा सका: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	एनाटॉमिकल M-मोड स्टडी में सहेजा गया ({frames} फ़्रेम, {fps} fps पर, रेखा के साथ {mm} mm)।
+ Under 30 frames a second: fast events can fall between frames.	 प्रति सेकंड 30 से कम फ़्रेम: तेज़ घटनाएँ फ़्रेमों के बीच छूट सकती हैं।
+Could not save the strip: {e}	M-मोड सहेजा नहीं जा सका: {e}
+Anatomical M-mode along this line	इस रेखा के साथ एनाटॉमिकल M-मोड
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	अंतिम लंबाई या खुले बहुभुज के साथ इस लूप से समय-गहराई पट्टी पढ़ता है और उसे स्टडी में सहेजता है

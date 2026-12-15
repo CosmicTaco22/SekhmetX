@@ -695,3 +695,13 @@ Export Study for CD / USB (DICOMDIR)…	Экспорт исследования 
 Copies the study into a folder with a DICOMDIR index, the layout other viewers and CD players expect	Копирует исследование в папку с индексом DICOMDIR — структуру, которую ожидают другие просмотрщики и CD
 Import Photos as DICOM…	Импорт фото как DICOM…
 JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient	Изображения JPEG или PNG (клинические фото, отсканированные плёнки) становятся серией DICOM пациента
+This loop does not say how long a frame lasts, so an M-mode strip has no time scale.	В этом цикле не указана длительность кадра, поэтому у М-режима нет шкалы времени.
+Draw a line on the loop first.	Сначала нарисуйте линию на цикле.
+The line does not start inside a calibrated 2D ultrasound region, so the strip has no depth scale.	Линия начинается не в калиброванной 2D-области УЗИ, поэтому у М-режима нет шкалы глубины.
+The line leaves the 2D image region: keep it inside the sector.	Линия выходит за 2D-область изображения: держите её внутри сектора.
+Could not read the loop: {e}	Не удалось прочитать цикл: {e}
+Anatomical M-mode saved into the study ({frames} frames at {fps} fps, {mm} mm along the line).	Анатомический М-режим сохранён в исследование ({frames} кадров при {fps} кадр/с, {mm} мм вдоль линии).
+ Under 30 frames a second: fast events can fall between frames.	 Менее 30 кадров в секунду: быстрые события могут попасть между кадрами.
+Could not save the strip: {e}	Не удалось сохранить М-режим: {e}
+Anatomical M-mode along this line	Анатомический М-режим вдоль этой линии
+Reads a time-and-depth strip from this loop along the last length or open polygon, and saves it into the study	Считывает полосу время–глубина из этого цикла вдоль последней длины или открытого многоугольника и сохраняет её в исследование
