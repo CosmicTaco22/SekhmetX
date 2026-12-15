@@ -720,3 +720,6 @@ Watch folders	Pastas vigiadas
 New DICOM files in these folders are imported every half minute while the library is shown.	Os novos arquivos DICOM destas pastas são importados a cada meio minuto enquanto a biblioteca está aberta.
 Stop watching	Parar de vigiar
 Watch a folder…	Vigiar uma pasta…
+No measurement reports with outlines in this study.	Não há relatórios de medidas com contornos neste estudo.
+{n} measurements loaded from the study's reports.	{n} medidas carregadas dos relatórios do estudo.
+Load Measurements from the Study's Reports	Carregar medidas dos relatórios do estudo

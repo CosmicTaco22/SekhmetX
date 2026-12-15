@@ -720,3 +720,6 @@ Watch folders	監視フォルダー
 New DICOM files in these folders are imported every half minute while the library is shown.	ライブラリ表示中は、これらのフォルダーの新しい DICOM ファイルを 30 秒ごとに取り込みます。
 Stop watching	監視をやめる
 Watch a folder…	フォルダーを監視…
+No measurement reports with outlines in this study.	この検査には輪郭付きの計測レポートがありません。
+{n} measurements loaded from the study's reports.	検査のレポートから計測を {n} 件読み込みました。
+Load Measurements from the Study's Reports	検査のレポートから計測を読み込む

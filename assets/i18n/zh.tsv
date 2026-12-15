@@ -720,3 +720,6 @@ Watch folders	监视文件夹
 New DICOM files in these folders are imported every half minute while the library is shown.	显示库时，每半分钟导入这些文件夹中的新 DICOM 文件。
 Stop watching	停止监视
 Watch a folder…	监视一个文件夹…
+No measurement reports with outlines in this study.	此检查中没有带轮廓的测量报告。
+{n} measurements loaded from the study's reports.	已从检查报告中载入 {n} 项测量。
+Load Measurements from the Study's Reports	从检查报告中载入测量

@@ -720,3 +720,6 @@ Watch folders	Dossiers surveillés
 New DICOM files in these folders are imported every half minute while the library is shown.	Les nouveaux fichiers DICOM de ces dossiers sont importés toutes les trente secondes tant que la bibliothèque est affichée.
 Stop watching	Ne plus surveiller
 Watch a folder…	Surveiller un dossier…
+No measurement reports with outlines in this study.	Aucun rapport de mesures avec contours dans cet examen.
+{n} measurements loaded from the study's reports.	{n} mesures chargées depuis les rapports de l’examen.
+Load Measurements from the Study's Reports	Charger les mesures depuis les rapports de l’examen

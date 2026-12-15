@@ -270,7 +270,8 @@ the study as DICOM SR/KOS (`src/sr_write.rs`, `src/app/sr_export.rs`). In
 anonymized export. In `v0.9.24`: anatomical M-mode, ultrasound timeline (loops
 as their own series), a loop per tile, and a library fix (a scan of part of a
 study no longer drops its other series). In `v0.9.25`: albums, study comments,
-Horos comments/albums on import, watch folders (`src/app/watch.rs`). The full list of what Ruthos has and
+Horos comments/albums on import, watch folders (`src/app/watch.rs`). In `v0.9.26`: reports read back, CF badge, dial keys, study documents sent
+with the study. The full list of what Ruthos has and
 SekhmetX lacks, for the owner to choose from, is in
 `porting/reports/2026-12-10-ruthos-review.md`.
 

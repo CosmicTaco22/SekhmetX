@@ -4,6 +4,8 @@
 //! The values and outlines follow Ruthos `crates/ruthos-core/src/structured.rs`
 //! (`build`, `outline`, `tool_name`); the documents are written by
 //! `crate::sr_write`. Ruthos (github.com/Ruthos/Ruthos64) is LGPL-3.0-only.
+//! `load_measurements_from_reports` reads them back (Ruthos `structured.rs`
+//! `from_outline`).
 
 use super::*;
 use crate::sr_write::{code, ImageRef, Outline, SrMeasurement, SrReport};
@@ -180,6 +182,98 @@ impl ViewerApp {
     }
 }
 
+/// A measurement from a report's outline (Ruthos `from_outline`): two points
+/// are a length; a closed line a rectangle (when its sides are straight) or a
+/// polygon; three points in degrees an angle; other open lines a path.
+pub(super) fn measure_from_outline(o: &Outline, unit: &str) -> Option<Measure> {
+    let p = |q: [f32; 2]| pos2(q[0], q[1]);
+    Some(match o {
+        Outline::Polyline(v) if v.len() == 2 => Measure::Length(p(v[0]), p(v[1])),
+        Outline::Polyline(v) if v.len() >= 4 && v.first() == v.last() => {
+            let pts: Vec<Pos2> = v[..v.len() - 1].iter().map(|q| p(*q)).collect();
+            let straight = pts.len() == 4
+                && (0..4).all(|i| {
+                    let (a, b) = (pts[i], pts[(i + 1) % 4]);
+                    a.x == b.x || a.y == b.y
+                });
+            if straight { Measure::Rect(pts[0], pts[2]) } else { Measure::Polygon(pts) }
+        }
+        Outline::Polyline(v) if v.len() == 3 && unit == "deg" => Measure::Angle(p(v[0]), p(v[1]), p(v[2])),
+        Outline::Polyline(v) if v.len() >= 2 => Measure::OpenPolygon(v.iter().map(|q| p(*q)).collect()),
+        Outline::Ellipse(e) => {
+            let xs = e.iter().map(|q| q[0]);
+            let ys = e.iter().map(|q| q[1]);
+            let (x0, x1) = xs.fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(x), b.max(x)));
+            let (y0, y1) = ys.fold((f32::MAX, f32::MIN), |(a, b), y| (a.min(y), b.max(y)));
+            Measure::Oval(pos2(x0, y0), pos2(x1, y1))
+        }
+        _ => return None,
+    })
+}
+
+impl ViewerApp {
+    /// Read the measurement reports in the active study and draw their
+    /// measurements on the images they name (not twice).
+    pub(crate) fn load_measurements_from_reports(&mut self) {
+        let Some((si, _)) = self.viewports[self.active_viewport].selected else { return };
+        let Some(study) = self.index.as_ref().and_then(|i| i.studies.get(si)).cloned() else { return };
+        let images: Vec<PathBuf> = study.series.iter().flat_map(|se| se.slices.iter().map(|sl| sl.path.clone())).collect();
+        let mut found = Vec::new();
+        for doc in crate::sr_write::documents_beside(&images, &study.uid) {
+            if let Ok(f) = crate::sr_write::read_outlines(&doc) {
+                found.extend(f);
+            }
+        }
+        if found.is_empty() {
+            self.message = Some(
+                crate::i18n::l("No measurement reports with outlines in this study.", "No hay informes de mediciones con contornos en este estudio.").to_string(),
+            );
+            return;
+        }
+        // Which file each referenced image is.
+        let wanted: std::collections::HashSet<&str> = found.iter().map(|f| f.sop_instance.as_str()).collect();
+        let mut where_is: HashMap<String, PathBuf> = HashMap::new();
+        'files: for se in &study.series {
+            for sl in &se.slices {
+                if where_is.len() == wanted.len() {
+                    break 'files;
+                }
+                if sl.frame != 0 || where_is.values().any(|p| *p == sl.path) {
+                    continue;
+                }
+                if let Ok(r) = crate::sr_write::image_ref(&sl.path, 0)
+                    && wanted.contains(r.sop_instance.as_str())
+                {
+                    where_is.insert(r.sop_instance, sl.path.clone());
+                }
+            }
+        }
+        let mut added = 0usize;
+        let mut touched = Vec::new();
+        for f in &found {
+            let (Some(path), Some(m)) = (where_is.get(&f.sop_instance), measure_from_outline(&f.outline, &f.unit)) else { continue };
+            let key = (path.clone(), f.frame);
+            let list = self.measures.entry(key.clone()).or_default();
+            let as_json = |m: &Measure| serde_json::to_string(&m.to_persisted()).unwrap_or_default();
+            let new = as_json(&m);
+            if !list.iter().any(|x| as_json(x) == new) {
+                list.push(m);
+                added += 1;
+                touched.push(key);
+            }
+        }
+        touched.dedup();
+        for k in &touched {
+            self.persist_measures_for(k);
+        }
+        self.message = Some(crate::i18n::lf(
+            "{n} measurements loaded from the study's reports.",
+            "{n} mediciones cargadas de los informes del estudio.",
+            &[("n", &added)],
+        ));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,6 +292,18 @@ mod tests {
         let c = Measure::Cobb(pos2(0.0, 0.0), pos2(10.0, 0.0), pos2(0.0, 0.0), pos2(-5.0, 8.660254));
         let (_, _, v, _, _) = measure_values(&c, None).unwrap();
         assert!((v - 60.0).abs() < 1e-4, "{v}");
+        // Back from outlines, as written.
+        for m in [
+            Measure::Length(pos2(0.0, 0.0), pos2(30.0, 40.0)),
+            Measure::Rect(pos2(0.0, 0.0), pos2(10.0, 20.0)),
+            Measure::Angle(pos2(10.0, 0.0), pos2(0.0, 0.0), pos2(0.0, 10.0)),
+            Measure::Oval(pos2(2.0, 3.0), pos2(12.0, 9.0)),
+            Measure::OpenPolygon(vec![pos2(0.0, 0.0), pos2(5.0, 1.0), pos2(9.0, 7.0), pos2(12.0, 2.0)]),
+        ] {
+            let (_, _, _, unit, outline) = measure_values(&m, sp).unwrap();
+            let back = measure_from_outline(&outline.unwrap(), unit).unwrap();
+            assert_eq!(serde_json::to_string(&back.to_persisted()).unwrap(), serde_json::to_string(&m.to_persisted()).unwrap());
+        }
         // No spacing: lengths and areas are left out, an arrow has no value.
         assert!(measure_values(&Measure::Length(pos2(0.0, 0.0), pos2(1.0, 1.0)), None).is_none());
         assert!(measure_values(&Measure::Point(pos2(1.0, 1.0)), sp).is_none());

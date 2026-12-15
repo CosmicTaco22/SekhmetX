@@ -387,6 +387,31 @@ pub fn export_study(study: &crate::dicom_index::Study, dest: &Path) -> Result<us
             files,
         });
     }
+    // Measurement reports and key-image documents beside the images.
+    let images: Vec<PathBuf> = study.series.iter().flat_map(|se| se.slices.iter().map(|sl| sl.path.clone())).collect();
+    for (n, doc) in crate::sr_write::documents_beside(&images, &study.uid).iter().enumerate() {
+        use dicom_dictionary_std::tags;
+        let obj = dicom_object::OpenFileOptions::new().read_until(tags::PIXEL_DATA).open_file(doc)?;
+        let text = |t| obj.element(t).ok().and_then(|e| e.to_str().ok()).map(|s| s.trim_end_matches(['\0', ' ']).to_string()).unwrap_or_default();
+        let se_dir = st_dir.join(format!("SE{:06}", study.series.len() + n + 1));
+        std::fs::create_dir_all(dest.join(&se_dir))?;
+        let rel = se_dir.join("IM000001");
+        std::fs::copy(doc, dest.join(&rel))?;
+        dir_study.series.push(DirSeries {
+            uid: text(tags::SERIES_INSTANCE_UID),
+            modality: text(tags::MODALITY),
+            number: text(tags::SERIES_NUMBER),
+            description: text(tags::SERIES_DESCRIPTION),
+            files: vec![DirFile {
+                path: rel,
+                sop_class: text(tags::SOP_CLASS_UID),
+                sop_instance: text(tags::SOP_INSTANCE_UID),
+                transfer_syntax: obj.meta().transfer_syntax().trim_end_matches('\0').to_string(),
+                instance_number: Some(1),
+            }],
+        });
+        count += 1;
+    }
     let set = DicomDir {
         file_set_id: "SEKHMETX".into(),
         patients: vec![DirPatient {

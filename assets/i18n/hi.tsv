@@ -720,3 +720,6 @@ Watch folders	निगरानी फ़ोल्डर
 New DICOM files in these folders are imported every half minute while the library is shown.	लाइब्रेरी दिखाई देते समय इन फ़ोल्डरों की नई DICOM फ़ाइलें हर आधे मिनट में आयात होती हैं।
 Stop watching	निगरानी बंद करें
 Watch a folder…	एक फ़ोल्डर की निगरानी करें…
+No measurement reports with outlines in this study.	इस स्टडी में रूपरेखा वाली कोई माप रिपोर्ट नहीं है।
+{n} measurements loaded from the study's reports.	स्टडी की रिपोर्टों से {n} माप लोड हुए।
+Load Measurements from the Study's Reports	स्टडी की रिपोर्टों से माप लोड करें

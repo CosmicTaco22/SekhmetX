@@ -720,3 +720,6 @@ Watch folders	Отслеживаемые папки
 New DICOM files in these folders are imported every half minute while the library is shown.	Новые файлы DICOM из этих папок импортируются каждые полминуты, пока открыта библиотека.
 Stop watching	Перестать отслеживать
 Watch a folder…	Отслеживать папку…
+No measurement reports with outlines in this study.	В этом исследовании нет отчётов об измерениях с контурами.
+{n} measurements loaded from the study's reports.	Загружено измерений из отчётов исследования: {n}.
+Load Measurements from the Study's Reports	Загрузить измерения из отчётов исследования

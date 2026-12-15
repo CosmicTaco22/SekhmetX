@@ -471,6 +471,9 @@ impl ViewerApp {
                                     painter.rect_filled(thumb_rect, 4.0, Color32::BLACK);
                                     if let Some(tex) = self.thumbnails.get(&tkey) {
                                         paint_aspect_fit_thumb(painter, thumb_rect, tex);
+                                if self.thumb_colour_flow.contains(&tkey) {
+                                    crate::imaging::colour_flow::doppler_badge(painter, thumb_rect);
+                                }
                                     } else {
                                         painter.text(
                                             thumb_rect.center(),
@@ -1089,6 +1092,9 @@ impl ViewerApp {
                             );
                             if let Some(tex) = self.thumbnails.get(&tkey) {
                                 paint_aspect_fit_thumb(painter, thumb_rect, tex);
+                                if self.thumb_colour_flow.contains(&tkey) {
+                                    crate::imaging::colour_flow::doppler_badge(painter, thumb_rect);
+                                }
                             } else {
                                 painter.text(
                                     thumb_rect.center(),
@@ -2190,6 +2196,9 @@ impl ViewerApp {
                             painter.rect_filled(img_rect, 3.0, Color32::BLACK);
                             if let Some(tex) = self.thumbnails.get(&tkey) {
                                 paint_aspect_fit_thumb(painter, img_rect, tex);
+                                if self.thumb_colour_flow.contains(&tkey) {
+                                    crate::imaging::colour_flow::doppler_badge(painter, img_rect);
+                                }
                             } else {
                                 painter.text(
                                     img_rect.center(),

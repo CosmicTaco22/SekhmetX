@@ -1640,6 +1640,10 @@ impl ViewerApp {
                         self.save_measurements_to_study();
                         ui.close();
                     }
+                    if ui.button(crate::i18n::l("Load Measurements from the Study's Reports", "Cargar mediciones de los informes del estudio")).clicked() {
+                        self.load_measurements_from_reports();
+                        ui.close();
+                    }
                 }
                 if let Some((si, _)) = self.viewports[vp_idx].selected {
                     let key_cnt = self.study_key_image_count(si);

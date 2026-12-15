@@ -720,3 +720,6 @@ Watch folders	Folder dipantau
 New DICOM files in these folders are imported every half minute while the library is shown.	Berkas DICOM baru di folder ini diimpor setiap setengah menit selama pustaka ditampilkan.
 Stop watching	Berhenti memantau
 Watch a folder…	Pantau folder…
+No measurement reports with outlines in this study.	Tidak ada laporan pengukuran dengan kontur dalam studi ini.
+{n} measurements loaded from the study's reports.	{n} pengukuran dimuat dari laporan studi.
+Load Measurements from the Study's Reports	Muat pengukuran dari laporan studi

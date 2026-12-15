@@ -496,6 +496,8 @@ pub(crate) struct ViewerApp {
     reg_tx: std::sync::mpsc::Sender<(SeriesPair, RigidTransform3D)>,
     reg_rx: Receiver<(SeriesPair, RigidTransform3D)>,
     thumbnails: HashMap<(u64, usize, usize), TextureHandle>,
+    /// Thumbnails whose image shows colour Doppler (`crate::imaging::colour_flow`).
+    pub(crate) thumb_colour_flow: std::collections::HashSet<(u64, usize, usize)>,
     thumbnails_queued: std::collections::HashSet<(u64, usize, usize)>,
     browser_search: String,
     browser_modality: String,
@@ -941,6 +943,7 @@ impl ViewerApp {
             reg_tx,
             reg_rx,
             thumbnails: HashMap::new(),
+            thumb_colour_flow: std::collections::HashSet::new(),
             thumbnails_queued: std::collections::HashSet::new(),
             browser_search: String::new(),
             browser_modality: "ALL".to_string(),
@@ -1723,6 +1726,10 @@ impl ViewerApp {
                 }
             }
         }
+        // Measurement reports and key-image documents saved beside the images
+        // (the library indexes only images) go with the study.
+        let docs = crate::sr_write::documents_beside(&out, &study.uid);
+        out.extend(docs);
         out
     }
 
@@ -2858,6 +2865,12 @@ impl ViewerApp {
                             }
                         }
                         let tkey = (key.scan_gen, key.study, key.series);
+                        if !self.thumbnails.contains_key(&tkey)
+                            && let crate::frame::Pixels::Rgba(px) = &frame.pixels
+                            && crate::imaging::colour_flow::shows_colour_flow(px)
+                        {
+                            self.thumb_colour_flow.insert(tkey);
+                        }
                         self.thumbnails.entry(tkey).or_insert_with(|| {
                             let (tw, th, rgba) = frame.render_thumbnail(128);
                             let cimg = ColorImage::from_rgba_unmultiplied(
@@ -3433,6 +3446,9 @@ impl ViewerApp {
 
     fn handle_keys(&mut self, ctx: &egui::Context) {
         if ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        if !self.show_database_view && self.handle_dial_keys(ctx) {
             return;
         }
         if !self.show_database_view
@@ -4016,6 +4032,35 @@ impl ViewerApp {
             .and_then(|v| v.selected)
             .and_then(|sel| self.series_spacing_override.get(&sel).copied())
             .or(f.spacing)
+    }
+
+    /// The keys a Surface Dial, ASUS Dial or ProArt DialPad is set to send
+    /// (Ruthos `docs/dial.md`): Ctrl+Shift with ←/→ steps images, ↑/↓ widens
+    /// or narrows the window, Page Up/Down raises or lowers the level. Whether
+    /// one was handled.
+    pub(crate) fn handle_dial_keys(&mut self, ctx: &egui::Context) -> bool {
+        let (step, width, level) = ctx.input(|i| {
+            if !(i.modifiers.command && i.modifiers.shift) {
+                return (0, 0, 0);
+            }
+            let k = |a, b| i.key_pressed(b) as i32 - i.key_pressed(a) as i32;
+            (k(Key::ArrowLeft, Key::ArrowRight), k(Key::ArrowDown, Key::ArrowUp), k(Key::PageDown, Key::PageUp))
+        });
+        if (step, width, level) == (0, 0, 0) {
+            return false;
+        }
+        let vp = self.active_viewport;
+        if step != 0 {
+            self.step_viewport_slice(vp, step as isize);
+        }
+        if (width != 0 || level != 0)
+            && let Some(f) = self.viewport_frame(vp).cloned()
+        {
+            let w = self.effective_window(vp, &f);
+            let unit = (w.width * 0.05).max(1.0);
+            self.viewports[vp].window = Some(Window::new(w.level + level as f32 * unit, (w.width + width as f32 * unit).max(1.0)));
+        }
+        true
     }
 
     /// Whether `vp_idx` shows an ultrasound loop: one multi-frame file.

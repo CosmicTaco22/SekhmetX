@@ -7,6 +7,7 @@
 
 pub mod clut;
 pub mod clut_tables;
+pub mod colour_flow;
 pub mod convolution;
 pub mod cpr;
 pub mod defaults;

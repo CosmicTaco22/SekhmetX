@@ -7,8 +7,8 @@
 //! `crates/ruthos-dicom/src/sr.rs` (the writing half: content items,
 //! measurement groups, evidence, `decimal`) and `crates/ruthos-core/src/
 //! structured.rs` (`outline`). This file stays under Ruthos's licence.
-//! Reading such documents back into measurements is not ported; SekhmetX
-//! already shows SR documents in the viewer.
+//! `read_outlines` reads such reports back (Ruthos `sr.rs`, reading half):
+//! each measured value with an outline and the image it was drawn on.
 
 use std::path::{Path, PathBuf};
 
@@ -459,6 +459,99 @@ pub fn image_ref(path: &Path, frame: u32) -> Result<ImageRef> {
     })
 }
 
+// ------------------------------------------------------------- reading
+
+/// A measurement found in a report: the image it was drawn on (SOP Instance
+/// UID, frame from 0), its outline and the value's unit.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FoundOutline {
+    pub sop_instance: String,
+    pub frame: u32,
+    pub outline: Outline,
+    pub unit: String,
+}
+
+fn text_of(o: &Obj, tag: Tag) -> String {
+    o.get(tag).and_then(|e| e.to_str().ok()).map(|s| s.trim_end_matches(['\0', ' ']).to_string()).unwrap_or_default()
+}
+
+fn items_of(o: &Obj, tag: Tag) -> Vec<Obj> {
+    o.get(tag).and_then(|e| e.items()).map(|i| i.to_vec()).unwrap_or_default()
+}
+
+/// Walk the content tree: every NUM item with an SCOORD (and the IMAGE it was
+/// selected from) under it.
+fn walk(items: &[Obj], out: &mut Vec<FoundOutline>) {
+    for it in items {
+        let children = items_of(it, tags::CONTENT_SEQUENCE);
+        if text_of(it, tags::VALUE_TYPE) == "NUM" {
+            let unit = items_of(it, tags::MEASURED_VALUE_SEQUENCE)
+                .first()
+                .and_then(|m| items_of(m, tags::MEASUREMENT_UNITS_CODE_SEQUENCE).first().map(|u| text_of(u, tags::CODE_VALUE)))
+                .unwrap_or_default();
+            for c in &children {
+                if text_of(c, tags::VALUE_TYPE) != "SCOORD" {
+                    continue;
+                }
+                let pts: Vec<f32> = c.get(tags::GRAPHIC_DATA).and_then(|e| e.to_multi_float32().ok()).unwrap_or_default();
+                let pairs: Vec<[f32; 2]> = pts.chunks_exact(2).map(|p| [p[0], p[1]]).collect();
+                let outline = match (text_of(c, tags::GRAPHIC_TYPE).as_str(), pairs.len()) {
+                    ("POLYLINE", 2..) => Outline::Polyline(pairs),
+                    ("ELLIPSE", 4) => Outline::Ellipse([pairs[0], pairs[1], pairs[2], pairs[3]]),
+                    _ => continue,
+                };
+                for image in items_of(c, tags::CONTENT_SEQUENCE) {
+                    if let Some(sop) = items_of(&image, tags::REFERENCED_SOP_SEQUENCE).first() {
+                        let frame = text_of(sop, tags::REFERENCED_FRAME_NUMBER).trim().parse::<u32>().map_or(0, |f| f.saturating_sub(1));
+                        out.push(FoundOutline {
+                            sop_instance: text_of(sop, tags::REFERENCED_SOP_INSTANCE_UID),
+                            frame,
+                            outline: outline.clone(),
+                            unit: unit.clone(),
+                        });
+                    }
+                }
+            }
+        }
+        walk(&children, out);
+    }
+}
+
+/// The measurements with outlines in a measurement report file.
+pub fn read_outlines(path: &Path) -> Result<Vec<FoundOutline>> {
+    let obj = dicom_object::open_file(path)?;
+    let mut out = Vec::new();
+    walk(&items_of(&obj, tags::CONTENT_SEQUENCE), &mut out);
+    Ok(out)
+}
+
+/// The document files of a study (measurement reports, key-image documents,
+/// presentation states) lying beside its images. The library indexes only
+/// images, so these are found by looking in the images' folders.
+pub fn documents_beside(image_files: &[PathBuf], study_uid: &str) -> Vec<PathBuf> {
+    let dirs: std::collections::BTreeSet<PathBuf> = image_files.iter().filter_map(|p| p.parent().map(Path::to_path_buf)).collect();
+    let images: std::collections::HashSet<&PathBuf> = image_files.iter().collect();
+    let mut out = Vec::new();
+    for d in dirs {
+        let Ok(entries) = std::fs::read_dir(&d) else { continue };
+        for e in entries.flatten() {
+            let p = e.path();
+            if !p.is_file() || images.contains(&p) {
+                continue;
+            }
+            let Ok(obj) = OpenFileOptions::new().read_until(tags::PIXEL_DATA).open_file(&p) else { continue };
+            let text = |t| obj.element(t).ok().and_then(|e| e.to_str().ok()).map(|s| s.trim_end_matches(['\0', ' ']).to_string()).unwrap_or_default();
+            let class = text(tags::SOP_CLASS_UID);
+            let document = class.starts_with("1.2.840.10008.5.1.4.1.1.88.") || class.starts_with("1.2.840.10008.5.1.4.1.1.11.");
+            if document && text(tags::STUDY_INSTANCE_UID) == study_uid {
+                out.push(p);
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -521,7 +614,20 @@ mod tests {
         };
         let out = dir.path().join("out");
         let sr = write_sr(&src, &report, &out).unwrap();
+        let found = read_outlines(&sr).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].sop_instance.as_str(), found[0].frame, found[0].unit.as_str()), ("2.25.12", 0, "mm"));
+        assert_eq!(found[0].outline, Outline::Polyline(vec![[1.0, 2.0], [30.0, 40.0]]));
         let kos = write_kos(&src, std::slice::from_ref(&r), &out).unwrap();
+        // Both are found beside an image of the study in their folder.
+        let img_there = out.join("img.dcm");
+        std::fs::copy(&src, &img_there).unwrap();
+        assert_eq!(documents_beside(std::slice::from_ref(&img_there), "2.25.10"), {
+            let mut v = vec![sr.clone(), kos.clone()];
+            v.sort();
+            v
+        });
+        assert!(documents_beside(std::slice::from_ref(&img_there), "2.25.99").is_empty());
         for (file, class, modality) in [(sr, COMPREHENSIVE_SR, "SR"), (kos, KEY_OBJECT_SELECTION, "KO")] {
             let back = dicom_object::open_file(&file).unwrap();
             let get = |t| back.element(t).unwrap().to_str().unwrap().trim_end_matches('\0').to_string();

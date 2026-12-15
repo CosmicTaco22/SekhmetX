@@ -84,6 +84,7 @@ or Pixmeo. It does not use their names or icons in the application.
 - Horos window presets (keys `1`–`9`), 31 Horos colour tables and 22 Horos
   convolution filters.
 - Corner annotations, orientation letters, rulers and reference lines.
+- Dial-friendly shortcuts (Ctrl+Shift with arrows and Page Up/Down) for images, window width and level.
 - Cine playback with a trimmable loop (keep one cardiac cycle of an ultrasound clip); GIF and video export follow the trim. Ultrasound loops are listed one by one in recorded order, several tiles can play different loops at once, and an anatomical M-mode strip can be read along a line drawn on a loop.
 - Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, and
   colour-coded link groups for zoom, window/level and slice position;
@@ -128,7 +129,7 @@ or Pixmeo. It does not use their names or icons in the application.
   a pixel grid; it can be turned off in Settings.
 - Measurements and key images can be saved into the study as DICOM documents
   (a TID 1500 measurement report and a key-image document), so they travel
-  with it to a PACS or another viewer.
+  with it to a PACS or another viewer, and read back from such reports.
 - ROI histogram and line profile.
 - Calibration of an image without pixel spacing from a length of known size, and automatic ultrasound region calibration (`SequenceOfUltrasoundRegions`).
 - Structured Report (DICOM SR) and GSPS presentation state viewer inside the viewport, with one-click copy and apply-to-viewports.

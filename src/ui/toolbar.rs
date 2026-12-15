@@ -976,6 +976,10 @@ impl ViewerApp {
                             self.save_measurements_to_study();
                             ui.close();
                         }
+                        if ui.button(crate::i18n::l("Load Measurements from the Study's Reports", "Cargar mediciones de los informes del estudio")).clicked() {
+                            self.load_measurements_from_reports();
+                            ui.close();
+                        }
                     });
                     let sub_lbl = crate::i18n::l("Subtract Series (Mask)", "Sustraer Serie (Máscara)");
                     if ui.button(sub_lbl).clicked() {

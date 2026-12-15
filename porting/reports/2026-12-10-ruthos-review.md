@@ -73,6 +73,14 @@ comment) and are listed in `NOTICE`.
 | Albums and comments (`db.rs`) | `albums`, `album_studies`, `study_comments` tables; library sidebar and row menu | Own design on SekhmetX's library. |
 | `crates/ruthos-core/src/watch.rs` | `src/app/watch.rs` | A look every 30 s while the library is shown, files changed since the last look. |
 
+## Ported in 0.9.26
+
+| Ruthos | SekhmetX | What |
+|---|---|---|
+| `sr.rs` (reading), `structured.rs` (`from_outline`) | `crate::sr_write::read_outlines`, `load_measurements_from_reports` | Outlines back into measurements; documents found beside the images (`documents_beside`), also sent to PACS and put on DICOMDIR exports. |
+| `thumbs.rs` (`shows_colour_flow`), `widgets.rs` (`doppler_badge`) | `src/imaging/colour_flow.rs` | CF badge on thumbnails. |
+| Dial actions (`docs/dial.md`) | `handle_dial_keys` | The keyboard side: images, window width, level. The native Windows RadialController hookup is not ported; dial software maps to these keys. |
+
 ## Not ported yet (for the owner to choose)
 
 Most useful for a radiologist first:

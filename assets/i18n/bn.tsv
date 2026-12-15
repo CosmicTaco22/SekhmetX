@@ -720,3 +720,6 @@ Watch folders	নজরে রাখা ফোল্ডার
 New DICOM files in these folders are imported every half minute while the library is shown.	লাইব্রেরি দেখানোর সময় এই ফোল্ডারগুলোর নতুন DICOM ফাইল প্রতি আধা মিনিটে আমদানি হয়।
 Stop watching	নজর রাখা বন্ধ করুন
 Watch a folder…	একটি ফোল্ডারে নজর রাখুন…
+No measurement reports with outlines in this study.	এই স্টাডিতে রূপরেখাসহ কোনো পরিমাপ রিপোর্ট নেই।
+{n} measurements loaded from the study's reports.	স্টাডির রিপোর্ট থেকে {n}টি পরিমাপ লোড হয়েছে।
+Load Measurements from the Study's Reports	স্টাডির রিপোর্ট থেকে পরিমাপ লোড করুন

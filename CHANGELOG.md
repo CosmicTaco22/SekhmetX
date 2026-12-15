@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.26] - 2026-12-15
+
+### Added: more from Ruthos
+- **Load Measurements from the Study's Reports** (Export menus): DICOM measurement reports in the study, SekhmetX's own or another program's, are read back and their measurements drawn again on the images they name, as lengths, paths, angles, ovals, rectangles or polygons. Measurements already there are not doubled.
+- **Colour Doppler mark on thumbnails**: an ultrasound image with colour flow shows a small "CF" badge in the series list.
+- **Dial shortcuts**: a Surface Dial, ASUS Dial or ProArt DialPad (or any keyboard) can step images with Ctrl+Shift+←/→, widen or narrow the window with Ctrl+Shift+↑/↓ and raise or lower the level with Ctrl+Shift+Page Up/Page Down, as in Ruthos.
+
+### Fixed
+- Measurement reports and key-image documents saved into a study were not sent with it to a PACS, nor put on a CD/USB export: the library lists only images, and sending used that list. Documents of the study lying beside its images now go too.
+
 ## [0.9.25] - 2026-12-15
 
 ### Added

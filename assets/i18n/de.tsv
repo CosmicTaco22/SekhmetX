@@ -720,3 +720,6 @@ Watch folders	Überwachte Ordner
 New DICOM files in these folders are imported every half minute while the library is shown.	Neue DICOM-Dateien in diesen Ordnern werden alle 30 Sekunden importiert, solange die Bibliothek angezeigt wird.
 Stop watching	Nicht mehr überwachen
 Watch a folder…	Ordner überwachen…
+No measurement reports with outlines in this study.	Keine Messberichte mit Konturen in dieser Studie.
+{n} measurements loaded from the study's reports.	{n} Messungen aus den Berichten der Studie geladen.
+Load Measurements from the Study's Reports	Messungen aus den Berichten der Studie laden
