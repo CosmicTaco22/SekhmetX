@@ -916,3 +916,6 @@ earlier: 	以往：
 Save this search as automatic	将此查询保存为自动查询
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	每 15 分钟在此节点上查询上方的患者、模态和日期；本地尚不完整的新检查会被获取
 Search {n}	查询 {n}
+Exported DICOM image.	已导出 DICOM 图像。
+DICOM export failed: {err}	DICOM 导出失败：{err}
+Export Image as DICOM (16-bit)…	将图像导出为 DICOM（16 位）…

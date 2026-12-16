@@ -916,6 +916,16 @@ impl ViewerApp {
                             self.export_active_png();
                             ui.close();
                         }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Export Image as DICOM (16-bit)…",
+                                "Exportar imagen como DICOM (16 bits)…",
+                            ))
+                            .clicked()
+                        {
+                            self.export_active_dicom();
+                            ui.close();
+                        }
                         if ui.button(tr.export_series_png).clicked() {
                             self.export_active_series_png();
                             ui.close();

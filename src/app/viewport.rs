@@ -61,22 +61,22 @@ impl ViewerApp {
     /// Maps unrotated image pixel coordinates `(0..width, 0..height)` to screen coordinates inside `img`.
     pub(super) fn pixel_to_screen(&self, vp_idx: usize, img: Rect, f: &Frame, p: Pos2) -> Pos2 {
         let vp = &self.viewports[vp_idx];
-        let mut dx = (p.x / f.width.max(1) as f32) - 0.5;
-        let mut dy = (p.y / f.height.max(1) as f32) - 0.5;
-        if vp.x_flipped {
-            dx = -dx;
-        }
-        if vp.y_flipped {
-            dy = -dy;
-        }
+        let dx = (p.x / f.width.max(1) as f32) - 0.5;
+        let dy = (p.y / f.height.max(1) as f32) - 0.5;
         let rad = (vp.rotation as f64) * std::f64::consts::PI / 180.0;
         let c = rad.cos() as f32;
         let s = rad.sin() as f32;
-        let rx = dx * c - dy * s + 0.5;
-        let ry = dx * s + dy * c + 0.5;
+        let mut rx = dx * c - dy * s;
+        let mut ry = dx * s + dy * c;
+        if vp.x_flipped {
+            rx = -rx;
+        }
+        if vp.y_flipped {
+            ry = -ry;
+        }
         pos2(
-            img.min.x + rx * img.width(),
-            img.min.y + ry * img.height(),
+            img.min.x + (rx + 0.5) * img.width(),
+            img.min.y + (ry + 0.5) * img.height(),
         )
     }
 
@@ -497,7 +497,7 @@ impl ViewerApp {
                             } else {
                                 let u = (px.x as f64 / frame.width.max(1) as f64) * ff.width as f64;
                                 let v = (px.y as f64 / frame.height.max(1) as f64) * ff.height as f64;
-                                (u.round() as i32, v.round() as i32)
+                                (u.floor() as i32, v.floor() as i32)
                             };
                             if fx >= 0 && fy >= 0 {
                                 ff.value_at(fx as u32, fy as u32)
@@ -717,8 +717,8 @@ impl ViewerApp {
         let (sy, sx) = frame.spacing.unwrap_or((1.0, 1.0));
         let sx = sx.max(1e-6);
         let sy = sy.max(1e-6);
-        let px = (frame.width.saturating_sub(1) as f64) * 0.5 + u_mm / sx;
-        let py = (frame.height.saturating_sub(1) as f64) * 0.5 + v_mm / sy;
+        let px = (frame.width as f64) * 0.5 + u_mm / sx;
+        let py = (frame.height as f64) * 0.5 + v_mm / sy;
         Some(self.pixel_to_screen(vp_idx, img, frame, pos2(px as f32, py as f32)))
     }
 
@@ -908,8 +908,8 @@ impl ViewerApp {
                     let (sy, sx) = frame.spacing.unwrap_or((1.0, 1.0));
                     let sx = sx.max(1e-6);
                     let sy = sy.max(1e-6);
-                    let u_mm = (px.x as f64 - (frame.width.saturating_sub(1) as f64) * 0.5) * sx;
-                    let v_mm = (px.y as f64 - (frame.height.saturating_sub(1) as f64) * 0.5) * sy;
+                    let u_mm = (px.x as f64 - (frame.width as f64) * 0.5) * sx;
+                    let v_mm = (px.y as f64 - (frame.height as f64) * 0.5) * sy;
                     let new_lps = add3(
                         plane.slice_center_lps(),
                         add3(scale3(plane.u_axis, u_mm), scale3(plane.v_axis, v_mm)),
@@ -1612,6 +1612,16 @@ impl ViewerApp {
             ui.menu_button(tr.export_menu, |ui| {
                 if ui.button(tr.export_png).clicked() {
                     self.export_active_png();
+                    ui.close();
+                }
+                if ui
+                    .button(crate::i18n::l(
+                        "Export Image as DICOM (16-bit)…",
+                        "Exportar imagen como DICOM (16 bits)…",
+                    ))
+                    .clicked()
+                {
+                    self.export_active_dicom();
                     ui.close();
                 }
                 if ui.button(tr.export_anon_dicom).clicked() {

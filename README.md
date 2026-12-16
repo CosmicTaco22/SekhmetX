@@ -222,6 +222,7 @@ Click a group to open it.
 
 - **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline HTML5 slide viewer with no patient details (it warns when text may be burned into the images) with live Window/Level, presets, scroll, cine, zoom, and invert.
 - PNG export of an image or a whole series, and animated GIF and MP4/AVI video export.
+- 16-bit and derived DICOM image export of any 2D slice or MPR plane, keeping radiograph detector calibration and lossy compression history, marking changed or reformatted views as derived, and dropping overlays or shutters that no longer match the pixels.
 - 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`; all triangles or a half,
   quarter or tenth of them for smaller files).
 - A study copy for CD/USB with a DICOMDIR.

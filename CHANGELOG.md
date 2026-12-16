@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.39] - 2026-12-16
+
+### Added
+- **Export Image as DICOM (16-bit)…** (Export menu and right-click menu): saves the current 2D slice or MPR plane as a DICOM file using IsiX 6.1.5's derived-image rules. Changes to pixels (flips, rotations, filters, thick slabs, or MPR reformats) are marked `DERIVED\SECONDARY`, lossy compression history is kept, and source overlays, shutters, collimators, and detector placement tags that no longer match the exported pixels are removed. On 16-bit digital radiographs (`DX`, `MG`, `IO`), detector calibration is preserved and rescaled when the image is resampled.
+
+### Fixed
+- **Radiograph calibration** (from IsiX 6.1.5): unpositioned projection radiographs that already carry an independently calibrated pixel spacing keep it as-is even when magnification correction is turned on; estimated magnification is applied only to unpositioned radiographs whose spacing comes from the detector (`ImagerPixelSpacing`).
+- **Half-pixel grid alignment** (from IsiX 6.1.5): aligned slice centres, 3D orthogonal MPR crosshairs (display and drag), live MPR cursor readouts, non-3D fusion hover lookup, and region-growing seeds with the centre of the first pixel so overlays and exported MPR planes stay lined up with the displayed pixels.
+
 ## [0.9.38] - 2026-12-15
 
 ### Fixed

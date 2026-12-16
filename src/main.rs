@@ -33,6 +33,7 @@ mod photo_import;
 mod roi;
 mod scale_basis;
 mod sculpt;
+mod secondary_capture;
 mod settings;
 mod smart_album;
 mod sr_write;

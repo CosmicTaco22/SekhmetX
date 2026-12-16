@@ -916,3 +916,6 @@ earlier: 	過去：
 Save this search as automatic	この検索を自動検索として保存
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	上の患者・モダリティ・日付をこのノードで 15 分ごとに検索し、ここに揃っていない新しい検査を取得します
 Search {n}	検索 {n}
+Exported DICOM image.	DICOM画像を書き出しました。
+DICOM export failed: {err}	DICOM書き出しに失敗しました: {err}
+Export Image as DICOM (16-bit)…	画像をDICOM（16ビット）で書き出す…

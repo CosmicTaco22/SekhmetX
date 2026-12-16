@@ -522,6 +522,9 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
     let imager_spacing = spacing_pair(tags::IMAGER_PIXEL_SPACING);
     let us_spacing = UsRegion::primary_spacing_row_col_mm(&read_us_regions(&obj));
     let calibration_type = get_str(&obj, tags::PIXEL_SPACING_CALIBRATION_TYPE).unwrap_or_default();
+    let origin = get_f64s(&obj, tags::IMAGE_POSITION_PATIENT)
+        .filter(|v| v.len() >= 3)
+        .map(|v| [v[0], v[1], v[2]]);
     let mut raw_spacing = pixel_spacing.or(imager_spacing).or(us_spacing);
     let mut scale_basis = crate::scale_basis::ScaleBasis::resolve(
         &modality,
@@ -531,13 +534,16 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
         &calibration_type,
         us_spacing.is_some(),
     );
-    // Optional (Settings, off by default): Ruthos's magnification estimate.
+    // Optional (Settings, off by default): magnification estimate on unpositioned
+    // projection radiographs whose spacing comes from the detector (IsiX 6.1.5 / Ruthos).
     if crate::scale_basis::magnification_correction()
         && let Some(corrected) = crate::scale_basis::magnification_corrected(
             &modality,
+            pixel_spacing,
             imager_spacing,
             &calibration_type,
             get_f64s(&obj, tags::ESTIMATED_RADIOGRAPHIC_MAGNIFICATION_FACTOR).and_then(|v| v.first().copied()),
+            origin.is_some(),
         )
     {
         raw_spacing = Some(corrected);
@@ -560,9 +566,6 @@ pub fn load_frame(path: &Path, frame: u32) -> Result<Frame> {
         None => (None, 1.0),
     };
 
-    let origin = get_f64s(&obj, tags::IMAGE_POSITION_PATIENT)
-        .filter(|v| v.len() >= 3)
-        .map(|v| [v[0], v[1], v[2]]);
     let raw_orientation = get_f64s(&obj, tags::IMAGE_ORIENTATION_PATIENT)
         .filter(|v| v.len() >= 6)
         .map(|v| [v[0], v[1], v[2], v[3], v[4], v[5]]);

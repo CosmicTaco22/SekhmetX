@@ -916,3 +916,6 @@ earlier: 	पिछले:
 Save this search as automatic	इस खोज को स्वचालित के रूप में सहेजें
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	ऊपर के मरीज़, मोडैलिटी और तिथि को इस नोड पर हर 15 मिनट खोजा जाता है; जो नए अध्ययन यहाँ पूरे नहीं हैं वे लाए जाते हैं
 Search {n}	खोज {n}
+Exported DICOM image.	DICOM छवि निर्यात की गई।
+DICOM export failed: {err}	DICOM निर्यात विफल: {err}
+Export Image as DICOM (16-bit)…	छवि को DICOM (16-बिट) के रूप में निर्यात करें…

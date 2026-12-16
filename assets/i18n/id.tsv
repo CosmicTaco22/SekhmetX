@@ -916,3 +916,6 @@ earlier: 	sebelumnya:
 Save this search as automatic	Simpan pencarian ini sebagai otomatis
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Pasien, modalitas, dan tanggal di atas dicari di node ini setiap 15 menit; studi baru yang belum lengkap di sini diambil
 Search {n}	Pencarian {n}
+Exported DICOM image.	Gambar DICOM diekspor.
+DICOM export failed: {err}	Ekspor DICOM gagal: {err}
+Export Image as DICOM (16-bit)…	Ekspor Gambar sebagai DICOM (16-bit)…

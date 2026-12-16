@@ -190,7 +190,11 @@ impl ImagePlaneCoordinates {
         orientation != &ImagePlaneGeometry::DEFAULT_ORIENTATION
     }
 
-    /// Orientation after applying in-plane rotation (degrees) and horizontal/vertical flips.
+    /// Orientation after applying in-plane clockwise rotation (degrees) and horizontal/vertical flips.
+    ///
+    /// Matches IsiX `ImagePlaneCoordinates.correctedOrientation`: the row and column cosines are
+    /// flipped and turned around the normal (the turn reversed by one flip, half a turn added by
+    /// both), with the slice normal recomputed in single precision.
     pub fn corrected_orientation<F>(
         orientation: &[f64; 9],
         rotation_degrees: f32,
@@ -212,28 +216,52 @@ impl ImagePlaneCoordinates {
             orientation[7] as f32,
             orientation[8] as f32,
         ];
-        if rotation_degrees != 0.0 {
-            let n = Vector3::new(-o[6] as f64, -o[7] as f64, -o[8] as f64);
-            let rad = -(rotation_degrees as f64) * std::f64::consts::PI / 180.0;
-            let x = rotate(Vector3::new(o[0] as f64, o[1] as f64, o[2] as f64), rad, n);
-            let y = rotate(Vector3::new(o[3] as f64, o[4] as f64, o[5] as f64), rad, n);
-            o[0] = x.x as f32;
-            o[1] = x.y as f32;
-            o[2] = x.z as f32;
-            o[3] = y.x as f32;
-            o[4] = y.y as f32;
-            o[5] = y.z as f32;
+        let mut x_rot: f32 = -1.0;
+        let mut y_rot: f32 = -1.0;
+        let mut rot = rotation_degrees;
+        if y_flipped && x_flipped {
+            rot += 180.0;
+        } else {
+            if y_flipped {
+                x_rot *= -1.0;
+                y_rot *= -1.0;
+                o[3] = -o[3];
+                o[4] = -o[4];
+                o[5] = -o[5];
+            }
+            if x_flipped {
+                x_rot *= -1.0;
+                y_rot *= -1.0;
+                o[0] = -o[0];
+                o[1] = -o[1];
+                o[2] = -o[2];
+            }
         }
-        if x_flipped {
-            o[0] = -o[0];
-            o[1] = -o[1];
-            o[2] = -o[2];
-        }
-        if y_flipped {
-            o[3] = -o[3];
-            o[4] = -o[4];
-            o[5] = -o[5];
-        }
+        let compute_normal = |v: &mut [f32; 9]| {
+            v[6] = v[1].mul_add(v[5], -(v[2] * v[4]));
+            v[7] = v[2].mul_add(v[3], -(v[0] * v[5]));
+            v[8] = v[0].mul_add(v[4], -(v[1] * v[3]));
+        };
+        compute_normal(&mut o);
+        let axis = Vector3::new(o[6] as f64, o[7] as f64, o[8] as f64);
+        let deg_to_rad = std::f64::consts::PI / 180.0;
+        let row = rotate(
+            Vector3::new(o[0] as f64, o[1] as f64, o[2] as f64),
+            ((x_rot * rot) as f64) * deg_to_rad,
+            axis,
+        );
+        o[0] = row.x as f32;
+        o[1] = row.y as f32;
+        o[2] = row.z as f32;
+        let col = rotate(
+            Vector3::new(o[3] as f64, o[4] as f64, o[5] as f64),
+            ((y_rot * rot) as f64) * deg_to_rad,
+            axis,
+        );
+        o[3] = col.x as f32;
+        o[4] = col.y as f32;
+        o[5] = col.z as f32;
+        compute_normal(&mut o);
         o
     }
 
@@ -462,15 +490,67 @@ impl ImagePlaneCoordinates {
         spacing_x: f64,
         spacing_y: f64,
     ) -> [f32; 3] {
+        // Pixel coordinates are corner-origin (`0..width`), so the geometric
+        // centre of the slice is `(width / 2, height / 2)` with `pixel_center: true`
+        // (which subtracts 0.5 once to give `(width - 1) / 2` from the first pixel centre).
         Self::pixel_to_patient_float(
-            ((pixel_width as f64) - 1.0) as f32 / 2.0,
-            ((pixel_height as f64) - 1.0) as f32 / 2.0,
+            (pixel_width as f64 / 2.0) as f32,
+            (pixel_height as f64 / 2.0) as f32,
             origin,
             orientation,
             spacing_x,
             spacing_y,
             true,
         )
+    }
+
+    /// Where in the source image the centre of the first pixel of a rotated/flipped
+    /// rendering lies, as a 0-based pixel index (`ImagePlaneCoordinates.sourceIndexOfFirstRenderedPixel`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn source_index_of_first_rendered_pixel(
+        bounds: (f64, f64, f64, f64),
+        output_width: i32,
+        output_height: i32,
+        width: usize,
+        height: usize,
+        scaled_width: i32,
+        scaled_height: i32,
+        angle_radians: f32,
+        x_flipped: bool,
+        y_flipped: bool,
+    ) -> (f64, f64) {
+        let centre = (scaled_width as f64 / 2.0, scaled_height as f64 / 2.0);
+        let mid_x = bounds.0 + bounds.2 / 2.0;
+        let mid_y = bounds.1 + bounds.3 / 2.0;
+        let first = (
+            mid_x - output_width as f64 / 2.0 + 0.5,
+            mid_y - output_height as f64 / 2.0 + 0.5,
+        );
+        let x = first.0 - centre.0;
+        let y = first.1 - centre.1;
+        let c = (-angle_radians as f64).cos();
+        let s = (-angle_radians as f64).sin();
+        let mut a = (
+            adding_product(-(s * y), c, x) + centre.0,
+            adding_product(c * y, s, x) + centre.1,
+        );
+        if x_flipped {
+            a.0 = scaled_width as f64 - a.0;
+        }
+        if y_flipped {
+            a.1 = scaled_height as f64 - a.1;
+        }
+        let across = if scaled_width > 0 {
+            width as f64 / scaled_width as f64
+        } else {
+            1.0
+        };
+        let down = if scaled_height > 0 {
+            height as f64 / scaled_height as f64
+        } else {
+            1.0
+        };
+        (a.0 * across - 0.5, a.1 * down - 0.5)
     }
 
     /// Finds the slice in `slices` whose plane is closest to `location`.
@@ -1034,6 +1114,133 @@ impl ViewportState {
     }
 }
 
+// ============================================================================
+// MPRPlaneRules (Modules/IsiXImaging/Sources/ViewerReconstruction/MPRPlaneRules.swift)
+// MPRPlaneAlignment (Modules/IsiXImaging/Sources/MPRPlaneAlignment.swift)
+// ============================================================================
+
+/// Rules for reconstructed MPR planes: slab sample step, first-pixel centre from
+/// a corner-placed camera plane, and cubic display slab threshold.
+pub struct MprPlaneRules;
+
+impl MprPlaneRules {
+    /// In IsiX's camera-placed MPR planes, the camera origin is the upper-left corner
+    /// rather than the centre of pixel (0, 0). SekhmetX's `MprPlaneGeometry::top_left_lps`
+    /// already stores the centre of pixel (0, 0), and `pixel_centre` converts any
+    /// corner-placed origin to the DICOM first-pixel centre.
+    #[allow(dead_code)]
+    pub const ORIGIN_IS_FIRST_PIXEL_CENTRE: bool = false;
+
+    /// Whether `projection_mode` is resliced (1 = mean, 2 = MIP, 3 = MinIP).
+    #[allow(dead_code)]
+    pub fn reslices(projection_mode: i32) -> bool {
+        (1..=3).contains(&projection_mode)
+    }
+
+    /// Slab sample step: smallest of positive pixel spacings (default 1) and
+    /// `|slice_interval|` (or `|slice_thickness|` when 0); `None` if unusable.
+    #[allow(dead_code)]
+    pub fn sample_step(
+        slice_interval: f64,
+        slice_thickness: f64,
+        pixel_spacing_x: f64,
+        pixel_spacing_y: f64,
+    ) -> Option<f64> {
+        let mut dz = slice_interval.abs();
+        if dz == 0.0 {
+            dz = slice_thickness.abs();
+        }
+        let sx = if pixel_spacing_x > 0.0 { pixel_spacing_x } else { 1.0 };
+        let sy = if pixel_spacing_y > 0.0 { pixel_spacing_y } else { 1.0 };
+        if dz <= 0.0 || !dz.is_finite() || !sx.is_finite() || !sy.is_finite() {
+            return None;
+        }
+        let inner = if sy < dz { sy } else { dz };
+        Some(if sx < inner { sx } else { inner })
+    }
+
+    /// Centre of pixel `(0, 0)` from an upper-left `corner` and plane `cosines` (9 values)
+    /// at isotropic `spacing` (mm).
+    #[allow(dead_code)]
+    pub fn pixel_centre(corner: [f32; 3], cosines: &[f32; 9], spacing: f64) -> [f64; 3] {
+        let half = 0.5 * spacing;
+        [
+            adding_product(corner[0] as f64, half, (cosines[0] + cosines[3]) as f64),
+            adding_product(corner[1] as f64, half, (cosines[1] + cosines[4]) as f64),
+            adding_product(corner[2] as f64, half, (cosines[2] + cosines[5]) as f64),
+        ]
+    }
+
+    #[allow(dead_code)]
+    pub fn cubic_display_maximum_slab(thin_end: f64) -> f32 {
+        (if thin_end.is_finite() {
+            (thin_end as f32).max(1.0)
+        } else {
+            1.0
+        }) + 1e-3
+    }
+
+    #[allow(dead_code)]
+    pub fn draws_cubic_display_plane(
+        preference: bool,
+        fused: bool,
+        thickness: f32,
+        thin_end: f64,
+    ) -> bool {
+        preference && !fused && thickness <= Self::cubic_display_maximum_slab(thin_end)
+    }
+}
+
+/// Rigid rotation from current image axes `(row, column)` to a basis defined on three
+/// patient points `(a, b, c)` (`MPRPlaneAlignment.swift`).
+pub struct MprPlaneAlignment;
+
+impl MprPlaneAlignment {
+    /// Returns a 3×3 row-major rotation matrix mapping `(row, column, row × column)` to
+    /// the right-handed orthonormal basis defined by `(b - a, c - a)`, or `None` if
+    /// degenerate.
+    #[allow(dead_code)]
+    pub fn rotation(
+        row: [f64; 3],
+        column: [f64; 3],
+        a: [f64; 3],
+        b: [f64; 3],
+        c: [f64; 3],
+    ) -> Option<[[f64; 3]; 3]> {
+        let basis = |x: [f64; 3], y: [f64; 3]| -> Option<[[f64; 3]; 3]> {
+            let z = cross3_f64(x, y);
+            let lx = dot3_f64(x, x).sqrt();
+            let lz = dot3_f64(z, z).sqrt();
+            if !(lx.is_finite() && lx > 1e-8 && lz.is_finite() && lz > 1e-8) {
+                return None;
+            }
+            let u = [x[0] / lx, x[1] / lx, x[2] / lx];
+            let n = [z[0] / lz, z[1] / lz, z[2] / lz];
+            let v = cross3_f64(n, u);
+            // Columns (u, v, n) stored as rows.
+            Some([
+                [u[0], v[0], n[0]],
+                [u[1], v[1], n[1]],
+                [u[2], v[2], n[2]],
+            ])
+        };
+        let src = basis(row, column)?;
+        let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let tgt = basis(ab, ac)?;
+        // target * source^T
+        let mut out = [[0.0; 3]; 3];
+        for r in 0..3 {
+            for col in 0..3 {
+                out[r][col] = tgt[r][0] * src[col][0]
+                    + tgt[r][1] * src[col][1]
+                    + tgt[r][2] * src[col][2];
+            }
+        }
+        Some(out)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1251,5 +1458,91 @@ mod tests {
         let view = vt.pixel_to_view(pix);
         assert!((view.0 - 210.0).abs() < 1e-3);
         assert!((view.1 - 145.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn slice_center_patient_has_no_half_pixel_drift() {
+        let o: [f32; 9] = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
+        // 4x6 image with pixel 0 centre at (10, 20, 5) and spacing 2x3 mm:
+        // pixel centres span x = 10, 12, 14, 16 (mid = 13.0) and y = 20..35 (mid = 27.5).
+        let c = ImagePlaneCoordinates::slice_center_patient(4, 6, [10.0, 20.0, 5.0], &o, 2.0, 3.0);
+        assert!((c[0] - 13.0).abs() < 1e-5, "{c:?}");
+        assert!((c[1] - 27.5).abs() < 1e-5, "{c:?}");
+        assert!((c[2] - 5.0).abs() < 1e-5, "{c:?}");
+    }
+
+    #[test]
+    fn source_index_of_first_rendered_pixel_aligns_centres() {
+        // Unrotated 8x6 image: first pixel centre maps back to (0, 0).
+        let idx = ImagePlaneCoordinates::source_index_of_first_rendered_pixel(
+            (0.0, 0.0, 8.0, 6.0),
+            8,
+            6,
+            8,
+            6,
+            8,
+            6,
+            0.0,
+            false,
+            false,
+        );
+        assert!((idx.0 - 0.0).abs() < 1e-9 && (idx.1 - 0.0).abs() < 1e-9, "{idx:?}");
+        // Horizontally flipped: first rendered pixel is source's top-right pixel (7, 0).
+        let flipped = ImagePlaneCoordinates::source_index_of_first_rendered_pixel(
+            (0.0, 0.0, 8.0, 6.0),
+            8,
+            6,
+            8,
+            6,
+            8,
+            6,
+            0.0,
+            true,
+            false,
+        );
+        assert!((flipped.0 - 7.0).abs() < 1e-9 && (flipped.1 - 0.0).abs() < 1e-9, "{flipped:?}");
+    }
+
+    #[test]
+    fn mpr_plane_rules_pixel_centre_and_alignment() {
+        let cosines: [f32; 9] = [1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0];
+        let centre = MprPlaneRules::pixel_centre([10.0, 20.0, 30.0], &cosines, 0.8);
+        assert!((centre[0] - 10.4).abs() < 1e-12);
+        assert!((centre[1] - 20.0).abs() < 1e-12);
+        assert!((centre[2] - 29.6).abs() < 1e-12);
+        const { assert!(!MprPlaneRules::ORIGIN_IS_FIRST_PIXEL_CENTRE) };
+        assert_eq!(MprPlaneRules::sample_step(2.0, 2.0, 0.5, 0.8), Some(0.5));
+        assert_eq!(MprPlaneRules::sample_step(0.0, 0.0, 0.5, 0.8), None);
+        assert!(MprPlaneRules::reslices(1) && MprPlaneRules::reslices(3) && !MprPlaneRules::reslices(0));
+
+        // MPRPlaneAlignmentTests.swift
+        let x = [1.0, 0.0, 0.0];
+        let y = [0.0, 1.0, 0.0];
+        let a = [-100.0, 2.0, 5.0];
+        let b = [12.0, 6.0, 1.0];
+        let c = [4.0, 7.0, 10.0];
+        let r = MprPlaneAlignment::rotation(x, y, a, b, c).unwrap();
+        let mul = |v: [f64; 3]| -> [f64; 3] {
+            [
+                r[0][0] * v[0] + r[0][1] * v[1] + r[0][2] * v[2],
+                r[1][0] * v[0] + r[1][1] * v[1] + r[1][2] * v[2],
+                r[2][0] * v[0] + r[2][1] * v[1] + r[2][2] * v[2],
+            ]
+        };
+        let rx = mul(x);
+        let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let ab_len = dot3_f64(ab, ab).sqrt();
+        let ab_n = [ab[0] / ab_len, ab[1] / ab_len, ab[2] / ab_len];
+        let dist = ((rx[0] - ab_n[0]).powi(2) + (rx[1] - ab_n[1]).powi(2) + (rx[2] - ab_n[2]).powi(2)).sqrt();
+        assert!(dist < 1e-10);
+        let rn = mul(cross3_f64(x, y));
+        let ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        assert!(dot3_f64(rn, ac).abs() < 1e-10);
+        // Determinant == +1 (proper rotation)
+        let det = r[0][0] * (r[1][1] * r[2][2] - r[1][2] * r[2][1])
+            - r[0][1] * (r[1][0] * r[2][2] - r[1][2] * r[2][0])
+            + r[0][2] * (r[1][0] * r[2][1] - r[1][1] * r[2][0]);
+        assert!((det - 1.0).abs() < 1e-10);
+        assert!(MprPlaneAlignment::rotation(x, y, a, b, b).is_none());
     }
 }

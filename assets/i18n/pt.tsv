@@ -916,3 +916,6 @@ earlier: 	anteriores:
 Save this search as automatic	Guardar esta pesquisa como automática
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	O paciente, a modalidade e a data acima são pesquisados neste nó a cada 15 minutos; os estudos novos que não estão completos aqui são trazidos
 Search {n}	Pesquisa {n}
+Exported DICOM image.	Imagem DICOM exportada.
+DICOM export failed: {err}	Falha ao exportar DICOM: {err}
+Export Image as DICOM (16-bit)…	Exportar imagem como DICOM (16 bits)…

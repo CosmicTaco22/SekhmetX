@@ -30,18 +30,35 @@ pub fn set_magnification_correction(on: bool) {
     MAGNIFICATION_CORRECTION.store(on, Ordering::Relaxed);
 }
 
-/// Ruthos `scale_at` row 5: the detector spacing divided by the estimated
-/// magnification factor, on a projection image whose Pixel Spacing is not
-/// declared calibrated (rows 3 and 4 come first). Row and column spacing.
+/// Ruthos `scale_at` row 5 combined with IsiX 6.1.5 `RadiographSpacing`:
+/// the detector spacing divided by the estimated radiographic magnification
+/// factor, on an unpositioned projection image whose spacing is derived from
+/// detector spacing (not already calibrated in `PixelSpacing` and not placed in
+/// 3D patient space via `ImagePositionPatient`). Row and column spacing.
 pub fn magnification_corrected(
     modality: &str,
+    pixel_spacing: Option<(f64, f64)>,
     imager_pixel_spacing: Option<(f64, f64)>,
     calibration_type: &str,
     factor: Option<f64>,
+    has_image_position: bool,
 ) -> Option<(f64, f64)> {
     let modality = modality.trim().to_ascii_uppercase();
     let cal = calibration_type.trim().to_ascii_uppercase();
-    if cal == "GEOMETRY" || cal == "FIDUCIAL" || !PROJECTION.contains(&modality.as_str()) {
+    if has_image_position
+        || cal == "GEOMETRY"
+        || cal == "FIDUCIAL"
+        || !PROJECTION.contains(&modality.as_str())
+    {
+        return None;
+    }
+    let pixel_arr = pixel_spacing.map(|(r, c)| [r, c]);
+    let detector_arr = imager_pixel_spacing.map(|(r, c)| [r, c]);
+    if !crate::imaging::radiograph_spacing::RadiographSpacing::is_detector_spacing(
+        pixel_arr,
+        detector_arr,
+        Some(calibration_type),
+    ) {
         return None;
     }
     let (i, f) = (imager_pixel_spacing?, factor?);
@@ -191,18 +208,26 @@ mod tests {
         );
     }
 
-    /// Ruthos `row_5_magnification_estimate`: 100 pixels of 0.1 mm with a
-    /// factor of 1.1 read 9.09 mm; not on CT, nor over declared calibration.
+    /// Ruthos `row_5_magnification_estimate` + IsiX 6.1.5 `RadiographSpacing`:
+    /// 100 pixels of 0.1 mm with a factor of 1.1 read 9.09 mm; not on CT, not
+    /// over declared calibration, not over independently calibrated PixelSpacing,
+    /// and not on positioned images.
     #[test]
     fn row_5_magnification_estimate() {
         let ips = Some((0.1, 0.1));
-        let s = magnification_corrected("DX", ips, "", Some(1.1)).unwrap();
+        let s = magnification_corrected("DX", None, ips, "", Some(1.1), false).unwrap();
         assert!((100.0 * s.1 - 9.0909).abs() < 1e-3, "{s:?}");
-        assert_eq!(magnification_corrected("CT", ips, "", Some(1.1)), None);
-        assert_eq!(magnification_corrected("DX", ips, "GEOMETRY", Some(1.1)), None);
-        assert_eq!(magnification_corrected("DX", ips, "", None), None);
-        assert_eq!(magnification_corrected("DX", None, "", Some(1.1)), None);
-        assert_eq!(magnification_corrected("CR", ips, "", Some(0.0)), None);
+        // PixelSpacing repeating ImagerPixelSpacing with no calibration type is detector spacing.
+        assert_eq!(magnification_corrected("DX", ips, ips, "", Some(1.1), false), Some(s));
+        // Independently calibrated PixelSpacing is kept as-is, even without Calibration Type.
+        assert_eq!(magnification_corrected("DX", Some((0.08, 0.08)), ips, "", Some(1.1), false), None);
+        // Positioned image is not adjusted by radiographic magnification.
+        assert_eq!(magnification_corrected("DX", None, ips, "", Some(1.1), true), None);
+        assert_eq!(magnification_corrected("CT", None, ips, "", Some(1.1), false), None);
+        assert_eq!(magnification_corrected("DX", None, ips, "GEOMETRY", Some(1.1), false), None);
+        assert_eq!(magnification_corrected("DX", None, ips, "", None, false), None);
+        assert_eq!(magnification_corrected("DX", None, None, "", Some(1.1), false), None);
+        assert_eq!(magnification_corrected("CR", None, ips, "", Some(0.0), false), None);
         assert_eq!(ScaleBasis::MagnificationEstimated.marker(), " \u{2248}");
     }
 

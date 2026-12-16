@@ -916,3 +916,6 @@ earlier: 	предыдущие:
 Save this search as automatic	Сохранить этот поиск как автоматический
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Пациент, модальность и дата выше ищутся на этом узле каждые 15 минут; новые исследования, которых здесь нет полностью, получаются
 Search {n}	Поиск {n}
+Exported DICOM image.	Изображение DICOM экспортировано.
+DICOM export failed: {err}	Ошибка экспорта DICOM: {err}
+Export Image as DICOM (16-bit)…	Экспортировать изображение как DICOM (16 бит)…

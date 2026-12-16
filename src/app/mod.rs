@@ -1513,6 +1513,81 @@ impl ViewerApp {
         }
     }
 
+    pub(crate) fn export_active_dicom(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(src_path) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri))
+            .and_then(|se| {
+                se.slices
+                    .get(self.viewports[vp_idx].slice)
+                    .or_else(|| se.slices.first())
+            })
+            .map(|sl| sl.path.clone())
+        else {
+            return;
+        };
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let vp = &self.viewports[vp_idx];
+        let win = vp
+            .window
+            .and_then(|w| frame.requested(w))
+            .unwrap_or_else(|| frame.default_window());
+        let content = if vp.mpr_enabled {
+            crate::secondary_capture::ViewContent::OwnPlane
+        } else if vp.convolution_idx.is_some()
+            || vp
+                .mpr_plane
+                .as_ref()
+                .is_some_and(|p| p.slab_mode != crate::volume::SlabMode::Thin)
+            || vp.fusion.enabled
+        {
+            crate::secondary_capture::ViewContent::DerivedImage
+        } else {
+            crate::secondary_capture::ViewContent::SourceImage
+        };
+        let export_rot = if vp.mpr_enabled || (vp.rotation.is_finite() && (vp.rotation % 90.0) == 0.0) {
+            vp.rotation
+        } else {
+            0.0
+        };
+        let transform = crate::secondary_capture::PixelTransform::from_view_content(
+            vp.x_flipped,
+            vp.y_flipped,
+            export_rot,
+            content,
+        );
+        let Some(out_path) = rfd::FileDialog::new()
+            .set_file_name("sekhmetx_export.dcm")
+            .add_filter("DICOM Image", &["dcm"])
+            .save_file()
+        else {
+            return;
+        };
+        match crate::export::export_frame_dicom(&src_path, &frame, win, transform, true, 1, &out_path)
+        {
+            Ok(()) => {
+                self.message = Some(
+                    crate::i18n::l("Exported DICOM image.", "Imagen DICOM exportada.").to_string(),
+                );
+            }
+            Err(e) => {
+                self.message = Some(crate::i18n::lf(
+                    "DICOM export failed: {err}",
+                    "Error al exportar DICOM: {err}",
+                    &[("err", &e)],
+                ));
+            }
+        }
+    }
+
     pub(crate) fn export_active_series_png(&self) {
         let vp_idx = self.active_viewport;
         let Some((si, ri)) = self.viewports[vp_idx].selected else {
@@ -2056,8 +2131,8 @@ impl ViewerApp {
             self.message = Some(crate::i18n::l("Place a Point/Probe ROI on the lesion first, then run Grow Region.", "Coloque primero un Punto/Sonda sobre la lesión y vuelva a ejecutar Crecer Región.").into());
             return;
         };
-        let sx = (seed_pt.x.round() as isize).clamp(0, frame.width as isize - 1) as usize;
-        let sy = (seed_pt.y.round() as isize).clamp(0, frame.height as isize - 1) as usize;
+        let sx = (seed_pt.x.floor() as isize).clamp(0, frame.width as isize - 1) as usize;
+        let sy = (seed_pt.y.floor() as isize).clamp(0, frame.height as isize - 1) as usize;
         let win = self.effective_window(vp, &frame);
         let tol = (win.width * 0.12).clamp(20.0, 180.0);
         let poly = crate::roi::grow_region_polygon(&frame, sx, sy, tol);
@@ -4898,8 +4973,8 @@ impl ViewerApp {
                     ])
                 } else {
                     Some([
-                        (pt.x.round() as isize).clamp(0, vol.width as isize - 1) as usize,
-                        (pt.y.round() as isize).clamp(0, vol.height as isize - 1) as usize,
+                        (pt.x.floor() as isize).clamp(0, vol.width as isize - 1) as usize,
+                        (pt.y.floor() as isize).clamp(0, vol.height as isize - 1) as usize,
                         self.viewports[vp_idx].slice.min(vol.depth.saturating_sub(1)),
                     ])
                 }
