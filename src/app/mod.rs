@@ -107,7 +107,7 @@ pub(crate) enum AlbumAction {
     EditSmart(Option<i64>),
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub(crate) enum Measure {
     /// End points in unrotated image pixel coordinates.
     Length(Pos2, Pos2),
@@ -129,9 +129,37 @@ pub(crate) enum Measure {
     OpenPolygon(Vec<Pos2>),
     /// Single-point 2D Probe ROI in image pixel coordinates.
     Point(Pos2),
+    /// Cross-slice 3D length keeping exact clicked patient-space endpoints (mm).
+    VolumeLength {
+        a_lps: [f64; 3],
+        b_lps: [f64; 3],
+        series_uid: String,
+        frame_of_reference_uid: String,
+        position_revision: i32,
+    },
+    /// Cross-slice 3D open polygon / smooth path keeping exact clicked patient-space vertices (mm).
+    VolumePath {
+        points_lps: Vec<[f64; 3]>,
+        smoothed: bool,
+        series_uid: String,
+        frame_of_reference_uid: String,
+        position_revision: i32,
+    },
+}
+
+/// Copied ROIs together with the geometric context of the image they were copied from.
+#[derive(Clone)]
+pub(crate) struct RoiClipboard {
+    pub(crate) source: crate::roi::association::RoiCopyFrame,
+    pub(crate) measures: Vec<Measure>,
 }
 
 impl Measure {
+    /// True for cross-slice patient-space measurements (`VolumeLength` / `VolumePath`).
+    pub(crate) fn is_volume_measure(&self) -> bool {
+        matches!(self, Self::VolumeLength { .. } | Self::VolumePath { .. })
+    }
+
     /// True when the shape has collapsed to nothing measurable: an oval or rectangle
     /// less than one pixel wide or high, a line shorter than one pixel, or a
     /// polygon with no area. Such a shape is never kept.
@@ -156,7 +184,99 @@ impl Measure {
             }
             Measure::OpenPolygon(p) => p.len() < 2 || p.windows(2).map(|w| w[0].distance(w[1])).sum::<f32>() < 1.0,
             Measure::Point(_) => false,
+            Measure::VolumeLength { a_lps, b_lps, .. } => {
+                !crate::roi::patient_space::RoiPatientSpaceLength::new(*a_lps, *b_lps).is_valid()
+            }
+            Measure::VolumePath { points_lps, smoothed, .. } => {
+                !crate::roi::patient_space::RoiPatientSpacePath::new(points_lps.clone(), *smoothed)
+                    .is_valid()
+            }
         }
+    }
+
+    /// Remaps this ROI from `src` frame geometry onto `dst` frame geometry for Paste.
+    ///
+    /// Returns `Some((remapped, kept_pixels))`, or `None` if a cross-slice patient-space
+    /// measurement does not fit the target series/frame of reference.
+    pub(crate) fn remap_for_paste(
+        &self,
+        src: &crate::roi::association::RoiCopyFrame,
+        dst: &crate::roi::association::RoiCopyFrame,
+    ) -> Option<(Self, bool)> {
+        let mut kept_pixels = false;
+        let mut map_pt = |p: Pos2| -> Pos2 {
+            let (out, kept) =
+                crate::roi::association::remap_pixel_point([p.x as f64, p.y as f64], src, dst);
+            kept_pixels |= kept;
+            pos2(out[0] as f32, out[1] as f32)
+        };
+        let mapped = match self {
+            Self::Length(a, b) => Self::Length(map_pt(*a), map_pt(*b)),
+            Self::Angle(a, v, b) => Self::Angle(map_pt(*a), map_pt(*v), map_pt(*b)),
+            Self::Cobb(a1, b1, a2, b2) => {
+                Self::Cobb(map_pt(*a1), map_pt(*b1), map_pt(*a2), map_pt(*b2))
+            }
+            Self::Arrow { tip, tail, text } => Self::Arrow {
+                tip: map_pt(*tip),
+                tail: map_pt(*tail),
+                text: text.clone(),
+            },
+            Self::Oval(a, b) => Self::Oval(map_pt(*a), map_pt(*b)),
+            Self::Rect(a, b) => Self::Rect(map_pt(*a), map_pt(*b)),
+            Self::Polygon(pts) => Self::Polygon(pts.iter().copied().map(&mut map_pt).collect()),
+            Self::Pencil(pts) => Self::Pencil(pts.iter().copied().map(&mut map_pt).collect()),
+            Self::OpenPolygon(pts) => {
+                Self::OpenPolygon(pts.iter().copied().map(&mut map_pt).collect())
+            }
+            Self::Point(p) => Self::Point(map_pt(*p)),
+            Self::VolumeLength {
+                a_lps,
+                b_lps,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            } => {
+                if !crate::roi::association::pasted_volume_measure_fits(
+                    Some(series_uid.as_str()),
+                    Some(frame_of_reference_uid.as_str()),
+                    Some(dst.series_uid.as_str()),
+                    dst.frame_of_reference_uid.as_deref(),
+                ) {
+                    return None;
+                }
+                Self::VolumeLength {
+                    a_lps: *a_lps,
+                    b_lps: *b_lps,
+                    series_uid: dst.series_uid.clone(),
+                    frame_of_reference_uid: dst.frame_of_reference_uid.clone().unwrap_or_default(),
+                    position_revision: *position_revision,
+                }
+            }
+            Self::VolumePath {
+                points_lps,
+                smoothed,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            } => {
+                if !crate::roi::association::pasted_volume_measure_fits(
+                    Some(series_uid.as_str()),
+                    Some(frame_of_reference_uid.as_str()),
+                    Some(dst.series_uid.as_str()),
+                    dst.frame_of_reference_uid.as_deref(),
+                ) {
+                    return None;
+                }
+                Self::VolumePath {
+                    points_lps: points_lps.clone(),
+                    smoothed: *smoothed,
+                    series_uid: dst.series_uid.clone(),
+                    frame_of_reference_uid: dst.frame_of_reference_uid.clone().unwrap_or_default(),
+                    position_revision: *position_revision,
+                }
+            }
+        };
+        Some((mapped, kept_pixels))
     }
 
     pub(crate) fn to_persisted(&self) -> crate::db::PersistedMeasure {
@@ -188,6 +308,32 @@ impl Measure {
                 crate::db::PersistedMeasure::Pencil(pts.iter().map(|p| [p.x, p.y]).collect())
             }
             Self::Point(p) => crate::db::PersistedMeasure::Point([p.x, p.y]),
+            Self::VolumeLength {
+                a_lps,
+                b_lps,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            } => crate::db::PersistedMeasure::VolumeLength {
+                a_lps: *a_lps,
+                b_lps: *b_lps,
+                series_uid: series_uid.clone(),
+                frame_of_reference_uid: frame_of_reference_uid.clone(),
+                position_revision: *position_revision,
+            },
+            Self::VolumePath {
+                points_lps,
+                smoothed,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            } => crate::db::PersistedMeasure::VolumePath {
+                points_lps: points_lps.clone(),
+                smoothed: *smoothed,
+                series_uid: series_uid.clone(),
+                frame_of_reference_uid: frame_of_reference_uid.clone(),
+                position_revision: *position_revision,
+            },
         }
     }
 
@@ -226,6 +372,32 @@ impl Measure {
                 Self::Pencil(pts.into_iter().map(|p| pos2(p[0], p[1])).collect())
             }
             crate::db::PersistedMeasure::Point(p) => Self::Point(pos2(p[0], p[1])),
+            crate::db::PersistedMeasure::VolumeLength {
+                a_lps,
+                b_lps,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            } => Self::VolumeLength {
+                a_lps,
+                b_lps,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            },
+            crate::db::PersistedMeasure::VolumePath {
+                points_lps,
+                smoothed,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            } => Self::VolumePath {
+                points_lps,
+                smoothed,
+                series_uid,
+                frame_of_reference_uid,
+                position_revision,
+            },
         }
     }
 }
@@ -568,6 +740,8 @@ pub(crate) struct ViewerApp {
     pub(crate) calibrate_known_mm: String,
     pub(crate) calibrate_last_len_px: f64,
     pub(crate) drawing: Vec<Pos2>,
+    /// Patient-space anchors `(lps_mm, slice_key)` recorded alongside `drawing` for cross-slice Length / OpenPolygon.
+    pub(crate) drawing_lps: Vec<([f64; 3], (PathBuf, u32))>,
     pub(crate) angle_pending: Option<(Pos2, Pos2)>,
     pub(crate) cobb_pending: Option<(Pos2, Pos2)>,
     pub(crate) selected_roi: Option<(PathBuf, u32, usize)>,
@@ -671,7 +845,8 @@ pub(crate) struct ViewerApp {
     pub(crate) new_hp_rows: usize,
     pub(crate) new_hp_cols: usize,
     pub(crate) new_hp_auto_mpr: bool,
-    pub(crate) roi_undo: Vec<((PathBuf, u32), Vec<Measure>)>,
+    pub(crate) roi_undo: crate::roi::undo::RoiUndoStack<(PathBuf, u32), Measure>,
+    pub(crate) roi_clipboard: Option<RoiClipboard>,
     pub(crate) show_pacs_modal: bool,
     pub(crate) pacs_tab_dimse: bool,
     pub(crate) pacs_tab_routing: bool,
@@ -1040,6 +1215,7 @@ impl ViewerApp {
             calibrate_known_mm: "100".to_string(),
             calibrate_last_len_px: 0.0,
             drawing: Vec::new(),
+            drawing_lps: Vec::new(),
             angle_pending: None,
             cobb_pending: None,
             selected_roi: None,
@@ -1123,7 +1299,10 @@ impl ViewerApp {
             new_hp_rows: 1,
             new_hp_cols: 2,
             new_hp_auto_mpr: true,
-            roi_undo: Vec::new(),
+            roi_undo: crate::roi::undo::RoiUndoStack::new(
+                crate::roi::undo::RoiUndoQueuePolicy::new(32, true),
+            ),
+            roi_clipboard: None,
             show_pacs_modal: false,
             pacs_tab_dimse: false,
             pacs_tab_routing: false,
@@ -1513,6 +1692,81 @@ impl ViewerApp {
         }
     }
 
+    pub(crate) fn export_active_dicom(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(src_path) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri))
+            .and_then(|se| {
+                se.slices
+                    .get(self.viewports[vp_idx].slice)
+                    .or_else(|| se.slices.first())
+            })
+            .map(|sl| sl.path.clone())
+        else {
+            return;
+        };
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let vp = &self.viewports[vp_idx];
+        let win = vp
+            .window
+            .and_then(|w| frame.requested(w))
+            .unwrap_or_else(|| frame.default_window());
+        let content = if vp.mpr_enabled {
+            crate::secondary_capture::ViewContent::OwnPlane
+        } else if vp.convolution_idx.is_some()
+            || vp
+                .mpr_plane
+                .as_ref()
+                .is_some_and(|p| p.slab_mode != crate::volume::SlabMode::Thin)
+            || vp.fusion.enabled
+        {
+            crate::secondary_capture::ViewContent::DerivedImage
+        } else {
+            crate::secondary_capture::ViewContent::SourceImage
+        };
+        let export_rot = if vp.mpr_enabled || (vp.rotation.is_finite() && (vp.rotation % 90.0) == 0.0) {
+            vp.rotation
+        } else {
+            0.0
+        };
+        let transform = crate::secondary_capture::PixelTransform::from_view_content(
+            vp.x_flipped,
+            vp.y_flipped,
+            export_rot,
+            content,
+        );
+        let Some(out_path) = rfd::FileDialog::new()
+            .set_file_name("sekhmetx_export.dcm")
+            .add_filter("DICOM Image", &["dcm"])
+            .save_file()
+        else {
+            return;
+        };
+        match crate::export::export_frame_dicom(&src_path, &frame, win, transform, true, 1, &out_path)
+        {
+            Ok(()) => {
+                self.message = Some(
+                    crate::i18n::l("Exported DICOM image.", "Imagen DICOM exportada.").to_string(),
+                );
+            }
+            Err(e) => {
+                self.message = Some(crate::i18n::lf(
+                    "DICOM export failed: {err}",
+                    "Error al exportar DICOM: {err}",
+                    &[("err", &e)],
+                ));
+            }
+        }
+    }
+
     pub(crate) fn export_active_series_png(&self) {
         let vp_idx = self.active_viewport;
         let Some((si, ri)) = self.viewports[vp_idx].selected else {
@@ -1623,31 +1877,464 @@ impl ViewerApp {
         self.message = Some(crate::i18n::lf("Split DWI series into {n_groups} b-value groups", "Serie DWI separada en {n_groups} grupos de valor b", &[("n_groups", &n_groups)]));
     }
 
-    /// Snapshots the current ROI list for `key` onto the undo stack (capped at 32 entries).
-    pub(crate) fn push_roi_undo(&mut self, key: &(PathBuf, u32)) {
-        let prev = self.measures.get(key).cloned().unwrap_or_default();
-        self.roi_undo.push((key.clone(), prev));
-        if self.roi_undo.len() > 32 {
-            self.roi_undo.remove(0);
+    /// Deterministic hash signature of all live ROI lists, used by `RoiUndoQueuePolicy::redo_still_applies`.
+    pub(crate) fn measures_signature_of(map: &HashMap<(PathBuf, u32), Vec<Measure>>) -> u64 {
+        let mut keys: Vec<&(PathBuf, u32)> = map.keys().collect();
+        keys.sort();
+        let mut h: u64 = 1469598103934665603;
+        let mix = |h: &mut u64, v: u64| {
+            *h = (*h ^ v).wrapping_mul(1099511628211);
+        };
+        for k in keys {
+            for b in k.0.to_string_lossy().as_bytes() {
+                mix(&mut h, *b as u64);
+            }
+            mix(&mut h, k.1 as u64);
+            if let Some(list) = map.get(k) {
+                mix(&mut h, list.len() as u64);
+                for m in list {
+                    match m {
+                        Measure::Length(a, b) => {
+                            mix(&mut h, 1);
+                            mix(&mut h, a.x.to_bits() as u64);
+                            mix(&mut h, a.y.to_bits() as u64);
+                            mix(&mut h, b.x.to_bits() as u64);
+                            mix(&mut h, b.y.to_bits() as u64);
+                        }
+                        Measure::Angle(a, v, b) => {
+                            mix(&mut h, 2);
+                            for p in [a, v, b] {
+                                mix(&mut h, p.x.to_bits() as u64);
+                                mix(&mut h, p.y.to_bits() as u64);
+                            }
+                        }
+                        Measure::Cobb(a1, b1, a2, b2) => {
+                            mix(&mut h, 3);
+                            for p in [a1, b1, a2, b2] {
+                                mix(&mut h, p.x.to_bits() as u64);
+                                mix(&mut h, p.y.to_bits() as u64);
+                            }
+                        }
+                        Measure::Arrow { tip, tail, text } => {
+                            mix(&mut h, 4);
+                            mix(&mut h, tip.x.to_bits() as u64);
+                            mix(&mut h, tip.y.to_bits() as u64);
+                            mix(&mut h, tail.x.to_bits() as u64);
+                            mix(&mut h, tail.y.to_bits() as u64);
+                            for b in text.as_bytes() {
+                                mix(&mut h, *b as u64);
+                            }
+                        }
+                        Measure::Oval(a, b) => {
+                            mix(&mut h, 5);
+                            mix(&mut h, a.x.to_bits() as u64);
+                            mix(&mut h, a.y.to_bits() as u64);
+                            mix(&mut h, b.x.to_bits() as u64);
+                            mix(&mut h, b.y.to_bits() as u64);
+                        }
+                        Measure::Rect(a, b) => {
+                            mix(&mut h, 6);
+                            mix(&mut h, a.x.to_bits() as u64);
+                            mix(&mut h, a.y.to_bits() as u64);
+                            mix(&mut h, b.x.to_bits() as u64);
+                            mix(&mut h, b.y.to_bits() as u64);
+                        }
+                        Measure::Polygon(pts) => {
+                            mix(&mut h, 7);
+                            mix(&mut h, pts.len() as u64);
+                            for p in pts {
+                                mix(&mut h, p.x.to_bits() as u64);
+                                mix(&mut h, p.y.to_bits() as u64);
+                            }
+                        }
+                        Measure::Pencil(pts) => {
+                            mix(&mut h, 8);
+                            mix(&mut h, pts.len() as u64);
+                            for p in pts {
+                                mix(&mut h, p.x.to_bits() as u64);
+                                mix(&mut h, p.y.to_bits() as u64);
+                            }
+                        }
+                        Measure::OpenPolygon(pts) => {
+                            mix(&mut h, 9);
+                            mix(&mut h, pts.len() as u64);
+                            for p in pts {
+                                mix(&mut h, p.x.to_bits() as u64);
+                                mix(&mut h, p.y.to_bits() as u64);
+                            }
+                        }
+                        Measure::Point(p) => {
+                            mix(&mut h, 10);
+                            mix(&mut h, p.x.to_bits() as u64);
+                            mix(&mut h, p.y.to_bits() as u64);
+                        }
+                        Measure::VolumeLength {
+                            a_lps,
+                            b_lps,
+                            position_revision,
+                            ..
+                        } => {
+                            mix(&mut h, 11);
+                            mix(&mut h, *position_revision as u64);
+                            for c in a_lps.iter().chain(b_lps.iter()) {
+                                mix(&mut h, c.to_bits());
+                            }
+                        }
+                        Measure::VolumePath {
+                            points_lps,
+                            smoothed,
+                            position_revision,
+                            ..
+                        } => {
+                            mix(&mut h, 12);
+                            mix(&mut h, *smoothed as u64);
+                            mix(&mut h, *position_revision as u64);
+                            mix(&mut h, points_lps.len() as u64);
+                            for pt in points_lps {
+                                for c in pt {
+                                    mix(&mut h, c.to_bits());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        h
+    }
+
+    /// Clears all ephemeral ROI selection, handle/body drag, and active drawing state so
+    /// redraws after batch removal, undo, or redo can never touch stale indices.
+    pub(crate) fn clear_roi_interaction_state(&mut self) {
+        self.selected_roi = None;
+        self.dragging_roi_handle = None;
+        self.roi_handle_original = None;
+        self.dragging_roi_body = None;
+        self.arrow_edit_target = None;
+        self.drawing.clear();
+        self.drawing_lps.clear();
+        self.angle_pending = None;
+        self.cobb_pending = None;
+    }
+
+    /// Applies a multi-slice ROI batch atomically as a single undo step and persists every
+    /// modified slice. Empty or no-op batches leave undo/redo stacks untouched and return `false`.
+    pub(crate) fn apply_roi_batch(&mut self, edits: Vec<((PathBuf, u32), Vec<Measure>)>) -> bool {
+        let mut batch = Vec::new();
+        for (key, after) in edits {
+            let before = self.measures.get(&key).cloned().unwrap_or_default();
+            if before != after {
+                batch.push((key, before, after));
+            }
+        }
+        if batch.is_empty() {
+            return false;
+        }
+        for (key, _, after) in &batch {
+            if after.is_empty() {
+                self.measures.remove(key);
+            } else {
+                self.measures.insert(key.clone(), after.clone());
+            }
+        }
+        let touched: Vec<(PathBuf, u32)> = batch.iter().map(|(k, _, _)| k.clone()).collect();
+        self.roi_undo.push_batch(batch);
+        self.clear_roi_interaction_state();
+        for key in &touched {
+            self.persist_measures_for(key);
+        }
+        true
+    }
+
+    /// Appends one ROI to `key` as an atomic undoable edit and persists it, returning its new index.
+    pub(crate) fn commit_single_roi(&mut self, key: (PathBuf, u32), m: Measure) -> Option<usize> {
+        let mut after = self.measures.get(&key).cloned().unwrap_or_default();
+        let idx = after.len();
+        after.push(m);
+        if self.apply_roi_batch(vec![(key, after)]) {
+            Some(idx)
+        } else {
+            None
         }
     }
 
-    /// Restores the previous ROI state from the undo stack (`Ctrl+Z` / `Cmd+Z`).
-    pub(crate) fn undo_last_roi(&mut self) {
-        let Some((key, prev)) = self.roi_undo.pop() else {
+    /// Records a single-slice ROI edit `(before -> after)` after an interactive drag finishes.
+    pub(crate) fn record_completed_roi_edit(&mut self, key: (PathBuf, u32), before: Vec<Measure>) {
+        let after = self.measures.get(&key).cloned().unwrap_or_default();
+        if before != after {
+            self.roi_undo.push_batch(vec![(key.clone(), before, after)]);
+            self.persist_measures_for(&key);
+        }
+    }
+
+    /// Safely clears all ROIs on the active slice (including any cross-slice ROIs anchored on it)
+    /// as one atomic undo step and clears stale selection/drag state.
+    pub(crate) fn clear_rois_for_viewport(&mut self, vp_idx: usize) {
+        let Some(k) = self.viewport_measure_key(vp_idx) else {
             return;
         };
-        if prev.is_empty() {
-            self.measures.remove(&key);
-        } else {
-            self.measures.insert(key.clone(), prev);
+        if self.apply_roi_batch(vec![(k.clone(), Vec::new())]) {
+            self.roi_callout_offsets
+                .retain(|(p, fr, _), _| !(*p == k.0 && *fr == k.1));
         }
-        self.persist_measures_for(&key);
-        self.selected_roi = None;
+    }
+
+    /// Restores the previous atomic ROI batch from the undo stack (`Ctrl+Z` / `Cmd+Z`).
+    pub(crate) fn undo_last_roi(&mut self) {
+        let Some(touched) = self
+            .roi_undo
+            .undo(&mut self.measures, Self::measures_signature_of)
+        else {
+            return;
+        };
+        self.clear_roi_interaction_state();
+        for key in &touched {
+            self.persist_measures_for(key);
+        }
         self.message = Some(
-            crate::i18n::l("Undid last ROI change", "Último cambio de ROI deshecho")
-            .to_string(),
+            crate::i18n::l("Undid last ROI change", "Último cambio de ROI deshecho").to_string(),
         );
+    }
+
+    /// Re-applies the last undone atomic ROI batch (`Ctrl+Y` / `Ctrl+Shift+Z`).
+    pub(crate) fn redo_last_roi(&mut self) {
+        let Some(touched) = self
+            .roi_undo
+            .redo(&mut self.measures, Self::measures_signature_of)
+        else {
+            return;
+        };
+        self.clear_roi_interaction_state();
+        for key in &touched {
+            self.persist_measures_for(key);
+        }
+        self.message = Some(
+            crate::i18n::l("Redid last ROI change", "Último cambio de ROI rehecho").to_string(),
+        );
+    }
+
+    /// Copies the selected ROI (or all ROIs on the active slice if none is selected) together
+    /// with the active image's spacing and 3D patient geometry.
+    pub(crate) fn copy_active_rois(&mut self, vp_idx: usize) {
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let series_uid = self
+            .viewport_series(vp_idx)
+            .map(|s| s.uid.clone())
+            .unwrap_or_default();
+        let copy_frame = crate::roi::association::RoiCopyFrame::from_frame(&frame, series_uid);
+
+        let copied: Vec<Measure> = if let Some((ref sp, sfr, idx)) = self.selected_roi
+            && let Some(m) = self.measures.get(&(sp.clone(), sfr)).and_then(|v| v.get(idx))
+        {
+            vec![m.clone()]
+        } else if let Some(k) = self.viewport_measure_key(vp_idx) {
+            self.measures.get(&k).cloned().unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+
+        if copied.is_empty() {
+            self.message = Some(
+                crate::i18n::l("No ROIs on this image to copy.", "No hay ROIs en esta imagen para copiar.")
+                    .to_string(),
+            );
+            return;
+        }
+        let count = copied.len();
+        self.roi_clipboard = Some(RoiClipboard {
+            source: copy_frame,
+            measures: copied,
+        });
+        self.message = Some(crate::i18n::lf(
+            "Copied {count} ROI(s).",
+            "Se copiaron {count} ROI(s).",
+            &[("count", &count)],
+        ));
+    }
+
+    /// Pastes copied ROIs onto `vp_idx`'s active slice, preserving physical size and position in mm
+    /// across different pixel spacings (or drawn pixel coordinates for unpositioned radiographs),
+    /// committed as a single atomic undo step.
+    pub(crate) fn paste_rois_to_viewport(&mut self, vp_idx: usize) {
+        let Some(clip) = self.roi_clipboard.clone() else {
+            return;
+        };
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let Some(k) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let series_uid = self
+            .viewport_series(vp_idx)
+            .map(|s| s.uid.clone())
+            .unwrap_or_default();
+        let dst_frame = crate::roi::association::RoiCopyFrame::from_frame(&frame, series_uid);
+
+        let mut after = self.measures.get(&k).cloned().unwrap_or_default();
+        let mut pasted = 0usize;
+        let mut spacing_changes = Vec::new();
+        for m in &clip.measures {
+            if let Some((mapped, kept_pixels)) = m.remap_for_paste(&clip.source, &dst_frame)
+                && !mapped.is_degenerate()
+            {
+                if !mapped.is_volume_measure()
+                    && let Some(ch) = crate::roi::association::detect_paste_spacing_change(
+                        &clip.source,
+                        &dst_frame,
+                        kept_pixels,
+                    )
+                {
+                    spacing_changes.push(ch);
+                }
+                after.push(mapped);
+                pasted += 1;
+            }
+        }
+        if pasted == 0 {
+            self.message = Some(
+                crate::i18n::l(
+                    "Copied ROI(s) do not fit this image.",
+                    "Los ROI copiados no corresponden a esta imagen.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        self.apply_roi_batch(vec![(k, after)]);
+        let notes = crate::roi::association::spacing_notes(&spacing_changes);
+        if let Some(first_note) = notes.first() {
+            self.message = Some(first_note.clone());
+        } else {
+            self.message = Some(crate::i18n::lf(
+                "Pasted {count} ROI(s).",
+                "Se pegaron {count} ROI(s).",
+                &[("count", &pasted)],
+            ));
+        }
+    }
+
+    /// Returns `(storage_key, index_in_vec, Measure)` for all cross-slice patient-space ROIs
+    /// belonging to the active viewport's series or frame of reference.
+    pub(crate) fn volume_measures_for_viewport(
+        &self,
+        vp_idx: usize,
+        frame: &Frame,
+    ) -> Vec<((PathBuf, u32), usize, Measure)> {
+        let active_series_uid = self
+            .viewport_series(vp_idx)
+            .map(|s| s.uid.as_str())
+            .unwrap_or("");
+        let active_for = frame.frame_of_reference_uid.as_deref().unwrap_or("");
+        let mut keys: Vec<&(PathBuf, u32)> = self.measures.keys().collect();
+        keys.sort();
+        let mut out = Vec::new();
+        for k in keys {
+            if let Some(list) = self.measures.get(k) {
+                for (idx, m) in list.iter().enumerate() {
+                    let matches = match m {
+                        Measure::VolumeLength {
+                            series_uid,
+                            frame_of_reference_uid,
+                            ..
+                        }
+                        | Measure::VolumePath {
+                            series_uid,
+                            frame_of_reference_uid,
+                            ..
+                        } => {
+                            (!active_series_uid.is_empty() && series_uid == active_series_uid)
+                                || (!active_for.is_empty() && frame_of_reference_uid == active_for)
+                        }
+                        _ => false,
+                    };
+                    if matches {
+                        out.push((k.clone(), idx, m.clone()));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Upgrades any legacy pre-revision-2 patient-space measurements in the active viewport's
+    /// series once when a calibrated 3D frame enters the viewer (`ROIPatientPositionRevision`).
+    pub(crate) fn upgrade_legacy_volume_measures_for_frame(
+        &mut self,
+        series_uid: &str,
+        frame: &Frame,
+    ) {
+        let Some(series_plane) = crate::roi::patient_space::RevisionPlane::from_frame(frame) else {
+            return;
+        };
+        let mut to_persist = Vec::new();
+        for (k, list) in &mut self.measures {
+            let mut changed = false;
+            for m in list.iter_mut() {
+                match m {
+                    Measure::VolumeLength {
+                        a_lps,
+                        b_lps,
+                        series_uid: suid,
+                        position_revision,
+                        ..
+                    } if suid == series_uid
+                        && !crate::roi::patient_space::RoiPatientPositionRevision::is_current(
+                            *position_revision,
+                        ) =>
+                    {
+                        if let Some((na, nb)) =
+                            crate::roi::patient_space::RoiPatientPositionRevision::upgrade_length(
+                                *a_lps,
+                                *b_lps,
+                                *position_revision,
+                                None,
+                                None,
+                                Some(&series_plane),
+                            )
+                        {
+                            *a_lps = na;
+                            *b_lps = nb;
+                            *position_revision =
+                                crate::roi::patient_space::RoiPatientPositionRevision::CURRENT;
+                            changed = true;
+                        }
+                    }
+                    Measure::VolumePath {
+                        points_lps,
+                        series_uid: suid,
+                        position_revision,
+                        ..
+                    } if suid == series_uid
+                        && !crate::roi::patient_space::RoiPatientPositionRevision::is_current(
+                            *position_revision,
+                        ) =>
+                    {
+                        if let Some(updated) =
+                            crate::roi::patient_space::RoiPatientPositionRevision::upgrade_path(
+                                points_lps,
+                                *position_revision,
+                                Some(&series_plane),
+                            )
+                        {
+                            *points_lps = updated;
+                            *position_revision =
+                                crate::roi::patient_space::RoiPatientPositionRevision::CURRENT;
+                            changed = true;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            if changed {
+                to_persist.push(k.clone());
+            }
+        }
+        for k in to_persist {
+            self.persist_measures_for(&k);
+        }
     }
 
     /// Generates an in-memory ADC (`is_adc = true`, in `10⁻⁶ mm²/s`) or T2 (`is_adc = false`, in `ms`)
@@ -2056,8 +2743,8 @@ impl ViewerApp {
             self.message = Some(crate::i18n::l("Place a Point/Probe ROI on the lesion first, then run Grow Region.", "Coloque primero un Punto/Sonda sobre la lesión y vuelva a ejecutar Crecer Región.").into());
             return;
         };
-        let sx = (seed_pt.x.round() as isize).clamp(0, frame.width as isize - 1) as usize;
-        let sy = (seed_pt.y.round() as isize).clamp(0, frame.height as isize - 1) as usize;
+        let sx = (seed_pt.x.floor() as isize).clamp(0, frame.width as isize - 1) as usize;
+        let sy = (seed_pt.y.floor() as isize).clamp(0, frame.height as isize - 1) as usize;
         let win = self.effective_window(vp, &frame);
         let tol = (win.width * 0.12).clamp(20.0, 180.0);
         let poly = crate::roi::grow_region_polygon(&frame, sx, sy, tol);
@@ -2066,16 +2753,12 @@ impl ViewerApp {
             return;
         }
         let pts: Vec<Pos2> = poly.into_iter().map(|(x, y)| pos2(x, y)).collect();
-        self.push_roi_undo(&key);
-        self.measures
-            .entry(key.clone())
-            .or_default()
-            .push(Measure::Polygon(pts));
-        self.persist_measures_for(&key);
+        self.commit_single_roi(key, Measure::Polygon(pts));
         self.message = Some(crate::i18n::lf("Region grown (±{tol} {v0})", "Región segmentada (±{tol} {v0})", &[("tol", &format!("{:.0}", tol)), ("v0", &frame.value_unit)]));
     }
 
     /// Linearly interpolates closed ROIs across intermediate empty slices of the active series.
+    /// All generated slices are recorded as a single atomic undo/redo batch.
     pub(crate) fn interpolate_active_series_rois(&mut self) {
         let Some((si, ri)) = self.active_cell().selected else {
             return;
@@ -2127,6 +2810,7 @@ impl ViewerApp {
             return;
         }
         let mut added = 0usize;
+        let mut batch_edits: Vec<((PathBuf, u32), Vec<Measure>)> = Vec::new();
         for w in annotated.windows(2) {
             let (i0, ref p0) = w[0];
             let (i1, ref p1) = w[1];
@@ -2140,15 +2824,14 @@ impl ViewerApp {
                 if interp.len() >= 3 {
                     let key = (sl.path.clone(), sl.frame);
                     let pts: Vec<Pos2> = interp.into_iter().map(|(x, y)| pos2(x, y)).collect();
-                    self.measures
-                        .entry(key.clone())
-                        .or_default()
-                        .push(Measure::Polygon(pts));
-                    self.persist_measures_for(&key);
+                    let mut list = self.measures.get(&key).cloned().unwrap_or_default();
+                    list.push(Measure::Polygon(pts));
+                    batch_edits.push((key, list));
                     added += 1;
                 }
             }
         }
+        self.apply_roi_batch(batch_edits);
         self.message = Some(crate::i18n::lf("Interpolated ROIs across {added} intermediate slice(s).", "ROIs interpoladas en {added} corte(s) intermedio(s).", &[("added", &added)]));
     }
 
@@ -2201,6 +2884,27 @@ impl ViewerApp {
                                 String::new(),
                                 None,
                             )
+                        }
+                        Measure::VolumeLength { a_lps, b_lps, .. } => {
+                            let cm = crate::roi::patient_space::RoiPatientSpaceLength::new(
+                                *a_lps, *b_lps,
+                            )
+                            .distance_mm()
+                                * 0.1;
+                            ("3D Length", format!("{cm:.3}"), String::new(), None)
+                        }
+                        Measure::VolumePath {
+                            points_lps,
+                            smoothed,
+                            ..
+                        } => {
+                            let cm = crate::roi::patient_space::RoiPatientSpacePath::new(
+                                points_lps.clone(),
+                                *smoothed,
+                            )
+                            .length_mm()
+                                * 0.1;
+                            ("3D Path", format!("{cm:.3}"), String::new(), None)
                         }
                         Measure::Oval(a, b) => {
                             let cx = (a.x + b.x) * 0.5;
@@ -3629,16 +4333,37 @@ impl ViewerApp {
             return;
         }
         if !self.show_database_view
+            && ctx.input(|i| i.modifiers.command && i.modifiers.shift && i.key_pressed(Key::C))
+        {
+            self.copy_active_rois(self.active_viewport);
+            return;
+        }
+        if !self.show_database_view
+            && ctx.input(|i| i.modifiers.command && i.modifiers.shift && i.key_pressed(Key::V))
+        {
+            self.paste_rois_to_viewport(self.active_viewport);
+            return;
+        }
+        if !self.show_database_view
             && ctx.input(|i| {
                 i.events.iter().any(|e| matches!(e, egui::Event::Copy))
-                    || (i.modifiers.command && i.key_pressed(Key::C))
+                    || (i.modifiers.command && !i.modifiers.shift && i.key_pressed(Key::C))
             })
         {
             self.request_copy_active_viewport(ctx);
             return;
         }
         if !self.show_database_view
-            && ctx.input(|i| i.modifiers.command && i.key_pressed(Key::Z))
+            && ctx.input(|i| {
+                (i.modifiers.command && i.modifiers.shift && i.key_pressed(Key::Z))
+                    || (i.modifiers.command && i.key_pressed(Key::Y))
+            })
+        {
+            self.redo_last_roi();
+            return;
+        }
+        if !self.show_database_view
+            && ctx.input(|i| i.modifiers.command && !i.modifiers.shift && i.key_pressed(Key::Z))
         {
             self.undo_last_roi();
             return;
@@ -3775,12 +4500,7 @@ impl ViewerApp {
                 Key::Escape => {
                     self.sculpt_mode = None;
                     self.sculpt_lasso.clear();
-                    self.drawing.clear();
-                    self.angle_pending = None;
-                    self.cobb_pending = None;
-                    self.selected_roi = None;
-                    self.dragging_roi_handle = None;
-                    self.dragging_roi_body = None;
+                    self.clear_roi_interaction_state();
                 }
                 Key::Enter => {
                     if self.tool == Tool::CurvedPath && self.drawing.len() >= 3 {
@@ -3789,21 +4509,44 @@ impl ViewerApp {
                         }
                     } else if self.tool == Tool::Polygon && self.drawing.len() >= 3 {
                         let pts = std::mem::take(&mut self.drawing);
+                        self.drawing_lps.clear();
                         if let Some(k) = self.viewport_measure_key(vp) {
-                            self.measures
-                                .entry(k.clone())
-                                .or_default()
-                                .push(Measure::Polygon(pts));
-                            self.persist_measures_for(&k);
+                            self.commit_single_roi(k, Measure::Polygon(pts));
                         }
-                    } else if self.tool == Tool::OpenPolygon && self.drawing.len() >= 2 {
+                    } else if self.tool == Tool::OpenPolygon
+                        && (self.drawing.len() >= 2 || self.drawing_lps.len() >= 2)
+                    {
                         let pts = std::mem::take(&mut self.drawing);
-                        if let Some(k) = self.viewport_measure_key(vp) {
-                            self.measures
-                                .entry(k.clone())
-                                .or_default()
-                                .push(Measure::OpenPolygon(pts));
-                            self.persist_measures_for(&k);
+                        let lps_pts = std::mem::take(&mut self.drawing_lps);
+                        let spans_slices = lps_pts.len() >= 2
+                            && lps_pts.iter().any(|(_, k)| *k != lps_pts[0].1);
+                        if spans_slices {
+                            let anchor = lps_pts[0].1.clone();
+                            let vertices: Vec<[f64; 3]> =
+                                lps_pts.into_iter().map(|(p, _)| p).collect();
+                            let series_uid = self
+                                .viewport_series(vp)
+                                .map(|s| s.uid.clone())
+                                .unwrap_or_default();
+                            let for_uid = self
+                                .viewport_frame(vp)
+                                .and_then(|f| f.frame_of_reference_uid.clone())
+                                .unwrap_or_default();
+                            let m = Measure::VolumePath {
+                                points_lps: vertices,
+                                smoothed: false,
+                                series_uid,
+                                frame_of_reference_uid: for_uid,
+                                position_revision:
+                                    crate::roi::patient_space::RoiPatientPositionRevision::CURRENT,
+                            };
+                            if !m.is_degenerate() {
+                                self.commit_single_roi(anchor, m);
+                            }
+                        } else if pts.len() >= 2
+                            && let Some(k) = self.viewport_measure_key(vp)
+                        {
+                            self.commit_single_roi(k, Measure::OpenPolygon(pts));
                         }
                     }
                 }
@@ -4147,34 +4890,32 @@ impl ViewerApp {
     }
 
     pub(crate) fn delete_selected_or_last_roi(&mut self, vp_idx: usize) {
-        let Some(k) = self.viewport_measure_key(vp_idx) else {
-            return;
-        };
-        if self.measures.get(&k).is_some_and(|l| !l.is_empty()) {
-            self.push_roi_undo(&k);
-        }
-        let removed_idx = if let Some((ref sp, sfr, idx)) = self.selected_roi
-            && *sp == k.0
-            && sfr == k.1
+        let target: Option<((PathBuf, u32), usize)> = if let Some((ref sp, sfr, idx)) =
+            self.selected_roi
+            && self
+                .measures
+                .get(&(sp.clone(), sfr))
+                .is_some_and(|list| idx < list.len())
         {
-            if let Some(list) = self.measures.get_mut(&k)
-                && idx < list.len()
-            {
-                list.remove(idx);
-                Some(idx)
-            } else {
-                None
-            }
-        } else if let Some(list) = self.measures.get_mut(&k)
+            Some(((sp.clone(), sfr), idx))
+        } else if let Some(k) = self.viewport_measure_key(vp_idx)
+            && let Some(list) = self.measures.get(&k)
             && !list.is_empty()
         {
-            let idx = list.len() - 1;
-            list.pop();
-            Some(idx)
+            Some((k, list.len() - 1))
         } else {
             None
         };
-        if let Some(idx) = removed_idx {
+
+        let Some((k, idx)) = target else {
+            return;
+        };
+        let mut after = self.measures.get(&k).cloned().unwrap_or_default();
+        if idx >= after.len() {
+            return;
+        }
+        after.remove(idx);
+        if self.apply_roi_batch(vec![(k.clone(), after)]) {
             // Reindex or clear callout offsets for this slice so remaining callouts stay aligned.
             self.roi_callout_offsets.remove(&(k.0.clone(), k.1, idx));
             let shifted: Vec<(usize, Vec2)> = self
@@ -4192,10 +4933,6 @@ impl ViewerApp {
                 self.roi_callout_offsets.remove(&(k.0.clone(), k.1, i));
                 self.roi_callout_offsets.insert((k.0.clone(), k.1, i - 1), v);
             }
-            self.selected_roi = None;
-            self.dragging_roi_handle = None;
-            self.dragging_roi_body = None;
-            self.persist_measures_for(&k);
         }
     }
 
@@ -4898,8 +5635,8 @@ impl ViewerApp {
                     ])
                 } else {
                     Some([
-                        (pt.x.round() as isize).clamp(0, vol.width as isize - 1) as usize,
-                        (pt.y.round() as isize).clamp(0, vol.height as isize - 1) as usize,
+                        (pt.x.floor() as isize).clamp(0, vol.width as isize - 1) as usize,
+                        (pt.y.floor() as isize).clamp(0, vol.height as isize - 1) as usize,
                         self.viewports[vp_idx].slice.min(vol.depth.saturating_sub(1)),
                     ])
                 }

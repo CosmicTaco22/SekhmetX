@@ -166,6 +166,27 @@ impl RoiPlanarGeometry {
 
     // ------------------------------------------------------------------ Points
 
+    /// Translation in old pixels before scaling a ROI to a new grid
+    /// (`ROIPlanarGeometry.translation(from:spacing:to:newSpacing:centres:)`).
+    ///
+    /// ROI coordinates start at the corner of the first pixel. When `centres` is true, image
+    /// origins are at first-pixel centres, so the two corners lie half of their respective
+    /// spacings before the origins.
+    pub fn translation(
+        origin: RoiPoint,
+        spacing: RoiSize,
+        destination: RoiPoint,
+        new_spacing: RoiSize,
+        centres: bool,
+    ) -> RoiPoint {
+        let inset = if centres { 0.5 } else { 0.0 };
+        RoiPoint::new(
+            (origin.x - destination.x + inset * (new_spacing.width - spacing.width)) / spacing.width,
+            (origin.y - destination.y + inset * (new_spacing.height - spacing.height))
+                / spacing.height,
+        )
+    }
+
     /// The point at `ratio` of the way from `a` to `b`.
     pub fn point_between(a: RoiPoint, b: RoiPoint, ratio: f32) -> RoiPoint {
         let r = ratio as f64;
@@ -937,5 +958,43 @@ mod tests {
             RoiPlanarGeometry::magnitude(RoiPoint::new(0.0, 0.0), RoiPoint::new(3.0, 4.0)),
             5.0
         );
+    }
+
+    #[test]
+    fn changing_spacing_keeps_patient_position() {
+        let old_origin = RoiPoint::new(10.0, 20.0);
+        let new_origin = RoiPoint::new(10.0, 20.0);
+        let old_spacing = RoiSize::new(1.0, 0.5);
+        let new_spacing = RoiSize::new(0.5, 0.25);
+
+        // With origins at pixel centres: corner_old = origin - 0.5*old, corner_new = origin - 0.5*new.
+        let t = RoiPlanarGeometry::translation(
+            old_origin,
+            old_spacing,
+            new_origin,
+            new_spacing,
+            true,
+        );
+        let p_old = RoiPoint::new(12.5, 8.5);
+        let p_new = RoiPoint::new(
+            (p_old.x + t.x) * (old_spacing.width / new_spacing.width),
+            (p_old.y + t.y) * (old_spacing.height / new_spacing.height),
+        );
+        let patient_old_x = old_origin.x + (p_old.x - 0.5) * old_spacing.width;
+        let patient_old_y = old_origin.y + (p_old.y - 0.5) * old_spacing.height;
+        let patient_new_x = new_origin.x + (p_new.x - 0.5) * new_spacing.width;
+        let patient_new_y = new_origin.y + (p_new.y - 0.5) * new_spacing.height;
+        assert!((patient_old_x - patient_new_x).abs() < 1e-12);
+        assert!((patient_old_y - patient_new_y).abs() < 1e-12);
+
+        // With corner origins: zero translation when origins match.
+        let t_corner = RoiPlanarGeometry::translation(
+            old_origin,
+            old_spacing,
+            new_origin,
+            new_spacing,
+            false,
+        );
+        assert_eq!(t_corner, RoiPoint::new(0.0, 0.0));
     }
 }

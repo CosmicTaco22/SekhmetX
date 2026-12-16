@@ -1,4 +1,4 @@
-﻿use super::*;
+use super::*;
 
 impl ViewerApp {
     pub(super) fn draw_reference_lines(
@@ -401,6 +401,9 @@ impl ViewerApp {
         img: Rect,
         f: &Frame,
     ) {
+        if let Some(series_uid) = self.viewport_series(vp_idx).map(|se| se.uid.clone()) {
+            self.upgrade_legacy_volume_measures_for_frame(&series_uid, f);
+        }
         let color = Color32::from_rgb(255, 220, 60);
         let roi_color = Color32::from_rgb(90, 235, 130);
         let stroke = Stroke::new(1.6, color);
@@ -516,40 +519,89 @@ impl ViewerApp {
             })
             .unwrap_or(f.value_unit);
 
+        let frame_plane = crate::roi::patient_space::RoiImagePlane::from_frame_geometry(f);
+        let slab_thick = self.viewports.get(vp_idx).and_then(|v| {
+            v.mpr_plane
+                .as_ref()
+                .filter(|p| p.slab_mode != crate::volume::SlabMode::Thin && p.slab_thickness_mm > 0.0)
+                .map(|p| p.slab_thickness_mm)
+        });
+        let frame_slab = crate::roi::patient_space::RoiPathSlab::for_frame(f, slab_thick);
+
         let measure_key = self.viewport_measure_key(vp_idx);
-        let mut items: Vec<Measure> = measure_key
-            .as_ref()
-            .and_then(|k| self.measures.get(k).cloned())
-            .unwrap_or_default();
-        let saved_count = items.len();
+        let mut items = Vec::new();
+        if let Some(ref k) = measure_key
+            && let Some(list) = self.measures.get(k)
+        {
+            for (idx, m) in list.iter().enumerate() {
+                if !m.is_volume_measure() {
+                    items.push((Some((k.0.clone(), k.1, idx)), m.clone()));
+                }
+            }
+        }
+        for (mk, idx, m) in self.volume_measures_for_viewport(vp_idx, f) {
+            items.push((Some((mk.0, mk.1, idx)), m));
+        }
 
         if vp_idx == self.active_viewport {
             match self.tool {
                 Tool::Arrow => {
                     if self.drawing.len() == 2 {
-                        items.push(Measure::Arrow {
-                            tip: self.drawing[0],
-                            tail: self.drawing[1],
-                            text: "Note".to_string(),
-                        });
+                        items.push((
+                            None,
+                            Measure::Arrow {
+                                tip: self.drawing[0],
+                                tail: self.drawing[1],
+                                text: "Note".to_string(),
+                            },
+                        ));
                     } else if self.drawing.len() == 1 {
                         if let Some(b) = self.hover_px {
-                            items.push(Measure::Arrow {
-                                tip: self.drawing[0],
-                                tail: b,
-                                text: "Note".to_string(),
-                            });
+                            items.push((
+                                None,
+                                Measure::Arrow {
+                                    tip: self.drawing[0],
+                                    tail: b,
+                                    text: "Note".to_string(),
+                                },
+                            ));
                         } else {
                             painter.circle_filled(s(self.drawing[0]), 3.0, color);
                         }
                     }
                 }
                 Tool::Length => {
-                    if self.drawing.len() == 2 {
-                        items.push(Measure::Length(self.drawing[0], self.drawing[1]));
+                    let cross_anchor = self.drawing_lps.first().cloned().filter(|(_, ak)| {
+                        measure_key.as_ref().is_some_and(|ck| ck != ak)
+                    });
+                    if let (Some((a_lps, _)), Some(plane)) = (cross_anchor, frame_plane.as_ref()) {
+                        if let Some(b) = self.hover_px
+                            && let Some(b_lps) = plane.patient_point([b.x as f64, b.y as f64])
+                        {
+                            items.push((
+                                None,
+                                Measure::VolumeLength {
+                                    a_lps,
+                                    b_lps,
+                                    series_uid: String::new(),
+                                    frame_of_reference_uid: String::new(),
+                                    position_revision:
+                                        crate::roi::patient_space::RoiPatientPositionRevision::CURRENT,
+                                },
+                            ));
+                        } else {
+                            let (pa, _) = plane.project(a_lps);
+                            painter.circle_stroke(
+                                s(pos2(pa[0] as f32, pa[1] as f32)),
+                                4.0,
+                                Stroke::new(1.2, color),
+                            );
+                        }
+                    } else if self.drawing.len() == 2 {
+                        items.push((None, Measure::Length(self.drawing[0], self.drawing[1])));
                     } else if self.drawing.len() == 1 {
                         if let Some(b) = self.hover_px {
-                            items.push(Measure::Length(self.drawing[0], b));
+                            items.push((None, Measure::Length(self.drawing[0], b)));
                         } else {
                             painter.circle_filled(s(self.drawing[0]), 3.0, color);
                         }
@@ -559,40 +611,41 @@ impl ViewerApp {
                     let is_oval = self.tool == Tool::Oval;
                     if self.drawing.len() == 2 {
                         let (a, b) = (self.drawing[0], self.drawing[1]);
-                        items.push(if is_oval {
-                            Measure::Oval(a, b)
-                        } else {
-                            Measure::Rect(a, b)
-                        });
-                    } else if self.drawing.len() == 1 {
-                        if let Some(b) = self.hover_px {
-                            let a = self.drawing[0];
-                            items.push(if is_oval {
+                        items.push((
+                            None,
+                            if is_oval {
                                 Measure::Oval(a, b)
                             } else {
                                 Measure::Rect(a, b)
-                            });
+                            },
+                        ));
+                    } else if self.drawing.len() == 1 {
+                        if let Some(b) = self.hover_px {
+                            let a = self.drawing[0];
+                            items.push((
+                                None,
+                                if is_oval {
+                                    Measure::Oval(a, b)
+                                } else {
+                                    Measure::Rect(a, b)
+                                },
+                            ));
                         } else {
                             painter.circle_filled(s(self.drawing[0]), 3.0, roi_color);
                         }
                     }
                 }
-                Tool::Pencil
-                    if self.drawing.len() >= 2 => {
-                        items.push(Measure::Pencil(self.drawing.clone()));
-                    }
+                Tool::Pencil if self.drawing.len() >= 2 => {
+                    items.push((None, Measure::Pencil(self.drawing.clone())));
+                }
                 _ => {}
             }
         }
 
         let eff_spacing = self.effective_spacing_for_viewport(vp_idx, f);
         let mut length_values: Vec<(f64, bool)> = Vec::new();
-        for (m_idx, m) in items.iter().enumerate() {
-            let ckey = if m_idx < saved_count {
-                measure_key.as_ref().map(|(p, fr)| (p.clone(), *fr, m_idx))
-            } else {
-                None
-            };
+        for (ckey, m) in items.iter() {
+            let ckey = ckey.clone();
             let is_selected = ckey.is_some() && ckey == self.selected_roi;
             let sel_col = Color32::from_rgb(255, 224, 96);
             let draw_handle = |pt: Pos2| {
@@ -953,6 +1006,148 @@ impl ViewerApp {
                     };
                     draw_callout(sp, &lines, color, ckey);
                 }
+                Measure::VolumeLength { a_lps, b_lps, .. } => {
+                    if let Some(plane) = frame_plane.as_ref() {
+                        let vol_len =
+                            crate::roi::patient_space::RoiPatientSpaceLength::new(*a_lps, *b_lps);
+                        let crossing = vol_len.crossing_on(plane, frame_slab);
+                        if crossing.visible {
+                            let sa = s(pos2(crossing.a[0] as f32, crossing.a[1] as f32));
+                            let sb = s(pos2(crossing.b[0] as f32, crossing.b[1] as f32));
+                            let guide_col = Color32::from_rgba_unmultiplied(
+                                active_stroke.color.r(),
+                                active_stroke.color.g(),
+                                active_stroke.color.b(),
+                                155,
+                            );
+                            Self::draw_dashed_line(painter, sa, sb, Stroke::new(1.3, guide_col));
+                            if crossing.handle_a && crossing.handle_b {
+                                painter.line_segment([sa, sb], active_stroke);
+                            }
+                            if crossing.handle_a {
+                                painter.circle_filled(sa, 2.5, color);
+                                draw_handle(sa);
+                            } else {
+                                painter.circle_stroke(sa, 3.0, Stroke::new(1.0, guide_col));
+                            }
+                            if crossing.handle_b {
+                                painter.circle_filled(sb, 2.5, color);
+                                draw_handle(sb);
+                            } else {
+                                painter.circle_stroke(sb, 3.0, Stroke::new(1.0, guide_col));
+                            }
+                            if crossing.crosses_plane && !crossing.handle_a && !crossing.handle_b {
+                                let sc = s(pos2(
+                                    crossing.intersection[0] as f32,
+                                    crossing.intersection[1] as f32,
+                                ));
+                                let r = 4.0;
+                                painter.add(egui::Shape::convex_polygon(
+                                    vec![
+                                        sc + vec2(0.0, -r),
+                                        sc + vec2(r, 0.0),
+                                        sc + vec2(0.0, r),
+                                        sc + vec2(-r, 0.0),
+                                    ],
+                                    active_stroke.color,
+                                    Stroke::new(0.8, Color32::BLACK),
+                                ));
+                            }
+                            draw_move_dot(sa.lerp(sb, 0.5));
+                            let mm = vol_len.distance_mm();
+                            let cm = mm * 0.1;
+                            let mut label = if mm >= 10.0 {
+                                format!("{cm:.2} cm ({mm:.1} mm) [3D]")
+                            } else {
+                                format!("{mm:.2} mm [3D]")
+                            };
+                            if !approx_tag.is_empty() {
+                                label.push_str(approx_tag);
+                            }
+                            draw_callout(sb, &[label], color, ckey);
+                        }
+                    }
+                }
+                Measure::VolumePath {
+                    points_lps,
+                    smoothed,
+                    ..
+                } => {
+                    if let Some(plane) = frame_plane.as_ref() {
+                        let path = crate::roi::patient_space::RoiPatientSpacePath::new(
+                            points_lps.clone(),
+                            *smoothed,
+                        );
+                        let curve = path.curve();
+                        let app = crate::roi::patient_space::RoiPatientSpacePath::appearance(
+                            &curve,
+                            plane,
+                            frame_slab,
+                        );
+                        if app.is_visible() {
+                            let outline_scr: Vec<Pos2> = app
+                                .outline
+                                .iter()
+                                .map(|p| s(pos2(p[0] as f32, p[1] as f32)))
+                                .collect();
+                            let guide_col = Color32::from_rgba_unmultiplied(
+                                active_roi_stroke.color.r(),
+                                active_roi_stroke.color.g(),
+                                active_roi_stroke.color.b(),
+                                120,
+                            );
+                            if outline_scr.len() >= 2 {
+                                painter.add(egui::Shape::line(
+                                    outline_scr.clone(),
+                                    Stroke::new(1.1, guide_col),
+                                ));
+                            }
+                            for run in &app.runs {
+                                let run_scr: Vec<Pos2> = run
+                                    .iter()
+                                    .map(|p| s(pos2(p[0] as f32, p[1] as f32)))
+                                    .collect();
+                                if run_scr.len() >= 2 {
+                                    painter.add(egui::Shape::line(run_scr, active_roi_stroke));
+                                }
+                            }
+                            for &c in &app.crossings {
+                                let sc = s(pos2(c[0] as f32, c[1] as f32));
+                                let r = 3.5;
+                                painter.add(egui::Shape::convex_polygon(
+                                    vec![
+                                        sc + vec2(0.0, -r),
+                                        sc + vec2(r, 0.0),
+                                        sc + vec2(0.0, r),
+                                        sc + vec2(-r, 0.0),
+                                    ],
+                                    active_roi_stroke.color,
+                                    Stroke::new(0.8, Color32::BLACK),
+                                ));
+                            }
+                            for h in &app.handles {
+                                let sh = s(pos2(h.point[0] as f32, h.point[1] as f32));
+                                painter.circle_filled(sh, 2.5, roi_color);
+                                draw_handle(sh);
+                            }
+                            if let Some(&mid) = outline_scr.get(outline_scr.len() / 2) {
+                                draw_move_dot(mid);
+                            }
+                            let mm = curve.length_mm();
+                            let cm = mm * 0.1;
+                            let mut label = if mm >= 10.0 {
+                                format!("{cm:.2} cm ({mm:.1} mm) [3D]")
+                            } else {
+                                format!("{mm:.2} mm [3D]")
+                            };
+                            if !approx_tag.is_empty() {
+                                label.push_str(approx_tag);
+                            }
+                            let anchor = outline_scr.last().copied().unwrap_or(view.center());
+                            draw_callout(anchor, &[label], roi_color, ckey);
+                        }
+                    }
+                }
             }
         }
 
@@ -974,9 +1169,24 @@ impl ViewerApp {
             && matches!(self.tool, Tool::Polygon | Tool::OpenPolygon)
             && !self.drawing.is_empty()
         {
-            let mut scr_pts: Vec<Pos2> = self.drawing.iter().copied().map(&s).collect();
-            for &pt in &self.drawing {
-                painter.circle_filled(s(pt), 3.0, roi_color);
+            let use_lps = self.tool == Tool::OpenPolygon
+                && !self.drawing_lps.is_empty()
+                && frame_plane.is_some();
+            let mut scr_pts: Vec<Pos2> = if use_lps
+                && let Some(plane) = frame_plane.as_ref()
+            {
+                self.drawing_lps
+                    .iter()
+                    .map(|(lps, _)| {
+                        let (px, _) = plane.project(*lps);
+                        s(pos2(px[0] as f32, px[1] as f32))
+                    })
+                    .collect()
+            } else {
+                self.drawing.iter().copied().map(&s).collect()
+            };
+            for &pt in &scr_pts {
+                painter.circle_filled(pt, 3.0, roi_color);
             }
             if let Some(hp) = self.hover_px {
                 scr_pts.push(s(hp));

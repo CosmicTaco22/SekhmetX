@@ -1199,20 +1199,21 @@ impl Default for QuadUvMapping {
 }
 
 impl QuadUvMapping {
-    /// Computes the UV mapping for an in-plane rotation (degrees) and X/Y flip.
+    /// Computes the UV mapping for an in-plane clockwise rotation (degrees) and screen X/Y flip.
+    ///
+    /// Matches `ImagePlaneCoordinates::corrected_orientation` and `PixelTransform::from_view`:
+    /// clockwise rotation is applied first, then screen-space horizontal/vertical flips (equivalently
+    /// flipping first and reversing rotation when exactly one flip is active).
     pub fn from_orientation(rotation_degrees: f32, x_flipped: bool, y_flipped: bool) -> Self {
-        let mut rad = -(rotation_degrees as f64) * std::f64::consts::PI / 180.0;
-        if x_flipped != y_flipped {
-            rad = -rad;
-        }
+        let rad = (rotation_degrees as f64) * std::f64::consts::PI / 180.0;
         let c = rad.cos() as f32;
         let s = rad.sin() as f32;
 
         let sx = if x_flipped { -1.0f32 } else { 1.0f32 };
         let sy = if y_flipped { -1.0f32 } else { 1.0f32 };
 
-        let u = [sx * c, sx * s];
-        let v = [-sy * s, sy * c];
+        let u = [sx * c, -sx * s];
+        let v = [sy * s, sy * c];
         let origin = [
             0.5 - 0.5 * (u[0] + v[0]),
             0.5 - 0.5 * (u[1] + v[1]),

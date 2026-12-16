@@ -740,6 +740,199 @@ pub fn anonymize_series(
     Ok(copy)
 }
 
+/// Exports `frame` as an uncompressed Explicit VR Little Endian DICOM image
+/// derived from `source_path`, applying IsiX 6.1.5 `SecondaryCaptureExport` rules:
+/// - preserves radiograph detector calibration (`0018,1164`, `0018,1114`, `0028,0030`,
+///   `0028,0A02`, `0028,0A04`) on 16-bit monochrome DX/MG/IO exports (and rescales
+///   the detector grid when resampled);
+/// - marks changed, reformatted, or secondary-capture exports as `DERIVED\SECONDARY`;
+/// - preserves lossy compression history (`0028,2110`, `0028,2112`, `0028,2114`);
+/// - drops overlays (`6000..=601E`), display shutters, collimators, FOV placement,
+///   and source slice geometry when they no longer apply to the exported pixels;
+/// - writes `ImagePositionPatient` at the centre of the first pixel.
+#[allow(clippy::too_many_arguments)]
+pub fn export_frame_dicom(
+    source_path: &Path,
+    frame: &Frame,
+    window: Window,
+    transform: crate::secondary_capture::PixelTransform,
+    modality_as_source: bool,
+    instance_number: i32,
+    out_path: &Path,
+) -> Result<()> {
+    use crate::frame::Pixels;
+    use crate::secondary_capture::{ExportImage, SecondaryCaptureExport};
+
+    let obj = open_file(source_path)
+        .with_context(|| format!("open source DICOM {}", source_path.display()))?;
+    let mut meta = obj.meta().clone();
+    let mut ds = obj.into_inner();
+
+    let (src_w, src_h) = (frame.width as usize, frame.height as usize);
+    let apply_exact = !transform.is_oblique && !transform.is_unmoved();
+    let odd_turn = apply_exact && (transform.quarter_turns % 2 != 0);
+    let (out_w, out_h) = if odd_turn {
+        (src_h, src_w)
+    } else {
+        (src_w, src_h)
+    };
+    let map_src = |ox: usize, oy: usize| -> usize {
+        if !apply_exact {
+            return oy * src_w + ox;
+        }
+        // Inverse of: mirror left-to-right (if mirrored), then turn clockwise by quarter_turns.
+        let (mx, my) = match transform.quarter_turns.rem_euclid(4) {
+            0 => (ox, oy),
+            1 => (oy, src_h - 1 - ox),
+            2 => (src_w - 1 - ox, src_h - 1 - oy),
+            _ => (src_w - 1 - oy, ox),
+        };
+        let sx = if transform.mirrored { src_w - 1 - mx } else { mx };
+        my * src_w + sx
+    };
+
+    let (samples_per_pixel, bits_per_sample, is_signed, offset, slope, pixel_bytes) =
+        match &frame.pixels {
+            Pixels::Gray(vals) => {
+                // Quantize calibrated f32 values cleanly into 16-bit unsigned words
+                // with an exact linear rescale (offset + stored * slope) so HU/intensities
+                // round-trip accurately.
+                let mut min_v = f32::INFINITY;
+                let mut max_v = f32::NEG_INFINITY;
+                for &v in vals {
+                    if v.is_finite() {
+                        min_v = min_v.min(v);
+                        max_v = max_v.max(v);
+                    }
+                }
+                if !min_v.is_finite() || !max_v.is_finite() {
+                    min_v = 0.0;
+                    max_v = 1.0;
+                }
+                let offset_i32 = min_v.floor() as i32;
+                let span = (max_v - offset_i32 as f32).max(0.0);
+                let slope_f32 = if span <= 65535.0 {
+                    1.0f32
+                } else {
+                    span / 65535.0
+                };
+                let mut bytes = Vec::with_capacity(out_w * out_h * 2);
+                for oy in 0..out_h {
+                    for ox in 0..out_w {
+                        let v = vals[map_src(ox, oy)];
+                        let q = if v.is_finite() {
+                            ((v - offset_i32 as f32) / slope_f32)
+                                .round()
+                                .clamp(0.0, 65535.0) as u16
+                        } else {
+                            0u16
+                        };
+                        bytes.extend_from_slice(&q.to_le_bytes());
+                    }
+                }
+                (1usize, 16usize, false, offset_i32, slope_f32, bytes)
+            }
+            Pixels::Rgba(rgba) => {
+                let mut rgb = Vec::with_capacity(out_w * out_h * 3);
+                for oy in 0..out_h {
+                    for ox in 0..out_w {
+                        let base = map_src(ox, oy) * 4;
+                        rgb.push(rgba[base]);
+                        rgb.push(rgba[base + 1]);
+                        rgb.push(rgba[base + 2]);
+                    }
+                }
+                (3usize, 8usize, false, 0i32, 1.0f32, rgb)
+            }
+        };
+
+    let (mut sp_y, mut sp_x) = frame.spacing.unwrap_or((0.0, 0.0));
+    if odd_turn {
+        std::mem::swap(&mut sp_y, &mut sp_x);
+    }
+    let image = ExportImage {
+        width: out_w,
+        height: out_h,
+        samples_per_pixel,
+        bits_per_sample,
+        is_signed,
+        offset,
+        slope,
+        window_width: window.width.round() as i32,
+        window_level: window.level.round() as i32,
+        spacing_x: sp_x,
+        spacing_y: sp_y,
+        slice_thickness: frame.slice_thickness.unwrap_or(0.0) as f32,
+        orientation: if frame.is_3d_plane {
+            [
+                frame.orientation[0] as f32,
+                frame.orientation[1] as f32,
+                frame.orientation[2] as f32,
+                frame.orientation[3] as f32,
+                frame.orientation[4] as f32,
+                frame.orientation[5] as f32,
+            ]
+        } else {
+            [0.0; 6]
+        },
+        position: frame
+            .is_3d_plane
+            .then_some(frame.origin)
+            .flatten()
+            .map(|p| [p[0] as f32, p[1] as f32, p[2] as f32]),
+        slice_position: frame
+            .is_3d_plane
+            .then_some(frame.slice_location)
+            .flatten()
+            .map(|v| v as f32),
+        transform,
+    };
+
+    let new_sop_class =
+        SecondaryCaptureExport::apply_to_dataset(&mut ds, &image, instance_number, modality_as_source);
+    let new_sop_uid = make_uid(instance_number.max(1) as usize);
+    let new_series_uid = make_uid(instance_number.max(1) as usize + 1000);
+    ds.put(DataElement::new(
+        tags::SOP_INSTANCE_UID,
+        VR::UI,
+        PrimitiveValue::from(new_sop_uid.as_str()),
+    ));
+    ds.put(DataElement::new(
+        tags::SERIES_INSTANCE_UID,
+        VR::UI,
+        PrimitiveValue::from(new_series_uid.as_str()),
+    ));
+    let pixel_vr = if bits_per_sample == 16 { VR::OW } else { VR::OB };
+    ds.put(DataElement::new(
+        tags::PIXEL_DATA,
+        pixel_vr,
+        PrimitiveValue::U8(pixel_bytes.into()),
+    ));
+
+    let sop_class = new_sop_class
+        .or_else(|| {
+            ds.element(tags::SOP_CLASS_UID)
+                .ok()
+                .and_then(|e| e.to_str().ok())
+                .map(|s| s.trim().to_string())
+        })
+        .unwrap_or_else(|| meta.media_storage_sop_class_uid.clone());
+    meta.transfer_syntax = dicom_dictionary_std::uids::EXPLICIT_VR_LITTLE_ENDIAN.to_string();
+    let meta_builder = dicom_object::FileMetaTableBuilder::new()
+        .transfer_syntax(&meta.transfer_syntax)
+        .media_storage_sop_class_uid(&sop_class)
+        .media_storage_sop_instance_uid(&new_sop_uid);
+    let out_obj = ds.with_meta(meta_builder)?;
+
+    if let Some(parent) = out_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    out_obj
+        .write_to_file(out_path)
+        .with_context(|| format!("write exported DICOM {}", out_path.display()))?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -952,5 +1145,89 @@ mod tests {
         assert_eq!(&bytes[8..12], b"AVI ");
         assert!(bytes.windows(4).any(|w| w == b"movi"));
         assert!(bytes.windows(4).any(|w| w == b"idx1"));
+    }
+
+    #[test]
+    fn export_frame_dicom_preserves_radiograph_calibration_and_drops_stale_overlays_on_reformat() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let dx_src = dir.path().join("dx.dcm");
+        let dx_out = dir.path().join("dx_out.dcm");
+
+        let mut obj = InMemDicomObject::new_empty();
+        obj.put(InMemElement::new(tags::SOP_CLASS_UID, VR::UI, PrimitiveValue::from("1.2.840.10008.5.1.4.1.1.1.1")));
+        obj.put(InMemElement::new(tags::SOP_INSTANCE_UID, VR::UI, PrimitiveValue::from("1.2.3.4.99")));
+        obj.put(InMemElement::new(tags::STUDY_INSTANCE_UID, VR::UI, PrimitiveValue::from("1.2.3.4.10")));
+        obj.put(InMemElement::new(tags::SERIES_INSTANCE_UID, VR::UI, PrimitiveValue::from("1.2.3.4.20")));
+        obj.put(InMemElement::new(tags::MODALITY, VR::CS, PrimitiveValue::from("DX")));
+        obj.put(InMemElement::new(tags::IMAGE_TYPE, VR::CS, PrimitiveValue::from("ORIGINAL\\PRIMARY\\PA")));
+        obj.put(InMemElement::new(tags::ROWS, VR::US, PrimitiveValue::from(4u16)));
+        obj.put(InMemElement::new(tags::COLUMNS, VR::US, PrimitiveValue::from(4u16)));
+        obj.put(InMemElement::new(tags::PHOTOMETRIC_INTERPRETATION, VR::CS, PrimitiveValue::from("MONOCHROME1")));
+        obj.put(InMemElement::new(tags::IMAGER_PIXEL_SPACING, VR::DS, PrimitiveValue::from("0.25\\0.25")));
+        obj.put(InMemElement::new(tags::ESTIMATED_RADIOGRAPHIC_MAGNIFICATION_FACTOR, VR::DS, PrimitiveValue::from("1.25")));
+        obj.put(InMemElement::new(tags::LOSSY_IMAGE_COMPRESSION, VR::CS, PrimitiveValue::from("01")));
+        obj.put(InMemElement::new(tags::LOSSY_IMAGE_COMPRESSION_RATIO, VR::DS, PrimitiveValue::from("8.0")));
+        obj.put(InMemElement::new(tags::LOSSY_IMAGE_COMPRESSION_METHOD, VR::CS, PrimitiveValue::from("ISO_15444_1")));
+        obj.put(InMemElement::new(Tag(0x0018, 0x1600), VR::CS, PrimitiveValue::from("RECTANGULAR")));
+        obj.put(InMemElement::new(Tag(0x6000, 0x0010), VR::US, PrimitiveValue::from(4u16)));
+        let file_obj: FileDicomObject<InMemDicomObject> = obj
+            .with_meta(
+                dicom_object::meta::FileMetaTableBuilder::new()
+                    .transfer_syntax(dicom_dictionary_std::uids::EXPLICIT_VR_LITTLE_ENDIAN)
+                    .media_storage_sop_class_uid("1.2.840.10008.5.1.4.1.1.1.1")
+                    .media_storage_sop_instance_uid("1.2.3.4.99"),
+            )
+            .unwrap();
+        file_obj.write_to_file(&dx_src).unwrap();
+
+        let frame = Frame {
+            width: 4,
+            height: 4,
+            pixels: crate::frame::Pixels::Gray(vec![100.0; 16]),
+            stored_window: Some(Window::new(500.0, 1000.0)),
+            full_window: Window::new(500.0, 1000.0),
+            bits_window: None,
+            inverts: true,
+            voi_lut_applied: false,
+            slope: 1.0,
+            spacing: Some((0.2, 0.2)),
+            pixel_ratio: 1.0,
+            origin: None,
+            orientation: crate::geometry::image_plane::ImagePlaneGeometry::DEFAULT_ORIENTATION,
+            is_3d_plane: false,
+            frame_of_reference_uid: None,
+            slice_thickness: None,
+            slice_location: None,
+            value_unit: "",
+            suv_factor: None,
+            scale_basis: crate::scale_basis::ScaleBasis::MagnificationEstimated,
+        };
+
+        // Export mirrored 16-bit DX: keeps DX modality, MONOCHROME1, detector calibration
+        // & lossy history, marks DERIVED\SECONDARY\PA, drops shutter and overlay.
+        export_frame_dicom(
+            &dx_src,
+            &frame,
+            Window::new(500.0, 1000.0),
+            crate::secondary_capture::PixelTransform::from_view(true, false, 0.0),
+            true,
+            1,
+            &dx_out,
+        )
+        .unwrap();
+
+        let out = open_file(&dx_out).unwrap();
+        let text = |t| out.element(t).unwrap().to_str().unwrap().trim().to_string();
+        assert_eq!(text(tags::MODALITY), "DX");
+        assert_eq!(text(tags::PHOTOMETRIC_INTERPRETATION), "MONOCHROME1");
+        assert_eq!(text(tags::IMAGE_TYPE), "DERIVED\\SECONDARY\\PA");
+        assert_eq!(text(tags::LOSSY_IMAGE_COMPRESSION), "01");
+        assert_eq!(text(tags::LOSSY_IMAGE_COMPRESSION_RATIO), "8.0");
+        assert_eq!(text(tags::LOSSY_IMAGE_COMPRESSION_METHOD), "ISO_15444_1");
+        assert_eq!(text(tags::IMAGER_PIXEL_SPACING), "0.25\\0.25");
+        assert_eq!(text(tags::PIXEL_SPACING), "0.2\\0.2");
+        assert_eq!(text(tags::PIXEL_SPACING_CALIBRATION_TYPE), "GEOMETRY");
+        assert!(out.element(Tag(0x0018, 0x1600)).is_err(), "shutter dropped");
+        assert!(out.element(Tag(0x6000, 0x0010)).is_err(), "overlay dropped");
     }
 }

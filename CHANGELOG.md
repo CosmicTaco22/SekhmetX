@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.40] - 2026-12-16
+
+### Added
+- **Cross-slice 3D measurements (Length and Open Polygon)** (from IsiX 6.1.5): click a point on one slice, scroll to another slice, and place the remaining point(s) to measure exact 3D patient-space length or path length across slices. Endpoints and vertices keep their exact clicked patient-space coordinates through handle/body editing, scrolling, MPR projection, CSV/SR export, and saving to the library; any older pre-revision-2 measurements are upgraded once on load.
+- **Copy and Paste ROIs across series with different pixel spacing** (`Ctrl+Shift+C` / `Ctrl+Shift+V`, ROI menu, and right-click menu; from IsiX 6.1.5): ROIs copied from one series and pasted onto another keep their physical size and position in millimetres when both images have 3D patient coordinates, or stay on their drawn pixels on unpositioned radiographs, with a clear status note whenever the two pixel spacings differ.
+- **Redo ROI (`Ctrl+Y` / `Ctrl+Shift+Z`)** and **atomic multi-slice batch undo/redo** (from IsiX 6.1.5): ROI creation, handle/body dragging, pasting, clearing, and multi-slice ROI interpolation each record a single undo/redo step, while empty or no-op batches leave the undo and redo history untouched.
+
+### Fixed
+- **Safe redraw after clearing or batch-removing ROIs** (from IsiX 6.1.5): clearing ROIs from the right-click menu or toolbar now records undo, persists the removal to the library database, and clears any active selection, drag, or text-edit handle so redraws never reference removed ROIs.
+
+## [0.9.39] - 2026-12-16
+
+### Added
+- **Export Image as DICOM (16-bit)…** (Export menu and right-click menu): saves the current 2D slice or MPR plane as a DICOM file using IsiX 6.1.5's derived-image rules. Changes to pixels (flips, rotations, filters, thick slabs, or MPR reformats) are marked `DERIVED\SECONDARY`, lossy compression history is kept, and source overlays, shutters, collimators, and detector placement tags that no longer match the exported pixels are removed. On 16-bit digital radiographs (`DX`, `MG`, `IO`), detector calibration is preserved and rescaled when the image is resampled.
+
+### Fixed
+- **Radiograph calibration** (from IsiX 6.1.5): unpositioned projection radiographs that already carry an independently calibrated pixel spacing keep it as-is even when magnification correction is turned on; estimated magnification is applied only to unpositioned radiographs whose spacing comes from the detector (`ImagerPixelSpacing`).
+- **Half-pixel grid alignment** (from IsiX 6.1.5): aligned slice centres, 3D orthogonal MPR crosshairs (display and drag), live MPR cursor readouts, non-3D fusion hover lookup, and region-growing seeds with the centre of the first pixel so overlays and exported MPR planes stay lined up with the displayed pixels.
+
 ## [0.9.38] - 2026-12-15
 
 ### Fixed

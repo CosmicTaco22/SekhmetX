@@ -916,3 +916,18 @@ earlier: 	पिछले:
 Save this search as automatic	इस खोज को स्वचालित के रूप में सहेजें
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	ऊपर के मरीज़, मोडैलिटी और तिथि को इस नोड पर हर 15 मिनट खोजा जाता है; जो नए अध्ययन यहाँ पूरे नहीं हैं वे लाए जाते हैं
 Search {n}	खोज {n}
+Exported DICOM image.	DICOM छवि निर्यात की गई।
+DICOM export failed: {err}	DICOM निर्यात विफल: {err}
+Export Image as DICOM (16-bit)…	छवि को DICOM (16-बिट) के रूप में निर्यात करें…
+Redid last ROI change	अंतिम ROI परिवर्तन फिर से किया गया
+No ROIs on this image to copy.	इस छवि पर कॉपी करने के लिए कोई ROI नहीं है।
+Copied {count} ROI(s).	{count} ROI कॉपी किए गए।
+Copied ROI(s) do not fit this image.	कॉपी किए गए ROI इस छवि के लिए उपयुक्त नहीं हैं।
+Pasted {count} ROI(s).	{count} ROI पेस्ट किए गए।
+Copy ROI(s)	ROI कॉपी करें
+Paste ROI(s)	ROI पेस्ट करें
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs stay on the same pixels, as the image has no position in the patient.	{saved} mm पर कॉपी किया गया, {open} mm की छवि पर पेस्ट किया गया। ROI उन्हीं पिक्सेल पर रहते हैं क्योंकि छवि में रोगी-स्थान स्थिति नहीं है।
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size and position in millimetres.	{saved} mm पर कॉपी किया गया, {open} mm की छवि पर पेस्ट किया गया। ROI मिलीमीटर में अपना आकार और स्थिति बनाए रखते हैं।
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: फ़ाइल में {saved} mm, खुली छवि में {open} mm। ROI उन्हीं पिक्सेल पर रहते हैं क्योंकि छवि में रोगी-स्थान स्थिति नहीं है।
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: फ़ाइल में {saved} mm, खुली छवि में {open} mm। ROI मिलीमीटर में अपना आकार और स्थिति बनाए रखते हैं।
+Redo ROI (Ctrl+Y)	ROI फिर से करें (Ctrl+Y)

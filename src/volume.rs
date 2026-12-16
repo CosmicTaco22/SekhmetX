@@ -819,14 +819,18 @@ impl Volume3D {
         }
     }
 
-    /// Samples a single pixel `(px, py)` on a GPU-resliced MPR plane for live cursor readout.
+    /// Samples a single pixel `(px, py)` (corner-origin `0..width`, pixel 0 centre at `0.5`)
+    /// on a GPU-resliced MPR plane for live cursor readout, matching the MPR fragment shader.
     pub fn sample_plane_at(&self, geom: &MprPlaneGeometry, px: f64, py: f64) -> Option<f32> {
         if px < 0.0 || py < 0.0 || px >= geom.width as f64 || py >= geom.height as f64 {
             return None;
         }
         let pt = add3(
             geom.top_left_lps,
-            add3(scale3(geom.u_step_lps, px), scale3(geom.v_step_lps, py)),
+            add3(
+                scale3(geom.u_step_lps, px - 0.5),
+                scale3(geom.v_step_lps, py - 0.5),
+            ),
         );
         self.sample_lps(pt)
     }
@@ -3075,5 +3079,81 @@ mod tests {
         for axis in 0..3 {
             assert!((back[axis] - pt[axis]).abs() < 1e-9);
         }
+    }
+
+    #[test]
+    fn sample_plane_at_uses_first_pixel_centre_alignment() {
+        // 4x4x3 volume where voxel (x, y, z) has value 100*z + 10*y + x.
+        let mut frames = Vec::new();
+        let mut slices = Vec::new();
+        for z in 0..3 {
+            let mut pixels = Vec::with_capacity(16);
+            for y in 0..4 {
+                for x in 0..4 {
+                    pixels.push((z * 100 + y * 10 + x) as f32);
+                }
+            }
+            let orig = [0.0, 0.0, z as f64];
+            frames.push(Arc::new(Frame {
+                width: 4,
+                height: 4,
+                pixels: Pixels::Gray(pixels),
+                stored_window: None,
+                full_window: Window::new(150.0, 300.0),
+                bits_window: None,
+                inverts: false,
+                voi_lut_applied: false,
+                slope: 1.0,
+                spacing: Some((1.0, 1.0)),
+                pixel_ratio: 1.0,
+                origin: Some(orig),
+                orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                is_3d_plane: true,
+                frame_of_reference_uid: Some("FOR-1".to_string()),
+                slice_thickness: Some(1.0),
+                slice_location: Some(z as f64),
+                value_unit: "HU",
+                suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
+            }));
+            slices.push(crate::dicom_index::SliceRef {
+                path: std::path::PathBuf::from(format!("hp_{z}.dcm")),
+                frame: 0,
+                instance: (z + 1) as i64,
+                position: Some(orig),
+                orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                is_3d_plane: true,
+                spacing: Some((1.0, 1.0)),
+                slice_location: Some(z as f64),
+                frame_of_reference_uid: Some("FOR-1".to_string()),
+            });
+        }
+        let series = Series {
+            uid: "hp".into(),
+            number: 1,
+            description: "HalfPixel".into(),
+            modality: "CT".into(),
+            rows: 4,
+            columns: 4,
+            slices,
+            normal: Some([0.0, 0.0, 1.0]),
+            dominant_plane: crate::dicom_index::DominantPlane::Axial,
+            frame_of_reference_uid: Some("FOR-1".to_string()),
+            acquisition_time_secs: None,
+            acquisition_number: None,
+            convolution_kernel: None,
+            window_center: None,
+            window_width: None,
+            mpr_group_id: None,
+        };
+        let vol = Volume3D::from_series(&series, &frames).unwrap();
+        let plane = MprPlane3D::axial(vol.center_lps);
+        let geom = vol.mpr_plane_geometry(&plane);
+        // On slice z = 1 (center of 0..3): pixel (0, 0) centre is at corner-origin (0.5, 0.5)
+        // and pixel (3, 2) centre is at (3.5, 2.5).
+        let v00 = vol.sample_plane_at(&geom, 0.5, 0.5).unwrap();
+        let v32 = vol.sample_plane_at(&geom, 3.5, 2.5).unwrap();
+        assert!((v00 - 100.0).abs() < 1e-2, "expected voxel (0,0,1)=100, got {v00}");
+        assert!((v32 - 123.0).abs() < 1e-2, "expected voxel (3,2,1)=123, got {v32}");
     }
 }

@@ -61,22 +61,22 @@ impl ViewerApp {
     /// Maps unrotated image pixel coordinates `(0..width, 0..height)` to screen coordinates inside `img`.
     pub(super) fn pixel_to_screen(&self, vp_idx: usize, img: Rect, f: &Frame, p: Pos2) -> Pos2 {
         let vp = &self.viewports[vp_idx];
-        let mut dx = (p.x / f.width.max(1) as f32) - 0.5;
-        let mut dy = (p.y / f.height.max(1) as f32) - 0.5;
-        if vp.x_flipped {
-            dx = -dx;
-        }
-        if vp.y_flipped {
-            dy = -dy;
-        }
+        let dx = (p.x / f.width.max(1) as f32) - 0.5;
+        let dy = (p.y / f.height.max(1) as f32) - 0.5;
         let rad = (vp.rotation as f64) * std::f64::consts::PI / 180.0;
         let c = rad.cos() as f32;
         let s = rad.sin() as f32;
-        let rx = dx * c - dy * s + 0.5;
-        let ry = dx * s + dy * c + 0.5;
+        let mut rx = dx * c - dy * s;
+        let mut ry = dx * s + dy * c;
+        if vp.x_flipped {
+            rx = -rx;
+        }
+        if vp.y_flipped {
+            ry = -ry;
+        }
         pos2(
-            img.min.x + rx * img.width(),
-            img.min.y + ry * img.height(),
+            img.min.x + (rx + 0.5) * img.width(),
+            img.min.y + (ry + 0.5) * img.height(),
         )
     }
 
@@ -497,7 +497,7 @@ impl ViewerApp {
                             } else {
                                 let u = (px.x as f64 / frame.width.max(1) as f64) * ff.width as f64;
                                 let v = (px.y as f64 / frame.height.max(1) as f64) * ff.height as f64;
-                                (u.round() as i32, v.round() as i32)
+                                (u.floor() as i32, v.floor() as i32)
                             };
                             if fx >= 0 && fy >= 0 {
                                 ff.value_at(fx as u32, fy as u32)
@@ -717,8 +717,8 @@ impl ViewerApp {
         let (sy, sx) = frame.spacing.unwrap_or((1.0, 1.0));
         let sx = sx.max(1e-6);
         let sy = sy.max(1e-6);
-        let px = (frame.width.saturating_sub(1) as f64) * 0.5 + u_mm / sx;
-        let py = (frame.height.saturating_sub(1) as f64) * 0.5 + v_mm / sy;
+        let px = (frame.width as f64) * 0.5 + u_mm / sx;
+        let py = (frame.height as f64) * 0.5 + v_mm / sy;
         Some(self.pixel_to_screen(vp_idx, img, frame, pos2(px as f32, py as f32)))
     }
 
@@ -908,8 +908,8 @@ impl ViewerApp {
                     let (sy, sx) = frame.spacing.unwrap_or((1.0, 1.0));
                     let sx = sx.max(1e-6);
                     let sy = sy.max(1e-6);
-                    let u_mm = (px.x as f64 - (frame.width.saturating_sub(1) as f64) * 0.5) * sx;
-                    let v_mm = (px.y as f64 - (frame.height.saturating_sub(1) as f64) * 0.5) * sy;
+                    let u_mm = (px.x as f64 - (frame.width as f64) * 0.5) * sx;
+                    let v_mm = (px.y as f64 - (frame.height as f64) * 0.5) * sy;
                     let new_lps = add3(
                         plane.slice_center_lps(),
                         add3(scale3(plane.u_axis, u_mm), scale3(plane.v_axis, v_mm)),
@@ -1614,6 +1614,16 @@ impl ViewerApp {
                     self.export_active_png();
                     ui.close();
                 }
+                if ui
+                    .button(crate::i18n::l(
+                        "Export Image as DICOM (16-bit)…",
+                        "Exportar imagen como DICOM (16 bits)…",
+                    ))
+                    .clicked()
+                {
+                    self.export_active_dicom();
+                    ui.close();
+                }
                 if ui.button(tr.export_anon_dicom).clicked() {
                     self.export_active_anonymized_dicom();
                     ui.close();
@@ -1877,14 +1887,21 @@ impl ViewerApp {
                         self.show_roi_histogram = !self.show_roi_histogram;
                         ui.close();
                     }
+                    let copy_roi_lbl = crate::i18n::l("Copy ROI(s)", "Copiar ROI(s)");
+                    if ui.button(copy_roi_lbl).clicked() {
+                        self.copy_active_rois(vp_idx);
+                        ui.close();
+                    }
+                }
+                if self.roi_clipboard.is_some() {
+                    let paste_roi_lbl = crate::i18n::l("Paste ROI(s)", "Pegar ROI(s)");
+                    if ui.button(paste_roi_lbl).clicked() {
+                        self.paste_rois_to_viewport(vp_idx);
+                        ui.close();
+                    }
                 }
                 if ui.button(tr.clear_rois).clicked() {
-                    if let Some(mk) = cur_mk {
-                        self.measures.remove(&mk);
-                        if self.selected_roi.as_ref().is_some_and(|(p, fr, _)| *p == mk.0 && *fr == mk.1) {
-                            self.selected_roi = None;
-                        }
-                    }
+                    self.clear_rois_for_viewport(vp_idx);
                     ui.close();
                 }
             }
@@ -2170,22 +2187,47 @@ impl ViewerApp {
                 self.finish_curved_path(vp_idx, frame);
             } else if self.tool == Tool::Polygon && self.drawing.len() >= 3 {
                 let pts = std::mem::take(&mut self.drawing);
+                self.drawing_lps.clear();
                 if let Some(k) = self.viewport_measure_key(vp_idx) {
-                    self.measures
-                        .entry(k.clone())
-                        .or_default()
-                        .push(Measure::Polygon(pts));
-                    self.persist_measures_for(&k);
+                    self.commit_single_roi(k, Measure::Polygon(pts));
                 }
-            } else if self.tool == Tool::OpenPolygon && self.drawing.len() >= 2 {
+            } else if self.tool == Tool::OpenPolygon
+                && (self.drawing.len() >= 2 || self.drawing_lps.len() >= 2)
+            {
                 // The double-click's own first click added a point on the last one.
                 let mut pts = std::mem::take(&mut self.drawing);
+                let mut lps_pts = std::mem::take(&mut self.drawing_lps);
                 if pts.len() > 2 && pts[pts.len() - 1].distance(pts[pts.len() - 2]) < 1.0 {
                     pts.pop();
+                    if lps_pts.len() > pts.len() {
+                        lps_pts.pop();
+                    }
                 }
-                if let Some(k) = self.viewport_measure_key(vp_idx) {
-                    self.measures.entry(k.clone()).or_default().push(Measure::OpenPolygon(pts));
-                    self.persist_measures_for(&k);
+                let spans_slices = lps_pts.len() >= 2
+                    && lps_pts.iter().any(|(_, k)| *k != lps_pts[0].1);
+                if spans_slices {
+                    let anchor = lps_pts[0].1.clone();
+                    let vertices: Vec<[f64; 3]> = lps_pts.into_iter().map(|(p, _)| p).collect();
+                    let series_uid = self
+                        .viewport_series(vp_idx)
+                        .map(|s| s.uid.clone())
+                        .unwrap_or_default();
+                    let for_uid = frame.frame_of_reference_uid.clone().unwrap_or_default();
+                    let m = Measure::VolumePath {
+                        points_lps: vertices,
+                        smoothed: false,
+                        series_uid,
+                        frame_of_reference_uid: for_uid,
+                        position_revision:
+                            crate::roi::patient_space::RoiPatientPositionRevision::CURRENT,
+                    };
+                    if !m.is_degenerate() {
+                        self.commit_single_roi(anchor, m);
+                    }
+                } else if pts.len() >= 2
+                    && let Some(k) = self.viewport_measure_key(vp_idx)
+                {
+                    self.commit_single_roi(k, Measure::OpenPolygon(pts));
                 }
             } else if self.ortho_mpr_active
                 || (self.tiling.cell_count() <= 1 && self.maximized_viewport.is_none())
@@ -2232,25 +2274,55 @@ impl ViewerApp {
             return;
         }
 
+        let frame_plane = crate::roi::patient_space::RoiImagePlane::from_frame_geometry(frame);
+        let slab_thick = self.viewports[vp_idx]
+            .mpr_plane
+            .as_ref()
+            .filter(|p| p.slab_mode != crate::volume::SlabMode::Thin && p.slab_thickness_mm > 0.0)
+            .map(|p| p.slab_thickness_mm);
+        let frame_slab = crate::roi::patient_space::RoiPathSlab::for_frame(frame, slab_thick);
+
         // 1) Continue dragging an existing ROI handle if active.
         if let Some((ref sp, sfr, m_idx, h_idx)) = self.dragging_roi_handle.clone() {
+            let key = (sp.clone(), sfr);
             if let Some(px) = pointer_px.or(self.hover_px)
-                && let Some(list) = self.measures.get_mut(&(sp.clone(), sfr))
+                && let Some(list) = self.measures.get_mut(&key)
                 && let Some(m) = list.get_mut(m_idx)
             {
-                set_measure_handle(m, h_idx, px);
+                if m.is_volume_measure() {
+                    if let Some(plane) = frame_plane.as_ref()
+                        && let Some(lps) = plane.patient_point([px.x as f64, px.y as f64])
+                    {
+                        set_volume_measure_handle(m, h_idx, lps);
+                    }
+                } else {
+                    set_measure_handle(m, h_idx, px);
+                }
             }
             if response.drag_stopped() {
                 // A handle dragged onto its opposite would leave an empty ROI: put it back.
                 let original = self.roi_handle_original.take();
-                if let Some(list) = self.measures.get_mut(&(sp.clone(), sfr))
+                let mut before_list: Option<Vec<Measure>> = None;
+                if let Some(list) = self.measures.get_mut(&key)
                     && let Some(m) = list.get_mut(m_idx)
-                    && m.is_degenerate()
-                    && let Some(orig) = original
                 {
-                    *m = orig;
+                    if m.is_degenerate()
+                        && let Some(orig) = original
+                    {
+                        *m = orig;
+                    } else if let Some(orig) = original
+                        && orig != *m
+                    {
+                        let mut prev = list.clone();
+                        prev[m_idx] = orig;
+                        before_list = Some(prev);
+                    }
                 }
-                self.persist_measures_for(&(sp.clone(), sfr));
+                if let Some(prev) = before_list {
+                    self.record_completed_roi_edit(key, prev);
+                } else {
+                    self.persist_measures_for(&key);
+                }
                 self.dragging_roi_handle = None;
             }
             return;
@@ -2258,123 +2330,181 @@ impl ViewerApp {
 
         // 1b) Continue dragging an entire ROI body if active.
         if let Some((ref sp, sfr, m_idx, last_px)) = self.dragging_roi_body.clone() {
+            let key = (sp.clone(), sfr);
             if let Some(cur_px) = pointer_px.or(self.hover_px) {
                 let delta_px = cur_px - last_px;
                 if delta_px.length_sq() > 0.0
-                    && let Some(list) = self.measures.get_mut(&(sp.clone(), sfr))
+                    && let Some(list) = self.measures.get_mut(&key)
                     && let Some(m) = list.get_mut(m_idx)
                 {
-                    translate_measure(m, delta_px);
+                    if m.is_volume_measure() {
+                        if let Some(plane) = frame_plane.as_ref() {
+                            translate_volume_measure(m, delta_px, plane);
+                        }
+                    } else {
+                        translate_measure(m, delta_px);
+                    }
                 }
                 self.dragging_roi_body = Some((sp.clone(), sfr, m_idx, cur_px));
             }
             if response.drag_stopped() {
-                self.persist_measures_for(&(sp.clone(), sfr));
+                let original = self.roi_handle_original.take();
+                let mut before_list: Option<Vec<Measure>> = None;
+                if let Some(orig) = original
+                    && let Some(list) = self.measures.get(&key)
+                    && let Some(cur_m) = list.get(m_idx)
+                    && orig != *cur_m
+                {
+                    let mut prev = list.clone();
+                    prev[m_idx] = orig;
+                    before_list = Some(prev);
+                }
+                if let Some(prev) = before_list {
+                    self.record_completed_roi_edit(key, prev);
+                } else {
+                    self.persist_measures_for(&key);
+                }
                 self.dragging_roi_body = None;
             }
             return;
         }
 
+        // Collect all ROIs currently visible on this viewport (planar ROIs on this slice +
+        // cross-slice patient-space ROIs belonging to this series/frame of reference).
+        let cur_k = self.viewport_measure_key(vp_idx);
+        let visible_rois = |app: &Self| -> Vec<((PathBuf, u32), usize, Measure)> {
+            let mut out = Vec::new();
+            if let Some(ref k) = cur_k
+                && let Some(list) = app.measures.get(k)
+            {
+                for (idx, m) in list.iter().enumerate() {
+                    if !m.is_volume_measure() {
+                        out.push((k.clone(), idx, m.clone()));
+                    }
+                }
+            }
+            out.extend(app.volume_measures_for_viewport(vp_idx, frame));
+            out
+        };
+
         // 2) Start dragging an ROI handle (or center move dot / interior) if primary drag starts on it.
         if response.drag_started()
             && self.drawing.is_empty()
+            && self.drawing_lps.is_empty()
             && self.angle_pending.is_none()
             && self.cobb_pending.is_none()
-            && let Some(k) = self.viewport_measure_key(vp_idx)
             && let Some(press_scr) = response
                 .ctx
                 .input(|i| i.pointer.press_origin())
                 .or(response.interact_pointer_pos())
-            && let Some(list) = self.measures.get(&k)
         {
-            let press_px = self.screen_to_pixel(vp_idx, img, frame, press_scr);
-            let mut best_handle: Option<(usize, usize, f32)> = None;
-            for (m_idx, m) in list.iter().enumerate() {
-                for (h_idx, h_px) in measure_handles(m).into_iter().enumerate() {
-                    let h_scr = self.pixel_to_screen(vp_idx, img, frame, h_px);
-                    let d = h_scr.distance(press_scr);
-                    if d <= 7.0 && best_handle.is_none_or(|(_, _, bd)| d < bd) {
-                        best_handle = Some((m_idx, h_idx, d));
+            let candidates = visible_rois(self);
+            if !candidates.is_empty() {
+                let press_px = self.screen_to_pixel(vp_idx, img, frame, press_scr);
+                let mut best_handle = None;
+                let mut best_center = None;
+                for (mk, m_idx, m) in &candidates {
+                    for (h_idx, h_px) in measure_handles_on_plane(m, frame_plane.as_ref(), frame_slab) {
+                        let h_scr = self.pixel_to_screen(vp_idx, img, frame, h_px);
+                        let d = h_scr.distance(press_scr);
+                        if d <= 7.0
+                            && best_handle
+                                .as_ref()
+                                .is_none_or(|(_, _, _, bd, _)| d < *bd)
+                        {
+                            best_handle = Some((mk.clone(), *m_idx, h_idx, d, m.clone()));
+                        }
+                    }
+                    if let Some(c_px) = measure_center_on_plane(m, frame_plane.as_ref(), frame_slab) {
+                        let c_scr = self.pixel_to_screen(vp_idx, img, frame, c_px);
+                        let d = c_scr.distance(press_scr);
+                        if d <= 7.0
+                            && best_center.as_ref().is_none_or(|(_, _, bd, _)| d < *bd)
+                        {
+                            best_center = Some((mk.clone(), *m_idx, d, m.clone()));
+                        }
                     }
                 }
-            }
-            let mut best_center: Option<(usize, f32)> = None;
-            for (m_idx, m) in list.iter().enumerate() {
-                let c_scr = self.pixel_to_screen(vp_idx, img, frame, measure_center(m));
-                let d = c_scr.distance(press_scr);
-                if d <= 7.0 && best_center.is_none_or(|(_, bd)| d < bd) {
-                    best_center = Some((m_idx, d));
+                match (best_handle, best_center) {
+                    (Some((_, _, _, hd, _)), Some((ck, cm, cd, orig))) if cd <= hd => {
+                        self.selected_roi = Some((ck.0.clone(), ck.1, cm));
+                        self.roi_handle_original = Some(orig);
+                        self.dragging_roi_body = Some((ck.0, ck.1, cm, press_px));
+                        return;
+                    }
+                    (Some((hk, hm, hh, _, orig)), _) => {
+                        self.selected_roi = Some((hk.0.clone(), hk.1, hm));
+                        self.roi_handle_original = Some(orig);
+                        self.dragging_roi_handle = Some((hk.0, hk.1, hm, hh));
+                        return;
+                    }
+                    (None, Some((ck, cm, _, orig))) => {
+                        self.selected_roi = Some((ck.0.clone(), ck.1, cm));
+                        self.roi_handle_original = Some(orig);
+                        self.dragging_roi_body = Some((ck.0, ck.1, cm, press_px));
+                        return;
+                    }
+                    (None, None) => {}
                 }
-            }
-            match (best_handle, best_center) {
-                (Some((_hm, _hh, hd)), Some((cm, cd))) if cd <= hd => {
-                    self.selected_roi = Some((k.0.clone(), k.1, cm));
-                    self.dragging_roi_body = Some((k.0, k.1, cm, press_px));
-                    return;
-                }
-                (Some((hm, hh, _)), _) => {
-                    self.selected_roi = Some((k.0.clone(), k.1, hm));
-                    self.roi_handle_original = list.get(hm).cloned();
-                    self.dragging_roi_handle = Some((k.0, k.1, hm, hh));
-                    return;
-                }
-                (None, Some((cm, _))) => {
-                    self.selected_roi = Some((k.0.clone(), k.1, cm));
-                    self.dragging_roi_body = Some((k.0, k.1, cm, press_px));
-                    return;
-                }
-                (None, None) => {}
-            }
 
-            let is_nav = matches!(
-                self.tool,
-                Tool::WindowLevel
-                    | Tool::Scroll
-                    | Tool::Pan
-                    | Tool::Zoom
-                    | Tool::Rotate
-                    | Tool::Orbit3D
-            );
-            let hit_body = list.iter().enumerate().rev().find_map(|(m_idx, m)| {
-                let is_sel = self.selected_roi.as_ref().is_some_and(|(p, fr, idx)| {
-                    *p == k.0 && *fr == k.1 && *idx == m_idx
+                let is_nav = matches!(
+                    self.tool,
+                    Tool::WindowLevel
+                        | Tool::Scroll
+                        | Tool::Pan
+                        | Tool::Zoom
+                        | Tool::Rotate
+                        | Tool::Orbit3D
+                );
+                let hit_body = candidates.iter().rev().find_map(|(mk, m_idx, m)| {
+                    let is_sel = self.selected_roi.as_ref().is_some_and(|(p, fr, idx)| {
+                        *p == mk.0 && *fr == mk.1 && *idx == *m_idx
+                    });
+                    if (is_nav || is_sel)
+                        && hit_test_roi_interior_on_plane(
+                            m,
+                            press_px,
+                            press_scr,
+                            frame_plane.as_ref(),
+                            frame_slab,
+                            |pt| self.pixel_to_screen(vp_idx, img, frame, pt),
+                        )
+                    {
+                        Some((mk.clone(), *m_idx, m.clone()))
+                    } else {
+                        None
+                    }
                 });
-                if (is_nav || is_sel)
-                    && hit_test_roi_interior(m, press_px, press_scr, |pt| {
-                        self.pixel_to_screen(vp_idx, img, frame, pt)
-                    })
-                {
-                    Some(m_idx)
-                } else {
-                    None
+                if let Some((mk, m_idx, orig)) = hit_body {
+                    self.selected_roi = Some((mk.0.clone(), mk.1, m_idx));
+                    self.roi_handle_original = Some(orig);
+                    self.dragging_roi_body = Some((mk.0, mk.1, m_idx, press_px));
+                    return;
                 }
-            });
-            if let Some(m_idx) = hit_body {
-                self.selected_roi = Some((k.0.clone(), k.1, m_idx));
-                self.dragging_roi_body = Some((k.0, k.1, m_idx, press_px));
-                return;
             }
         }
 
         // 3) Click to select an ROI (or double-click an Arrow to edit text).
         if is_click
             && self.drawing.is_empty()
+            && self.drawing_lps.is_empty()
             && self.angle_pending.is_none()
             && self.cobb_pending.is_none()
-            && let Some(k) = self.viewport_measure_key(vp_idx)
             && let Some(scr) = response.interact_pointer_pos()
         {
             let hit_callout = self
                 .prev_callout_hit_rects
                 .iter()
                 .rev()
-                .find(|((p, fr, _), r)| *p == k.0 && *fr == k.1 && r.contains(scr))
+                .find(|(_, r)| r.contains(scr))
                 .map(|((p, fr, idx), _)| (p.clone(), *fr, *idx));
-            if let Some((p, fr, idx)) = hit_callout {
+            if let Some((p, fr, idx)) = hit_callout
+                && self.measures.get(&(p.clone(), fr)).is_some_and(|v| idx < v.len())
+            {
                 self.selected_roi = Some((p.clone(), fr, idx));
                 if response.double_clicked()
                     && let Some(Measure::Arrow { text, .. }) =
-                        self.measures.get(&k).and_then(|v| v.get(idx))
+                        self.measures.get(&(p.clone(), fr)).and_then(|v| v.get(idx))
                 {
                     self.arrow_edit_target = Some((p, fr, idx));
                     self.arrow_edit_text = text.clone();
@@ -2390,29 +2520,40 @@ impl ViewerApp {
                     | Tool::Rotate
                     | Tool::Orbit3D
             );
-            if is_nav && let Some(list) = self.measures.get(&k) {
+            if is_nav {
+                let candidates = visible_rois(self);
                 let click_px = self.screen_to_pixel(vp_idx, img, frame, scr);
-                let mut hit_idx: Option<(usize, f32)> = None;
-                for (m_idx, m) in list.iter().enumerate() {
-                    let d = measure_screen_distance(m, scr, |pt| {
-                        self.pixel_to_screen(vp_idx, img, frame, pt)
-                    });
-                    if d <= 9.0 && hit_idx.is_none_or(|(_, bd)| d < bd) {
-                        hit_idx = Some((m_idx, d));
+                let mut hit_idx: Option<((PathBuf, u32), usize, f32)> = None;
+                for (mk, m_idx, m) in &candidates {
+                    let d = measure_screen_distance_on_plane(
+                        m,
+                        scr,
+                        frame_plane.as_ref(),
+                        frame_slab,
+                        |pt| self.pixel_to_screen(vp_idx, img, frame, pt),
+                    );
+                    if d <= 9.0 && hit_idx.as_ref().is_none_or(|b| d < b.2) {
+                        hit_idx = Some((mk.clone(), *m_idx, d));
                     } else if hit_idx.is_none()
-                        && hit_test_roi_interior(m, click_px, scr, |pt| {
-                            self.pixel_to_screen(vp_idx, img, frame, pt)
-                        })
+                        && hit_test_roi_interior_on_plane(
+                            m,
+                            click_px,
+                            scr,
+                            frame_plane.as_ref(),
+                            frame_slab,
+                            |pt| self.pixel_to_screen(vp_idx, img, frame, pt),
+                        )
                     {
-                        hit_idx = Some((m_idx, 9.0));
+                        hit_idx = Some((mk.clone(), *m_idx, 9.0));
                     }
                 }
-                if let Some((idx, _)) = hit_idx {
-                    self.selected_roi = Some((k.0.clone(), k.1, idx));
+                if let Some((mk, idx, _)) = hit_idx {
+                    self.selected_roi = Some((mk.0.clone(), mk.1, idx));
                     if response.double_clicked()
-                        && let Some(Measure::Arrow { text, .. }) = list.get(idx)
+                        && let Some(Measure::Arrow { text, .. }) =
+                            self.measures.get(&mk).and_then(|v| v.get(idx))
                     {
-                        self.arrow_edit_target = Some((k.0, k.1, idx));
+                        self.arrow_edit_target = Some((mk.0, mk.1, idx));
                         self.arrow_edit_text = text.clone();
                     }
                     return;
@@ -2590,6 +2731,49 @@ impl ViewerApp {
             }
             Tool::Length => {
                 let cur_px = pointer_px.or(self.hover_px);
+                let push_lps_anchor = |app: &mut Self, px: Pos2| {
+                    if let Some(plane) = frame_plane.as_ref()
+                        && let Some(lps) = plane.patient_point([px.x as f64, px.y as f64])
+                        && let Some(k) = app.viewport_measure_key(vp_idx)
+                    {
+                        app.drawing_lps.push((lps, k));
+                    }
+                };
+                let finish_length = |app: &mut Self, a: Pos2, b: Pos2| {
+                    let cur_key = app.viewport_measure_key(vp_idx);
+                    if let Some((a_lps, anchor_key)) = app.drawing_lps.first().cloned()
+                        && cur_key.as_ref().is_some_and(|ck| *ck != anchor_key)
+                        && let Some(plane) = frame_plane.as_ref()
+                        && let Some(b_lps) = plane.patient_point([b.x as f64, b.y as f64])
+                    {
+                        let series_uid = app
+                            .viewport_series(vp_idx)
+                            .map(|s| s.uid.clone())
+                            .unwrap_or_default();
+                        let for_uid = frame.frame_of_reference_uid.clone().unwrap_or_default();
+                        let m = Measure::VolumeLength {
+                            a_lps,
+                            b_lps,
+                            series_uid,
+                            frame_of_reference_uid: for_uid,
+                            position_revision:
+                                crate::roi::patient_space::RoiPatientPositionRevision::CURRENT,
+                        };
+                        if !m.is_degenerate() {
+                            app.commit_single_roi(anchor_key, m);
+                        }
+                        app.drawing.clear();
+                        app.drawing_lps.clear();
+                        return;
+                    }
+                    if a.distance(b) > 2.0 {
+                        if let Some(k) = cur_key {
+                            app.commit_single_roi(k, Measure::Length(a, b));
+                        }
+                        app.drawing.clear();
+                        app.drawing_lps.clear();
+                    }
+                };
                 if self.drawing.is_empty() {
                     if response.drag_started() {
                         let origin = response.ctx.input(|i| i.pointer.press_origin());
@@ -2597,26 +2781,23 @@ impl ViewerApp {
                             let px = self.screen_to_pixel(vp_idx, img, frame, p);
                             self.drawing.push(px);
                             self.drawing.push(px);
+                            self.drawing_lps.clear();
+                            push_lps_anchor(self, px);
                         }
                     } else if is_click
-                        && let Some(px) = cur_px {
-                            self.drawing.push(px);
-                        }
+                        && let Some(px) = cur_px
+                    {
+                        self.drawing.push(px);
+                        self.drawing_lps.clear();
+                        push_lps_anchor(self, px);
+                    }
                 } else if self.drawing.len() == 1 {
                     if (is_click || response.drag_stopped())
-                        && let Some(b) = cur_px {
-                            let a = self.drawing[0];
-                            if a.distance(b) > 2.0 {
-                                if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                    self.measures
-                                        .entry(k.clone())
-                                        .or_default()
-                                        .push(Measure::Length(a, b));
-                                    self.persist_measures_for(&k);
-                                }
-                                self.drawing.clear();
-                            }
-                        }
+                        && let Some(b) = cur_px
+                    {
+                        let a = self.drawing[0];
+                        finish_length(self, a, b);
+                    }
                 } else if self.drawing.len() == 2 {
                     if let Some(p) = cur_px {
                         self.drawing[1] = p;
@@ -2624,14 +2805,7 @@ impl ViewerApp {
                     if response.drag_stopped() {
                         let (a, b) = (self.drawing[0], self.drawing[1]);
                         if a.distance(b) > 3.0 {
-                            if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                self.measures
-                                    .entry(k.clone())
-                                    .or_default()
-                                    .push(Measure::Length(a, b));
-                                self.persist_measures_for(&k);
-                            }
-                            self.drawing.clear();
+                            finish_length(self, a, b);
                         } else {
                             // Tiny movement on first click: keep start point and wait for second click.
                             self.drawing.truncate(1);
@@ -2646,17 +2820,14 @@ impl ViewerApp {
                 if let Some((a, v)) = self.angle_pending {
                     if (is_click || response.drag_stopped())
                         && let Some(b) = cur_px
-                            && v.distance(b) > 2.0 {
-                                if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                    self.measures
-                                        .entry(k.clone())
-                                        .or_default()
-                                        .push(Measure::Angle(a, v, b));
-                                    self.persist_measures_for(&k);
-                                }
-                                self.angle_pending = None;
-                                self.drawing.clear();
-                            }
+                        && v.distance(b) > 2.0
+                    {
+                        if let Some(k) = self.viewport_measure_key(vp_idx) {
+                            self.commit_single_roi(k, Measure::Angle(a, v, b));
+                        }
+                        self.angle_pending = None;
+                        self.drawing.clear();
+                    }
                     return;
                 }
 
@@ -2670,18 +2841,20 @@ impl ViewerApp {
                             self.drawing.push(px);
                         }
                     } else if is_click
-                        && let Some(px) = cur_px {
-                            self.drawing.push(px);
-                        }
+                        && let Some(px) = cur_px
+                    {
+                        self.drawing.push(px);
+                    }
                 } else if self.drawing.len() == 1 {
                     if (is_click || response.drag_stopped())
-                        && let Some(v) = cur_px {
-                            let a = self.drawing[0];
-                            if a.distance(v) > 2.0 {
-                                self.angle_pending = Some((a, v));
-                                self.drawing.clear();
-                            }
+                        && let Some(v) = cur_px
+                    {
+                        let a = self.drawing[0];
+                        if a.distance(v) > 2.0 {
+                            self.angle_pending = Some((a, v));
+                            self.drawing.clear();
                         }
+                    }
                 } else if self.drawing.len() == 2 {
                     if let Some(p) = cur_px {
                         self.drawing[1] = p;
@@ -2717,11 +2890,7 @@ impl ViewerApp {
                         if a.distance(b) > 2.0 {
                             if let Some((a1, b1)) = self.cobb_pending.take() {
                                 if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                    self.measures
-                                        .entry(k.clone())
-                                        .or_default()
-                                        .push(Measure::Cobb(a1, b1, a, b));
-                                    self.persist_measures_for(&k);
+                                    self.commit_single_roi(k, Measure::Cobb(a1, b1, a, b));
                                 }
                             } else {
                                 self.cobb_pending = Some((a, b));
@@ -2738,11 +2907,7 @@ impl ViewerApp {
                         if a.distance(b) > 3.0 {
                             if let Some((a1, b1)) = self.cobb_pending.take() {
                                 if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                    self.measures
-                                        .entry(k.clone())
-                                        .or_default()
-                                        .push(Measure::Cobb(a1, b1, a, b));
-                                    self.persist_measures_for(&k);
+                                    self.commit_single_roi(k, Measure::Cobb(a1, b1, a, b));
                                 }
                             } else {
                                 self.cobb_pending = Some((a, b));
@@ -2771,15 +2936,16 @@ impl ViewerApp {
                     if (is_click || response.drag_stopped()) && let Some(tail) = cur_px {
                         let tip = self.drawing[0];
                         if tip.distance(tail) > 2.0 {
-                            if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                let list = self.measures.entry(k.clone()).or_default();
-                                let idx = list.len();
-                                list.push(Measure::Arrow {
-                                    tip,
-                                    tail,
-                                    text: "Note".to_string(),
-                                });
-                                self.persist_measures_for(&k);
+                            if let Some(k) = self.viewport_measure_key(vp_idx)
+                                && let Some(idx) = self.commit_single_roi(
+                                    k.clone(),
+                                    Measure::Arrow {
+                                        tip,
+                                        tail,
+                                        text: "Note".to_string(),
+                                    },
+                                )
+                            {
                                 self.selected_roi = Some((k.0.clone(), k.1, idx));
                                 self.arrow_edit_target = Some((k.0, k.1, idx));
                                 self.arrow_edit_text = "Note".to_string();
@@ -2794,15 +2960,16 @@ impl ViewerApp {
                     if response.drag_stopped() {
                         let (tip, tail) = (self.drawing[0], self.drawing[1]);
                         if tip.distance(tail) > 3.0 {
-                            if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                let list = self.measures.entry(k.clone()).or_default();
-                                let idx = list.len();
-                                list.push(Measure::Arrow {
-                                    tip,
-                                    tail,
-                                    text: "Note".to_string(),
-                                });
-                                self.persist_measures_for(&k);
+                            if let Some(k) = self.viewport_measure_key(vp_idx)
+                                && let Some(idx) = self.commit_single_roi(
+                                    k.clone(),
+                                    Measure::Arrow {
+                                        tip,
+                                        tail,
+                                        text: "Note".to_string(),
+                                    },
+                                )
+                            {
                                 self.selected_roi = Some((k.0.clone(), k.1, idx));
                                 self.arrow_edit_target = Some((k.0, k.1, idx));
                                 self.arrow_edit_text = "Note".to_string();
@@ -2826,26 +2993,27 @@ impl ViewerApp {
                             self.drawing.push(px);
                         }
                     } else if is_click
-                        && let Some(px) = cur_px {
-                            self.drawing.push(px);
-                        }
+                        && let Some(px) = cur_px
+                    {
+                        self.drawing.push(px);
+                    }
                 } else if self.drawing.len() == 1 {
                     if (is_click || response.drag_stopped())
-                        && let Some(b) = cur_px {
-                            let a = self.drawing[0];
-                            if a.distance(b) > 2.5 {
-                                if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                    let m = if is_oval {
-                                        Measure::Oval(a, b)
-                                    } else {
-                                        Measure::Rect(a, b)
-                                    };
-                                    self.measures.entry(k.clone()).or_default().push(m);
-                                    self.persist_measures_for(&k);
-                                }
-                                self.drawing.clear();
+                        && let Some(b) = cur_px
+                    {
+                        let a = self.drawing[0];
+                        if a.distance(b) > 2.5 {
+                            if let Some(k) = self.viewport_measure_key(vp_idx) {
+                                let m = if is_oval {
+                                    Measure::Oval(a, b)
+                                } else {
+                                    Measure::Rect(a, b)
+                                };
+                                self.commit_single_roi(k, m);
                             }
+                            self.drawing.clear();
                         }
+                    }
                 } else if self.drawing.len() == 2 {
                     if let Some(p) = cur_px {
                         self.drawing[1] = p;
@@ -2859,8 +3027,7 @@ impl ViewerApp {
                                 } else {
                                     Measure::Rect(a, b)
                                 };
-                                self.measures.entry(k.clone()).or_default().push(m);
-                                self.persist_measures_for(&k);
+                                self.commit_single_roi(k, m);
                             }
                             self.drawing.clear();
                         } else {
@@ -2878,60 +3045,63 @@ impl ViewerApp {
             Tool::Polygon => {
                 let cur_px = pointer_px.or(self.hover_px);
                 if is_click
-                    && let Some(px) = cur_px {
-                        // Close polygon if clicking near the first vertex and we already have >= 3 points.
-                        if self.drawing.len() >= 3 {
-                            let first_scr = self.pixel_to_screen(vp_idx, img, frame, self.drawing[0]);
-                            let cur_scr = self.pixel_to_screen(vp_idx, img, frame, px);
-                            if first_scr.distance(cur_scr) <= 10.0 {
-                                let pts = std::mem::take(&mut self.drawing);
-                                if let Some(k) = self.viewport_measure_key(vp_idx) {
-                                    self.measures
-                                        .entry(k.clone())
-                                        .or_default()
-                                        .push(Measure::Polygon(pts));
-                                    self.persist_measures_for(&k);
-                                }
-                                return;
+                    && let Some(px) = cur_px
+                {
+                    // Close polygon if clicking near the first vertex and we already have >= 3 points.
+                    if self.drawing.len() >= 3 {
+                        let first_scr = self.pixel_to_screen(vp_idx, img, frame, self.drawing[0]);
+                        let cur_scr = self.pixel_to_screen(vp_idx, img, frame, px);
+                        if first_scr.distance(cur_scr) <= 10.0 {
+                            let pts = std::mem::take(&mut self.drawing);
+                            self.drawing_lps.clear();
+                            if let Some(k) = self.viewport_measure_key(vp_idx) {
+                                self.commit_single_roi(k, Measure::Polygon(pts));
                             }
+                            return;
                         }
-                        self.drawing.push(px);
                     }
+                    self.drawing.push(px);
+                }
             }
             Tool::OpenPolygon => {
-                // Each click adds a point; double-click or Enter finishes.
+                // Each click adds a point (and records its exact 3D patient-space position so
+                // scrolling slices builds a cross-slice VolumePath); double-click or Enter finishes.
                 if is_click && let Some(px) = pointer_px.or(self.hover_px) {
                     self.drawing.push(px);
+                    if let Some(plane) = frame_plane.as_ref()
+                        && let Some(lps) = plane.patient_point([px.x as f64, px.y as f64])
+                        && let Some(k) = self.viewport_measure_key(vp_idx)
+                    {
+                        self.drawing_lps.push((lps, k));
+                    }
                 }
             }
             Tool::Pencil => {
                 let cur_px = pointer_px.or(self.hover_px);
                 if response.drag_started() {
                     self.drawing.clear();
+                    self.drawing_lps.clear();
                     let origin = response.ctx.input(|i| i.pointer.press_origin());
                     if let Some(p) = origin.or(response.interact_pointer_pos()) {
                         self.drawing.push(self.screen_to_pixel(vp_idx, img, frame, p));
                     }
                 }
                 if response.dragged_by(egui::PointerButton::Primary)
-                    && let Some(px) = cur_px {
-                        let add = self
-                            .drawing
-                            .last()
-                            .is_none_or(|last| last.distance(px) >= 1.5);
-                        if add {
-                            self.drawing.push(px);
-                        }
+                    && let Some(px) = cur_px
+                {
+                    let add = self
+                        .drawing
+                        .last()
+                        .is_none_or(|last| last.distance(px) >= 1.5);
+                    if add {
+                        self.drawing.push(px);
                     }
+                }
                 if response.drag_stopped() {
                     if self.drawing.len() >= 3 {
                         let pts = std::mem::take(&mut self.drawing);
                         if let Some(k) = self.viewport_measure_key(vp_idx) {
-                            self.measures
-                                .entry(k.clone())
-                                .or_default()
-                                .push(Measure::Pencil(pts));
-                            self.persist_measures_for(&k);
+                            self.commit_single_roi(k, Measure::Pencil(pts));
                         }
                     } else {
                         self.drawing.clear();
@@ -2942,48 +3112,125 @@ impl ViewerApp {
                 let cur_px = pointer_px.or(self.hover_px);
                 if (is_click || response.drag_stopped())
                     && let Some(px) = cur_px
-                        && let Some(k) = self.viewport_measure_key(vp_idx) {
-                            self.measures
-                                .entry(k.clone())
-                                .or_default()
-                                .push(Measure::Point(px));
-                            self.persist_measures_for(&k);
-                        }
+                    && let Some(k) = self.viewport_measure_key(vp_idx)
+                {
+                    self.commit_single_roi(k, Measure::Point(px));
+                }
             }
         }
     }
 }
 
-fn measure_center(m: &Measure) -> Pos2 {
+fn measure_center_on_plane(
+    m: &Measure,
+    plane: Option<&crate::roi::patient_space::RoiImagePlane>,
+    slab: crate::roi::patient_space::RoiPathSlab,
+) -> Option<Pos2> {
     match m {
-        Measure::Length(a, b) | Measure::Oval(a, b) | Measure::Rect(a, b) => a.lerp(*b, 0.5),
-        Measure::Angle(a, v, b) => pos2((a.x + v.x + b.x) / 3.0, (a.y + v.y + b.y) / 3.0),
-        Measure::Cobb(a1, b1, a2, b2) => pos2(
+        Measure::Length(a, b) | Measure::Oval(a, b) | Measure::Rect(a, b) => Some(a.lerp(*b, 0.5)),
+        Measure::Angle(a, v, b) => Some(pos2((a.x + v.x + b.x) / 3.0, (a.y + v.y + b.y) / 3.0)),
+        Measure::Cobb(a1, b1, a2, b2) => Some(pos2(
             (a1.x + b1.x + a2.x + b2.x) * 0.25,
             (a1.y + b1.y + a2.y + b2.y) * 0.25,
-        ),
-        Measure::Arrow { tip, tail, .. } => tip.lerp(*tail, 0.5),
+        )),
+        Measure::Arrow { tip, tail, .. } => Some(tip.lerp(*tail, 0.5)),
         Measure::Polygon(pts) | Measure::Pencil(pts) | Measure::OpenPolygon(pts) => {
             if pts.is_empty() {
-                Pos2::ZERO
+                None
             } else {
                 let sum = pts.iter().fold(Vec2::ZERO, |acc, p| acc + p.to_vec2());
-                (sum / pts.len() as f32).to_pos2()
+                Some((sum / pts.len() as f32).to_pos2())
             }
         }
-        Measure::Point(p) => *p,
+        Measure::Point(p) => Some(*p),
+        Measure::VolumeLength { a_lps, b_lps, .. } => {
+            let p = plane?;
+            let c = crate::roi::patient_space::RoiPatientSpaceLength::new(*a_lps, *b_lps)
+                .crossing_on(p, slab);
+            c.visible.then(|| {
+                pos2(
+                    ((c.a[0] + c.b[0]) * 0.5) as f32,
+                    ((c.a[1] + c.b[1]) * 0.5) as f32,
+                )
+            })
+        }
+        Measure::VolumePath {
+            points_lps,
+            smoothed,
+            ..
+        } => {
+            let p = plane?;
+            let path =
+                crate::roi::patient_space::RoiPatientSpacePath::new(points_lps.clone(), *smoothed);
+            let app = crate::roi::patient_space::RoiPatientSpacePath::appearance(
+                &path.curve(),
+                p,
+                slab,
+            );
+            if !app.is_visible() || app.outline.is_empty() {
+                return None;
+            }
+            let mid = app.outline[app.outline.len() / 2];
+            Some(pos2(mid[0] as f32, mid[1] as f32))
+        }
     }
 }
 
-fn measure_handles(m: &Measure) -> Vec<Pos2> {
+fn measure_handles_on_plane(
+    m: &Measure,
+    plane: Option<&crate::roi::patient_space::RoiImagePlane>,
+    slab: crate::roi::patient_space::RoiPathSlab,
+) -> Vec<(usize, Pos2)> {
     match m {
-        Measure::Length(a, b) | Measure::Oval(a, b) | Measure::Rect(a, b) => vec![*a, *b],
-        Measure::Angle(a, v, b) => vec![*a, *v, *b],
-        Measure::Cobb(a1, b1, a2, b2) => vec![*a1, *b1, *a2, *b2],
-        Measure::Arrow { tip, tail, .. } => vec![*tip, *tail],
-        Measure::Polygon(pts) | Measure::OpenPolygon(pts) => pts.clone(),
+        Measure::Length(a, b) | Measure::Oval(a, b) | Measure::Rect(a, b) => {
+            vec![(0, *a), (1, *b)]
+        }
+        Measure::Angle(a, v, b) => vec![(0, *a), (1, *v), (2, *b)],
+        Measure::Cobb(a1, b1, a2, b2) => vec![(0, *a1), (1, *b1), (2, *a2), (3, *b2)],
+        Measure::Arrow { tip, tail, .. } => vec![(0, *tip), (1, *tail)],
+        Measure::Polygon(pts) | Measure::OpenPolygon(pts) => {
+            pts.iter().copied().enumerate().collect()
+        }
         Measure::Pencil(_) => Vec::new(),
-        Measure::Point(p) => vec![*p],
+        Measure::Point(p) => vec![(0, *p)],
+        Measure::VolumeLength { a_lps, b_lps, .. } => {
+            let Some(p) = plane else {
+                return Vec::new();
+            };
+            let c = crate::roi::patient_space::RoiPatientSpaceLength::new(*a_lps, *b_lps)
+                .crossing_on(p, slab);
+            if !c.visible {
+                return Vec::new();
+            }
+            let mut out = Vec::new();
+            if c.handle_a {
+                out.push((0, pos2(c.a[0] as f32, c.a[1] as f32)));
+            }
+            if c.handle_b {
+                out.push((1, pos2(c.b[0] as f32, c.b[1] as f32)));
+            }
+            out
+        }
+        Measure::VolumePath {
+            points_lps,
+            smoothed,
+            ..
+        } => {
+            let Some(p) = plane else {
+                return Vec::new();
+            };
+            let path =
+                crate::roi::patient_space::RoiPatientSpacePath::new(points_lps.clone(), *smoothed);
+            let app = crate::roi::patient_space::RoiPatientSpacePath::appearance(
+                &path.curve(),
+                p,
+                slab,
+            );
+            app.handles
+                .into_iter()
+                .map(|h| (h.vertex, pos2(h.point[0] as f32, h.point[1] as f32)))
+                .collect()
+        }
     }
 }
 
@@ -3027,6 +3274,79 @@ fn set_measure_handle(m: &mut Measure, h_idx: usize, px: Pos2) {
                 *p = px;
             }
         }
+        Measure::VolumeLength { .. } | Measure::VolumePath { .. } => {}
+    }
+}
+
+fn set_volume_measure_handle(m: &mut Measure, h_idx: usize, lps: [f64; 3]) {
+    match m {
+        Measure::VolumeLength {
+            a_lps,
+            b_lps,
+            position_revision,
+            ..
+        } => {
+            if h_idx == 0 {
+                *a_lps = lps;
+            } else if h_idx == 1 {
+                *b_lps = lps;
+            }
+            *position_revision = crate::roi::patient_space::RoiPatientPositionRevision::CURRENT;
+        }
+        Measure::VolumePath {
+            points_lps,
+            position_revision,
+            ..
+        } => {
+            if let Some(v) = points_lps.get_mut(h_idx) {
+                *v = lps;
+            }
+            *position_revision = crate::roi::patient_space::RoiPatientPositionRevision::CURRENT;
+        }
+        _ => {}
+    }
+}
+
+fn translate_volume_measure(
+    m: &mut Measure,
+    d: Vec2,
+    plane: &crate::roi::patient_space::RoiImagePlane,
+) {
+    let row = plane.row_axis();
+    let col = plane.col_axis();
+    let du = d.x as f64 * plane.spacing_x;
+    let dv = d.y as f64 * plane.spacing_y;
+    let delta_lps = [
+        du * row[0] + dv * col[0],
+        du * row[1] + dv * col[1],
+        du * row[2] + dv * col[2],
+    ];
+    match m {
+        Measure::VolumeLength {
+            a_lps,
+            b_lps,
+            position_revision,
+            ..
+        } => {
+            for i in 0..3 {
+                a_lps[i] += delta_lps[i];
+                b_lps[i] += delta_lps[i];
+            }
+            *position_revision = crate::roi::patient_space::RoiPatientPositionRevision::CURRENT;
+        }
+        Measure::VolumePath {
+            points_lps,
+            position_revision,
+            ..
+        } => {
+            for pt in points_lps {
+                for i in 0..3 {
+                    pt[i] += delta_lps[i];
+                }
+            }
+            *position_revision = crate::roi::patient_space::RoiPatientPositionRevision::CURRENT;
+        }
+        _ => {}
     }
 }
 
@@ -3040,7 +3360,13 @@ fn dist_point_to_seg(p: Pos2, a: Pos2, b: Pos2) -> f32 {
     p.distance(a + ab * t)
 }
 
-fn measure_screen_distance(m: &Measure, scr: Pos2, to_scr: impl Fn(Pos2) -> Pos2) -> f32 {
+fn measure_screen_distance_on_plane(
+    m: &Measure,
+    scr: Pos2,
+    plane: Option<&crate::roi::patient_space::RoiImagePlane>,
+    slab: crate::roi::patient_space::RoiPathSlab,
+    to_scr: impl Fn(Pos2) -> Pos2,
+) -> f32 {
     match m {
         Measure::Length(a, b) => dist_point_to_seg(scr, to_scr(*a), to_scr(*b)),
         Measure::Angle(a, v, b) => {
@@ -3080,6 +3406,50 @@ fn measure_screen_distance(m: &Measure, scr: Pos2, to_scr: impl Fn(Pos2) -> Pos2
             .map(|w| dist_point_to_seg(scr, to_scr(w[0]), to_scr(w[1])))
             .fold(f32::INFINITY, f32::min),
         Measure::Point(p) => scr.distance(to_scr(*p)),
+        Measure::VolumeLength { a_lps, b_lps, .. } => {
+            let Some(p) = plane else {
+                return f32::INFINITY;
+            };
+            let c = crate::roi::patient_space::RoiPatientSpaceLength::new(*a_lps, *b_lps)
+                .crossing_on(p, slab);
+            if !c.visible {
+                return f32::INFINITY;
+            }
+            dist_point_to_seg(
+                scr,
+                to_scr(pos2(c.a[0] as f32, c.a[1] as f32)),
+                to_scr(pos2(c.b[0] as f32, c.b[1] as f32)),
+            )
+        }
+        Measure::VolumePath {
+            points_lps,
+            smoothed,
+            ..
+        } => {
+            let Some(p) = plane else {
+                return f32::INFINITY;
+            };
+            let path =
+                crate::roi::patient_space::RoiPatientSpacePath::new(points_lps.clone(), *smoothed);
+            let app = crate::roi::patient_space::RoiPatientSpacePath::appearance(
+                &path.curve(),
+                p,
+                slab,
+            );
+            if !app.is_visible() {
+                return f32::INFINITY;
+            }
+            app.outline
+                .windows(2)
+                .map(|w| {
+                    dist_point_to_seg(
+                        scr,
+                        to_scr(pos2(w[0][0] as f32, w[0][1] as f32)),
+                        to_scr(pos2(w[1][0] as f32, w[1][1] as f32)),
+                    )
+                })
+                .fold(f32::INFINITY, f32::min)
+        }
     }
 }
 
@@ -3112,6 +3482,7 @@ fn translate_measure(m: &mut Measure, d: Vec2) {
         Measure::Point(p) => {
             *p += d;
         }
+        Measure::VolumeLength { .. } | Measure::VolumePath { .. } => {}
     }
 }
 
@@ -3134,10 +3505,12 @@ fn point_in_polygon(pt: Pos2, pts: &[Pos2]) -> bool {
     inside
 }
 
-fn hit_test_roi_interior(
+fn hit_test_roi_interior_on_plane(
     m: &Measure,
     px: Pos2,
     scr: Pos2,
+    plane: Option<&crate::roi::patient_space::RoiImagePlane>,
+    slab: crate::roi::patient_space::RoiPathSlab,
     to_scr: impl Fn(Pos2) -> Pos2,
 ) -> bool {
     match m {
@@ -3148,16 +3521,18 @@ fn hit_test_roi_interior(
             let ry = ((b.y - a.y) * 0.5).abs().max(1.0);
             let nx = (px.x - cx) / rx;
             let ny = (px.y - cy) / ry;
-            nx * nx + ny * ny <= 1.0 || measure_screen_distance(m, scr, to_scr) <= 9.0
+            nx * nx + ny * ny <= 1.0
+                || measure_screen_distance_on_plane(m, scr, plane, slab, to_scr) <= 9.0
         }
         Measure::Rect(a, b) => {
             Rect::from_two_pos(*a, *b).contains(px)
-                || measure_screen_distance(m, scr, to_scr) <= 9.0
+                || measure_screen_distance_on_plane(m, scr, plane, slab, to_scr) <= 9.0
         }
         Measure::Polygon(pts) | Measure::Pencil(pts) => {
-            point_in_polygon(px, pts) || measure_screen_distance(m, scr, to_scr) <= 9.0
+            point_in_polygon(px, pts)
+                || measure_screen_distance_on_plane(m, scr, plane, slab, to_scr) <= 9.0
         }
-        _ => measure_screen_distance(m, scr, to_scr) <= 9.0,
+        _ => measure_screen_distance_on_plane(m, scr, plane, slab, to_scr) <= 9.0,
     }
 }
 

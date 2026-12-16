@@ -54,6 +54,29 @@ pub enum PersistedMeasure {
     /// Open polygon (polyline): its length along the path.
     OpenPolygon(Vec<[f32; 2]>),
     Point([f32; 2]),
+    /// Cross-slice 3D length stored in exact patient-space coordinates (mm).
+    VolumeLength {
+        a_lps: [f64; 3],
+        b_lps: [f64; 3],
+        #[serde(default)]
+        series_uid: String,
+        #[serde(default)]
+        frame_of_reference_uid: String,
+        #[serde(default)]
+        position_revision: i32,
+    },
+    /// Cross-slice 3D open polygon / spline path stored in exact patient-space coordinates (mm).
+    VolumePath {
+        points_lps: Vec<[f64; 3]>,
+        #[serde(default)]
+        smoothed: bool,
+        #[serde(default)]
+        series_uid: String,
+        #[serde(default)]
+        frame_of_reference_uid: String,
+        #[serde(default)]
+        position_revision: i32,
+    },
 }
 
 /// A library album: a list of studies, or a rule (a smart album).
@@ -1369,10 +1392,24 @@ mod tests {
             .unwrap();
         assert_eq!(user_ver, SCHEMA_VERSION);
 
-        // Save and reload ROIs for the slice.
+        // Save and reload ROIs (including cross-slice patient-space measures) for the slice.
         let rois = vec![
             PersistedMeasure::Length([10.0, 20.0], [30.0, 40.0]),
             PersistedMeasure::Oval([5.0, 5.0], [15.0, 15.0]),
+            PersistedMeasure::VolumeLength {
+                a_lps: [10.0, 20.0, 0.0],
+                b_lps: [10.0, 24.0, 3.0],
+                series_uid: "1.2.840.100.1".to_string(),
+                frame_of_reference_uid: "1.2.840.999".to_string(),
+                position_revision: crate::roi::patient_space::RoiPatientPositionRevision::CURRENT,
+            },
+            PersistedMeasure::VolumePath {
+                points_lps: vec![[0.0, 0.0, 0.0], [5.0, 0.0, 2.0], [5.0, 5.0, 4.0]],
+                smoothed: true,
+                series_uid: "1.2.840.100.1".to_string(),
+                frame_of_reference_uid: "1.2.840.999".to_string(),
+                position_revision: crate::roi::patient_space::RoiPatientPositionRevision::CURRENT,
+            },
         ];
         db.save_rois_for_slice(&dummy_dcm, 0, &rois).unwrap();
         let loaded_rois = db.load_all_rois().unwrap();

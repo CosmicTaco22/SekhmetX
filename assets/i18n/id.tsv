@@ -916,3 +916,18 @@ earlier: 	sebelumnya:
 Save this search as automatic	Simpan pencarian ini sebagai otomatis
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	Pasien, modalitas, dan tanggal di atas dicari di node ini setiap 15 menit; studi baru yang belum lengkap di sini diambil
 Search {n}	Pencarian {n}
+Exported DICOM image.	Gambar DICOM diekspor.
+DICOM export failed: {err}	Ekspor DICOM gagal: {err}
+Export Image as DICOM (16-bit)…	Ekspor Gambar sebagai DICOM (16-bit)…
+Redid last ROI change	Perubahan ROI terakhir diulangi
+No ROIs on this image to copy.	Tidak ada ROI pada gambar ini untuk disalin.
+Copied {count} ROI(s).	{count} ROI disalin.
+Copied ROI(s) do not fit this image.	ROI yang disalin tidak sesuai dengan gambar ini.
+Pasted {count} ROI(s).	{count} ROI ditempel.
+Copy ROI(s)	Salin ROI
+Paste ROI(s)	Tempel ROI
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs stay on the same pixels, as the image has no position in the patient.	Disalin pada {saved} mm, ditempel pada gambar {open} mm. ROI tetap pada piksel yang sama karena gambar tidak memiliki posisi pasien.
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size and position in millimetres.	Disalin pada {saved} mm, ditempel pada gambar {open} mm. ROI mempertahankan ukuran dan posisinya dalam milimeter.
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm di berkas, {open} mm di gambar terbuka. ROI tetap pada piksel yang sama karena gambar tidak memiliki posisi pasien.
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm di berkas, {open} mm di gambar terbuka. ROI mempertahankan ukuran dan posisinya dalam milimeter.
+Redo ROI (Ctrl+Y)	Ulangi ROI (Ctrl+Y)

@@ -172,9 +172,9 @@ name = "Geometry: vectors, planes, patient coordinates, Bezier paths"
 decision = "port"
 priority = 1
 progress = "partial"
-ported_from = "087f2cd0f721"
+ported_from = "4ee74f85"
 rdicom = "src/geometry/ (vector3, line3, plane3, transform3d, bezier, orientation, image_plane)"
-notes = "Ported IsiXGeometry (Vector3, Line3, Plane3, AffineTransform3D, PlanarGeometry, PackedVectors, BezierCore) and IsiXImaging geometry (ImagePlaneGeometry, ImagePlaneCoordinates, PlaneGeometry, LineGeometry, ViewTransform, ViewportState, OrientationLetters) with unit tests."
+notes = "Ported IsiXGeometry (Vector3, Line3, Plane3, AffineTransform3D, PlanarGeometry, PackedVectors, BezierCore) and IsiXImaging geometry (ImagePlaneGeometry, ImagePlaneCoordinates incl. first-pixel-centre alignment, PlaneGeometry, LineGeometry, ViewTransform, ViewportState, OrientationLetters, MprPlaneRules, MprPlaneAlignment) with unit tests."
 paths = ['^Modules/IsiXGeometry/', '^Modules/IsiXImaging/(Sources|Tests)/(Geometry|ViewGeometry)/']
 names = ['Quaternion',
          'Point3D', 'OSIGeometry', 'Spline3D', 'Piecewise3D', 'Interpolation3D', 'CroppedImageGeometry', 'GantryTiltPolicy']
@@ -185,9 +185,9 @@ name = "Pixel pipeline: frame loading, rescale, window/level, VOI LUT, overlays,
 decision = "port"
 priority = 1
 progress = "partial"
-ported_from = "087f2cd0f721"
-rdicom = "src/imaging/ (window, voi_lut, defaults, photometry, clut, clut_tables, convolution), src/frame.rs, src/loader.rs"
-notes = "Ported with IsiX's tests: requested/full window, linear and colour windowing, VOI LUT tables, default-window order, MONOCHROME1, ColorLookupTable, ColourTableState, ColourTableBook, 31 factory CLUTs, ImageConvolution, SeriesConvolution, ConvolutionKernelBook, 22 factory 2D convolution presets, and series mini-thumbnails."
+ported_from = "4ee74f85"
+rdicom = "src/imaging/ (window, voi_lut, defaults, photometry, clut, clut_tables, convolution, radiograph_spacing), src/frame.rs, src/loader.rs"
+notes = "Ported with IsiX's tests: requested/full window, linear and colour windowing, VOI LUT tables, default-window order, MONOCHROME1, ColorLookupTable, ColourTableState, ColourTableBook, 31 factory CLUTs, ImageConvolution, SeriesConvolution, ConvolutionKernelBook, 22 factory 2D convolution presets, RadiographSpacing calibration rules, and series mini-thumbnails."
 paths = ['^Modules/IsiXImaging/(Sources|Tests)/BufferOperations/(?!PETSUV|SUV|T1|T2|SyntheticDiffusion|BValue)',
          '^Modules/IsiXImaging/(Sources|Tests)/(Display|NonDICOM|Calibration)/',
          '^Modules/IsiXImaging/Sources/(?![^/]*SUV)[^/]+$']
@@ -228,9 +228,9 @@ name = "ROIs and measurements: length, angle, ellipse, polygon, brush, statistic
 decision = "port"
 priority = 1
 progress = "partial"
-ported_from = "087f2cd0f721"
-rdicom = "src/roi/ (geometry, statistics, raster, mod), src/app.rs"
-notes = "Ported IsiXROI (ROIPlanarGeometry, ROIBoundingBox, ROIDragConstraint, ROISpline, ROIPixelStatistics, ROIValueStatistics, CalciumScoring, ROILengthRatio, ROIRasterConversion, ROIScanline, ROIPolygonClip, ROIPolygonFill, ROIMasks) with 22 unit tests, SQLite ROI persistence (`rois` table), `--roi` CLI comparison mode, and interactive Length, Angle, Oval/Ellipse, Rectangle, Closed Polygon, Freehand Pencil (with spline smoothing), and 2D Point/Probe ROIs."
+ported_from = "a62f0a30e1"
+rdicom = "src/roi/ (geometry, statistics, raster, patient_space, association, undo, mod), src/app/ (mod, viewport, overlays, sr_export)"
+notes = "Ported IsiXROI (ROIPlanarGeometry incl. spacing translation, ROIBoundingBox, ROIDragConstraint, ROISpline, ROIPixelStatistics, ROIValueStatistics, CalciumScoring, ROILengthRatio, ROIRasterConversion, ROIScanline, ROIPolygonClip, ROIPolygonFill, ROIMasks, ROIPatientPositionRevision, ROIImagePlane, ROIPlaneCrossing, ROIPatientSpaceLength, ROIPatientSpacePath, ROIAssociation spacing-aware paste rules, and ROIUndoQueuePolicy with atomic multi-slice batch undo/redo), SQLite ROI persistence (`rois` table), `--roi` CLI comparison mode, cross-slice 3D Length & Open Polygon, and interactive planar ROIs."
 paths = ['^Modules/IsiXROI/']
 names = ['ROI.*', 'Viewer(ROI.*|BrushROIs|LengthRatio|PointsBetween|VolumeLengths)', 'OSI.*ROI.*', 'OSIROI.*', 'OSIMask.*', 'Brush.*', 'ViewROIEditing', 'StenosisMeasurement', 'StenosisTool',
          'CalciumScoringWindowController', 'HorosVolumeLengthROI', 'HorosMPRBrush', 'HorosLegacyROISeg', 'MyPoint',
@@ -318,10 +318,10 @@ name = "MPR: orthogonal and oblique reslicing, thick slab MIP/MinIP"
 decision = "rebuild"
 priority = 2
 progress = "partial"
-ported_from = "aceba6ac9898"
-rdicom = "src/volume.rs, src/app.rs"
+ported_from = "4ee74f85"
+rdicom = "src/volume.rs, src/geometry/image_plane.rs, src/app/viewport.rs, src/app/mpr_sync.rs"
 crates = "wgpu, rayon"
-notes = "In-place single-viewport 3D MPR (Axial/Coronal/Sagittal/Oblique 3D trackball rotation), hybrid multi-series (AX/COR/SAG) tri-planar resolution fusion, and Thick-Slab MIP/MinIP/Mean ray-marched projections."
+notes = "In-place single-viewport 3D MPR (Axial/Coronal/Sagittal/Oblique 3D trackball rotation), first-pixel-centre grid alignment (MprPlaneRules, MprPlaneAlignment), hybrid multi-series (AX/COR/SAG) tri-planar resolution fusion, and Thick-Slab MIP/MinIP/Mean ray-marched projections."
 paths = ['^Modules/IsiXImaging/(Sources|Tests)/ViewerReconstruction/']
 names = ['Reconstruction(CrossDrag|UndoEntries)', 'ThickSlabSliderHost', 'MPR.*', 'OrthogonalMPR(Controller|View|Viewer)', 'OrthogonalReslice', 'ResliceCacheLayout', 'ThickSlab(Controller|Range|SliderScale)',
          'HorosThickSlabSlider', 'ReconstructionPlanePreferences', 'PlanarThickSlabSlices', 'PlanePictureOrigin', 'ReconstructionViewerSeries']
@@ -357,9 +357,9 @@ name = "Anonymization and export (DICOM, images, movies)"
 decision = "port"
 priority = 2
 progress = "partial"
-ported_from = "aceba6ac9898"
-rdicom = "src/export.rs, src/ui/toolbar.rs, src/app.rs"
-notes = "PNG slice/series export with active presentation (WL/CLUT/invert/convolution) and Horos-aligned DICOM de-identification (private tag stripping, identifier scrubbing, consistent UID remapping)."
+ported_from = "4ee74f85"
+rdicom = "src/export.rs, src/secondary_capture.rs, src/ui/toolbar.rs, src/app/mod.rs"
+notes = "PNG/GIF/video export, 16-bit & derived DICOM export (SecondaryCaptureExport: radiograph detector calibration preservation/rescaling, DERIVED\\SECONDARY ImageType, lossy compression history preservation, stale shutter/overlay/collimator/slice-geometry removal), and DICOM de-identification."
 paths = ['^Modules/IsiXImaging/(Sources|Tests)/ViewerExport/']
 names = ['Anonymiz.*', 'HorosAnonymizationSafety', 'HorosGDCMAnonymizer', 'IsiXDCMTKAnonymizer', 'HorosSelectedAnonymizationCatalog',
          'DICOMExport', 'DICOMFolderExport', 'Export.*', 'ImageExportPath', 'ViewerImageExporter', 'ViewerMovieExport',

@@ -1372,7 +1372,12 @@ impl ViewerApp {
                     }
             }
         if vp_idx == self.active_viewport {
-            self.drawing.clear();
+            let keep_cross_slice = matches!(self.tool, Tool::Length | Tool::OpenPolygon)
+                && !self.drawing_lps.is_empty();
+            if !keep_cross_slice {
+                self.drawing.clear();
+                self.drawing_lps.clear();
+            }
             self.angle_pending = None;
         }
 

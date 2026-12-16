@@ -21,6 +21,7 @@ pub mod horos_vr_presets;
 pub mod mr_maps;
 pub mod photometry;
 pub mod presets;
+pub mod radiograph_spacing;
 pub mod slab_scale;
 pub mod sr;
 pub mod stenosis;

@@ -916,3 +916,18 @@ earlier: 	以往：
 Save this search as automatic	将此查询保存为自动查询
 The patient, modality and date choice above are searched on this node every 15 minutes; new studies not fully here are retrieved	每 15 分钟在此节点上查询上方的患者、模态和日期；本地尚不完整的新检查会被获取
 Search {n}	查询 {n}
+Exported DICOM image.	已导出 DICOM 图像。
+DICOM export failed: {err}	DICOM 导出失败：{err}
+Export Image as DICOM (16-bit)…	将图像导出为 DICOM（16 位）…
+Redid last ROI change	已重做上一次 ROI 更改
+No ROIs on this image to copy.	此图像上没有可复制的 ROI。
+Copied {count} ROI(s).	已复制 {count} 个 ROI。
+Copied ROI(s) do not fit this image.	复制的 ROI 不适用于此图像。
+Pasted {count} ROI(s).	已粘贴 {count} 个 ROI。
+Copy ROI(s)	复制 ROI
+Paste ROI(s)	粘贴 ROI
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs stay on the same pixels, as the image has no position in the patient.	在 {saved} mm 处复制，粘贴到 {open} mm 的图像上。由于图像没有患者空间位置，ROI 保持在相同像素上。
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size and position in millimetres.	在 {saved} mm 处复制，粘贴到 {open} mm 的图像上。ROI 保持其毫米尺寸和位置。
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}：文件中为 {saved} mm，当前图像为 {open} mm。由于图像没有患者空间位置，ROI 保持在相同像素上。
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}：文件中为 {saved} mm，当前图像为 {open} mm。ROI 保持其毫米尺寸和位置。
+Redo ROI (Ctrl+Y)	重做 ROI (Ctrl+Y)
