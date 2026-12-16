@@ -16,7 +16,7 @@ use egui::{Align2, Color32, FontId, Pos2, Rect, Vec2};
 pub fn shows_colour_flow(rgba: &[u8]) -> bool {
     let mut total = 0usize;
     let mut flow = 0usize;
-    for p in rgba.chunks_exact(4) {
+    for p in rgba.as_chunks::<4>().0 {
         total += 1;
         let (r, g, b) = (p[0] as i32, p[1] as i32, p[2] as i32);
         let hi = r.max(g).max(b);

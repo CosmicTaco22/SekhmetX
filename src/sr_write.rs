@@ -494,7 +494,7 @@ fn walk(items: &[Obj], out: &mut Vec<FoundOutline>) {
                     continue;
                 }
                 let pts: Vec<f32> = c.get(tags::GRAPHIC_DATA).and_then(|e| e.to_multi_float32().ok()).unwrap_or_default();
-                let pairs: Vec<[f32; 2]> = pts.chunks_exact(2).map(|p| [p[0], p[1]]).collect();
+                let pairs: Vec<[f32; 2]> = pts.as_chunks::<2>().0.to_vec();
                 let outline = match (text_of(c, tags::GRAPHIC_TYPE).as_str(), pairs.len()) {
                     ("POLYLINE", 2..) => Outline::Polyline(pairs),
                     ("ELLIPSE", 4) => Outline::Ellipse([pairs[0], pairs[1], pairs[2], pairs[3]]),
