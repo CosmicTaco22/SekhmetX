@@ -1,17 +1,31 @@
-<img src="assets/icon/sekhmetx-256.png" alt="SekhmetX icon" width="96" align="right">
+<div align="center">
+
+<img src="assets/icon/sekhmetx-256.png" alt="SekhmetX icon" width="128">
 
 # SekhmetX
 
-**A fast, native DICOM viewer for Windows, macOS and Linux — a Rust port of [IsiX DICOM Viewer](https://github.com/ThalesMMS/IsiX-DICOM-Viewer-macOS).**
+**A fast, native DICOM viewer for Windows, macOS and Linux.**<br>
+The Horos way of reading studies, rebuilt in Rust from [IsiX DICOM Viewer](https://github.com/ThalesMMS/IsiX-DICOM-Viewer-macOS).
 
-[![Latest release](https://img.shields.io/github/v/release/CosmicTaco22/SekhmetX?label=download&sort=semver)](https://github.com/CosmicTaco22/SekhmetX/releases/latest)
-[![CI](https://github.com/CosmicTaco22/SekhmetX/actions/workflows/ci.yml/badge.svg)](https://github.com/CosmicTaco22/SekhmetX/actions/workflows/ci.yml)
-[![License: LGPL v3](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue.svg)](LICENSE)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-informational)
+[![Latest release](https://img.shields.io/github/v/release/CosmicTaco22/SekhmetX?label=download&sort=semver&style=flat-square)](https://github.com/CosmicTaco22/SekhmetX/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/CosmicTaco22/SekhmetX/total?style=flat-square&label=downloads)](https://github.com/CosmicTaco22/SekhmetX/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/CosmicTaco22/SekhmetX/ci.yml?branch=master&style=flat-square&label=build)](https://github.com/CosmicTaco22/SekhmetX/actions/workflows/ci.yml)
+[![License: LGPL v3](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+![Platforms](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-informational?style=flat-square&label=runs%20on)
+![Made with Rust](https://img.shields.io/badge/made%20with-Rust-dea584?style=flat-square&logo=rust)
+
+[**Download**](#download) · [Features](#features) · [Mouse and keyboard](#mouse-and-keyboard) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
+
+</div>
 
 ![Three-plane MPR with linked crosshairs](docs/screenshots/ortho.png)
 
-SekhmetX brings the IsiX / Horos way of reading studies to every desktop.
+> [!IMPORTANT]
+> **Not a medical device.** SekhmetX is for personal use, teaching, research and
+> second opinions. It is not certified for primary diagnosis.
+
+## Why SekhmetX
+
 [IsiX](https://github.com/ThalesMMS/IsiX-DICOM-Viewer-macOS), by
 **Thales Matheus M Santos ([@ThalesMMS](https://github.com/ThalesMMS))**, is an
 independently maintained fork of [Horos](https://github.com/horosproject/horos),
@@ -23,10 +37,48 @@ It is written by a radiologist who reads on both a Mac and a Windows PC, for
 people who want a light, responsive viewer that feels like the one they already
 know.
 
-> **Not a medical device.** SekhmetX is for personal use, teaching, research and
-> second opinions. It is not certified for primary diagnosis.
+<table>
+<tr>
+<td width="33%" valign="top">
 
----
+**⚡ Light and fast**<br>
+One small program, GPU drawing (Direct3D 12, Metal or Vulkan), a library that opens instantly.
+
+</td>
+<td width="33%" valign="top">
+
+**🧭 Horos at heart**<br>
+The same layout, shortcuts, window presets, colour tables and filters, on every system.
+
+</td>
+<td width="33%" valign="top">
+
+**🧊 MPR, curved MPR and 3D**<br>
+Linked three-plane MPR, thick slabs, curved MPR with stenosis chart, volume rendering with presets.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**📏 Honest measurements**<br>
+ROIs from unfiltered pixels, saved as DICOM reports; every value says what its scale rests on.
+
+</td>
+<td valign="top">
+
+**🌐 PACS and DICOMweb**<br>
+Search, retrieve, send, worklist, autorouting and a built-in receiver, with errors in plain words.
+
+</td>
+<td valign="top">
+
+**🔒 Privacy built in**<br>
+Anonymized copies re-checked for leftovers, teaching cases, share packages and offline teaching slides.
+
+</td>
+</tr>
+</table>
 
 ## How the port works
 
@@ -43,8 +95,7 @@ different route:
   against the original's own answers.
 - **Screens are rebuilt.** The interface is rebuilt with
   [egui](https://github.com/emilk/egui) and the GPU drawing with
-  [wgpu](https://wgpu.rs) (Direct3D 12, Metal or Vulkan), laid out to match
-  Horos and IsiX.
+  [wgpu](https://wgpu.rs), laid out to match Horos and IsiX.
 - **Every IsiX file has a place.** [`PORTING_MAP.md`](PORTING_MAP.md) assigns
   all IsiX files to an area with a decision, a priority and its progress, and
   [`tools/upstream.py`](tools/upstream.py) reports what changed upstream since
@@ -53,11 +104,13 @@ different route:
 SekhmetX is not made, sponsored or endorsed by IsiX, the Horos Project, Purview
 or Pixmeo. It does not use their names or icons in the application.
 
----
-
 ## Features
 
-**Library**
+Click a group to open it.
+
+<details>
+<summary><b>📚 Library and import</b> &nbsp;·&nbsp; folders, zips, Horos import, albums, watch folders</summary>
+
 - Opens folders, single DICOM files, `DICOMDIR` media records, and `.zip` / ZIP64 archives (streamed, up to 32 GB).
 - Imports JPEG/PNG photos as a DICOM series, and exports a study with a DICOMDIR for a CD or USB stick.
 - Imports a Horos or OsiriX library folder: its images are opened where they are and its key images marked (Horos's own files are not changed).
@@ -78,8 +131,16 @@ or Pixmeo. It does not use their names or icons in the application.
   codes) and their place in the series list. Non-stack radiographs and scouts show **`RX`**, and dose reports or protocol pages show **`DOC`**.
 - MIP series and incompatible kernels (such as lung vs soft-tissue mediastinum, or brain vs bone) are kept apart; dose reports, protocol pages
   and scouts are gathered under a folded "Extras" group.
+- Optional compressed `.zip` storage for studies copied into the local library.
+- Clearing the library only empties SekhmetX's own list and never touches your
+  folders; removing a study can also move its image files to the Recycle Bin /
+  Trash, after asking.
 
-**2D viewing**
+</details>
+
+<details>
+<summary><b>🖼️ 2D viewing</b> &nbsp;·&nbsp; window/level, presets, cine, layouts, PET-CT fusion</summary>
+
 - GPU window/level with optional bilinear smoothing and a CPU fallback.
 - Horos window presets (keys `1`–`9`), 31 Horos colour tables and 22 Horos
   convolution filters.
@@ -92,8 +153,14 @@ or Pixmeo. It does not use their names or icons in the application.
 - Right-click menu with a palette of every mouse and measurement tool.
 - Patient age shown beside the date of birth.
 - **PET-CT / multi-modality fusion and SUV:** fusion overlay aligned in 3D patient space across different matrix sizes and fields of view, on axial, coronal, sagittal and turned planes, with opacity slider, six alpha curves and PET colour tables; calibrated SUV readouts under the cursor and in ROI statistics.
+- A DICOM metadata inspector beside the image with inline tag editing.
+- Customizable per-modality Hanging Protocols, custom W/L presets, structured report templates, and custom keyboard shortcuts.
 
-**MPR and 3D**
+</details>
+
+<details>
+<summary><b>🧊 MPR and 3D</b> &nbsp;·&nbsp; three-plane MPR, curved MPR, volume rendering, comparison</summary>
+
 - In-place 3D MPR and a three-pane Ax·Cor·Sag view with linked crosshairs.
 - Native planes return the original pixels unchanged; when the scanner already
   produced coronal or sagittal series, those are shown instead of a
@@ -115,7 +182,11 @@ or Pixmeo. It does not use their names or icons in the application.
   - manual alignment when needed: hold `Ctrl`/`Cmd` to move or turn one image
     alone, and it stays linked with that difference.
 
-**Measurements and key images**
+</details>
+
+<details>
+<summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; ROIs, DICOM reports, calibration, report editor</summary>
+
 - Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
   and point, with area, mean, SD, minimum and maximum from the unfiltered
   pixels (also on reconstructed planes); saved per slice.
@@ -144,29 +215,59 @@ or Pixmeo. It does not use their names or icons in the application.
   copy the text. Word (`.docx`), RTF and text files can be imported as your
   own templates (text only); your templates are listed first.
 
-**Export, networking and privacy**
+</details>
+
+<details>
+<summary><b>🔒 Export, sharing and privacy</b> &nbsp;·&nbsp; teaching slides, anonymization, share packages</summary>
+
 - **Interactive Teaching Slides (.html):** export a single slice, a chosen slice range (e.g. just one organ), or a full series — optionally with Coronal & Sagittal MPR tabs — into one self-contained, offline HTML5 slide viewer with no patient details (it warns when text may be burned into the images) with live Window/Level, presets, scroll, cine, zoom, and invert.
-- **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
-- PNG export of an image or a whole series, animated GIF and MP4/AVI video export, 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`; all triangles or a half, quarter or tenth of them for smaller files), a study copy for CD/USB with a DICOMDIR, a share package (folder or zip) with the key images and a page that opens on any phone or computer, and anonymized DICOM export (private
-  tags removed, identifiers scrubbed, UIDs remapped consistently; text outside ultrasound image areas blanked, and a warning for other burned-in text).
-  Saved per-scanner templates blank other burned-in text (rectangles drawn once over it).
-  Teaching cases: a de-identified copy with the case's name and reference, dates shifted by the
-  case's own offset (ages and intervals kept) and repeatable UIDs, with a register kept only in the library.
-  Each anonymized copy is then read back and checked against the originals: any name, ID, institution or station word, original UID or date left anywhere
-  is listed, and can be blanked and checked again before the copy is kept.
-- Native **DICOMweb** (QIDO-RS study search, WADO-RS retrieve & open, STOW-RS send) and classic **DIMSE PACS** (echo, study and series search, retrieve by C-GET or C-MOVE, send with conversion, modality worklist, storage commitment, network problems explained in plain words, autorouting rules that forward incoming studies with earlier ones and retries, and a built-in receiver that can also answer other machines' searches and retrieves of the library, with an allowed-devices list, and automatic searches that fetch new studies every few minutes).
-- Optional compressed `.zip` storage for studies copied into the local library.
+- PNG export of an image or a whole series, and animated GIF and MP4/AVI video export.
+- 3D surface export (`.stl`, `.3mf`, `.obj`, `.ply`; all triangles or a half,
+  quarter or tenth of them for smaller files).
+- A study copy for CD/USB with a DICOMDIR.
+- A share package (folder or zip) with the key images and a page that opens on
+  any phone or computer.
+- Anonymized DICOM export: private tags removed, identifiers scrubbed, UIDs
+  remapped consistently; text outside ultrasound image areas blanked, and a
+  warning for other burned-in text. Saved per-scanner templates blank other
+  burned-in text (rectangles drawn once over it).
+- Teaching cases: a de-identified copy with the case's name and reference,
+  dates shifted by the case's own offset (ages and intervals kept) and
+  repeatable UIDs, with a register kept only in the library.
+- Each anonymized copy is then read back and checked against the originals:
+  any name, ID, institution or station word, original UID or date left
+  anywhere is listed, and can be blanked and checked again before the copy is
+  kept.
 - `Ctrl+C` / `Cmd+C` copies the active viewport to the clipboard without
   patient details.
-- A DICOM metadata inspector beside the image with inline tag editing.
-- Customizable per-modality Hanging Protocols, custom W/L presets, structured report templates, and custom keyboard shortcuts.
 
-**Library housekeeping**
-- Clearing the library only empties SekhmetX's own list and never touches your
-  folders; removing a study can also move its image files to the Recycle Bin /
-  Trash, after asking.
+</details>
 
-**Application**
+<details>
+<summary><b>🌐 PACS and DICOMweb</b> &nbsp;·&nbsp; search, retrieve, send, worklist, routing, receiver</summary>
+
+- **DICOMweb:** QIDO-RS study search, WADO-RS retrieve and open, STOW-RS send.
+- **Classic PACS (DIMSE):** echo, study and series search, retrieve by C-GET or
+  C-MOVE, send with conversion, modality worklist and storage commitment.
+- Network problems explained in plain words.
+- Autorouting rules that forward incoming studies together with earlier ones,
+  with retries.
+- A built-in receiver that can also answer other machines' searches and
+  retrieves of the library, with an allowed-devices list.
+- Automatic searches that fetch new studies every few minutes.
+
+</details>
+
+<details>
+<summary><b>🤖 AI tools</b> &nbsp;·&nbsp; an MCP server for AI assistants</summary>
+
+- **AI Agent DICOM Toolkit / MCP Server (`sekhmetx --mcp`):** stdio JSON-RPC 2.0 Model Context Protocol server exposing `list_studies`, `render_slice`, `dicom_metadata`, `pacs_echo`, and `anonymize_study` for AI assistants.
+
+</details>
+
+<details>
+<summary><b>⚙️ Application</b> &nbsp;·&nbsp; 11 languages, themes, updater, crash reports</summary>
+
 - Interface in English and Spanish, plus Portuguese, French, German, Russian,
   Chinese, Japanese, Hindi, Bengali and Indonesian (machine-translated, beta;
   corrections from native speakers welcome); sleek flat dark carbon-slate, OLED (pure black), light or system
@@ -175,9 +276,11 @@ or Pixmeo. It does not use their names or icons in the application.
   SHA-256 before installing.
 - Opt-in crash reports that you review before anything is sent.
 
+</details>
+
 ---
 
-## Download and requirements
+## Download
 
 Download the latest build from
 [**Releases**](https://github.com/CosmicTaco22/SekhmetX/releases/latest):
@@ -221,9 +324,11 @@ uses OpenGL).
 
 ### Coming from Horos or IsiX
 
-SekhmetX keeps its own library and does not open the Horos or IsiX database.
 Open your study folders, files or `.zip` exports with **Open**, or drop them on
-the window; they are added to the library and open instantly afterwards.
+the window; they are added to the library and open instantly afterwards. A
+Horos or OsiriX library folder can also be imported: its images are read where
+they are, with its key images, comments and albums, and Horos's own files are
+not changed.
 
 ---
 
@@ -289,11 +394,18 @@ against Horos or IsiX.
 
 ---
 
-## More screenshots
+## Screenshots
 
-| Two dates compared, the later one turned upright automatically | Library |
-|---|---|
-| ![Two linked viewports](docs/screenshots/compare.png) | ![Library view](docs/screenshots/library.png) |
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/compare.png" alt="Two dates compared side by side"></td>
+<td width="50%"><img src="docs/screenshots/library.png" alt="Library view"></td>
+</tr>
+<tr>
+<td align="center"><sub>Two dates compared, the later one turned upright automatically</sub></td>
+<td align="center"><sub>The library: albums, study table, series thumbnails</sub></td>
+</tr>
+</table>
 
 Screenshots use a synthetic test phantom, not patient data.
 
@@ -348,3 +460,5 @@ SekhmetX also builds on open-source libraries, each under its own licence:
 
 OsiriX, Horos and IsiX are names of their respective owners and are used here
 only to describe where SekhmetX's design and code come from.
+
+<div align="center"><sub>Made by a radiologist, for people who read images.</sub></div>
