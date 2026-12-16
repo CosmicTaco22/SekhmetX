@@ -919,3 +919,15 @@ Search {n}	Pesquisa {n}
 Exported DICOM image.	Imagem DICOM exportada.
 DICOM export failed: {err}	Falha ao exportar DICOM: {err}
 Export Image as DICOM (16-bit)…	Exportar imagem como DICOM (16 bits)…
+Redid last ROI change	Última alteração de ROI refeita
+No ROIs on this image to copy.	Não há ROIs nesta imagem para copiar.
+Copied {count} ROI(s).	{count} ROI(s) copiada(s).
+Copied ROI(s) do not fit this image.	As ROI(s) copiadas não correspondem a esta imagem.
+Pasted {count} ROI(s).	{count} ROI(s) colada(s).
+Copy ROI(s)	Copiar ROI(s)
+Paste ROI(s)	Colar ROI(s)
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs stay on the same pixels, as the image has no position in the patient.	Copiado a {saved} mm, colado numa imagem de {open} mm. As ROIs permanecem nos mesmos pixels, pois a imagem não tem posição no paciente.
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size and position in millimetres.	Copiado a {saved} mm, colado numa imagem de {open} mm. As ROIs mantêm o tamanho e a posição em milímetros.
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm no arquivo, {open} mm na imagem aberta. As ROIs permanecem nos mesmos pixels, pois a imagem não tem posição no paciente.
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm no arquivo, {open} mm na imagem aberta. As ROIs mantêm o tamanho e a posição em milímetros.
+Redo ROI (Ctrl+Y)	Refazer ROI (Ctrl+Y)

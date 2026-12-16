@@ -13,18 +13,27 @@
 #![allow(dead_code)]
 #![allow(unused_imports)]
 
+pub mod association;
 pub mod geometry;
+pub mod patient_space;
 pub mod raster;
 pub mod statistics;
+pub mod undo;
 
+pub use association::{RoiCopyFrame, RoiSpacingChange};
 pub use geometry::{
     RoiBoundingBox, RoiDragConstraint, RoiPlanarGeometry, RoiPoint, RoiRect, RoiSize, RoiSpline,
+};
+pub use patient_space::{
+    RevisionPlane, RoiImagePlane, RoiPathAppearance, RoiPathCurve, RoiPathHandle, RoiPathSlab,
+    RoiPatientPositionRevision, RoiPatientSpaceLength, RoiPatientSpacePath, RoiPlaneCrossing,
 };
 pub use raster::{
     RoiLineRaster, RoiPixelPoint, RoiPolygonClip, RoiPolygonContainment, RoiPolygonFill,
     RoiRasterConversion, RoiScanline,
 };
 pub use statistics::{CalciumScoreSums, RoiPixelStatistics, RoiValueStatistics};
+pub use undo::{RoiUndoBatch, RoiUndoQueuePolicy, RoiUndoStack};
 
 use crate::frame::{Frame, Pixels};
 

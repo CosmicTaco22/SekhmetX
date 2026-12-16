@@ -919,3 +919,15 @@ Search {n}	Поиск {n}
 Exported DICOM image.	Изображение DICOM экспортировано.
 DICOM export failed: {err}	Ошибка экспорта DICOM: {err}
 Export Image as DICOM (16-bit)…	Экспортировать изображение как DICOM (16 бит)…
+Redid last ROI change	Последнее изменение ROI повторено
+No ROIs on this image to copy.	На этом изображении нет ROI для копирования.
+Copied {count} ROI(s).	Скопировано ROI: {count}.
+Copied ROI(s) do not fit this image.	Скопированные ROI не подходят к этому изображению.
+Pasted {count} ROI(s).	Вставлено ROI: {count}.
+Copy ROI(s)	Копировать ROI
+Paste ROI(s)	Вставить ROI
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs stay on the same pixels, as the image has no position in the patient.	Скопировано при {saved} мм, вставлено на изображение {open} мм. ROI остаются на тех же пикселях, так как у изображения нет положения в пациенте.
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size and position in millimetres.	Скопировано при {saved} мм, вставлено на изображение {open} мм. ROI сохраняют размер и положение в миллиметрах.
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} мм в файле, {open} мм на открытом изображении. ROI остаются на тех же пикселях, так как у изображения нет положения в пациенте.
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} мм в файле, {open} мм на открытом изображении. ROI сохраняют размер и положение в миллиметрах.
+Redo ROI (Ctrl+Y)	Повторить ROI (Ctrl+Y)

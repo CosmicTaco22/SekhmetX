@@ -919,3 +919,15 @@ Search {n}	検索 {n}
 Exported DICOM image.	DICOM画像を書き出しました。
 DICOM export failed: {err}	DICOM書き出しに失敗しました: {err}
 Export Image as DICOM (16-bit)…	画像をDICOM（16ビット）で書き出す…
+Redid last ROI change	直前のROI変更をやり直しました
+No ROIs on this image to copy.	この画像にはコピーするROIがありません。
+Copied {count} ROI(s).	{count} 件のROIをコピーしました。
+Copied ROI(s) do not fit this image.	コピーしたROIはこの画像に適合しません。
+Pasted {count} ROI(s).	{count} 件のROIを貼り付けました。
+Copy ROI(s)	ROIをコピー
+Paste ROI(s)	ROIを貼り付け
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs stay on the same pixels, as the image has no position in the patient.	{saved} mmでコピーし、{open} mmの画像に貼り付けました。画像に患者空間位置がないため、ROIは同じピクセルに留まります。
+Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size and position in millimetres.	{saved} mmでコピーし、{open} mmの画像に貼り付けました。ROIはミリメートル単位のサイズと位置を維持します。
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: ファイル内は{saved} mm、開いている画像は{open} mmです。画像に患者空間位置がないため、ROIは同じピクセルに留まります。
+{file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: ファイル内は{saved} mm、開いている画像は{open} mmです。ROIはミリメートル単位のサイズと位置を維持します。
+Redo ROI (Ctrl+Y)	ROIをやり直す (Ctrl+Y)

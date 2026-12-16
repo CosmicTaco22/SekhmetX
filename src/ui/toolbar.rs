@@ -464,25 +464,46 @@ impl ViewerApp {
                             self.compute_active_calcium_score();
                             ui.close();
                         }
+                        let copy_roi_lbl = crate::i18n::l("Copy ROI(s)", "Copiar ROI(s)");
+                        if ui.button(copy_roi_lbl).clicked() {
+                            self.copy_active_rois(self.active_viewport);
+                            ui.close();
+                        }
+                        let paste_roi_lbl = crate::i18n::l("Paste ROI(s)", "Pegar ROI(s)");
                         if ui
-                            .add_enabled(!self.roi_undo.is_empty(), egui::Button::new(undo_lbl))
+                            .add_enabled(self.roi_clipboard.is_some(), egui::Button::new(paste_roi_lbl))
+                            .clicked()
+                        {
+                            self.paste_rois_to_viewport(self.active_viewport);
+                            ui.close();
+                        }
+                        if ui
+                            .add_enabled(self.roi_undo.can_undo(), egui::Button::new(undo_lbl))
                             .clicked()
                         {
                             self.undo_last_roi();
                             ui.close();
                         }
+                        let redo_lbl = crate::i18n::l("Redo ROI (Ctrl+Y)", "Rehacer ROI (Ctrl+Y)");
+                        let can_redo = self
+                            .roi_undo
+                            .can_redo(Self::measures_signature_of(&self.measures));
+                        if ui
+                            .add_enabled(can_redo, egui::Button::new(redo_lbl))
+                            .clicked()
+                        {
+                            self.redo_last_roi();
+                            ui.close();
+                        }
                         if ui.button(tr.clear_rois).clicked() {
-                            if let Some(k) = self.viewport_measure_key(self.active_viewport) {
-                                self.push_roi_undo(&k);
-                                self.measures.remove(&k);
-                                self.persist_measures_for(&k);
-                            }
+                            self.clear_rois_for_viewport(self.active_viewport);
                             ui.close();
                         }
                     }
                 });
                 if self.tool != prev_tool {
                     self.drawing.clear();
+                    self.drawing_lps.clear();
                     self.angle_pending = None;
                 }
             }

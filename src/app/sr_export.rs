@@ -49,6 +49,23 @@ pub(super) fn measure_values(
             spacing?;
             ("Length".into(), length, mm(*a, *b), "mm", Some(Outline::Polyline(vec![p(*a), p(*b)])))
         }
+        Measure::VolumeLength { a_lps, b_lps, .. } => {
+            let dist =
+                crate::roi::patient_space::RoiPatientSpaceLength::new(*a_lps, *b_lps).distance_mm();
+            ("3D Length".into(), length, dist, "mm", None)
+        }
+        Measure::VolumePath {
+            points_lps,
+            smoothed,
+            ..
+        } if points_lps.len() >= 2 => {
+            let total = crate::roi::patient_space::RoiPatientSpacePath::new(
+                points_lps.clone(),
+                *smoothed,
+            )
+            .length_mm();
+            ("3D Path length".into(), length, total, "mm", None)
+        }
         Measure::OpenPolygon(pts) if pts.len() >= 2 => {
             spacing?;
             let total = pts.windows(2).map(|w| mm(w[0], w[1])).sum();

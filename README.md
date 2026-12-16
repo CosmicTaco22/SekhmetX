@@ -189,8 +189,8 @@ Click a group to open it.
 
 - Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
   and point, with area, mean, SD, minimum and maximum from the unfiltered
-  pixels (also on reconstructed planes); saved per slice.
-- Measurements can be moved, reshaped by their handles, and deleted; callouts
+  pixels (also on reconstructed planes); saved per slice. Lengths and open polygons can also span multiple slices in exact 3D patient space.
+- Measurements can be moved, reshaped by their handles, copied and pasted across series (keeping physical size and position in millimetres when pixel spacing differs), undone/redone in single steps (including multi-slice batches), and deleted; callouts
   can be dragged aside. Live ratio between two lengths.
 - Each image says what its measurements rest on: values measured at the
   detector of a radiograph (typically 5–15% larger than the structure) are
