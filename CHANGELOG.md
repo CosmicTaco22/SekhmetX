@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.45] - 2026-12-17
+
+### Added
+- **Accurate NASCET vessel stenosis and coronary plaque analysis** (Curved MPR → **Stenosis**; ported from IsiX `StenosisMeasurement.swift`, `StenosisPlaque.swift`, and `StenosisSummary.swift` in `src/imaging/stenosis.rs`): replaces the temporary single-threshold estimate with per-section lumen segmentation relative to centerline contrast, reference-anchored calcified plaque exclusion (with adjustable **Edge %**, **Ca %**, and **Margin mm**), stent-strut ring and neointima exclusion, minimum Feret & equivalent diameters, **Carotid** (distal NASCET reference) and **Coronary** (linearly interpolated proximal + distal reference plus outer-wall plaque volume and Lipid/Fibro-fatty/Fibrous/Calcium HU bands) presets, live lumen & excluded-hole contours overlaid on the perpendicular cross-section, shaded reference zones on the area chart, and **Copy Summary**.
+
 ## [0.9.44] - 2026-12-17
 
 ### Fixed

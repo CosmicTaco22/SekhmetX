@@ -973,3 +973,46 @@ Undo Bone Removal	Отменить удал. костей
 Redo Bone Removal	Повторить удал. костей
 Cinematic	Кинематогр.
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Прогрессивные объёмные тени с однократным рассеянием (уточнение до 64 проходов в покое)
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	Стеноз просвета по NASCET с исключением кальция и анализом бляшек (КТА)
+Carotid	Сонная
+Coronary	Коронарная
+Edge 	Край 
+Lumen edge as a percentage of each section's centerline intensity	Край просвета в процентах от интенсивности на центральной линии каждого среза
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	Порог исключения кальция в процентах от центрального и референсного контраста
+Margin 	Отступ 
+Extra blooming margin excluded around dense calcium (mm)	Дополнительный отступ от артефакта вокруг плотного кальция (мм)
+NASCET Diam	NASCET Диам.
+Area	Площадь
+Copy Summary	Копировать сводку
+Stenosis summary copied to clipboard	Сводка по стенозу скопирована в буфер обмена
+Plaque	Бляшка
+Lipid	Липидная
+Fibro-fatty	Фиброзно-липидная
+Fibrous	Фиброзная
+Calcium	Кальций
+Calcium excluded	Кальций исключён
+at least this severe (dense calcium occluded lumen)	как минимум настолько выраженный (плотный кальций перекрыл просвет)
+No dense calcium above limit touched the lumen	Плотный кальций выше порога не касался просвета
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	Контрастированный просвет вдоль центральной линии не найден — убедитесь, что путь проходит внутри сосуда.
+Coronary stenosis, curved MPR stretch	Коронарный стеноз, участок криволинейной MPR
+Stenosis by diameter	Стеноз по диаметру
+Minimum diameter	Минимальный диаметр
+equivalent	эквивалентный
+Reference diameter	Референсный диаметр
+proximal	проксимальный
+distal	дистальный
+Stenosis by area	Стеноз по площади
+Minimum area	Минимальная площадь
+Reference area	Референсная площадь
+Stenosis, curved MPR stretch	Стеноз, участок криволинейной MPR
+NASCET by area	NASCET по площади
+NASCET by diameter	NASCET по диаметру
+Mean area of the stretch	Средняя площадь участка
+Plaque volume	Объём бляшки
+of vessel	сосуда
+Lipid/necrotic	Липидное/некротическое
+Sections excluded by dense calcium	Срезов исключено из-за плотного кальция
+Lumen edge	Край просвета
+Calcium limit	Порог кальция
+margin	отступ

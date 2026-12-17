@@ -973,3 +973,46 @@ Undo Bone Removal	হাড় অপসারণ পূর্বাবস্থ
 Redo Bone Removal	হাড় অপসারণ পুনরায়
 Cinematic	সিনেম্যাটিক
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	প্রগ্রেসিভ সিঙ্গেল-স্ক্যাটারিং ভলিউমেট্রিক ছায়া (স্থির থাকলে ৬৪টি নমুনা পর্যন্ত পরিমার্জিত হয়)
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	ক্যালসিয়াম বাদ দিয়ে ও প্লাক বিশ্লেষণসহ NASCET লুমেন স্টেনোসিস (CTA)
+Carotid	ক্যারোটিড
+Coronary	করোনারি
+Edge 	প্রান্ত 
+Lumen edge as a percentage of each section's centerline intensity	প্রতিটি সেকশনের সেন্টারলাইন তীব্রতার শতাংশ হিসেবে লুমেন প্রান্ত
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	সেন্টারলাইন ও রেফারেন্স কনট্রাস্টের শতাংশ হিসেবে ক্যালসিয়াম বাদ দেওয়ার সীমা
+Margin 	মার্জিন 
+Extra blooming margin excluded around dense calcium (mm)	ঘন ক্যালসিয়ামের চারপাশে অতিরিক্ত বাদ দেওয়া মার্জিন (mm)
+NASCET Diam	NASCET ব্যাস
+Area	ক্ষেত্রফল
+Copy Summary	সারাংশ কপি করুন
+Stenosis summary copied to clipboard	স্টেনোসিস সারাংশ ক্লিপবোর্ডে কপি হয়েছে
+Plaque	প্লাক
+Lipid	লিপিড
+Fibro-fatty	ফাইব্রো-ফ্যাটি
+Fibrous	ফাইব্রাস
+Calcium	ক্যালসিয়াম
+Calcium excluded	ক্যালসিয়াম বাদ দেওয়া হয়েছে
+at least this severe (dense calcium occluded lumen)	অন্তত এতটাই তীব্র (ঘন ক্যালসিয়াম লুমেন অবরুদ্ধ করেছে)
+No dense calcium above limit touched the lumen	সীমার ওপরে কোনো ঘন ক্যালসিয়াম লুমেন স্পর্শ করেনি
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	সেন্টারলাইন বরাবর কোনো কনট্রাস্ট-পূর্ণ লুমেন পাওয়া যায়নি — পথটি রক্তনালির ভেতরে আছে কিনা নিশ্চিত করুন।
+Coronary stenosis, curved MPR stretch	করোনারি স্টেনোসিস, বাঁকানো MPR অংশ
+Stenosis by diameter	ব্যাস অনুযায়ী স্টেনোসিস
+Minimum diameter	ন্যূনতম ব্যাস
+equivalent	সমতুল্য
+Reference diameter	রেফারেন্স ব্যাস
+proximal	প্রক্সিমাল
+distal	ডিস্টাল
+Stenosis by area	ক্ষেত্রফল অনুযায়ী স্টেনোসিস
+Minimum area	ন্যূনতম ক্ষেত্রফল
+Reference area	রেফারেন্স ক্ষেত্রফল
+Stenosis, curved MPR stretch	স্টেনোসিস, বাঁকানো MPR অংশ
+NASCET by area	ক্ষেত্রফল অনুযায়ী NASCET
+NASCET by diameter	ব্যাস অনুযায়ী NASCET
+Mean area of the stretch	অংশের গড় ক্ষেত্রফল
+Plaque volume	প্লাকের আয়তন
+of vessel	রক্তনালির
+Lipid/necrotic	লিপিড/নেক্রোটিক
+Sections excluded by dense calcium	ঘন ক্যালসিয়ামের কারণে বাদ পড়া সেকশন
+Lumen edge	লুমেন প্রান্ত
+Calcium limit	ক্যালসিয়াম সীমা
+margin	মার্জিন

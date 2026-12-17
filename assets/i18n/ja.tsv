@@ -973,3 +973,46 @@ Undo Bone Removal	骨除去を元に戻す
 Redo Bone Removal	骨除去をやり直す
 Cinematic	シネマティック
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	プログレッシブ単一散乱ボリュームシャドウ（静止時に最大 64 サンプルまで精緻化）
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	NASCET 内腔狭窄計測（石灰化除外・プラーク解析、CTA）
+Carotid	頸動脈
+Coronary	冠動脈
+Edge 	辺縁 
+Lumen edge as a percentage of each section's centerline intensity	各断面中心線強度に対する内腔辺縁の割合（%）
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	中心線および基準コントラストに対する石灰化除外しきい値（%）
+Margin 	余白 
+Extra blooming margin excluded around dense calcium (mm)	高吸収石灰化周囲で追加除外するブルーミング余白（mm）
+NASCET Diam	NASCET 径
+Area	面積
+Copy Summary	要約をコピー
+Stenosis summary copied to clipboard	狭窄要約をクリップボードにコピーしました
+Plaque	プラーク
+Lipid	脂質
+Fibro-fatty	線維脂質
+Fibrous	線維性
+Calcium	石灰化
+Calcium excluded	石灰化を除外
+at least this severe (dense calcium occluded lumen)	少なくともこの程度以上（高吸収石灰化が内腔を占有）
+No dense calcium above limit touched the lumen	しきい値を超える高吸収石灰化は内腔に接していません
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	中心線上に造影内腔が検出されませんでした — 経路が造影血管内を通っているか確認してください。
+Coronary stenosis, curved MPR stretch	冠動脈狭窄、曲面 MPR 区間
+Stenosis by diameter	径狭窄率
+Minimum diameter	最小径
+equivalent	相当
+Reference diameter	基準径
+proximal	近位
+distal	遠位
+Stenosis by area	面積狭窄率
+Minimum area	最小面積
+Reference area	基準面積
+Stenosis, curved MPR stretch	狭窄、曲面 MPR 区間
+NASCET by area	NASCET 面積狭窄率
+NASCET by diameter	NASCET 径狭窄率
+Mean area of the stretch	区間の平均面積
+Plaque volume	プラーク体積
+of vessel	血管の
+Lipid/necrotic	脂質・壊死
+Sections excluded by dense calcium	高吸収石灰化により除外された断面数
+Lumen edge	内腔辺縁
+Calcium limit	石灰化上限
+margin	余白

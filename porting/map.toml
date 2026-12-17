@@ -420,8 +420,9 @@ name = "Curved MPR (CPR) and straightened views"
 decision = "rebuild"
 priority = 3
 progress = "partial"
-ported_from = "087f2cd0f721"
-rdicom = "src/imaging/cpr.rs (path checks and straightened sampling), src/app/cpr_view.rs (window)"
+ported_from = "a62f0a30e1"
+rdicom = "src/imaging/cpr.rs, src/imaging/stenosis.rs (IsiX StenosisMeasurement + StenosisPlaque + StenosisSummary), src/app/cpr_view.rs"
+notes = "Straightened Curved MPR with thick-slab projections, saved paths, perpendicular cross-sections, virtual endoscopy, and ported IsiX 6.1.5 `StenosisMeasurement` + `StenosisPlaque` (calcium & stent-strut exclusion, Carotid NASCET / Coronary proximal-distal interpolated reference, plaque HU bands, lumen contour overlay, and copyable summary)."
 names = ['CurvedMPRVesselTrace', 'CurvedPathLibrary', 'Stenosis(Capture|Summary)', 'CurvedMPR', 'Centerline',
          'CPR.*', 'CurvedMPRPath', 'StenosisChart']
 

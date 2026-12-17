@@ -973,3 +973,46 @@ Undo Bone Removal	Urungkan Hapus Tulang
 Redo Bone Removal	Ulangi Hapus Tulang
 Cinematic	Sinematik
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Bayangan volumetrik hamburan tunggal progresif (disempurnakan hingga 64 sampel saat diam)
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	Stenosis lumen NASCET dengan eksklusi kalsium dan analisis plak (CTA)
+Carotid	Karotis
+Coronary	Koroner
+Edge 	Tepi 
+Lumen edge as a percentage of each section's centerline intensity	Tepi lumen sebagai persentase intensitas garis tengah tiap potongan
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	Ambang eksklusi kalsium sebagai persentase kontras garis tengah dan referensi
+Margin 	Margin 
+Extra blooming margin excluded around dense calcium (mm)	Margin blooming tambahan yang dikecualikan di sekitar kalsium padat (mm)
+NASCET Diam	NASCET Diam
+Area	Area
+Copy Summary	Salin ringkasan
+Stenosis summary copied to clipboard	Ringkasan stenosis disalin ke papan klip
+Plaque	Plak
+Lipid	Lipid
+Fibro-fatty	Fibro-lemak
+Fibrous	Fibrosa
+Calcium	Kalsium
+Calcium excluded	Kalsium dikecualikan
+at least this severe (dense calcium occluded lumen)	setidaknya seberat ini (kalsium padat menyumbat lumen)
+No dense calcium above limit touched the lumen	Tidak ada kalsium padat di atas ambang yang menyentuh lumen
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	Tidak ada lumen berkontras terdeteksi sepanjang garis tengah — pastikan jalur berada di dalam pembuluh.
+Coronary stenosis, curved MPR stretch	Stenosis koroner, segmen MPR lengkung
+Stenosis by diameter	Stenosis berdasarkan diameter
+Minimum diameter	Diameter minimum
+equivalent	ekuivalen
+Reference diameter	Diameter referensi
+proximal	proksimal
+distal	distal
+Stenosis by area	Stenosis berdasarkan area
+Minimum area	Area minimum
+Reference area	Area referensi
+Stenosis, curved MPR stretch	Stenosis, segmen MPR lengkung
+NASCET by area	NASCET berdasarkan area
+NASCET by diameter	NASCET berdasarkan diameter
+Mean area of the stretch	Area rata-rata segmen
+Plaque volume	Volume plak
+of vessel	dari pembuluh
+Lipid/necrotic	Lipid/nekrotik
+Sections excluded by dense calcium	Potongan dikecualikan karena kalsium padat
+Lumen edge	Tepi lumen
+Calcium limit	Batas kalsium
+margin	margin

@@ -973,3 +973,46 @@ Undo Bone Removal	撤销去骨
 Redo Bone Removal	重做去骨
 Cinematic	电影级渲染
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	渐进式单散射容积阴影（静止时最高细化至 64 次采样）
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	NASCET 管腔狭窄分析（排除钙化与斑块成分，CTA）
+Carotid	颈动脉
+Coronary	冠状动脉
+Edge 	边缘 
+Lumen edge as a percentage of each section's centerline intensity	管腔边缘阈值（各截面中心线强度的百分比）
+Ca 	钙化 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	钙化排除阈值（中心线与参考对比度的百分比）
+Margin 	边距 
+Extra blooming margin excluded around dense calcium (mm)	致密钙化周围额外排除的晕影边距（mm）
+NASCET Diam	NASCET 直径
+Area	面积
+Copy Summary	复制摘要
+Stenosis summary copied to clipboard	狭窄摘要已复制到剪贴板
+Plaque	斑块
+Lipid	脂质
+Fibro-fatty	纤维脂质
+Fibrous	纤维
+Calcium	钙化
+Calcium excluded	已排除钙化
+at least this severe (dense calcium occluded lumen)	至少如此严重（致密钙化完全占据管腔）
+No dense calcium above limit touched the lumen	未检测到高于阈值的致密钙化接触管腔
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	沿中心线未检测到对比剂充盈的管腔 — 请确保路径位于造影血管内。
+Coronary stenosis, curved MPR stretch	冠状动脉狭窄，曲面 MPR 段
+Stenosis by diameter	直径狭窄率
+Minimum diameter	最小直径
+equivalent	等效
+Reference diameter	参考直径
+proximal	近端
+distal	远端
+Stenosis by area	面积狭窄率
+Minimum area	最小面积
+Reference area	参考面积
+Stenosis, curved MPR stretch	狭窄，曲面 MPR 段
+NASCET by area	NASCET 面积狭窄率
+NASCET by diameter	NASCET 直径狭窄率
+Mean area of the stretch	段平均面积
+Plaque volume	斑块体积
+of vessel	占血管
+Lipid/necrotic	脂质/坏死
+Sections excluded by dense calcium	因致密钙化排除的截面数
+Lumen edge	管腔边缘
+Calcium limit	钙化上限
+margin	边距
