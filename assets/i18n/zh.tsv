@@ -1036,3 +1036,120 @@ Ignore	忽略
 CA PEM (optional):	CA PEM（可选）：
 A retrieve from this PACS node is already running.	此 PACS 节点的获取任务已在运行中。
 Send failed.	发送失败。
+MRPI & MRPI 2.0	MRPI 与 MRPI 2.0
+Evans & Callosal	Evans 与胼胝体角
+L3 Body Composition	L3 体成分
+MR Liver Fat & Iron	MR 肝脏脂肪与铁
+CT Emphysema	CT 肺气肿
+Genant Spine	Genant 脊柱分级
+Aortic Diameters	主动脉直径
+Cervical Lymph Nodes	颈部淋巴结
+Nasopharynx (A/N)	鼻咽部 (A/N)
+Guided Clinical Measurements	引导临床测量
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	基于已发表医学文献的参考计算器（仅供教学、科研和第二意见，未获初级诊断认证）。
+Insert into Report	插入报告
+Guided measurement summary copied to clipboard.	引导测量摘要已复制到剪贴板。
+Measurement summary inserted into the Report Editor.	测量摘要已插入报告编辑器。
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI 与 MRPI 2.0（帕金森综合征）
+Pons area (mm²):	脑桥面积 (mm²)：
+Midbrain area (mm²):	中脑面积 (mm²)：
+MCP width (mm, mean):	小脑中脚宽度 (mm, 均值)：
+SCP width (mm, mean):	小脑上脚宽度 (mm, 均值)：
+Include 3rd ventricle / frontal horns (MRPI 2.0)	包含第三脑室 / 额角 (MRPI 2.0)
+3rd ventricle max width (mm):	第三脑室最大宽度 (mm)：
+Frontal horns max width (mm):	额角最大宽度 (mm)：
+Evans Index & Callosal Angle	Evans 指数与胼胝体角
+Frontal horns width (mm):	额角宽度 (mm)：
+Inner skull diameter (mm):	颅骨内径 (mm)：
+Include coronal callosal angle (°)	包含冠状位胼胝体角 (°)
+Callosal angle (°):	胼胝体角 (°)：
+L3 Body Composition (Sarcopenia & Adiposity)	L3 体成分（肌少症与脂肪分布）
+Estimate from Active Axial CT Slice	从当前轴位 CT 切片估算
+Sex:	性别：
+Male	男
+Female	女
+Height (cm):	身高 (cm)：
+Weight (kg, 0 = omit):	体重 (kg, 0 = 忽略)：
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	骨骼肌面积 SMA (cm², −29..+150 HU)：
+Mean Muscle Attenuation SMD (HU):	平均肌肉衰减值 SMD (HU)：
+Visceral Adipose VAT (cm², −150..−50 HU):	内脏脂肪面积 VAT (cm², −150..−50 HU)：
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	皮下脂肪面积 SAT (cm², −190..−30 HU)：
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	MR 肝脏脂肪 (PDFF) 与铁 (R2* / LIC)
+Field strength:	磁场强度：
+Direct PDFF map readout (%)	直接读取 PDFF 图 (%)
+In-Phase signal:	同相位信号：
+Opposed-Phase:	反相位信号：
+Direct R2* map readout (s⁻¹)	直接读取 R2* 图 (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	多回波 TE (ms) 与肝脏信号对：
++ Add echo	+ 添加回波
+− Remove last	− 删除最后一个
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	CT 肺气肿定量（全肺与分叶）
+Quantify Emphysema on Active 3D CT Volume	在当前 3D CT 容积上定量肺气肿
+Region	区域
+Vol (mL)	体积 (mL)
+Genant Vertebral Fracture Grading	Genant 椎体骨折分级
+Vertebral level:	椎体节段：
+Anterior height Ha (mm):	前缘高度 Ha (mm)：
+Middle height Hm (mm):	中部高度 Hm (mm)：
+Posterior height Hp (mm):	后缘高度 Hp (mm)：
+Compare against adjacent normal posterior height (crush check)	与相邻正常椎体后缘高度对比（压碎评估）
+Adjacent posterior height (mm):	相邻椎体后缘高度 (mm)：
+Aortic Diameters Perpendicular to Centre Line	垂直中心线的主动脉直径
+Import Current Curved MPR Cross-Section	导入当前曲面 MPR 横断面
+Aortic station:	主动脉节段：
+Maximum orthogonal diameter (mm):	最大正交直径 (mm)：
+Minimum orthogonal diameter (mm):	最小正交直径 (mm)：
+Cervical Lymph-Node Levels (I–VII)	颈部淋巴结分区 (I–VII)
+Nodal level:	淋巴结分区：
+Short-axis diameter (mm):	短径 (mm)：
+Long-axis diameter (mm):	长径 (mm)：
+Nasopharynx Cephalometry (A/N Ratio)	鼻咽部头影测量（A/N 比值）
+Adenoid thickness A (mm):	腺样体厚度 A (mm)：
+Nasopharyngeal space N (mm):	鼻咽腔宽度 N (mm)：
+Open an axial CT slice first.	请先打开轴位 CT 切片。
+This image has no calibrated pixel spacing (mm).	此图像没有校准像素间距 (mm)。
+L3 CT analysis requires a grayscale HU image.	L3 CT 分析需要灰度 HU 图像。
+Estimated L3 tissue areas from the active CT slice.	已从当前 CT 切片估算 L3 组织面积。
+Open a 3D chest CT series first.	请先打开 3D 胸部 CT 序列。
+3D volume is not loaded yet — switch to MPR or wait for volume build.	3D 容积尚未加载 — 请切换到 MPR 或等待构建完成。
+Computed using loaded anatomy lobe mask.	已使用加载的解剖肺叶掩膜计算。
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	已按自动 HU 肺区计算（运行 TotalSegmentator 或加载 DICOM SEG 以获取精确肺叶）。
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	此容积中未检测到含气肺实质（−1024 至 −250 HU）。
+Imported perpendicular vessel diameters from active Curved MPR.	已从当前曲面 MPR 导入垂直血管直径。
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	请打开曲面 MPR 并运行血管狭窄分析以导入实时垂直直径。
+Guided Measurements…	引导临床测量…
++ Click to link for Compare	+ 点击关联并对比
+Age	年龄
+All RadReport languages	全部 RadReport 语言
+Click any viewports to link or unlink them for comparison (Esc when done)	点击任意视口以关联或取消关联对比（完成后按 Esc）
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	点击此按钮，然后点击要一起对比的视口。完成后按完成或 Esc。
+Click to link & compare this viewport	点击关联并对比此视口
+Compare ({n_sel})	对比 ({n_sel})
+Compare all	全部对比
+Compare all visible viewports	对比所有可见视口
+Compare selected ({n})	对比所选 ({n})
+Comparison stopped	已停止对比
+Comparison unlinked	已取消对比关联
+Link and align every loaded viewport at once (or unlink all)	一键关联并对齐所有已加载视口（或全部取消）
+Linked	已关联
+Linked — click to unlink	已关联 — 点击取消关联
+Linked — click to unlink (Shift+click to cycle group 1–4)	已关联 — 点击取消（Shift+点击切换分组 1–4）
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	一键并排对比（物理缩放 = mm、切面与 XYZ 平面同步）。再次点击取消。
+Open selected studies side-by-side and link them for comparison	并排打开所选检查并关联对比
+Pick viewports to compare…	选择要对比的视口…
+Remove selected ({n}) from Library	从病例库移除所选 ({n})
+Search title, specialty, ID…	搜索标题、专科、ID…
+Starter	基础
+Unlink all	全部取消关联
+Viewport {n} selected — click another viewport to compare	已选择视口 {n} — 请再点击另一个视口进行对比
+Viewport {n} unlinked	视口 {n} 已取消关联
+○ Unlink this viewport	○ 取消关联此视口
+○ Unlinked	○ 未关联
+✓ Comparing	✓ 对比中
+✓ Done picking	✓ 完成选择
+✓ Finish picking viewports	✓ 结束选择视口
+✓ Linked for Compare — click to unlink	✓ 已加入对比 — 点击取消关联
+🔗 Compare	🔗 对比
+🔗 Compare…	🔗 对比…
+🔗 Link & Compare this viewport	🔗 关联并对比此视口
+🔗 Pick compare	🔗 选择对比视口

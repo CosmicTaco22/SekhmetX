@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.48] - 2026-12-17
+
+### Added
+- **Guided Clinical Measurements Suite** (ROI menu → **Guided Measurements…**; `src/imaging/guided_measurements.rs`, `src/app/guided_view.rs`): nine literature-backed quantitative tools with published reference ranges, severity indicators, **Copy Summary**, and one-click **Insert into Report**:
+  - **MRPI & MRPI 2.0** (Quattrone et al., *Radiology* 2008; *Neurology* 2018)
+  - **Evans Index & Callosal Angle** (Evans 1942; Ishii et al., *AJNR* 2008)
+  - **L3 Body Composition** — SMA, SMI, SMD, VAT, SAT with one-click estimation directly from the active axial CT slice (Prado et al., *Lancet Oncol* 2008; Martin et al., *JCO* 2013)
+  - **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)** — dual-echo IP/OP fat fraction, direct PDFF/R2\* readouts, and signal-weighted multi-echo $T_2^*$ decay fit with 1.5 T / 3.0 T Wood calibration (Reeder et al., *JMRI* 2011; Wood et al., *Blood* 2005)
+  - **CT Emphysema Quantification** — whole-lung and per-lobe (or 6-zone automatic HU) LAA-950%, LAA-910%, Perc15, and Mean Lung Density computed directly on the active 3D CT volume (Gevenois et al., *Radiology* 1996; COPDGene)
+  - **Genant Vertebral Fracture Grading** — Grade 0–3 with wedge / biconcave / crush morphology (Genant et al., *JBMR* 1993)
+  - **Aortic Diameters Perpendicular to Centre Line** — ACC/AHA 2022 station thresholds with direct import from the active Curved MPR cross-section
+  - **Cervical Lymph-Node Levels (I–VII & Retropharyngeal)** — anatomical boundary guide, Som et al. (*AJR* 2000) level-specific short-axis cutoffs, S/L ratio, and RECIST 1.1 target flag
+  - **Nasopharynx Cephalometry (A/N Ratio)** — Fujioka et al. (*AJR* 1979) grading
+- **RSNA RadReport Structured Reporting Library** (`assets/templates/radreport.json`, `src/report/mod.rs`, `src/app/report_view.rs`): bundles all 434 public RSNA RadReport structured radiology report templates across 16 languages directly inside the Report Editor, with instant search by title, subspecialty, or template ID, source filter tabs (**All / Starter / RadReport**), and an optional all-languages toggle.
+- **Study Library Patient Age & Finder/Explorer Multi-Selection** (`src/app/browser.rs`, `src/app/overlays.rs`): added a sortable **Age** column (`56y`, `8m`, `14d`) next to Patient Name, removed the checkbox column in favor of native Finder/Windows Explorer selection (**Click**, **Ctrl/Cmd+Click**, **Shift+Click** ranges, **Ctrl/Cmd+A**, **Esc**), and added 1-click **Compare (2–4)** directly from selected studies in the Library toolbar and right-click menu.
+- **Streamlined Viewport Comparison UX** (`src/ui/toolbar.rs`, `src/app/viewport.rs`, `src/app/mpr_sync.rs`): replaced the cumbersome Compare checkbox dropdown with a 1-click **Compare** toggle (2 viewports) and an interactive **Click-to-Pick** mode (3+ viewports), always-visible clickable **`🔗 Linked`** / **`○ Unlinked`** badges directly on every viewport, and direct **Link & Compare / Unlink / Compare All** actions in the viewport right-click menu.
+- **11-Language Landing Website & Synthetic AI Showcase** (`docs/index.html`, `docs/i18n.js`, `docs/app.js`, `docs/styles.css`, `docs/screenshots/*.png`): localized the entire landing website into all 11 app languages with automatic browser detection and a navbar switcher, upgraded the showcase screenshots with realistic AI-generated synthetic abdominal CT anatomy, and placed a subtle AI-illustration disclaimer in the page footer.
+
 ## [0.9.47] - 2026-12-17
 
 ### Added

@@ -1036,3 +1036,120 @@ Ignore	Игнорировать
 CA PEM (optional):	CA PEM (необязательно):
 A retrieve from this PACS node is already running.	Загрузка с этого узла PACS уже выполняется.
 Send failed.	Ошибка отправки.
+MRPI & MRPI 2.0	MRPI и MRPI 2.0
+Evans & Callosal	Эванс и мозолистый
+L3 Body Composition	Состав тела на уровне L3
+MR Liver Fat & Iron	Жир и железо печени (МРТ)
+CT Emphysema	Эмфизема КТ
+Genant Spine	Переломы по Генанту
+Aortic Diameters	Диаметры аорты
+Cervical Lymph Nodes	Шейные лимфоузлы
+Nasopharynx (A/N)	Носоглотка (A/N)
+Guided Clinical Measurements	Управляемые клинические измерения
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	Справочные калькуляторы по опубликованной медицинской литературе (для обучения, исследований и второго мнения — не сертифицированы для первичной диагностики).
+Insert into Report	Вставить в заключение
+Guided measurement summary copied to clipboard.	Сводка измерения скопирована в буфер обмена.
+Measurement summary inserted into the Report Editor.	Сводка измерений вставлена в редактор заключений.
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI и MRPI 2.0 (Паркинсонизм)
+Pons area (mm²):	Площадь моста (мм²):
+Midbrain area (mm²):	Площадь среднего мозга (мм²):
+MCP width (mm, mean):	Ширина СНМ (мм, средн.):
+SCP width (mm, mean):	Ширина ВНМ (мм, средн.):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	Включить 3-й желудочек / передние рога (MRPI 2.0)
+3rd ventricle max width (mm):	Макс. ширина 3-го желудочка (мм):
+Frontal horns max width (mm):	Макс. ширина передних рогов (мм):
+Evans Index & Callosal Angle	Индекс Эванса и угол мозолистого тела
+Frontal horns width (mm):	Ширина передних рогов (мм):
+Inner skull diameter (mm):	Внутренний диаметр черепа (мм):
+Include coronal callosal angle (°)	Включить корональный угол мозолистого тела (°)
+Callosal angle (°):	Угол мозолистого тела (°):
+L3 Body Composition (Sarcopenia & Adiposity)	Состав тела на уровне L3 (Саркопения и ожирение)
+Estimate from Active Axial CT Slice	Оценить по активному аксиальному срезу КТ
+Sex:	Пол:
+Male	Мужской
+Female	Женский
+Height (cm):	Рост (см):
+Weight (kg, 0 = omit):	Вес (кг, 0 = не указывать):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	Площадь скелетных мышц SMA (см², −29..+150 HU):
+Mean Muscle Attenuation SMD (HU):	Средняя плотность мышц SMD (HU):
+Visceral Adipose VAT (cm², −150..−50 HU):	Висцеральный жир VAT (см², −150..−50 HU):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	Подкожный жир SAT (см², −190..−30 HU):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	МРТ жир (PDFF) и железо печени (R2* / LIC)
+Field strength:	Напряжённость поля:
+Direct PDFF map readout (%)	Прямое значение карты PDFF (%)
+In-Phase signal:	Сигнал в фазе:
+Opposed-Phase:	Противофаза:
+Direct R2* map readout (s⁻¹)	Прямое значение карты R2* (с⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	Пары мульти-эхо TE (мс) и сигнала печени:
++ Add echo	+ Добавить эхо
+− Remove last	− Удалить последний
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	Количественная оценка эмфиземы КТ (всё лёгкое и по долям)
+Quantify Emphysema on Active 3D CT Volume	Оценить эмфизему по активному 3D КТ-объёму
+Region	Область
+Vol (mL)	Объём (мл)
+Genant Vertebral Fracture Grading	Классификация переломов позвонков по Генанту
+Vertebral level:	Уровень позвонка:
+Anterior height Ha (mm):	Передняя высота Ha (мм):
+Middle height Hm (mm):	Средняя высота Hm (мм):
+Posterior height Hp (mm):	Задняя высота Hp (мм):
+Compare against adjacent normal posterior height (crush check)	Сравнить с соседней нормальной задней высотой (компрессия)
+Adjacent posterior height (mm):	Соседняя задняя высота (мм):
+Aortic Diameters Perpendicular to Centre Line	Диаметры аорты перпендикулярно центральной линии
+Import Current Curved MPR Cross-Section	Импортировать текущее сечение криволинейного MPR
+Aortic station:	Отдел аорты:
+Maximum orthogonal diameter (mm):	Макс. ортогональный диаметр (мм):
+Minimum orthogonal diameter (mm):	Мин. ортогональный диаметр (мм):
+Cervical Lymph-Node Levels (I–VII)	Уровни шейных лимфоузлов (I–VII)
+Nodal level:	Уровень лимфоузла:
+Short-axis diameter (mm):	Диаметр по короткой оси (мм):
+Long-axis diameter (mm):	Диаметр по длинной оси (мм):
+Nasopharynx Cephalometry (A/N Ratio)	Цефалометрия носоглотки (отношение A/N)
+Adenoid thickness A (mm):	Толщина аденоидов A (мм):
+Nasopharyngeal space N (mm):	Ширина носоглотки N (мм):
+Open an axial CT slice first.	Сначала откройте аксиальный КТ-срез.
+This image has no calibrated pixel spacing (mm).	У этого изображения нет калиброванного размера пикселя (мм).
+L3 CT analysis requires a grayscale HU image.	Для анализа L3 КТ требуется полутоновое изображение в HU.
+Estimated L3 tissue areas from the active CT slice.	Площади тканей L3 оценены по активному КТ-срезу.
+Open a 3D chest CT series first.	Сначала откройте 3D-серию КТ грудной клетки.
+3D volume is not loaded yet — switch to MPR or wait for volume build.	3D-объём ещё не загружен — переключитесь на MPR или подождите.
+Computed using loaded anatomy lobe mask.	Рассчитано с использованием загруженной анатомической маски долей.
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	Рассчитано по автоматическим зонам лёгких HU (запустите TotalSegmentator или загрузите DICOM SEG для точных долей).
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	В этом объёме не обнаружена воздушная лёгочная паренхима (−1024..−250 HU).
+Imported perpendicular vessel diameters from active Curved MPR.	Перпендикулярные диаметры сосуда импортированы из криволинейного MPR.
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Откройте криволинейный MPR и запустите анализ стеноза для импорта диаметров.
+Guided Measurements…	Управляемые измерения…
++ Click to link for Compare	+ Нажмите, чтобы связать для сравнения
+Age	Возраст
+All RadReport languages	Все языки RadReport
+Click any viewports to link or unlink them for comparison (Esc when done)	Нажмите на нужные окна, чтобы связать или отвязать их для сравнения (Esc для выхода)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Нажмите эту кнопку, затем выберите нужные окна для сравнения. По завершении нажмите Готово или Esc.
+Click to link & compare this viewport	Нажмите, чтобы связать и сравнить это окно
+Compare ({n_sel})	Сравнить ({n_sel})
+Compare all	Сравнить все
+Compare all visible viewports	Сравнить все видимые окна
+Compare selected ({n})	Сравнить выбранные ({n})
+Comparison stopped	Сравнение остановлено
+Comparison unlinked	Сравнение отвязано
+Link and align every loaded viewport at once (or unlink all)	Связать и выровнять все загруженные окна сразу (или отвязать все)
+Linked	Связан
+Linked — click to unlink	Связан — нажмите, чтобы отвязать
+Linked — click to unlink (Shift+click to cycle group 1–4)	Связан — нажмите для отвязки (Shift+клик для смены группы 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Сравнение рядом в один клик (Zoom = мм, Срез и плоскости XYZ). Нажмите снова, чтобы отвязать.
+Open selected studies side-by-side and link them for comparison	Открыть выбранные исследования рядом и связать их для сравнения
+Pick viewports to compare…	Выбрать окна для сравнения…
+Remove selected ({n}) from Library	Удалить выбранные ({n}) из библиотеки
+Search title, specialty, ID…	Поиск по названию, профилю, ID…
+Starter	Базовые
+Unlink all	Отвязать все
+Viewport {n} selected — click another viewport to compare	Окно {n} выбрано — нажмите на другое окно для сравнения
+Viewport {n} unlinked	Окно {n} отвязано
+○ Unlink this viewport	○ Отвязать это окно
+○ Unlinked	○ Не связан
+✓ Comparing	✓ Сравнение
+✓ Done picking	✓ Готово
+✓ Finish picking viewports	✓ Завершить выбор окон
+✓ Linked for Compare — click to unlink	✓ Связано для сравнения — нажмите, чтобы отвязать
+🔗 Compare	🔗 Сравнить
+🔗 Compare…	🔗 Сравнить…
+🔗 Link & Compare this viewport	🔗 Связать и сравнить это окно
+🔗 Pick compare	🔗 Выбрать окна

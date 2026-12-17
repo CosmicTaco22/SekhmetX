@@ -21,21 +21,36 @@ use pdf::{Block, Span};
 pub enum Source {
     Own,
     Builtin,
+    RadReport,
 }
 
 #[derive(Debug, Clone)]
 pub struct Template {
     pub source: Source,
-    /// Group shown in the picker (modality / region).
+    /// Group shown in the picker (modality / region / subspecialty).
     pub group: String,
     pub name: String,
     pub body: String,
+    /// ISO 2-letter language code (e.g. `"en"`, `"es"`), empty for user files.
+    pub lang: String,
+    /// Optional upstream template ID (e.g. RSNA RadReport ID `"50890"`).
+    pub id: Option<String>,
     /// File of a user's template (for deleting it).
     pub path: Option<PathBuf>,
 }
 
 const BUILTIN_ES: &str = include_str!("../../assets/templates/es.md");
 const BUILTIN_EN: &str = include_str!("../../assets/templates/en.md");
+const RADREPORT_JSON: &str = include_str!("../../assets/templates/radreport.json");
+
+#[derive(serde::Deserialize)]
+struct RadReportEntry {
+    id: String,
+    title: String,
+    lang: String,
+    specialty: String,
+    body: String,
+}
 
 /// Parses a bundled template file: each template starts with a line
 /// `=== Group / Name ===`.
@@ -46,7 +61,15 @@ pub fn parse_bundle(text: &str) -> Vec<Template> {
         let t = line.trim();
         if t.starts_with("===") && t.ends_with("===") && t.len() > 6 {
             if let Some((g, n, b)) = current.take() {
-                out.push(Template { source: Source::Builtin, group: g, name: n, body: b.trim().to_string(), path: None });
+                out.push(Template {
+                    source: Source::Builtin,
+                    group: g,
+                    name: n,
+                    body: b.trim().to_string(),
+                    lang: String::new(),
+                    id: None,
+                    path: None,
+                });
             }
             let inner = t.trim_matches('=').trim();
             let (g, n) = inner.split_once(" / ").unwrap_or(("", inner));
@@ -57,9 +80,34 @@ pub fn parse_bundle(text: &str) -> Vec<Template> {
         }
     }
     if let Some((g, n, b)) = current {
-        out.push(Template { source: Source::Builtin, group: g, name: n, body: b.trim().to_string(), path: None });
+        out.push(Template {
+            source: Source::Builtin,
+            group: g,
+            name: n,
+            body: b.trim().to_string(),
+            lang: String::new(),
+            id: None,
+            path: None,
+        });
     }
     out
+}
+
+/// All bundled RSNA RadReport structured templates (radreport.org).
+pub fn radreport_templates() -> Vec<Template> {
+    let entries: Vec<RadReportEntry> = serde_json::from_str(RADREPORT_JSON).unwrap_or_default();
+    entries
+        .into_iter()
+        .map(|e| Template {
+            source: Source::RadReport,
+            group: format!("RadReport · {}", e.specialty),
+            name: e.title,
+            body: e.body,
+            lang: e.lang,
+            id: Some(e.id),
+            path: None,
+        })
+        .collect()
 }
 
 /// The folder for the user's own templates.
@@ -79,7 +127,15 @@ pub fn own_templates(dir: &Path, group: &str) -> Vec<Template> {
             }
             if let Ok(body) = std::fs::read_to_string(&p) {
                 let name = p.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
-                out.push(Template { source: Source::Own, group: group.to_string(), name, body, path: Some(p) });
+                out.push(Template {
+                    source: Source::Own,
+                    group: group.to_string(),
+                    name,
+                    body,
+                    lang: String::new(),
+                    id: None,
+                    path: Some(p),
+                });
             }
         }
     }
@@ -87,10 +143,42 @@ pub fn own_templates(dir: &Path, group: &str) -> Vec<Template> {
     out
 }
 
-/// All templates for the interface language: the user's first, then the bundled ones.
+/// All templates for the interface language: the user's first, then the starter bundled ones.
 pub fn all_templates(es: bool) -> Vec<Template> {
     let mut v = own_templates(&own_dir(), if es { "Mis plantillas" } else { "My templates" });
     v.extend(parse_bundle(if es { BUILTIN_ES } else { BUILTIN_EN }));
+    v
+}
+
+/// All templates including the RSNA RadReport structured reporting library.
+/// When `include_all_radreport_langs` is false, includes templates matching `lang_code`
+/// (shown first) plus English (`en`) templates.
+pub fn all_templates_with_radreport(
+    lang_code: &str,
+    include_all_radreport_langs: bool,
+) -> Vec<Template> {
+    let es = lang_code == "es";
+    let mut v = all_templates(es);
+    let mut rr = radreport_templates();
+    if !include_all_radreport_langs {
+        rr.retain(|t| t.lang == lang_code || t.lang == "en");
+    }
+    rr.sort_by(|a, b| {
+        let rank = |l: &str| {
+            if l == lang_code {
+                0u8
+            } else if l == "en" {
+                1u8
+            } else {
+                2u8
+            }
+        };
+        rank(&a.lang)
+            .cmp(&rank(&b.lang))
+            .then_with(|| a.group.to_lowercase().cmp(&b.group.to_lowercase()))
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+    v.extend(rr);
     v
 }
 
@@ -312,5 +400,20 @@ mod tests {
         assert_eq!(t[0].name, "Mi TC");
         assert_eq!(t[0].source, Source::Own);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn radreport_library_loads_and_filters() {
+        let rr = radreport_templates();
+        assert!(rr.len() >= 400, "expected >=400 RadReport templates, got {}", rr.len());
+        assert!(rr.iter().all(|t| t.source == Source::RadReport && !t.name.is_empty() && !t.body.is_empty()));
+        assert!(rr.iter().any(|t| t.lang == "en"));
+        assert!(rr.iter().any(|t| t.lang == "es"));
+        let es_all = all_templates_with_radreport("es", false);
+        assert!(es_all.iter().any(|t| t.source == Source::RadReport && t.lang == "es"));
+        assert!(es_all.iter().any(|t| t.source == Source::RadReport && t.lang == "en"));
+        assert!(!es_all.iter().any(|t| t.source == Source::RadReport && t.lang == "nl"));
+        let all_langs = all_templates_with_radreport("es", true);
+        assert!(all_langs.iter().any(|t| t.source == Source::RadReport && t.lang == "nl"));
     }
 }

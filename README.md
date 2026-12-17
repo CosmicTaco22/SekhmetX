@@ -61,8 +61,8 @@ Linked three-plane MPR, thick slabs, curved MPR with NASCET stenosis & plaque an
 <tr>
 <td valign="top">
 
-**📏 Honest measurements**<br>
-2D & cross-slice 3D ROIs, painted Brush masks with 3D volumes, Repulsor editing, spacing-aware copy/paste and DICOM SR reports; every value states its scale basis.
+**📏 Honest & guided measurements**<br>
+2D & 3D ROIs, painted Brush masks, Repulsor, 9 guided clinical calculators (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, lymph nodes, A/N), DICOM SR & SEG.
 
 </td>
 <td valign="top">
@@ -120,7 +120,7 @@ Click a group to open it.
   by patient, with manual linking of the same patient under different name
   spellings.
 - Your own albums, smart albums filled by a rule (modality, text, study date, comments), study comments, and watch folders that import new files by themselves.
-- Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Recent, Not Opened, Key Images), an unread dot with manual **Mark as Opened / Not Opened**, a **Recent** sidebar filter, a sortable study table, series
+- Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Recent, Not Opened, Key Images), an unread dot with manual **Mark as Opened / Not Opened**, a **Recent** sidebar filter, a sortable study table with **Patient Age** and native Finder/Explorer multi-selection (Click, `Ctrl/Cmd+Click`, `Shift+Click`, `Ctrl/Cmd+A`, plus 1-click **Compare**), series
   thumbnails and a study details pane; search by patient, ID, accession, study
   or series.
 - Series are recognised the way a reader thinks of them: a complete thin-slice
@@ -209,11 +209,8 @@ Click a group to open it.
   included), filter a series to its key images, and export a case report: an
   HTML page with the images, their measurement values and a findings box, ready
   to print or save as PDF, anonymized.
-- **Report editor:** write a report from a template (CT, ultrasound and X-ray
-  normal templates built in, in English and Spanish, or your own), with the
-  study details filled in and the key images added, then save it as a PDF or
-  copy the text. Word (`.docx`), RTF and text files can be imported as your
-  own templates (text only); your templates are listed first.
+- **Guided Clinical Measurements** (ROI menu → **Guided Measurements…**): nine literature-backed quantitative calculators with reference ranges, **Copy Summary**, and one-click **Insert into Report** — **MRPI & MRPI 2.0**, **Evans Index & Callosal Angle**, **L3 Body Composition** (with direct axial CT slice estimation), **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)**, **CT Emphysema** (whole-lung & per-lobe LAA-950% / Perc15 on 3D CT volumes), **Genant** vertebral fracture grading, **Aortic diameters** perpendicular to centre line (imported from Curved MPR), **Cervical lymph-node levels I–VII**, and **Nasopharynx A/N ratio**.
+- **Report editor:** write a report from built-in starter templates, all **434 bundled RSNA RadReport structured templates** (radreport.org, across 16 languages with search by title, specialty, or ID), or your own templates — with study details filled in and key images added — then save as PDF or copy text. Word (`.docx`), RTF and text files can be imported as your own templates; your templates are listed first.
 
 </details>
 

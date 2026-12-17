@@ -1,7 +1,25 @@
 (() => {
   const REPO = "CosmicTaco22/SekhmetX";
-  const FALLBACK_VERSION = "0.9.47";
+  const FALLBACK_VERSION = "0.9.48";
   const RELEASES_BASE = `https://github.com/${REPO}/releases`;
+
+  let currentPublishedAt = null;
+  let detectedPlatform = null;
+
+  function tr(key, fallback) {
+    if (window.SekhmetI18n && typeof window.SekhmetI18n.t === "function") {
+      const val = window.SekhmetI18n.t(key);
+      if (val) return val;
+    }
+    return fallback;
+  }
+
+  function currentLocale() {
+    if (window.SekhmetI18n && typeof window.SekhmetI18n.locale === "function") {
+      return window.SekhmetI18n.locale();
+    }
+    return "en-US";
+  }
 
   function detectPlatform() {
     const ua = navigator.userAgent || "";
@@ -11,7 +29,8 @@
     if (combined.includes("mac")) {
       return {
         id: "macos-arm64",
-        label: "Download for macOS (Apple Silicon)",
+        labelKey: "dl_btn_macos",
+        fallbackLabel: "Download for macOS (Apple Silicon)",
         suffix: "macos-arm64-app.zip",
       };
     }
@@ -20,48 +39,78 @@
       return isArm
         ? {
             id: "windows-arm64",
-            label: "Download for Windows (ARM64)",
+            labelKey: "dl_btn_win_arm64",
+            fallbackLabel: "Download for Windows (ARM64)",
             suffix: "windows-arm64-setup.exe",
           }
         : {
             id: "windows-x86_64",
-            label: "Download for Windows (x64)",
+            labelKey: "dl_btn_win_x64",
+            fallbackLabel: "Download for Windows (x64)",
             suffix: "windows-x86_64-setup.exe",
           };
     }
     if (combined.includes("linux")) {
       return {
         id: "linux-x86_64",
-        label: "Download for Linux (x86-64)",
+        labelKey: "dl_btn_linux",
+        fallbackLabel: "Download for Linux (x86-64)",
         suffix: "linux-x86_64.tar.gz",
       };
     }
     return {
       id: "all",
-      label: "Download latest release",
+      labelKey: "dl_btn_latest",
+      fallbackLabel: "Download latest release",
       suffix: null,
     };
   }
 
-  function applyReleaseData(tag, assetsMap, publishedAt) {
-    const version = tag.replace(/^v/, "");
-    const cleanTag = `v${version}`;
-
-    document.querySelectorAll("[data-release-version]").forEach((el) => {
-      el.textContent = cleanTag;
-    });
+  function refreshDynamicTranslations() {
+    if (detectedPlatform) {
+      const primaryLabel = document.getElementById("hero-download-label");
+      if (primaryLabel) {
+        primaryLabel.textContent = tr(detectedPlatform.labelKey, detectedPlatform.fallbackLabel);
+      }
+    }
 
     const dateEl = document.getElementById("release-date");
-    if (dateEl && publishedAt) {
-      const d = new Date(publishedAt);
+    if (dateEl && currentPublishedAt) {
+      const d = new Date(currentPublishedAt);
       if (!Number.isNaN(d.getTime())) {
-        dateEl.textContent = d.toLocaleDateString("en-US", {
+        dateEl.textContent = d.toLocaleDateString(currentLocale(), {
           year: "numeric",
           month: "short",
           day: "numeric",
         });
       }
     }
+
+    const activeStageTab = document.querySelector('.stage-tab[aria-selected="true"]');
+    const stageTitle = document.getElementById("stage-title");
+    const stageCaption = document.getElementById("stage-caption");
+    if (activeStageTab && stageTitle && stageCaption) {
+      const tKey = activeStageTab.getAttribute("data-title-key");
+      const cKey = activeStageTab.getAttribute("data-caption-key");
+      if (tKey) stageTitle.textContent = tr(tKey, stageTitle.textContent);
+      if (cKey) stageCaption.textContent = tr(cKey, stageCaption.textContent);
+    }
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      if (btn.dataset.copied !== "true") {
+        btn.textContent = tr("copy", "Copy");
+      }
+    });
+  }
+
+  function applyReleaseData(tag, assetsMap, publishedAt) {
+    const version = tag.replace(/^v/, "");
+    const cleanTag = `v${version}`;
+    if (publishedAt) currentPublishedAt = publishedAt;
+
+    document.querySelectorAll("[data-release-version]").forEach((el) => {
+      el.textContent = cleanTag;
+    });
 
     const assetUrl = (suffix) => {
       const expectedName = `sekhmetx-${cleanTag}-${suffix}`;
@@ -71,12 +120,10 @@
       return `${RELEASES_BASE}/download/${cleanTag}/${expectedName}`;
     };
 
-    const platform = detectPlatform();
+    detectedPlatform = detectPlatform();
     const primaryBtn = document.getElementById("hero-download-btn");
-    const primaryLabel = document.getElementById("hero-download-label");
-    if (primaryBtn && primaryLabel) {
-      primaryLabel.textContent = platform.label;
-      primaryBtn.href = platform.suffix ? assetUrl(platform.suffix) : `${RELEASES_BASE}/latest`;
+    if (primaryBtn) {
+      primaryBtn.href = detectedPlatform.suffix ? assetUrl(detectedPlatform.suffix) : `${RELEASES_BASE}/latest`;
     }
 
     document.querySelectorAll("[data-asset-suffix]").forEach((link) => {
@@ -92,6 +139,8 @@
     if (releaseNotesLink) {
       releaseNotesLink.href = `${RELEASES_BASE}/tag/${cleanTag}`;
     }
+
+    refreshDynamicTranslations();
   }
 
   async function hydrateLatestRelease() {
@@ -131,8 +180,10 @@
         imgs.forEach((img) => {
           img.hidden = img.id !== targetId;
         });
-        title.textContent = tab.getAttribute("data-title") || "";
-        caption.textContent = tab.getAttribute("data-caption") || "";
+        const tKey = tab.getAttribute("data-title-key");
+        const cKey = tab.getAttribute("data-caption-key");
+        title.textContent = tKey ? tr(tKey, "") : "";
+        caption.textContent = cKey ? tr(cKey, "") : "";
       });
     });
   }
@@ -168,19 +219,24 @@
         const text = pre.textContent.trim();
         try {
           await navigator.clipboard.writeText(text);
-          const prev = btn.textContent;
-          btn.textContent = "Copied";
+          btn.dataset.copied = "true";
+          btn.textContent = tr("copied", "Copied");
           setTimeout(() => {
-            btn.textContent = prev;
+            btn.dataset.copied = "false";
+            btn.textContent = tr("copy", "Copy");
           }, 1600);
         } catch {
-          btn.textContent = "Select & copy";
+          btn.textContent = tr("copy_fallback", "Select & copy");
         }
       });
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (window.SekhmetI18n && typeof window.SekhmetI18n.init === "function") {
+      window.SekhmetI18n.onChange(refreshDynamicTranslations);
+      window.SekhmetI18n.init();
+    }
     hydrateLatestRelease();
     setupWorkstationTabs();
     setupTabGroup(".feature-tab", "aria-controls");

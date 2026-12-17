@@ -9,11 +9,20 @@ use super::*;
 use crate::report::pdf::Block;
 use crate::report::{self, Source, Template};
 
+/// Filter tabs for the report template sidebar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum TemplateTab {
+    #[default]
+    All,
+    Starter,
+    RadReport,
+}
+
 /// The report editor window's state.
 #[derive(Default)]
 pub(crate) struct ReportEditor {
     pub(crate) open: bool,
-    text: String,
+    pub(crate) text: String,
     patient: String,
     patient_id: String,
     birth: String,
@@ -25,6 +34,8 @@ pub(crate) struct ReportEditor {
     study_idx: Option<usize>,
     templates: Vec<Template>,
     filter: String,
+    tab: TemplateTab,
+    all_radreport_langs: bool,
     save_name: String,
     status: Option<String>,
 }
@@ -35,7 +46,7 @@ const KEY_IMAGE_MAX_PX: u32 = 900;
 impl ViewerApp {
     /// Opens the report editor for the active viewport's study, filling in its details.
     pub(crate) fn open_report_editor(&mut self) {
-        let es = self.lang == crate::i18n::Lang::Es;
+        let lang_code = self.lang.code();
         let si = self.viewports[self.active_viewport].selected.map(|(si, _)| si);
         let study = si.and_then(|si| self.study_at(si)).map(|st| {
             (
@@ -73,7 +84,7 @@ impl ViewerApp {
             ed.include_keys = true;
         }
         ed.study_idx = si;
-        ed.templates = report::all_templates(es);
+        ed.templates = report::all_templates_with_radreport(lang_code, ed.all_radreport_langs);
         ed.open = true;
     }
 
@@ -82,6 +93,7 @@ impl ViewerApp {
             return;
         }
         let es = self.lang == crate::i18n::Lang::Es;
+        let lang_code = self.lang.code();
         let t = crate::i18n::l;
         let key_count = self.report_ed.study_idx.map_or(0, |si| self.study_key_image_count(si));
         let mut open = true;
@@ -92,33 +104,60 @@ impl ViewerApp {
         let mut pick: Option<usize> = None;
         let mut delete: Option<usize> = None;
         let mut open_folder = false;
+        let mut reload_templates = false;
         let ed = &mut self.report_ed;
         egui::Window::new(t("Report", "Informe"))
             .open(&mut open)
             .collapsible(false)
             .resizable(true)
-            .default_size([900.0, 640.0])
-            .min_width(640.0)
+            .default_size([940.0, 660.0])
+            .min_width(680.0)
             .show(ctx, |ui| {
                 egui::Panel::left("report_templates")
                     .resizable(true)
-                    .default_size(230.0)
-                    .min_size(170.0)
+                    .default_size(270.0)
+                    .min_size(200.0)
                     .show(ui, |ui| {
                         ui.label(egui::RichText::new(t("Templates", "Plantillas")).strong());
                         ui.add(
                             egui::TextEdit::singleline(&mut ed.filter)
-                                .hint_text(t("Search…", "Buscar…"))
+                                .hint_text(t("Search title, specialty, ID…", "Buscar título, especialidad, ID…"))
                                 .desired_width(f32::INFINITY),
                         );
+                        ui.add_space(3.0);
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            ui.selectable_value(&mut ed.tab, TemplateTab::All, t("All", "Todas"));
+                            ui.selectable_value(&mut ed.tab, TemplateTab::Starter, t("Starter", "Básicas"));
+                            ui.selectable_value(&mut ed.tab, TemplateTab::RadReport, "RadReport");
+                        });
+                        if ed.tab != TemplateTab::Starter
+                            && ui
+                                .checkbox(
+                                    &mut ed.all_radreport_langs,
+                                    t("All RadReport languages", "Todos los idiomas RadReport"),
+                                )
+                                .changed()
+                        {
+                            reload_templates = true;
+                        }
                         ui.add_space(4.0);
                         let filter = ed.filter.to_lowercase();
                         egui::ScrollArea::vertical().id_salt("report_tpl_list").show(ui, |ui| {
                             let mut last_group: Option<&str> = None;
                             for (i, tpl) in ed.templates.iter().enumerate() {
+                                let tab_ok = match ed.tab {
+                                    TemplateTab::All => true,
+                                    TemplateTab::Starter => tpl.source != Source::RadReport,
+                                    TemplateTab::RadReport => tpl.source == Source::RadReport,
+                                };
+                                if !tab_ok {
+                                    continue;
+                                }
                                 if !filter.is_empty()
                                     && !tpl.name.to_lowercase().contains(&filter)
                                     && !tpl.group.to_lowercase().contains(&filter)
+                                    && !tpl.id.as_deref().unwrap_or("").contains(&filter)
                                 {
                                     continue;
                                 }
@@ -133,7 +172,15 @@ impl ViewerApp {
                                     ui.label(g);
                                     last_group = Some(tpl.group.as_str());
                                 }
-                                let resp = ui.selectable_label(false, &tpl.name).on_hover_text(t(
+                                let display_name = if tpl.source == Source::RadReport
+                                    && !tpl.lang.is_empty()
+                                    && tpl.lang != lang_code
+                                {
+                                    format!("{} [{}]", tpl.name, tpl.lang.to_uppercase())
+                                } else {
+                                    tpl.name.clone()
+                                };
+                                let resp = ui.selectable_label(false, display_name).on_hover_text(t(
                                     "Replace the report text with this template",
                                     "Reemplazar el texto del informe por esta plantilla",
                                 ));
@@ -247,6 +294,10 @@ impl ViewerApp {
                 });
             });
         self.report_ed.open = open;
+        if reload_templates {
+            self.report_ed.templates =
+                report::all_templates_with_radreport(lang_code, self.report_ed.all_radreport_langs);
+        }
         if let Some(i) = pick
             && let Some(tpl) = self.report_ed.templates.get(i)
         {
@@ -259,7 +310,10 @@ impl ViewerApp {
             let name = self.report_ed.templates[i].name.clone();
             self.report_ed.status = Some(match std::fs::remove_file(&p) {
                 Ok(()) => {
-                    self.report_ed.templates = report::all_templates(es);
+                    self.report_ed.templates = report::all_templates_with_radreport(
+                        lang_code,
+                        self.report_ed.all_radreport_langs,
+                    );
                     crate::i18n::lf("Template deleted: {name}", "Plantilla eliminada: {name}", &[("name", &name)])
                 }
                 Err(e) => format!("{}: {e}", t("Could not delete", "No se pudo eliminar")),
@@ -278,21 +332,24 @@ impl ViewerApp {
             let name = self.report_ed.save_name.trim().to_string();
             self.report_ed.status = Some(match report::save_own(&name, &self.report_ed.text) {
                 Ok(_) => {
-                    self.report_ed.templates = report::all_templates(es);
+                    self.report_ed.templates = report::all_templates_with_radreport(
+                        lang_code,
+                        self.report_ed.all_radreport_langs,
+                    );
                     crate::i18n::lf("Saved to My templates: {name}", "Guardada en Mis plantillas: {name}", &[("name", &name)])
                 }
                 Err(e) => format!("{}: {e}", t("Could not save", "No se pudo guardar")),
             });
         }
         if import {
-            self.import_report_template(es);
+            self.import_report_template(lang_code);
         }
         if export_pdf {
             self.export_report_pdf(es);
         }
     }
 
-    fn import_report_template(&mut self, es: bool) {
+    fn import_report_template(&mut self, lang_code: &str) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("Word / RTF / Text", &["docx", "rtf", "txt", "md"])
             .pick_file()
@@ -306,7 +363,10 @@ impl ViewerApp {
         });
         self.report_ed.status = Some(match result {
             Ok(text) => {
-                self.report_ed.templates = report::all_templates(es);
+                self.report_ed.templates = report::all_templates_with_radreport(
+                    lang_code,
+                    self.report_ed.all_radreport_langs,
+                );
                 if self.report_ed.text.trim().is_empty() {
                     self.report_ed.text = text;
                 }

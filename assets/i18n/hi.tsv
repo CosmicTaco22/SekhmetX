@@ -1036,3 +1036,120 @@ Ignore	अनदेखा करें
 CA PEM (optional):	CA PEM (वैकल्पिक):
 A retrieve from this PACS node is already running.	इस PACS नोड से पुनर्प्राप्ति पहले से चल रही है।
 Send failed.	भेजना विफल रहा।
+MRPI & MRPI 2.0	MRPI और MRPI 2.0
+Evans & Callosal	इवांस व कॉलोसल
+L3 Body Composition	L3 शरीर संरचना
+MR Liver Fat & Iron	MR लिवर वसा व लौह
+CT Emphysema	CT एम्फिसीमा
+Genant Spine	जेनेंट स्पाइन
+Aortic Diameters	महाधमनी व्यास
+Cervical Lymph Nodes	सर्वाइकल लिम्फ नोड्स
+Nasopharynx (A/N)	नैसोफैरिंक्स (A/N)
+Guided Clinical Measurements	निर्देशित नैदानिक माप
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	प्रकाशित चिकित्सा साहित्य पर आधारित संदर्भ कैलकुलेटर (शिक्षण, अनुसंधान और दूसरी राय के लिए — प्राथमिक निदान हेतु प्रमाणित नहीं)।
+Insert into Report	रिपोर्ट में जोड़ें
+Guided measurement summary copied to clipboard.	निर्देशित माप सारांश क्लिपबोर्ड पर कॉपी किया गया।
+Measurement summary inserted into the Report Editor.	माप सारांश रिपोर्ट संपादक में जोड़ा गया।
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI और MRPI 2.0 (पार्किंसनिज्म)
+Pons area (mm²):	पोंस क्षेत्रफल (mm²):
+Midbrain area (mm²):	मध्यमस्तिष्क क्षेत्रफल (mm²):
+MCP width (mm, mean):	MCP चौड़ाई (mm, औसत):
+SCP width (mm, mean):	SCP चौड़ाई (mm, औसत):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	तृतीय निलय / फ्रंटल हॉर्न शामिल करें (MRPI 2.0)
+3rd ventricle max width (mm):	तृतीय निलय अधिकतम चौड़ाई (mm):
+Frontal horns max width (mm):	फ्रंटल हॉर्न अधिकतम चौड़ाई (mm):
+Evans Index & Callosal Angle	इवांस सूचकांक और कॉलोसल कोण
+Frontal horns width (mm):	फ्रंटल हॉर्न चौड़ाई (mm):
+Inner skull diameter (mm):	आंतरिक खोपड़ी व्यास (mm):
+Include coronal callosal angle (°)	कोरोनल कॉलोसल कोण (°) शामिल करें
+Callosal angle (°):	कॉलोसल कोण (°):
+L3 Body Composition (Sarcopenia & Adiposity)	L3 शरीर संरचना (सार्कोपेनिया व वसा)
+Estimate from Active Axial CT Slice	सक्रिय एक्सियल CT स्लाइस से अनुमान लगाएं
+Sex:	लिंग:
+Male	पुरुष
+Female	महिला
+Height (cm):	ऊंचाई (cm):
+Weight (kg, 0 = omit):	वजन (kg, 0 = छोड़ें):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	कंकाल पेशी क्षेत्र SMA (cm², −29..+150 HU):
+Mean Muscle Attenuation SMD (HU):	औसत पेशी घनत्व SMD (HU):
+Visceral Adipose VAT (cm², −150..−50 HU):	विसरल वसा VAT (cm², −150..−50 HU):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	सबक्यूटेनियस वसा SAT (cm², −190..−30 HU):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	MR लिवर वसा (PDFF) और लौह (R2* / LIC)
+Field strength:	चुंबकीय क्षेत्र:
+Direct PDFF map readout (%)	सीधा PDFF मैप मान (%)
+In-Phase signal:	इन-फेज सिग्नल:
+Opposed-Phase:	ऑपोज्ड-फेज:
+Direct R2* map readout (s⁻¹)	सीधा R2* मैप मान (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	मल्टी-इको TE (ms) और लिवर सिग्नल जोड़े:
++ Add echo	+ इको जोड़ें
+− Remove last	− अंतिम हटाएं
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	CT एम्फिसीमा मापन (संपूर्ण फेफड़ा और लोब अनुसार)
+Quantify Emphysema on Active 3D CT Volume	सक्रिय 3D CT वॉल्यूम पर एम्फिसीमा मापें
+Region	क्षेत्र
+Vol (mL)	आयतन (mL)
+Genant Vertebral Fracture Grading	जेनेंट कशेरुक फ्रैक्चर ग्रेडिंग
+Vertebral level:	कशेरुक स्तर:
+Anterior height Ha (mm):	अग्र ऊंचाई Ha (mm):
+Middle height Hm (mm):	मध्य ऊंचाई Hm (mm):
+Posterior height Hp (mm):	पश्च ऊंचाई Hp (mm):
+Compare against adjacent normal posterior height (crush check)	समीपवर्ती सामान्य पश्च ऊंचाई से तुलना करें (क्रश जांच)
+Adjacent posterior height (mm):	समीपवर्ती पश्च ऊंचाई (mm):
+Aortic Diameters Perpendicular to Centre Line	केंद्र रेखा के लंबवत महाधमनी व्यास
+Import Current Curved MPR Cross-Section	सक्रिय कर्व्ड MPR क्रॉस-सेक्शन आयात करें
+Aortic station:	महाधमनी स्थान:
+Maximum orthogonal diameter (mm):	अधिकतम लंबवत व्यास (mm):
+Minimum orthogonal diameter (mm):	न्यूनतम लंबवत व्यास (mm):
+Cervical Lymph-Node Levels (I–VII)	सर्वाइकल लिम्फ नोड स्तर (I–VII)
+Nodal level:	नोड स्तर:
+Short-axis diameter (mm):	लघु-अक्ष व्यास (mm):
+Long-axis diameter (mm):	दीर्घ-अक्ष व्यास (mm):
+Nasopharynx Cephalometry (A/N Ratio)	नैसोफैरिंक्स सेफेलोमेट्री (A/N अनुपात)
+Adenoid thickness A (mm):	एडेनोइड मोटाई A (mm):
+Nasopharyngeal space N (mm):	नैसोफैरिंजियल स्थान N (mm):
+Open an axial CT slice first.	पहले एक एक्सियल CT स्लाइस खोलें।
+This image has no calibrated pixel spacing (mm).	इस छवि में कैलिब्रेटेड पिक्सेल स्पेसिंग (mm) नहीं है।
+L3 CT analysis requires a grayscale HU image.	L3 CT विश्लेषण के लिए ग्रेस्केल HU छवि आवश्यक है।
+Estimated L3 tissue areas from the active CT slice.	सक्रिय CT स्लाइस से L3 ऊतक क्षेत्र का अनुमान लगाया गया।
+Open a 3D chest CT series first.	पहले एक 3D चेस्ट CT श्रृंखला खोलें।
+3D volume is not loaded yet — switch to MPR or wait for volume build.	3D वॉल्यूम अभी लोड नहीं हुआ है — MPR पर जाएं या प्रतीक्षा करें।
+Computed using loaded anatomy lobe mask.	लोड किए गए एनाटॉमी लोब मास्क का उपयोग करके गणना की गई।
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	स्वचालित HU फेफड़े क्षेत्रों से गणना की गई (सटीक लोब के लिए TotalSegmentator चलाएं या DICOM SEG लोड करें)।
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	इस वॉल्यूम में कोई वायुयुक्त फेफड़े का पैरेन्काइमा (−1024 से −250 HU) नहीं मिला।
+Imported perpendicular vessel diameters from active Curved MPR.	सक्रिय कर्व्ड MPR से लंबवत वाहिका व्यास आयात किए गए।
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	लाइव लंबवत व्यास आयात करने के लिए कर्व्ड MPR खोलें और वेसल स्टेनोसिस चलाएं।
+Guided Measurements…	निर्देशित माप…
++ Click to link for Compare	+ तुलना हेतु लिंक करने के लिए क्लिक करें
+Age	आयु
+All RadReport languages	सभी RadReport भाषाएँ
+Click any viewports to link or unlink them for comparison (Esc when done)	तुलना हेतु लिंक या अनलिंक करने के लिए व्यूपोर्ट पर क्लिक करें (समाप्त होने पर Esc)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	इस बटन पर क्लिक करें, फिर उन व्यूपोर्ट पर क्लिक करें जिनकी तुलना करनी है। समाप्त होने पर हो गया या Esc दबाएँ।
+Click to link & compare this viewport	इस व्यूपोर्ट को लिंक व तुलना करने के लिए क्लिक करें
+Compare ({n_sel})	तुलना ({n_sel})
+Compare all	सभी की तुलना
+Compare all visible viewports	सभी दृश्य व्यूपोर्ट की तुलना करें
+Compare selected ({n})	चयनित की तुलना ({n})
+Comparison stopped	तुलना रोकी गई
+Comparison unlinked	तुलना अनलिंक की गई
+Link and align every loaded viewport at once (or unlink all)	सभी लोड किए गए व्यूपोर्ट को एक साथ लिंक व संरेखित करें (या सभी अनलिंक करें)
+Linked	लिंक्ड
+Linked — click to unlink	लिंक्ड — अनलिंक करने के लिए क्लिक करें
+Linked — click to unlink (Shift+click to cycle group 1–4)	लिंक्ड — अनलिंक हेतु क्लिक करें (समूह 1–4 हेतु Shift+क्लिक)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	एक-क्लिक साथ-साथ तुलना (ज़ूम = mm, कट और XYZ तल संरेखण)। अनलिंक करने हेतु पुनः क्लिक करें।
+Open selected studies side-by-side and link them for comparison	चयनित स्टडी को साथ-साथ खोलें और तुलना के लिए लिंक करें
+Pick viewports to compare…	तुलना के लिए व्यूपोर्ट चुनें…
+Remove selected ({n}) from Library	चयनित ({n}) को लाइब्रेरी से हटाएँ
+Search title, specialty, ID…	शीर्षक, विशेषज्ञता, ID खोजें…
+Starter	बुनियादी
+Unlink all	सभी अनलिंक करें
+Viewport {n} selected — click another viewport to compare	व्यूपोर्ट {n} चयनित — तुलना के लिए दूसरे व्यूपोर्ट पर क्लिक करें
+Viewport {n} unlinked	व्यूपोर्ट {n} अनलिंक किया गया
+○ Unlink this viewport	○ इस व्यूपोर्ट को अनलिंक करें
+○ Unlinked	○ अनलिंक्ड
+✓ Comparing	✓ तुलना सक्रिय
+✓ Done picking	✓ चयन पूर्ण
+✓ Finish picking viewports	✓ व्यूपोर्ट चयन समाप्त करें
+✓ Linked for Compare — click to unlink	✓ तुलना हेतु लिंक्ड — अनलिंक के लिए क्लिक करें
+🔗 Compare	🔗 तुलना
+🔗 Compare…	🔗 तुलना…
+🔗 Link & Compare this viewport	🔗 इस व्यूपोर्ट को लिंक व तुलना करें
+🔗 Pick compare	🔗 व्यूपोर्ट चुनें

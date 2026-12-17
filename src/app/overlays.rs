@@ -1576,33 +1576,87 @@ impl ViewerApp {
     }
 }
 
-pub(crate) fn format_dob_with_age(dob: &str, ref_date: &str) -> String {
-    fn parse_ymd(s: &str) -> Option<(i32, u32, u32)> {
-        let digits: String = s.chars().filter(|c| c.is_ascii_digit()).collect();
-        if digits.len() < 8 {
-            return None;
-        }
-        let y: i32 = digits[0..4].parse().ok()?;
-        let m: u32 = digits[4..6].parse().ok()?;
-        let d: u32 = digits[6..8].parse().ok()?;
-        if (1900..=2100).contains(&y) && (1..=12).contains(&m) && (1..=31).contains(&d) {
-            Some((y, m, d))
-        } else {
-            None
-        }
+fn parse_dicom_ymd(s: &str) -> Option<(i32, u32, u32)> {
+    let digits: String = s.chars().filter(|c| c.is_ascii_digit()).collect();
+    if digits.len() < 8 {
+        return None;
     }
-    let Some((dy, dm, dd)) = parse_ymd(dob) else {
-        return dob.to_string();
-    };
-    let (ry, rm, rd) = parse_ymd(ref_date).unwrap_or((2026, 11, 17));
-    let mut age = ry - dy;
-    if (rm, rd) < (dm, dd) {
-        age -= 1;
-    }
-    if (0..=130).contains(&age) {
-        format!("{dob} ({age}y)")
+    let y: i32 = digits[0..4].parse().ok()?;
+    let m: u32 = digits[4..6].parse().ok()?;
+    let d: u32 = digits[6..8].parse().ok()?;
+    if (1900..=2100).contains(&y) && (1..=12).contains(&m) && (1..=31).contains(&d) {
+        Some((y, m, d))
     } else {
+        None
+    }
+}
+
+fn ymd_to_days(y: i32, m: u32, d: u32) -> i64 {
+    let y = y as i64 - if m <= 2 { 1 } else { 0 };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = (y - era * 400) as u64;
+    let mp = if m > 2 { m - 3 } else { m + 9 } as u64;
+    let doy = (153 * mp + 2) / 5 + d as u64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe as i64
+}
+
+fn current_utc_ymd() -> (i32, u32, u32) {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    let z = secs / 86_400 + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = (if mp < 10 { mp + 3 } else { mp - 9 }) as u32;
+    let year = (y + i64::from(m <= 2)) as i32;
+    (year, m, d)
+}
+
+/// Patient age at `ref_date` (or today if missing) in days, for accurate numeric sorting.
+pub(crate) fn patient_age_days(dob: &str, ref_date: &str) -> Option<i64> {
+    let (dy, dm, dd) = parse_dicom_ymd(dob)?;
+    let (ry, rm, rd) = parse_dicom_ymd(ref_date).unwrap_or_else(current_utc_ymd);
+    let days = ymd_to_days(ry, rm, rd) - ymd_to_days(dy, dm, dd);
+    if (0..=48_000).contains(&days) { Some(days) } else { None }
+}
+
+/// Compact clinical age label (`56y`, `8m`, `14d`) at `ref_date`, or `""` when unknown.
+pub(crate) fn format_patient_age(dob: &str, ref_date: &str) -> String {
+    let Some((dy, dm, dd)) = parse_dicom_ymd(dob) else {
+        return String::new();
+    };
+    let (ry, rm, rd) = parse_dicom_ymd(ref_date).unwrap_or_else(current_utc_ymd);
+    let days = ymd_to_days(ry, rm, rd) - ymd_to_days(dy, dm, dd);
+    if !(0..=48_000).contains(&days) {
+        return String::new();
+    }
+    let mut years = ry - dy;
+    if (rm, rd) < (dm, dd) {
+        years -= 1;
+    }
+    if years >= 2 {
+        format!("{years}y")
+    } else if days >= 60 {
+        let months = (days / 30).max(1);
+        format!("{months}m")
+    } else {
+        format!("{days}d")
+    }
+}
+
+pub(crate) fn format_dob_with_age(dob: &str, ref_date: &str) -> String {
+    let age = format_patient_age(dob, ref_date);
+    if age.is_empty() {
         dob.to_string()
+    } else {
+        format!("{dob} ({age})")
     }
 }
 
@@ -1641,5 +1695,14 @@ mod open_polygon_tests {
         // Different row and column spacing.
         let v = [pos2(0.0, 0.0), pos2(0.0, 10.0)];
         assert_eq!(open_polygon_length_text(&v, Some((0.3, 1.0))), "3.00 mm");
+    }
+
+    #[test]
+    fn patient_age_formatting_and_sorting() {
+        assert_eq!(format_patient_age("1970-01-01", "2026-10-15"), "56y");
+        assert_eq!(format_patient_age("2026-02-10", "2026-10-15"), "8m");
+        assert_eq!(format_patient_age("2026-10-01", "2026-10-15"), "14d");
+        assert_eq!(format_patient_age("", "2026-10-15"), "");
+        assert!(patient_age_days("1970-01-01", "2026-10-15") > patient_age_days("1995-05-05", "2026-10-15"));
     }
 }

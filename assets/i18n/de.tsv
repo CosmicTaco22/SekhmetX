@@ -1036,3 +1036,120 @@ Ignore	Ignorieren
 CA PEM (optional):	CA PEM (optional):
 A retrieve from this PACS node is already running.	Ein Abruf von diesem PACS-Knoten läuft bereits.
 Send failed.	Senden fehlgeschlagen.
+MRPI & MRPI 2.0	MRPI & MRPI 2.0
+Evans & Callosal	Evans & Callosum
+L3 Body Composition	L3-Körperzusammensetzung
+MR Liver Fat & Iron	Leberfett & Eisen (MRT)
+CT Emphysema	CT-Emphysem
+Genant Spine	Genant-Wirbelsäule
+Aortic Diameters	Aortendurchmesser
+Cervical Lymph Nodes	Zervikale Lymphknoten
+Nasopharynx (A/N)	Nasopharynx (A/N)
+Guided Clinical Measurements	Geführte klinische Messungen
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	Referenzrechner aus veröffentlichter medizinischer Literatur (für Lehre, Forschung und Zweitmeinungen — nicht für die Primärdiagnose zertifiziert).
+Insert into Report	In Befund einfügen
+Guided measurement summary copied to clipboard.	Zusammenfassung der geführten Messung in die Zwischenablage kopiert.
+Measurement summary inserted into the Report Editor.	Messzusammenfassung in den Befundeditor eingefügt.
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI & MRPI 2.0 (Parkinsonismus)
+Pons area (mm²):	Ponsfläche (mm²):
+Midbrain area (mm²):	Mittelhirnfläche (mm²):
+MCP width (mm, mean):	MCP-Breite (mm, Mittel):
+SCP width (mm, mean):	SCP-Breite (mm, Mittel):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	3. Ventrikel / Vorderhörner einbeziehen (MRPI 2.0)
+3rd ventricle max width (mm):	Max. Breite 3. Ventrikel (mm):
+Frontal horns max width (mm):	Max. Breite Vorderhörner (mm):
+Evans Index & Callosal Angle	Evans-Index & Callosumwinkel
+Frontal horns width (mm):	Vorderhornbreite (mm):
+Inner skull diameter (mm):	Innerer Schädeldurchmesser (mm):
+Include coronal callosal angle (°)	Koronaren Callosumwinkel (°) einbeziehen
+Callosal angle (°):	Callosumwinkel (°):
+L3 Body Composition (Sarcopenia & Adiposity)	L3-Körperzusammensetzung (Sarkopenie & Adipositas)
+Estimate from Active Axial CT Slice	Aus aktivem axialem CT-Schnitt schätzen
+Sex:	Geschlecht:
+Male	Männlich
+Female	Weiblich
+Height (cm):	Größe (cm):
+Weight (kg, 0 = omit):	Gewicht (kg, 0 = weglassen):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	Skelettmuskelfläche SMA (cm², −29..+150 HE):
+Mean Muscle Attenuation SMD (HU):	Mittlere Muskeldichte SMD (HE):
+Visceral Adipose VAT (cm², −150..−50 HU):	Viszeralfett VAT (cm², −150..−50 HE):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	Subkutanfett SAT (cm², −190..−30 HE):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	MRT-Leberfett (PDFF) & Eisen (R2* / LIC)
+Field strength:	Feldstärke:
+Direct PDFF map readout (%)	Direkte PDFF-Kartenauslesung (%)
+In-Phase signal:	In-Phase-Signal:
+Opposed-Phase:	Opposed-Phase:
+Direct R2* map readout (s⁻¹)	Direkte R2*-Kartenauslesung (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	Multi-Echo-Paare TE (ms) & Lebersignal:
++ Add echo	+ Echo hinzufügen
+− Remove last	− Letztes entfernen
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	CT-Emphysemquantifizierung (Gesamtlunge & pro Lappen)
+Quantify Emphysema on Active 3D CT Volume	Emphysem im aktiven 3D-CT-Volumen quantifizieren
+Region	Region
+Vol (mL)	Vol (mL)
+Genant Vertebral Fracture Grading	Genant-Klassifikation von Wirbelfrakturen
+Vertebral level:	Wirbelhöhe:
+Anterior height Ha (mm):	Vordere Höhe Ha (mm):
+Middle height Hm (mm):	Mittlere Höhe Hm (mm):
+Posterior height Hp (mm):	Hintere Höhe Hp (mm):
+Compare against adjacent normal posterior height (crush check)	Mit benachbarter normaler Hinterkantenhöhe vergleichen
+Adjacent posterior height (mm):	Benachbarte Hinterkantenhöhe (mm):
+Aortic Diameters Perpendicular to Centre Line	Aortendurchmesser senkrecht zur Mittellinie
+Import Current Curved MPR Cross-Section	Aktuellen Schnitt des gekrümmten MPR importieren
+Aortic station:	Aortenabschnitt:
+Maximum orthogonal diameter (mm):	Max. orthogonaler Durchmesser (mm):
+Minimum orthogonal diameter (mm):	Min. orthogonaler Durchmesser (mm):
+Cervical Lymph-Node Levels (I–VII)	Zervikale Lymphknotenlevel (I–VII)
+Nodal level:	Lymphknotenlevel:
+Short-axis diameter (mm):	Kurzachsen-Durchmesser (mm):
+Long-axis diameter (mm):	Langachsen-Durchmesser (mm):
+Nasopharynx Cephalometry (A/N Ratio)	Nasopharynx-Kephalometrie (A/N-Quotient)
+Adenoid thickness A (mm):	Adenoide Dicke A (mm):
+Nasopharyngeal space N (mm):	Nasopharynx-Raum N (mm):
+Open an axial CT slice first.	Öffnen Sie zuerst einen axialen CT-Schnitt.
+This image has no calibrated pixel spacing (mm).	Dieses Bild hat keinen kalibrierten Pixelabstand (mm).
+L3 CT analysis requires a grayscale HU image.	Die L3-CT-Analyse erfordert ein Graustufen-HE-Bild.
+Estimated L3 tissue areas from the active CT slice.	L3-Gewebeflächen aus dem aktiven CT-Schnitt geschätzt.
+Open a 3D chest CT series first.	Öffnen Sie zuerst eine 3D-Thorax-CT-Serie.
+3D volume is not loaded yet — switch to MPR or wait for volume build.	Das 3D-Volumen ist noch nicht geladen — wechseln Sie zu MPR oder warten Sie.
+Computed using loaded anatomy lobe mask.	Mit geladener anatomischer Lappenmaske berechnet.
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	Mit automatischen HE-Lungenzonen berechnet (TotalSegmentator oder DICOM SEG für exakte Lappen laden).
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Kein belüftetes Lungenparenchym (−1024 bis −250 HE) in diesem Volumen erkannt.
+Imported perpendicular vessel diameters from active Curved MPR.	Senkrechte Gefäßdurchmesser aus aktivem gekrümmtem MPR importiert.
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Öffnen Sie Gekrümmte MPR und starten Sie Gefäßstenose für Live-Durchmesser.
+Guided Measurements…	Geführte Messungen…
++ Click to link for Compare	+ Klicken zum Verknüpfen & Vergleichen
+Age	Alter
+All RadReport languages	Alle RadReport-Sprachen
+Click any viewports to link or unlink them for comparison (Esc when done)	Klicken Sie auf die Ansichten zum Verknüpfen oder Trennen für den Vergleich (Esc zum Beenden)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Klicken Sie auf diese Schaltfläche und dann auf die zu vergleichenden Ansichten. Mit Fertig oder Esc beenden.
+Click to link & compare this viewport	Klicken, um diese Ansicht zu verknüpfen & zu vergleichen
+Compare ({n_sel})	Vergleichen ({n_sel})
+Compare all	Alle vergleichen
+Compare all visible viewports	Alle sichtbaren Ansichten vergleichen
+Compare selected ({n})	Ausgewählte vergleichen ({n})
+Comparison stopped	Vergleich beendet
+Comparison unlinked	Vergleich getrennt
+Link and align every loaded viewport at once (or unlink all)	Alle geladenen Ansichten gleichzeitig verknüpfen & ausrichten (oder alle trennen)
+Linked	Verknüpft
+Linked — click to unlink	Verknüpft — klicken zum Trennen
+Linked — click to unlink (Shift+click to cycle group 1–4)	Verknüpft — klicken zum Trennen (Umschalt+Klick für Gruppe 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Ein-Klick-Seitenvergleich (Zoom = mm, Schnitt & XYZ-Ebenen). Erneut klicken zum Trennen.
+Open selected studies side-by-side and link them for comparison	Ausgewählte Studien nebeneinander öffnen und zum Vergleich verknüpfen
+Pick viewports to compare…	Ansichten zum Vergleichen wählen…
+Remove selected ({n}) from Library	Ausgewählte ({n}) aus Bibliothek entfernen
+Search title, specialty, ID…	Titel, Fachgebiet, ID suchen…
+Starter	Standard
+Unlink all	Alle trennen
+Viewport {n} selected — click another viewport to compare	Ansicht {n} gewählt — weitere Ansicht zum Vergleichen anklicken
+Viewport {n} unlinked	Ansicht {n} getrennt
+○ Unlink this viewport	○ Diese Ansicht trennen
+○ Unlinked	○ Nicht verknüpft
+✓ Comparing	✓ Vergleich aktiv
+✓ Done picking	✓ Fertig
+✓ Finish picking viewports	✓ Ansichtsauswahl beenden
+✓ Linked for Compare — click to unlink	✓ Zum Vergleich verknüpft — klicken zum Trennen
+🔗 Compare	🔗 Vergleichen
+🔗 Compare…	🔗 Vergleichen…
+🔗 Link & Compare this viewport	🔗 Diese Ansicht verknüpfen & vergleichen
+🔗 Pick compare	🔗 Ansichten wählen

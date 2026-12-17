@@ -1036,3 +1036,120 @@ Ignore	Ignorar
 CA PEM (optional):	CA PEM (opcional):
 A retrieve from this PACS node is already running.	Já existe uma recuperação em andamento a partir deste nó PACS.
 Send failed.	Falha no envio.
+MRPI & MRPI 2.0	MRPI e MRPI 2.0
+Evans & Callosal	Evans e Caloso
+L3 Body Composition	Composição corporal L3
+MR Liver Fat & Iron	Gordura e ferro hepático RM
+CT Emphysema	Enfisema TC
+Genant Spine	Coluna (Genant)
+Aortic Diameters	Diâmetros aórticos
+Cervical Lymph Nodes	Linfonodos cervicais
+Nasopharynx (A/N)	Nasofaringe (A/N)
+Guided Clinical Measurements	Medições clínicas guiadas
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	Calculadoras de referência da literatura médica publicada (para ensino, pesquisa e segunda opinião — não certificadas para diagnóstico primário).
+Insert into Report	Inserir no laudo
+Guided measurement summary copied to clipboard.	Resumo da medição guiada copiado para a área de transferência.
+Measurement summary inserted into the Report Editor.	Resumo da medição inserido no editor de laudos.
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI e MRPI 2.0 (Parkinsonismo)
+Pons area (mm²):	Área da ponte (mm²):
+Midbrain area (mm²):	Área do mesencéfalo (mm²):
+MCP width (mm, mean):	Largura do PCM (mm, média):
+SCP width (mm, mean):	Largura do PCS (mm, média):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	Incluir 3º ventrículo / cornos frontais (MRPI 2.0)
+3rd ventricle max width (mm):	Largura máx. do 3º ventrículo (mm):
+Frontal horns max width (mm):	Largura máx. dos cornos frontais (mm):
+Evans Index & Callosal Angle	Índice de Evans e ângulo caloso
+Frontal horns width (mm):	Largura dos cornos frontais (mm):
+Inner skull diameter (mm):	Diâmetro interno do crânio (mm):
+Include coronal callosal angle (°)	Incluir ângulo caloso coronal (°)
+Callosal angle (°):	Ângulo caloso (°):
+L3 Body Composition (Sarcopenia & Adiposity)	Composição corporal L3 (Sarcopenia e adiposidade)
+Estimate from Active Axial CT Slice	Estimar do corte TC axial ativo
+Sex:	Sexo:
+Male	Masculino
+Female	Feminino
+Height (cm):	Altura (cm):
+Weight (kg, 0 = omit):	Peso (kg, 0 = omitir):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	Área muscular SMA (cm², −29..+150 UH):
+Mean Muscle Attenuation SMD (HU):	Atenuação muscular média SMD (UH):
+Visceral Adipose VAT (cm², −150..−50 HU):	Gordura visceral VAT (cm², −150..−50 UH):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	Gordura subcutânea SAT (cm², −190..−30 UH):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	Gordura (PDFF) e ferro hepático (R2* / LIC) RM
+Field strength:	Campo magnético:
+Direct PDFF map readout (%)	Leitura direta do mapa PDFF (%)
+In-Phase signal:	Sinal em fase:
+Opposed-Phase:	Fora de fase:
+Direct R2* map readout (s⁻¹)	Leitura direta do mapa R2* (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	Pares multi-eco TE (ms) e sinal hepático:
++ Add echo	+ Adicionar eco
+− Remove last	− Remover último
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	Quantificação de enfisema em TC (pulmão total e por lobo)
+Quantify Emphysema on Active 3D CT Volume	Quantificar enfisema no volume TC 3D ativo
+Region	Região
+Vol (mL)	Vol (mL)
+Genant Vertebral Fracture Grading	Classificação de Genant de fraturas vertebrais
+Vertebral level:	Nível vertebral:
+Anterior height Ha (mm):	Altura anterior Ha (mm):
+Middle height Hm (mm):	Altura média Hm (mm):
+Posterior height Hp (mm):	Altura posterior Hp (mm):
+Compare against adjacent normal posterior height (crush check)	Comparar com altura posterior adjacente normal (esmagamento)
+Adjacent posterior height (mm):	Altura posterior adjacente (mm):
+Aortic Diameters Perpendicular to Centre Line	Diâmetros aórticos perpendiculares à linha central
+Import Current Curved MPR Cross-Section	Importar corte transversal do MPR curvo atual
+Aortic station:	Estação aórtica:
+Maximum orthogonal diameter (mm):	Diâmetro ortogonal máximo (mm):
+Minimum orthogonal diameter (mm):	Diâmetro ortogonal mínimo (mm):
+Cervical Lymph-Node Levels (I–VII)	Níveis linfonodais cervicais (I–VII)
+Nodal level:	Nível linfonodal:
+Short-axis diameter (mm):	Diâmetro do eixo curto (mm):
+Long-axis diameter (mm):	Diâmetro do eixo longo (mm):
+Nasopharynx Cephalometry (A/N Ratio)	Cefalometria da nasofaringe (Razão A/N)
+Adenoid thickness A (mm):	Espessura da adenoide A (mm):
+Nasopharyngeal space N (mm):	Espaço nasofaríngeo N (mm):
+Open an axial CT slice first.	Abra um corte TC axial primeiro.
+This image has no calibrated pixel spacing (mm).	Esta imagem não possui espaçamento de pixel calibrado (mm).
+L3 CT analysis requires a grayscale HU image.	A análise L3 em TC requer uma imagem em tons de cinza (UH).
+Estimated L3 tissue areas from the active CT slice.	Áreas teciduais L3 estimadas a partir do corte TC ativo.
+Open a 3D chest CT series first.	Abra uma série de TC de tórax 3D primeiro.
+3D volume is not loaded yet — switch to MPR or wait for volume build.	O volume 3D ainda não foi carregado — abra o MPR ou aguarde a construção.
+Computed using loaded anatomy lobe mask.	Calculado usando a máscara anatômica de lobos carregada.
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	Calculado usando zonas pulmonares automáticas por UH (execute o TotalSegmentator ou carregue DICOM SEG para lobos exatos).
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Nenhum parênquima pulmonar aerado (−1024 a −250 UH) detectado neste volume.
+Imported perpendicular vessel diameters from active Curved MPR.	Diâmetros vasculares perpendiculares importados do MPR curvo ativo.
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Abra o MPR curvo e execute Estenose vascular para importar diâmetros perpendiculares ao vivo.
+Guided Measurements…	Medições guiadas…
++ Click to link for Compare	+ Clique para vincular e comparar
+Age	Idade
+All RadReport languages	Todos os idiomas RadReport
+Click any viewports to link or unlink them for comparison (Esc when done)	Clique nos visores que deseja vincular ou desvincular para comparação (Esc ao terminar)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Clique neste botão e depois nos visores que deseja comparar juntos. Pressione Concluir ou Esc ao terminar.
+Click to link & compare this viewport	Clique para vincular e comparar este visor
+Compare ({n_sel})	Comparar ({n_sel})
+Compare all	Comparar todos
+Compare all visible viewports	Comparar todos os visores visíveis
+Compare selected ({n})	Comparar selecionados ({n})
+Comparison stopped	Comparação interrompida
+Comparison unlinked	Comparação desvinculada
+Link and align every loaded viewport at once (or unlink all)	Vincular e alinhar todos os visores carregados de uma vez (ou desvincular todos)
+Linked	Vinculado
+Linked — click to unlink	Vinculado — clique para desvincular
+Linked — click to unlink (Shift+click to cycle group 1–4)	Vinculado — clique para desvincular (Shift+clique para alternar grupo 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Comparação lado a lado em um clique (Zoom = mm, Corte e planos XYZ). Clique novamente para desvincular.
+Open selected studies side-by-side and link them for comparison	Abrir estudos selecionados lado a lado e vinculá-los para comparação
+Pick viewports to compare…	Escolher visores para comparar…
+Remove selected ({n}) from Library	Remover selecionados ({n}) da Biblioteca
+Search title, specialty, ID…	Buscar título, especialidade, ID…
+Starter	Básicos
+Unlink all	Desvincular todos
+Viewport {n} selected — click another viewport to compare	Visor {n} selecionado — clique em outro visor para comparar
+Viewport {n} unlinked	Visor {n} desvinculado
+○ Unlink this viewport	○ Desvincular este visor
+○ Unlinked	○ Sem vínculo
+✓ Comparing	✓ Comparando
+✓ Done picking	✓ Concluir
+✓ Finish picking viewports	✓ Terminar seleção de visores
+✓ Linked for Compare — click to unlink	✓ Vinculado para comparar — clique para desvincular
+🔗 Compare	🔗 Comparar
+🔗 Compare…	🔗 Comparar…
+🔗 Link & Compare this viewport	🔗 Vincular e comparar este visor
+🔗 Pick compare	🔗 Escolher visores
