@@ -295,16 +295,25 @@ Download the latest build from
 
 Each release has a `SHA256SUMS` file. The Windows installer needs no
 administrator rights and keeps your library when uninstalling; the `.zip` needs
-no installing at all. Builds are not code-signed, so the first time Windows
-SmartScreen may say "Windows protected your PC" (click **More info**, then
-**Run anyway**) and macOS may refuse to open the app (right-click it, choose
-**Open**, then **Open** again). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
+no installing at all. Builds are not commercially code-signed (macOS `.app`
+bundles are ad-hoc signed), so on first launch Windows SmartScreen may say
+"Windows protected your PC" (click **More info**, then **Run anyway**) and on
+macOS you may need **System Settings → Privacy & Security → Open Anyway** (or
+run `xattr -cr /Applications/SekhmetX.app && codesign --force --deep --sign - /Applications/SekhmetX.app`
+in Terminal). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
 
 On Windows, SekhmetX uses Vulkan on NVIDIA and AMD graphics and Direct3D 12
 elsewhere. If a start ever fails, it switches that PC to the next, more
 compatible system by itself (Vulkan, then Direct3D 12, then OpenGL); to choose
 yourself, set the environment variable `WGPU_BACKEND` to `vulkan`, `dx12` or
 `gl`.
+
+### Package managers (Homebrew, Winget, Chocolatey)
+
+Release workflows generate ready-to-publish packages for **Homebrew** (macOS),
+**Winget** (Windows x64 & ARM64), and **Chocolatey** (Windows x64) — see
+[`docs/PACKAGING.md`](docs/PACKAGING.md) for install commands and one-time
+publishing setup.
 
 ### Arch Linux and derivatives
 

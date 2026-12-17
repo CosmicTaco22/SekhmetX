@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.44] - 2026-12-17
+
+### Fixed
+- **macOS in-app updater and `.app` signing (`src/updater.rs`, `.github/workflows/release.yml`):** updating SekhmetX from inside `SekhmetX.app` now updates `Contents/Info.plist`, clears extended-attribute detritus/quarantine, ad-hoc re-signs `SekhmetX.app` (`codesign --force --deep --sign -`), refreshes LaunchServices, and relaunches via `open -n` — fixing *"The application 'SekhmetX.app' can't be opened."* after in-app updates on Apple Silicon Macs. Release builds also pin `MACOSX_DEPLOYMENT_TARGET=12.0` (`LSMinimumSystemVersion` 12.0) and ad-hoc sign and verify `SekhmetX.app` before zipping.
+
+### Added
+- **Homebrew, Winget, and Chocolatey release packaging (`packaging/`, `docs/PACKAGING.md`, `.github/workflows/release.yml`):** every tagged release now generates a macOS **Homebrew Cask** (`Casks/sekhmetx.rb` with automatic quarantine removal and ad-hoc signing), **Winget** v1.10.0 multi-file manifests for Windows x64 and ARM64 Inno Setup installers, and a **Chocolatey** `.nupkg` package — with optional automatic publishing to each channel once repository secrets are configured.
+
 ## [0.9.43] - 2026-12-17
 
 ### Added

@@ -4179,7 +4179,7 @@ dependencies = [
 
 [[package]]
 name = "sekhmetx"
-version = "0.9.43"
+version = "0.9.44"
 dependencies = [
  "anyhow",
  "arboard",
