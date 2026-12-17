@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}：文件中为 {saved} mm，当前图像为 {open} mm。由于图像没有患者空间位置，ROI 保持在相同像素上。
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}：文件中为 {saved} mm，当前图像为 {open} mm。ROI 保持其毫米尺寸和位置。
 Redo ROI (Ctrl+Y)	重做 ROI (Ctrl+Y)
+Recent	最近打开
+Show only recently opened studies	仅显示最近打开的检查
+Mark as Opened	标记为已打开
+Mark as Not Opened	标记为未打开
+Not Opened	未打开
+Precise mouse for measurements (reduced sensitivity)	测量时使用精细鼠标（降低灵敏度）
+Precise mouse for zoom (reduced sensitivity)	缩放时使用精细鼠标（降低灵敏度）
+Show ROI labels on images	在图像上显示 ROI 标签
+Only show label of selected ROI	仅显示所选 ROI 的标签
+Show "Previous" badge on older studies	在较早的检查上显示“既往”标记
+Colour single viewport when showing a previous study	单视口显示既往检查时为其着色
+Previous	既往
+Show ROI labels	显示 ROI 标签
+Crop Box	裁剪框
+Show draggable 3D crop box handles directly on the volume	直接在三维容积上显示可拖动的裁剪框手柄
+No brush ROI on this slice.	当前层没有画笔 ROI。
+Need at least two brush ROIs on this slice to merge.	当前层至少需要两个画笔 ROI 才能合并。
+Bone removal is available on CT series only.	去骨功能仅适用于 CT 序列。
+Click on a bone to remove it (250–2000 HU).	点击骨骼以将其去除（250–2000 HU）。
+Applying bone removal…	正在执行去骨…
+No bone region found at that point.	该位置未检测到骨骼区域。
+Bone removed across {n} slice(s) (undoable).	已在 {n} 层上去除骨骼（可撤销）。
+Undid bone removal.	已撤销去骨。
+Redid bone removal.	已重做去骨。
+Could not run bone removal on this series.	无法对此序列执行去骨。
+Brush (painted mask)	画笔（涂绘掩膜）
+Repulsor (push ROI contour)	推挤工具（调整 ROI 轮廓）
+Bone Removal (CT click)	去骨（CT 点击）
+Brush px:	画笔像素：
+Erase	擦除
+Or hold Alt while dragging with the Brush tool	或使用画笔拖动时按住 Alt 键
+Brush Operations	画笔操作
+Dilate mask (+2 px)	膨胀掩膜（+2 像素）
+Erode mask (-2 px)	腐蚀掩膜（-2 像素）
+Close holes (2 px)	闭合孔洞（2 像素）
+Open / smooth (2 px)	开运算 / 平滑（2 像素）
+Merge Brush ROIs	合并画笔 ROI
+Convert Brush to Polygon	将画笔转为多边形
+Undo Bone Removal	撤销去骨
+Redo Bone Removal	重做去骨
+Cinematic	电影级渲染
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	渐进式单散射容积阴影（静止时最高细化至 64 次采样）

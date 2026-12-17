@@ -5,6 +5,8 @@
 //! Ported from IsiX as of 13 Nov 2026 and reviewed against IsiX 6.0.4
 //! (commit 80e6680199, 1 Dec 2026).
 
+pub mod bone_removal;
+pub mod cinematic;
 pub mod clut;
 pub mod clut_tables;
 pub mod colour_flow;

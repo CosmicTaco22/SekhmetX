@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.44] - 2026-12-17
+
+### Fixed
+- **macOS in-app updater and `.app` signing (`src/updater.rs`, `.github/workflows/release.yml`):** updating SekhmetX from inside `SekhmetX.app` now updates `Contents/Info.plist`, clears extended-attribute detritus/quarantine, ad-hoc re-signs `SekhmetX.app` (`codesign --force --deep --sign -`), refreshes LaunchServices, and relaunches via `open -n` — fixing *"The application 'SekhmetX.app' can't be opened."* after in-app updates on Apple Silicon Macs. Release builds also pin `MACOSX_DEPLOYMENT_TARGET=12.0` (`LSMinimumSystemVersion` 12.0) and ad-hoc sign and verify `SekhmetX.app` before zipping.
+
+### Added
+- **Homebrew, Winget, and Chocolatey release packaging (`packaging/`, `docs/PACKAGING.md`, `.github/workflows/release.yml`):** every tagged release now generates a macOS **Homebrew Cask** (`Casks/sekhmetx.rb` with automatic quarantine removal and ad-hoc signing), **Winget** v1.10.0 multi-file manifests for Windows x64 and ARM64 Inno Setup installers, and a **Chocolatey** `.nupkg` package — with optional automatic publishing to each channel once repository secrets are configured.
+
+## [0.9.43] - 2026-12-17
+
+### Added
+- **Progressive cinematic 3D volume rendering** (3D VR toolbar → **Cinematic**; from IsiX 6.1.5): computes single-scattering volumetric soft shadows from an extended area light source and progressively refines up to 64 samples while the 3D view is still (dropping back to `~0%` idle GPU once converged, and resetting smoothly on orbit/clip/preset changes). Includes the ported `CinematicSequence` sample accumulator (`src/imaging/cinematic.rs`).
+- **JPEG XL DICOM transfer syntaxes** (from IsiX 6.1.5): decodes **JPEG XL Lossless** (`1.2.840.10008.1.2.4.110`), **JPEG XL JPEG Recompression** (`1.2.840.10008.1.2.4.111`), and **JPEG XL** (`1.2.840.10008.1.2.4.112`) images via `dicom-rs` + `jxl-oxide`, validates bare codestream and ISO BMFF container signatures in the decode guard (`src/decode_guard.rs`), and negotiates JPEG XL & HTJ2K transfer syntaxes in PACS transfers (`src/net/rnet/scu.rs`).
+
+## [0.9.42] - 2026-12-17
+
+### Added
+- **Painted mask (Brush) ROIs and Brush Operations** (ROI menu & right-click palette; from IsiX 6.1.5): paint pixel-accurate mask ROIs with an adjustable circular brush (`[` / `]` to resize; toggle **Erase** or hold `Alt` to erase), persisted compactly in the library database and exported to DICOM SR. Includes **Dilate**, **Erode**, **Close holes**, **Open / smooth**, **Merge Brush ROIs**, and **Convert Brush to Polygon** (`src/roi/brush.rs`).
+- **Whole-structure 3D Volume and 3D Diameters on multi-slice masks** (from IsiX 6.1.5): when a painted Brush ROI with the same structure name spans two or more slices, its callout reports both per-slice statistics (Area, Mean, SD, Min, Max) and whole-structure 3D volume ($\text{cm}^3$) plus orthogonal 3D diameters ($d_x \times d_y \times d_z$ mm).
+- **Repulsor ROI editing tool** (ROI menu & right-click palette; from IsiX 6.1.5): drag an adjustable circular repulsor (`[` / `]` to resize) across polygon, pencil, open-polygon, or point ROIs to smoothly push vertices to the circle edge with automatic neighbour resampling and single-step undo.
+- **Undoable planar CT Bone Removal** (ROI menu & right-click palette → **Bone Removal (CT click)**; from IsiX 6.1.5): click any bone (`250–2000 HU`) on a CT series to grow the connected 3D bone structure in the background and apply IsiX's planar-only margin (2D disc dilation 10 px, erosion 6 px, never leaking across slices) across all affected slices and 3D MPR/VR views. Original Hounsfield units are stored in compact run-length patches for exact **Undo / Redo Bone Removal** without modifying files on disk (`src/imaging/bone_removal.rs`).
+
+## [0.9.41] - 2026-12-17
+
+### Added
+- **Separate precise-mouse settings for measurements and zoom** (Settings; from IsiX 6.1.5): enable reduced pointer sensitivity independently for dragging ROI handles/bodies and for zooming (Zoom tool or right-drag zoom).
+- **ROI label visibility controls** (ROI menu and Settings; from IsiX 6.1.5): hide measurement callout labels to keep busy images clear, or show the label only for the currently selected ROI (live previews stay visible while drawing).
+- **Interactive 3D crop-box handles** (3D VR toolbar → **Crop Box**; from IsiX 6.1.5): show the 3D clipping box directly over the volume with 6 colour-coded, draggable face handles (`X-`/`X+`/`Y-`/`Y+`/`Z-`/`Z+`) for quick cropping alongside the Clip sliders.
+- **Previous-study lone-window colour and "Previous" badge** (Settings; from IsiX 6.1.5): when opening an older study of a patient who has a newer exam in the library, even in a single 1×1 viewport, its border is tinted with the patient's study-rank colour and shows a clear **Previous** badge (both configurable in Settings).
+- **Opened / Not Opened tracking, Recent studies, and crash-safe import journal** (Study Browser & Library view; from IsiX 6.1.5): newly imported studies show an unread accent dot until opened; right-click any study (or multi-selection) to **Mark as Opened** / **Mark as Not Opened**; filter quickly with **Recent** (sidebar pill and Smart Album) and **Not Opened** (Smart Album); interrupted library copies recover cleanly on next launch via the `COPIED.noindex` journal.
+
 ## [0.9.40] - 2026-12-16
 
 ### Added

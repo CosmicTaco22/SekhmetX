@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm in der Datei, {open} mm im offenen Bild. Die ROIs bleiben auf denselben Pixeln, da das Bild keine Patientenposition hat.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm in der Datei, {open} mm im offenen Bild. Die ROIs behalten ihre Größe und Position in Millimetern.
 Redo ROI (Ctrl+Y)	ROI wiederholen (Strg+Y)
+Recent	Zuletzt geöffnet
+Show only recently opened studies	Nur zuletzt geöffnete Studien anzeigen
+Mark as Opened	Als geöffnet markieren
+Mark as Not Opened	Als nicht geöffnet markieren
+Not Opened	Nicht geöffnet
+Precise mouse for measurements (reduced sensitivity)	Präzise Maus für Messungen (reduzierte Empfindlichkeit)
+Precise mouse for zoom (reduced sensitivity)	Präzise Maus für Zoom (reduzierte Empfindlichkeit)
+Show ROI labels on images	ROI-Beschriftungen auf Bildern anzeigen
+Only show label of selected ROI	Beschriftung nur für ausgewählte ROI anzeigen
+Show "Previous" badge on older studies	Hinweis „Vorstudie“ bei älteren Studien anzeigen
+Colour single viewport when showing a previous study	Einzelansicht einfärben, wenn eine Vorstudie angezeigt wird
+Previous	Vorstudie
+Show ROI labels	ROI-Beschriftungen anzeigen
+Crop Box	Zuschnittrahmen
+Show draggable 3D crop box handles directly on the volume	Verschiebbare Griffe des 3D-Zuschnittrahmens direkt am Volumen anzeigen
+No brush ROI on this slice.	Keine Pinsel-ROI auf dieser Schicht.
+Need at least two brush ROIs on this slice to merge.	Zum Zusammenführen werden mindestens zwei Pinsel-ROIs auf dieser Schicht benötigt.
+Bone removal is available on CT series only.	Die Knochenentfernung ist nur für CT-Serien verfügbar.
+Click on a bone to remove it (250–2000 HU).	Auf einen Knochen klicken, um ihn zu entfernen (250–2000 HU).
+Applying bone removal…	Knochenentfernung wird angewendet…
+No bone region found at that point.	An dieser Stelle wurde kein Knochenbereich gefunden.
+Bone removed across {n} slice(s) (undoable).	Knochen über {n} Schicht(en) entfernt (rückgängig machbar).
+Undid bone removal.	Knochenentfernung rückgängig gemacht.
+Redid bone removal.	Knochenentfernung wiederhergestellt.
+Could not run bone removal on this series.	Knochenentfernung konnte für diese Serie nicht ausgeführt werden.
+Brush (painted mask)	Pinsel (gemalte Maske)
+Repulsor (push ROI contour)	Repulsor (ROI-Kontur schieben)
+Bone Removal (CT click)	Knochenentfernung (CT-Klick)
+Brush px:	Pinsel px:
+Erase	Radieren
+Or hold Alt while dragging with the Brush tool	Oder beim Ziehen mit dem Pinsel Alt gedrückt halten
+Brush Operations	Pinseloperationen
+Dilate mask (+2 px)	Maske dilatieren (+2 px)
+Erode mask (-2 px)	Maske erodieren (-2 px)
+Close holes (2 px)	Lücken schließen (2 px)
+Open / smooth (2 px)	Öffnen / glätten (2 px)
+Merge Brush ROIs	Pinsel-ROIs zusammenführen
+Convert Brush to Polygon	Pinsel in Polygon umwandeln
+Undo Bone Removal	Knochenentf. rückgängig
+Redo Bone Removal	Knochenentf. wiederholen
+Cinematic	Cinematisch
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Progressive volumetrische Schatten mit Einfachstreuung (verfeinert bis 64 Samples im Stillstand)

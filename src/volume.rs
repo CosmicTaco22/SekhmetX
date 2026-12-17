@@ -9,7 +9,10 @@ use crate::dicom_index::Series;
 use crate::frame::{Frame, Pixels};
 use crate::imaging::Window;
 
+static NEXT_VOLUME_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
 /// A contiguous 3D voxel volume in patient LPS physical coordinates (millimeters).
+#[derive(Clone)]
 pub struct Volume3D {
     /// Monotonic unique ID for GPU 3D texture caching.
     pub gpu_id: u64,
@@ -496,7 +499,6 @@ impl Volume3D {
             width: (max_val - min_val).max(1.0),
         };
 
-        static NEXT_VOLUME_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
         Ok(Arc::new(Self {
             gpu_id: NEXT_VOLUME_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             width: w,
@@ -537,6 +539,11 @@ impl Volume3D {
             geometry_verified,
             uncalibrated,
         }))
+    }
+
+    /// Assigns a fresh monotonic GPU texture ID so cached 3D VR textures re-upload modified voxels.
+    pub fn bump_gpu_id(&mut self) {
+        self.gpu_id = NEXT_VOLUME_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// Converts a 3D point in patient LPS coordinates (mm) to continuous voxel coordinates `(fx, fy, fz)`.

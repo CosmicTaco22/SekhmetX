@@ -114,13 +114,13 @@ Click a group to open it.
 - Opens folders, single DICOM files, `DICOMDIR` media records, and `.zip` / ZIP64 archives (streamed, up to 32 GB).
 - Imports JPEG/PNG photos as a DICOM series, and exports a study with a DICOMDIR for a CD or USB stick.
 - Imports a Horos or OsiriX library folder: its images are opened where they are and its key images marked (Horos's own files are not changed).
-- Reads uncompressed, RLE, JPEG (baseline, 12-bit extended and lossless), JPEG 2000, HTJ2K (High-Throughput JPEG 2000) and JPEG-LS images; JPEG files with a scan header written wrongly by some modalities are repaired on the fly.
+- Reads uncompressed, RLE, JPEG (baseline, 12-bit extended and lossless), JPEG 2000, HTJ2K (High-Throughput JPEG 2000), JPEG-LS and JPEG XL (lossless, JPEG recompression and lossy) images; JPEG files with a scan header written wrongly by some modalities are repaired on the fly.
 - Damaged or impossibly large images are refused with a message before decoding, instead of crashing the viewer.
 - Local SQLite library that opens instantly on later launches; studies grouped
   by patient, with manual linking of the same patient under different name
   spellings.
 - Your own albums, smart albums filled by a rule (modality, text, study date, comments), study comments, and watch folders that import new files by themselves.
-- Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Key Images), a sortable study table, series
+- Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Recent, Not Opened, Key Images), an unread dot with manual **Mark as Opened / Not Opened**, a **Recent** sidebar filter, a sortable study table, series
   thumbnails and a study details pane; search by patient, ID, accession, study
   or series.
 - Series are recognised the way a reader thinks of them: a complete thin-slice
@@ -131,7 +131,7 @@ Click a group to open it.
   codes) and their place in the series list. Non-stack radiographs and scouts show **`RX`**, and dose reports or protocol pages show **`DOC`**.
 - MIP series and incompatible kernels (such as lung vs soft-tissue mediastinum, or brain vs bone) are kept apart; dose reports, protocol pages
   and scouts are gathered under a folded "Extras" group.
-- Optional compressed `.zip` storage for studies copied into the local library.
+- Optional compressed `.zip` storage for studies copied into the local library, with crash-safe recovery if an import is interrupted.
 - Clearing the library only empties SekhmetX's own list and never touches your
   folders; removing a study can also move its image files to the Recycle Bin /
   Trash, after asking.
@@ -146,9 +146,9 @@ Click a group to open it.
   convolution filters.
 - Corner annotations, orientation letters, rulers and reference lines.
 - Dial-friendly shortcuts (Ctrl+Shift with arrows and Page Up/Down) for images, window width and level.
+- Separate **Precise mouse** sensitivity options for measurements and for zoom.
 - Cine playback with a trimmable loop (keep one cardiac cycle of an ultrasound clip); GIF and video export follow the trim. Ultrasound loops are listed one by one in recorded order, several tiles can play different loops at once, and an anatomical M-mode strip can be read along a line drawn on a loop.
-- Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, and
-  colour-coded link groups for zoom, window/level and slice position;
+- Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, colour-coded link groups for zoom, window/level and slice position, and study-rank framing with a **Previous** badge even on a single viewport when viewing an older exam;
   double-click a viewport to enlarge it and again to go back.
 - Right-click menu with a palette of every mouse and measurement tool.
 - Patient age shown beside the date of birth.
@@ -171,7 +171,7 @@ Click a group to open it.
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and plot an interactive **Vessel Stenosis** lumen area chart (MLA, reference area, `% Area` & `% Diameter Stenosis`; an estimate from one HU threshold, in which calcium counts as lumen).
 - **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard NIfTI (`.nii`/`.nii.gz`) and 3D Slicer NRRD (`.nrrd`) masks with semi-transparent colored overlays and live cursor hover anatomy identification.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
-- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
+- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, progressive **Cinematic** single-scattering volumetric shadows, a transfer-function editor, clipping with draggable 3D **Crop Box** face handles directly on the volume, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), undoable 1-click **CT Bone Removal** (planar-margin 3D connected threshold synced across 2D, MPR and 3D), and an orientation cube.
 - Side-by-side comparison of studies from different dates:
   - automatic 3D alignment that matches the body outline, so a patient lying
     rolled, or a scan covering a different stretch of the body, still lines up;
@@ -187,11 +187,11 @@ Click a group to open it.
 <details>
 <summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; ROIs, DICOM reports, calibration, report editor</summary>
 
-- Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
+- Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil, painted **Brush** mask (with erase, morphology filters, merge, polygon conversion, and multi-slice 3D volume & diameters), **Repulsor** contour pusher,
   and point, with area, mean, SD, minimum and maximum from the unfiltered
   pixels (also on reconstructed planes); saved per slice. Lengths and open polygons can also span multiple slices in exact 3D patient space.
 - Measurements can be moved, reshaped by their handles, copied and pasted across series (keeping physical size and position in millimetres when pixel spacing differs), undone/redone in single steps (including multi-slice batches), and deleted; callouts
-  can be dragged aside. Live ratio between two lengths.
+  can be dragged aside, hidden globally, or shown only for the selected ROI. Live ratio between two lengths.
 - Each image says what its measurements rest on: values measured at the
   detector of a radiograph (typically 5–15% larger than the structure) are
   marked `†`, and a pixel spacing with no stated calibration `?`.
@@ -295,16 +295,25 @@ Download the latest build from
 
 Each release has a `SHA256SUMS` file. The Windows installer needs no
 administrator rights and keeps your library when uninstalling; the `.zip` needs
-no installing at all. Builds are not code-signed, so the first time Windows
-SmartScreen may say "Windows protected your PC" (click **More info**, then
-**Run anyway**) and macOS may refuse to open the app (right-click it, choose
-**Open**, then **Open** again). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
+no installing at all. Builds are not commercially code-signed (macOS `.app`
+bundles are ad-hoc signed), so on first launch Windows SmartScreen may say
+"Windows protected your PC" (click **More info**, then **Run anyway**) and on
+macOS you may need **System Settings → Privacy & Security → Open Anyway** (or
+run `xattr -cr /Applications/SekhmetX.app && codesign --force --deep --sign - /Applications/SekhmetX.app`
+in Terminal). A graphics card with Direct3D 12, Metal or Vulkan is used when present.
 
 On Windows, SekhmetX uses Vulkan on NVIDIA and AMD graphics and Direct3D 12
 elsewhere. If a start ever fails, it switches that PC to the next, more
 compatible system by itself (Vulkan, then Direct3D 12, then OpenGL); to choose
 yourself, set the environment variable `WGPU_BACKEND` to `vulkan`, `dx12` or
 `gl`.
+
+### Package managers (Homebrew, Winget, Chocolatey)
+
+Release workflows generate ready-to-publish packages for **Homebrew** (macOS),
+**Winget** (Windows x64 & ARM64), and **Chocolatey** (Windows x64) — see
+[`docs/PACKAGING.md`](docs/PACKAGING.md) for install commands and one-time
+publishing setup.
 
 ### Arch Linux and derivatives
 

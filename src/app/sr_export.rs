@@ -109,6 +109,30 @@ pub(super) fn measure_values(
             spacing?;
             ("Area".into(), area, area_mm2(pts), "mm2", Some(closed(pts)))
         }
+        Measure::Brush { name, mask, .. } if !mask.is_empty() => {
+            spacing?;
+            let mm2 = mask.pixel_count() as f64 * col * row;
+            let contour = mask.trace_outer_contour();
+            let outline = if contour.len() >= 3 {
+                let pts: Vec<Pos2> = crate::roi::brush::BrushRoiOperations::polygon_points(
+                    &contour,
+                    (mask.up_left_x, mask.up_left_y),
+                    contour.len().clamp(12, 48),
+                )
+                .into_iter()
+                .map(|pt| pos2(pt.x as f32, pt.y as f32))
+                .collect();
+                Some(closed(&pts))
+            } else {
+                None
+            };
+            let label = if name.trim().is_empty() {
+                "Brush Area".to_string()
+            } else {
+                format!("{name} Area")
+            };
+            (label, area, mm2, "mm2", outline)
+        }
         _ => return None,
     })
 }

@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm no arquivo, {open} mm na imagem aberta. As ROIs permanecem nos mesmos pixels, pois a imagem não tem posição no paciente.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm no arquivo, {open} mm na imagem aberta. As ROIs mantêm o tamanho e a posição em milímetros.
 Redo ROI (Ctrl+Y)	Refazer ROI (Ctrl+Y)
+Recent	Recentes
+Show only recently opened studies	Mostrar apenas estudos abertos recentemente
+Mark as Opened	Marcar como aberto
+Mark as Not Opened	Marcar como não aberto
+Not Opened	Não abertos
+Precise mouse for measurements (reduced sensitivity)	Mouse preciso para medições (sensibilidade reduzida)
+Precise mouse for zoom (reduced sensitivity)	Mouse preciso para zoom (sensibilidade reduzida)
+Show ROI labels on images	Mostrar rótulos de ROI nas imagens
+Only show label of selected ROI	Mostrar rótulo apenas da ROI selecionada
+Show "Previous" badge on older studies	Mostrar aviso "Anterior" em estudos anteriores
+Colour single viewport when showing a previous study	Colorir o visor único ao exibir um estudo anterior
+Previous	Anterior
+Show ROI labels	Mostrar rótulos de ROI
+Crop Box	Caixa de recorte
+Show draggable 3D crop box handles directly on the volume	Mostrar alças arrastáveis da caixa de recorte 3D diretamente no volume
+No brush ROI on this slice.	Não há nenhuma ROI de pincel neste corte.
+Need at least two brush ROIs on this slice to merge.	São necessárias pelo menos duas ROIs de pincel neste corte para mesclar.
+Bone removal is available on CT series only.	A remoção óssea está disponível apenas em séries de TC.
+Click on a bone to remove it (250–2000 HU).	Clique em um osso para removê-lo (250–2000 UH).
+Applying bone removal…	Aplicando remoção óssea…
+No bone region found at that point.	Nenhuma região óssea encontrada nesse ponto.
+Bone removed across {n} slice(s) (undoable).	Osso removido em {n} corte(s) (pode ser desfeito).
+Undid bone removal.	Remoção óssea desfeita.
+Redid bone removal.	Remoção óssea refeita.
+Could not run bone removal on this series.	Não foi possível executar a remoção óssea nesta série.
+Brush (painted mask)	Pincel (máscara pintada)
+Repulsor (push ROI contour)	Repulsor (empurrar contorno ROI)
+Bone Removal (CT click)	Remover osso (clique na TC)
+Brush px:	Pincel px:
+Erase	Apagar
+Or hold Alt while dragging with the Brush tool	Ou segure Alt enquanto arrasta com a ferramenta Pincel
+Brush Operations	Operações de pincel
+Dilate mask (+2 px)	Dilatar máscara (+2 px)
+Erode mask (-2 px)	Erodir máscara (-2 px)
+Close holes (2 px)	Fechar lacunas (2 px)
+Open / smooth (2 px)	Abrir / suavizar (2 px)
+Merge Brush ROIs	Mesclar ROIs de pincel
+Convert Brush to Polygon	Converter pincel em polígono
+Undo Bone Removal	Desfazer rem. óssea
+Redo Bone Removal	Refazer rem. óssea
+Cinematic	Cinemático
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Sombras volumétricas progresivas de dispersão simples (refina até 64 amostras em repouso)

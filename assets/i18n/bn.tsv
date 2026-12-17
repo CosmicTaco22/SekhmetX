@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: ফাইলে {saved} মিমি, খোলা ছবিতে {open} মিমি। ছবিতে রোগীর অবস্থান না থাকায় ROI একই পিক্সেলে থাকে।
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: ফাইলে {saved} মিমি, খোলা ছবিতে {open} মিমি। ROI মিলিমিটারে তাদের আকার ও অবস্থান বজায় রাখে।
 Redo ROI (Ctrl+Y)	ROI পুনরায় করুন (Ctrl+Y)
+Recent	সাম্প্রতিক
+Show only recently opened studies	শুধুমাত্র সম্প্রতি খোলা স্টাডি দেখান
+Mark as Opened	খোলা হিসেবে চিহ্নিত করুন
+Mark as Not Opened	অখোলা হিসেবে চিহ্নিত করুন
+Not Opened	অখোলা
+Precise mouse for measurements (reduced sensitivity)	পরিমাপের জন্য সূক্ষ্ম মাউস (কম সংবেদনশীলতা)
+Precise mouse for zoom (reduced sensitivity)	জুমের জন্য সূক্ষ্ম মাউস (কম সংবেদনশীলতা)
+Show ROI labels on images	ছবিতে ROI লেবেল দেখান
+Only show label of selected ROI	শুধুমাত্র নির্বাচিত ROI-এর লেবেল দেখান
+Show "Previous" badge on older studies	পুরোনো স্টাডিতে "পূর্ববর্তী" ব্যাজ দেখান
+Colour single viewport when showing a previous study	পূর্ববর্তী স্টাডি দেখানোর সময় একক ভিউপোর্ট রঙিন করুন
+Previous	পূর্ববর্তী
+Show ROI labels	ROI লেবেল দেখান
+Crop Box	ক্রপ বক্স
+Show draggable 3D crop box handles directly on the volume	ভলিউমের উপর সরাসরি টানার যোগ্য 3D ক্রপ বক্স হ্যান্ডেল দেখান
+No brush ROI on this slice.	এই স্লাইসে কোনো ব্রাশ ROI নেই।
+Need at least two brush ROIs on this slice to merge.	একত্রিত করতে এই স্লাইসে কমপক্ষে দুটি ব্রাশ ROI প্রয়োজন।
+Bone removal is available on CT series only.	হাড় অপসারণ শুধুমাত্র CT সিরিজে উপলব্ধ।
+Click on a bone to remove it (250–2000 HU).	হাড় সরাতে তার উপর ক্লিক করুন (250–2000 HU)।
+Applying bone removal…	হাড় অপসারণ প্রয়োগ করা হচ্ছে…
+No bone region found at that point.	সেই বিন্দুতে কোনো হাড়ের অঞ্চল পাওয়া যায়নি।
+Bone removed across {n} slice(s) (undoable).	{n}টি স্লাইসে হাড় অপসারণ করা হয়েছে (পূর্বাবস্থায় ফেরানো যাবে)।
+Undid bone removal.	হাড় অপসারণ পূর্বাবস্থায় ফেরানো হয়েছে।
+Redid bone removal.	হাড় অপসারণ পুনরায় করা হয়েছে।
+Could not run bone removal on this series.	এই সিরিজে হাড় অপসারণ চালানো যায়নি।
+Brush (painted mask)	ব্রাশ (পেইন্টেড মাস্ক)
+Repulsor (push ROI contour)	রিপালসার (ROI রূপরেখা ঠেলুন)
+Bone Removal (CT click)	হাড় অপসারণ (CT ক্লিক)
+Brush px:	ব্রাশ px:
+Erase	মুছুন
+Or hold Alt while dragging with the Brush tool	অথবা ব্রাশ টুল দিয়ে টানার সময় Alt চেপে ধরুন
+Brush Operations	ব্রাশ অপারেশন
+Dilate mask (+2 px)	মাস্ক প্রসারিত করুন (+2 px)
+Erode mask (-2 px)	মাস্ক সঙ্কুচিত করুন (-2 px)
+Close holes (2 px)	ফাঁক বন্ধ করুন (2 px)
+Open / smooth (2 px)	খুলুন / মসৃণ করুন (2 px)
+Merge Brush ROIs	ব্রাশ ROI একত্রিত করুন
+Convert Brush to Polygon	ব্রাশকে বহুভুজে রূপান্তর করুন
+Undo Bone Removal	হাড় অপসারণ পূর্বাবস্থায়
+Redo Bone Removal	হাড় অপসারণ পুনরায়
+Cinematic	সিনেম্যাটিক
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	প্রগ্রেসিভ সিঙ্গেল-স্ক্যাটারিং ভলিউমেট্রিক ছায়া (স্থির থাকলে ৬৪টি নমুনা পর্যন্ত পরিমার্জিত হয়)

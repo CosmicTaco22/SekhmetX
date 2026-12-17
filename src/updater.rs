@@ -183,6 +183,7 @@ pub fn download_and_install(
     url: &str,
     asset_name: Option<&str>,
     sha256sums_url: Option<&str>,
+    new_tag: Option<&str>,
 ) -> Result<()> {
     let agent = ureq::Agent::new_with_defaults();
     let user_agent = format!("SekhmetX/{}", env!("CARGO_PKG_VERSION"));
@@ -294,6 +295,129 @@ pub fn download_and_install(
 
     self_replace::self_replace(&tmp_bin).context("Failed to replace running executable")?;
     let _ = std::fs::remove_dir_all(&tmp_dir);
+
+    #[cfg(target_os = "macos")]
+    finalize_macos_after_replace(new_tag)?;
+    #[cfg(not(target_os = "macos"))]
+    let _ = new_tag;
+
+    Ok(())
+}
+
+/// Detects the enclosing `*.app` bundle root when the executable lives at
+/// `<App>.app/Contents/MacOS/<bin>`.
+#[allow(dead_code)]
+fn macos_app_bundle_root(exe: &std::path::Path) -> Option<std::path::PathBuf> {
+    let macos_dir = exe.parent()?;
+    if macos_dir.file_name()?.to_str()? != "MacOS" {
+        return None;
+    }
+    let contents_dir = macos_dir.parent()?;
+    if contents_dir.file_name()?.to_str()? != "Contents" {
+        return None;
+    }
+    let app_root = contents_dir.parent()?;
+    let ext = app_root.extension()?.to_str()?;
+    if ext.eq_ignore_ascii_case("app") {
+        Some(app_root.to_path_buf())
+    } else {
+        None
+    }
+}
+
+/// Replaces `CFBundleShortVersionString` and `CFBundleVersion` values in an
+/// XML `Info.plist` with `new_version` (leading `v` stripped).
+#[allow(dead_code)]
+fn update_info_plist_version(plist_xml: &str, new_version: &str) -> String {
+    let ver = new_version.trim().trim_start_matches(['v', 'V']);
+    if ver.is_empty() {
+        return plist_xml.to_string();
+    }
+    let mut out = plist_xml.to_string();
+    for key in ["CFBundleShortVersionString", "CFBundleVersion"] {
+        let needle = format!("<key>{key}</key>");
+        if let Some(key_pos) = out.find(&needle) {
+            let after_key = key_pos + needle.len();
+            if let Some(str_rel) = out[after_key..].find("<string>") {
+                let val_start = after_key + str_rel + "<string>".len();
+                if let Some(end_rel) = out[val_start..].find("</string>") {
+                    let val_end = val_start + end_rel;
+                    out.replace_range(val_start..val_end, ver);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// On macOS, replacing `Contents/MacOS/sekhmetx` inside an `.app` bundle invalidates
+/// any existing bundle signature and leaves stale LaunchServices/quarantine state,
+/// causing Finder to show "The application 'SekhmetX.app' can't be opened."
+/// This refreshes `Info.plist`, clears extended-attribute detritus, ad-hoc re-signs
+/// the bundle, and nudges LaunchServices so the updated app opens cleanly.
+#[cfg(target_os = "macos")]
+fn finalize_macos_after_replace(new_tag: Option<&str>) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let exe = std::env::current_exe().context("Cannot locate updated executable")?;
+    if let Ok(meta) = std::fs::metadata(&exe) {
+        let mut perms = meta.permissions();
+        perms.set_mode(0o755);
+        let _ = std::fs::set_permissions(&exe, perms);
+    }
+
+    if let Some(app_root) = macos_app_bundle_root(&exe) {
+        if let Some(tag) = new_tag {
+            let plist_path = app_root.join("Contents").join("Info.plist");
+            if let Ok(xml) = std::fs::read_to_string(&plist_path) {
+                let updated = update_info_plist_version(&xml, tag);
+                if updated != xml {
+                    let _ = std::fs::write(&plist_path, updated);
+                }
+            }
+        }
+        // Clear quarantine and Finder detritus before re-signing.
+        let _ = std::process::Command::new("/usr/bin/xattr")
+            .arg("-cr")
+            .arg(&app_root)
+            .status();
+
+        let status = std::process::Command::new("/usr/bin/codesign")
+            .args(["--force", "--deep", "--sign", "-"])
+            .arg(&app_root)
+            .status()
+            .context("Failed to run macOS codesign after updating SekhmetX.app")?;
+        if !status.success() {
+            bail!(
+                "macOS could not re-sign {} after updating (status {status}). \
+                 Run `xattr -cr` and `codesign --force --deep --sign -` on SekhmetX.app or reinstall from GitHub.",
+                app_root.display()
+            );
+        }
+
+        let _ = std::process::Command::new("/usr/bin/touch")
+            .arg(&app_root)
+            .status();
+        let _ = std::process::Command::new(
+            "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
+        )
+        .args(["-f"])
+        .arg(&app_root)
+        .status();
+    } else {
+        let _ = std::process::Command::new("/usr/bin/xattr")
+            .arg("-c")
+            .arg(&exe)
+            .status();
+        let status = std::process::Command::new("/usr/bin/codesign")
+            .args(["--force", "--sign", "-"])
+            .arg(&exe)
+            .status()
+            .context("Failed to run macOS codesign on updated sekhmetx binary")?;
+        if !status.success() {
+            bail!("macOS could not re-sign updated binary (status {status})");
+        }
+    }
     Ok(())
 }
 
@@ -310,6 +434,7 @@ pub fn spawn_install(
             &url,
             asset_name.as_deref(),
             sha256sums_url.as_deref(),
+            Some(&tag),
         )
         .map(|()| tag);
         let _ = tx.send(res);
@@ -320,6 +445,17 @@ pub fn spawn_install(
 
 pub fn restart_application() -> Result<()> {
     let exe = std::env::current_exe().context("Cannot locate current executable")?;
+    #[cfg(target_os = "macos")]
+    if let Some(app_root) = macos_app_bundle_root(&exe) {
+        // Relaunch via LaunchServices (`open -n`) after a short delay so the
+        // current process exits cleanly before macOS opens the re-signed bundle.
+        std::process::Command::new("/bin/sh")
+            .args(["-c", "sleep 0.4; /usr/bin/open -n \"$1\"", "_"])
+            .arg(&app_root)
+            .spawn()
+            .context("Failed to relaunch updated SekhmetX.app")?;
+        std::process::exit(0);
+    }
     std::process::Command::new(exe)
         .spawn()
         .context("Failed to launch updated SekhmetX")?;
@@ -350,5 +486,29 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB *sekhmetx-v0.2.
             Some("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
         );
         assert_eq!(parse_sha256sum(sums, "missing.zip"), None);
+    }
+
+    #[test]
+    fn macos_app_bundle_detection_and_plist_version_update() {
+        use std::path::Path;
+
+        assert_eq!(
+            macos_app_bundle_root(Path::new("/Applications/SekhmetX.app/Contents/MacOS/sekhmetx")),
+            Some(std::path::PathBuf::from("/Applications/SekhmetX.app"))
+        );
+        assert_eq!(
+            macos_app_bundle_root(Path::new("/usr/local/bin/sekhmetx")),
+            None
+        );
+
+        let plist = "\
+<dict>
+  <key>CFBundleShortVersionString</key><string>0.9.37</string>
+  <key>CFBundleVersion</key>
+  <string>0.9.37</string>
+</dict>";
+        let updated = update_info_plist_version(plist, "v0.9.43");
+        assert!(updated.contains("<key>CFBundleShortVersionString</key><string>0.9.43</string>"));
+        assert!(updated.contains("<key>CFBundleVersion</key>\n  <string>0.9.43</string>"));
     }
 }

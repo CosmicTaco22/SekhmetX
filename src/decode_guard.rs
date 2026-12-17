@@ -144,6 +144,7 @@ pub enum Codec {
     Jpeg,
     Jpeg2000,
     JpegLs,
+    JpegXl,
     Rle,
     Other,
 }
@@ -161,6 +162,9 @@ pub fn codec_of(transfer_syntax: &str) -> Codec {
         | "1.2.840.10008.1.2.4.202"
         | "1.2.840.10008.1.2.4.203" => Codec::Jpeg2000,
         "1.2.840.10008.1.2.4.80" | "1.2.840.10008.1.2.4.81" => Codec::JpegLs,
+        "1.2.840.10008.1.2.4.110" | "1.2.840.10008.1.2.4.111" | "1.2.840.10008.1.2.4.112" => {
+            Codec::JpegXl
+        }
         "1.2.840.10008.1.2.5" => Codec::Rle,
         _ => Codec::Other,
     }
@@ -309,6 +313,22 @@ fn check_rle(d: &PixelDescription, data: &[u8]) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Validates a DICOM JPEG XL frame payload: either a bare JPEG XL codestream (`FF 0A`)
+/// or an ISO BMFF JPEG XL container (`00 00 00 0C 4A 58 4C 20 0D 0A 87 0A`).
+fn check_jpeg_xl(data: &[u8]) -> anyhow::Result<()> {
+    const CONTAINER_SIG: [u8; 12] = [
+        0x00, 0x00, 0x00, 0x0C, 0x4A, 0x58, 0x4C, 0x20, 0x0D, 0x0A, 0x87, 0x0A,
+    ];
+    let is_codestream = data.len() >= 4 && data[0] == 0xFF && data[1] == 0x0A;
+    let is_container = data.len() >= 12 && data[..12] == CONTAINER_SIG;
+    if !is_codestream && !is_container {
+        return Err(refuse(format!(
+            "{MISMATCH} (no valid JPEG XL header in the compressed data)"
+        )));
+    }
+    Ok(())
+}
+
 /// Check one frame's compressed data against the attributes.
 pub fn check_codestream(d: &PixelDescription, codec: Codec, data: &[u8]) -> anyhow::Result<()> {
     if data.len() as u64 > LIMITS.fragment_bytes {
@@ -321,6 +341,7 @@ pub fn check_codestream(d: &PixelDescription, codec: Codec, data: &[u8]) -> anyh
         Codec::Jpeg => jpeg_header(data),
         Codec::Jpeg2000 => jpeg2000_header(data),
         Codec::JpegLs => jpeg_ls_header(data),
+        Codec::JpegXl => return check_jpeg_xl(data),
         Codec::Rle => return check_rle(d, data),
         Codec::Other => return Ok(()),
     };
@@ -507,5 +528,37 @@ mod tests {
         assert!(check_native_length(&m, 300).is_err(), "short");
         assert!(check_native_length(&m, 800).is_ok(), "longer is accepted in SekhmetX");
         assert_eq!(native_length(&desc(10, 10, 1, 1, 1)), 13, "1-bit data rounds up");
+    }
+
+    #[test]
+    fn jpeg_xl_transfer_syntaxes_and_guard_signatures() {
+        use dicom_encoding::TransferSyntaxIndex;
+        let ts_uids = [
+            "1.2.840.10008.1.2.4.110", // JPEG XL Lossless
+            "1.2.840.10008.1.2.4.111", // JPEG XL JPEG Recompression
+            "1.2.840.10008.1.2.4.112", // JPEG XL
+        ];
+        for uid in ts_uids {
+            assert_eq!(codec_of(uid), Codec::JpegXl);
+            let ts = dicom_transfer_syntax_registry::TransferSyntaxRegistry
+                .get(uid)
+                .expect("JPEG XL transfer syntax registered in dicom-rs");
+            assert!(ts.can_decode_all(), "JPEG XL codec {uid} should be decodable");
+        }
+        let d = desc(64, 64, 1, 16, 1);
+        // Bare JPEG XL codestream signature (FF 0A ...)
+        assert!(check_codestream(&d, Codec::JpegXl, &[0xFF, 0x0A, 0x10, 0x20]).is_ok());
+        // ISO BMFF JPEG XL container signature
+        assert!(
+            check_codestream(
+                &d,
+                Codec::JpegXl,
+                &[0x00, 0x00, 0x00, 0x0C, 0x4A, 0x58, 0x4C, 0x20, 0x0D, 0x0A, 0x87, 0x0A]
+            )
+            .is_ok()
+        );
+        // Corrupt / truncated payloads are refused before reaching the decoder.
+        assert!(check_codestream(&d, Codec::JpegXl, &[0xFF, 0xD8, 0xFF, 0xE0]).is_err());
+        assert!(check_codestream(&d, Codec::JpegXl, &[0xFF, 0x0A]).is_err());
     }
 }

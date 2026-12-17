@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: ファイル内は{saved} mm、開いている画像は{open} mmです。画像に患者空間位置がないため、ROIは同じピクセルに留まります。
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: ファイル内は{saved} mm、開いている画像は{open} mmです。ROIはミリメートル単位のサイズと位置を維持します。
 Redo ROI (Ctrl+Y)	ROIをやり直す (Ctrl+Y)
+Recent	最近開いた検査
+Show only recently opened studies	最近開いた検査のみを表示
+Mark as Opened	開封済みにする
+Mark as Not Opened	未開封にする
+Not Opened	未開封
+Precise mouse for measurements (reduced sensitivity)	計測用の精密マウス（感度を低減）
+Precise mouse for zoom (reduced sensitivity)	ズーム用の精密マウス（感度を低減）
+Show ROI labels on images	画像上に ROI ラベルを表示
+Only show label of selected ROI	選択中の ROI のみラベルを表示
+Show "Previous" badge on older studies	過去の検査に「過去」バッジを表示
+Colour single viewport when showing a previous study	単一ビューポートで過去の検査を表示するときに枠を色付け
+Previous	過去
+Show ROI labels	ROI ラベルを表示
+Crop Box	クロップボックス
+Show draggable 3D crop box handles directly on the volume	ボリューム上にドラッグ可能な 3D クロップボックスハンドルを表示
+No brush ROI on this slice.	このスライスにブラシ ROI はありません。
+Need at least two brush ROIs on this slice to merge.	統合するにはこのスライスに 2 つ以上のブラシ ROI が必要です。
+Bone removal is available on CT series only.	骨除去は CT シリーズでのみ使用できます。
+Click on a bone to remove it (250–2000 HU).	除去する骨をクリックしてください（250–2000 HU）。
+Applying bone removal…	骨除去を適用中…
+No bone region found at that point.	その位置に骨領域が見つかりませんでした。
+Bone removed across {n} slice(s) (undoable).	{n} スライスで骨を除去しました（元に戻せます）。
+Undid bone removal.	骨除去を元に戻しました。
+Redid bone removal.	骨除去をやり直しました。
+Could not run bone removal on this series.	このシリーズでは骨除去を実行できませんでした。
+Brush (painted mask)	ブラシ（塗りつぶしマスク）
+Repulsor (push ROI contour)	リパルサー（ROI 輪郭を押し出し）
+Bone Removal (CT click)	骨除去（CT クリック）
+Brush px:	ブラシ px:
+Erase	消去
+Or hold Alt while dragging with the Brush tool	またはブラシ使用中に Alt キーを押しながらドラッグ
+Brush Operations	ブラシ操作
+Dilate mask (+2 px)	マスクを膨張 (+2 px)
+Erode mask (-2 px)	マスクを収縮 (-2 px)
+Close holes (2 px)	穴を閉じる (2 px)
+Open / smooth (2 px)	オープニング / 平滑化 (2 px)
+Merge Brush ROIs	ブラシ ROI を統合
+Convert Brush to Polygon	ブラシをポリゴンに変換
+Undo Bone Removal	骨除去を元に戻す
+Redo Bone Removal	骨除去をやり直す
+Cinematic	シネマティック
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	プログレッシブ単一散乱ボリュームシャドウ（静止時に最大 64 サンプルまで精緻化）

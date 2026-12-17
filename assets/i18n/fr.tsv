@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file} : {saved} mm dans le fichier, {open} mm dans l'image ouverte. Les ROI restent sur les mêmes pixels, car l'image n'a pas de position dans le patient.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file} : {saved} mm dans le fichier, {open} mm dans l'image ouverte. Les ROI conservent leur taille et leur position en millimètres.
 Redo ROI (Ctrl+Y)	Rétablir ROI (Ctrl+Y)
+Recent	Récents
+Show only recently opened studies	Afficher uniquement les études ouvertes récemment
+Mark as Opened	Marquer comme ouvert
+Mark as Not Opened	Marquer comme non ouvert
+Not Opened	Non ouverts
+Precise mouse for measurements (reduced sensitivity)	Souris précise pour les mesures (sensibilité réduite)
+Precise mouse for zoom (reduced sensitivity)	Souris précise pour le zoom (sensibilité réduite)
+Show ROI labels on images	Afficher les étiquettes ROI sur les images
+Only show label of selected ROI	Afficher uniquement l'étiquette de la ROI sélectionnée
+Show "Previous" badge on older studies	Afficher le badge « Précédent » sur les études antérieures
+Colour single viewport when showing a previous study	Colorer la vue unique lors de l'affichage d'une étude antérieure
+Previous	Précédent
+Show ROI labels	Afficher les étiquettes ROI
+Crop Box	Boîte de recadrage
+Show draggable 3D crop box handles directly on the volume	Afficher les poignées déplaçables de la boîte de recadrage 3D directement sur le volume
+No brush ROI on this slice.	Aucune ROI pinceau sur cette coupe.
+Need at least two brush ROIs on this slice to merge.	Au moins deux ROI pinceau sont nécessaires sur cette coupe pour fusionner.
+Bone removal is available on CT series only.	La suppression osseuse est disponible uniquement sur les séries TDM.
+Click on a bone to remove it (250–2000 HU).	Cliquez sur un os pour le supprimer (250–2000 UH).
+Applying bone removal…	Suppression osseuse en cours…
+No bone region found at that point.	Aucune région osseuse trouvée à cet endroit.
+Bone removed across {n} slice(s) (undoable).	Os supprimé sur {n} coupe(s) (annulable).
+Undid bone removal.	Suppression osseuse annulée.
+Redid bone removal.	Suppression osseuse rétablie.
+Could not run bone removal on this series.	Impossible d'exécuter la suppression osseuse sur cette série.
+Brush (painted mask)	Pinceau (masque peint)
+Repulsor (push ROI contour)	Répulseur (repousser le contour ROI)
+Bone Removal (CT click)	Suppression osseuse (clic TDM)
+Brush px:	Pinceau px :
+Erase	Gommer
+Or hold Alt while dragging with the Brush tool	Ou maintenez Alt en glissant avec l'outil Pinceau
+Brush Operations	Opérations de pinceau
+Dilate mask (+2 px)	Dilater le masque (+2 px)
+Erode mask (-2 px)	Éroder le masque (-2 px)
+Close holes (2 px)	Combler les trous (2 px)
+Open / smooth (2 px)	Ouvrir / lisser (2 px)
+Merge Brush ROIs	Fusionner les ROI pinceau
+Convert Brush to Polygon	Convertir le pinceau en polygone
+Undo Bone Removal	Annuler suppr. osseuse
+Redo Bone Removal	Rétablir suppr. osseuse
+Cinematic	Cinématique
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Ombres volumétriques progressives à diffusion simple (affine jusqu'à 64 échantillons à l'arrêt)

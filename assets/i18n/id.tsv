@@ -931,3 +931,45 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm di berkas, {open} mm di gambar terbuka. ROI tetap pada piksel yang sama karena gambar tidak memiliki posisi pasien.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm di berkas, {open} mm di gambar terbuka. ROI mempertahankan ukuran dan posisinya dalam milimeter.
 Redo ROI (Ctrl+Y)	Ulangi ROI (Ctrl+Y)
+Recent	Terbaru
+Show only recently opened studies	Tampilkan hanya pemeriksaan yang baru dibuka
+Mark as Opened	Tandai sudah dibuka
+Mark as Not Opened	Tandai belum dibuka
+Not Opened	Belum dibuka
+Precise mouse for measurements (reduced sensitivity)	Mouse presisi untuk pengukuran (sensitivitas diturunkan)
+Precise mouse for zoom (reduced sensitivity)	Mouse presisi untuk zoom (sensitivitas diturunkan)
+Show ROI labels on images	Tampilkan label ROI pada gambar
+Only show label of selected ROI	Tampilkan label hanya untuk ROI yang dipilih
+Show "Previous" badge on older studies	Tampilkan lencana "Sebelumnya" pada pemeriksaan lama
+Colour single viewport when showing a previous study	Warnai tampilan tunggal saat menampilkan pemeriksaan sebelumnya
+Previous	Sebelumnya
+Show ROI labels	Tampilkan label ROI
+Crop Box	Kotak Potong
+Show draggable 3D crop box handles directly on the volume	Tampilkan pegangan kotak potong 3D yang dapat diseret langsung pada volume
+No brush ROI on this slice.	Tidak ada ROI kuas pada irisan ini.
+Need at least two brush ROIs on this slice to merge.	Diperlukan setidaknya dua ROI kuas pada irisan ini untuk menggabungkan.
+Bone removal is available on CT series only.	Penghapusan tulang hanya tersedia untuk seri CT.
+Click on a bone to remove it (250–2000 HU).	Klik pada tulang untuk menghapusnya (250–2000 HU).
+Applying bone removal…	Menerapkan penghapusan tulang…
+No bone region found at that point.	Tidak ditemukan area tulang pada titik tersebut.
+Bone removed across {n} slice(s) (undoable).	Tulang dihapus pada {n} irisan (dapat diurungkan).
+Undid bone removal.	Penghapusan tulang diurungkan.
+Redid bone removal.	Penghapusan tulang diulangi.
+Could not run bone removal on this series.	Tidak dapat menjalankan penghapusan tulang pada seri ini.
+Brush (painted mask)	Kuas (masker lukis)
+Repulsor (push ROI contour)	Repulsor (dorong kontur ROI)
+Bone Removal (CT click)	Hapus Tulang (klik CT)
+Brush px:	Kuas px:
+Erase	Hapus
+Or hold Alt while dragging with the Brush tool	Atau tahan Alt saat menyeret dengan alat Kuas
+Brush Operations	Operasi Kuas
+Dilate mask (+2 px)	Dilatasi masker (+2 px)
+Erode mask (-2 px)	Erosi masker (-2 px)
+Close holes (2 px)	Tutup celah (2 px)
+Open / smooth (2 px)	Buka / haluskan (2 px)
+Merge Brush ROIs	Gabungkan ROI Kuas
+Convert Brush to Polygon	Ubah Kuas ke Poligon
+Undo Bone Removal	Urungkan Hapus Tulang
+Redo Bone Removal	Ulangi Hapus Tulang
+Cinematic	Sinematik
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Bayangan volumetrik hamburan tunggal progresif (disempurnakan hingga 64 sampel saat diam)

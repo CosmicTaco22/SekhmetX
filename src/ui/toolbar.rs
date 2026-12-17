@@ -329,7 +329,8 @@ impl ViewerApp {
                     Tool::Arrow => Icon::Length,
                     Tool::Polygon => Icon::Polygon,
                     Tool::OpenPolygon => Icon::OpenPolygon,
-                    Tool::Pencil => Icon::Pencil,
+                    Tool::Pencil | Tool::Brush | Tool::Repulsor => Icon::Pencil,
+                    Tool::BoneRemoval => Icon::Anatomy,
                     Tool::Point => Icon::Point,
                     Tool::CurvedPath => Icon::Curve,
                     _ => Icon::ChevronDown,
@@ -351,7 +352,7 @@ impl ViewerApp {
                     icons::tool_button(ui, menu_icon, menu_active).on_hover_text(tr.roi_menu_hover)
                 });
                 egui::Popup::menu(&roi_resp).show(|ui| {
-                    let items: [(Tool, &str, &str); 11] = [
+                    let items: [(Tool, &str, &str); 14] = [
                         (Tool::Length, tr.roi_length, "L"),
                         (Tool::Angle, tr.roi_angle, "—"),
                         (Tool::CobbAngle, tr.roi_cobb, "—"),
@@ -361,6 +362,9 @@ impl ViewerApp {
                         (Tool::Polygon, tr.roi_polygon, "G"),
                         (Tool::OpenPolygon, crate::i18n::l("Open polygon (length along a path)", "Polígono abierto (longitud de un trazado)"), "—"),
                         (Tool::Pencil, tr.roi_pencil, "F"),
+                        (Tool::Brush, crate::i18n::l("Brush (painted mask)", "Pincel (máscara pintada)"), "[ / ]"),
+                        (Tool::Repulsor, crate::i18n::l("Repulsor (push ROI contour)", "Repulsor (empujar contorno ROI)"), "[ / ]"),
+                        (Tool::BoneRemoval, crate::i18n::l("Bone Removal (CT click)", "Eliminar hueso (clic en TC)"), "—"),
                         (Tool::Point, tr.roi_point, "T"),
                         (Tool::CurvedPath, tr.roi_curve, "U"),
                     ];
@@ -382,7 +386,7 @@ impl ViewerApp {
                                 .x
                         })
                         .fold(0.0f32, f32::max);
-                    let menu_w = (max_label_w + 38.0).ceil();
+                    let menu_w = (max_label_w + 54.0).ceil();
                     ui.set_min_width(menu_w);
                     ui.set_max_width(menu_w);
                     for (target, raw_label, shortcut) in items {
@@ -421,6 +425,118 @@ impl ViewerApp {
                             self.tool = target;
                             ui.close();
                         }
+                    }
+                    ui.separator();
+                    ui.horizontal(|ui| {
+                        ui.label(crate::i18n::l("Brush px:", "Pincel px:"));
+                        ui.add(
+                            egui::DragValue::new(&mut self.brush_radius)
+                                .range(1.0..=64.0)
+                                .speed(0.5)
+                                .fixed_decimals(0),
+                        );
+                        ui.checkbox(
+                            &mut self.brush_erase,
+                            crate::i18n::l("Erase", "Borrar"),
+                        )
+                        .on_hover_text(crate::i18n::l(
+                            "Or hold Alt while dragging with the Brush tool",
+                            "O mantén Alt mientras arrastras con el Pincel",
+                        ));
+                    });
+                    ui.menu_button(
+                        crate::i18n::l("Brush Operations", "Operaciones de pincel"),
+                        |ui| {
+                            if ui
+                                .button(crate::i18n::l("Dilate mask (+2 px)", "Dilatar máscara (+2 px)"))
+                                .clicked()
+                            {
+                                self.apply_brush_morphology(
+                                    self.active_viewport,
+                                    crate::roi::brush::BrushMorphology::Dilate,
+                                    2,
+                                );
+                                ui.close();
+                            }
+                            if ui
+                                .button(crate::i18n::l("Erode mask (-2 px)", "Erosionar máscara (-2 px)"))
+                                .clicked()
+                            {
+                                self.apply_brush_morphology(
+                                    self.active_viewport,
+                                    crate::roi::brush::BrushMorphology::Erode,
+                                    2,
+                                );
+                                ui.close();
+                            }
+                            if ui
+                                .button(crate::i18n::l("Close holes (2 px)", "Cerrar huecos (2 px)"))
+                                .clicked()
+                            {
+                                self.apply_brush_morphology(
+                                    self.active_viewport,
+                                    crate::roi::brush::BrushMorphology::Close,
+                                    2,
+                                );
+                                ui.close();
+                            }
+                            if ui
+                                .button(crate::i18n::l("Open / smooth (2 px)", "Abrir / suavizar (2 px)"))
+                                .clicked()
+                            {
+                                self.apply_brush_morphology(
+                                    self.active_viewport,
+                                    crate::roi::brush::BrushMorphology::Open,
+                                    2,
+                                );
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui
+                                .button(crate::i18n::l("Merge Brush ROIs", "Combinar ROI de pincel"))
+                                .clicked()
+                            {
+                                self.merge_brushes_in_viewport(self.active_viewport);
+                                ui.close();
+                            }
+                            if ui
+                                .button(crate::i18n::l("Convert Brush to Polygon", "Convertir pincel a polígono"))
+                                .clicked()
+                            {
+                                self.convert_brush_to_polygon(self.active_viewport);
+                                ui.close();
+                            }
+                        },
+                    );
+                    if !self.bone_undo.is_empty() || !self.bone_redo.is_empty() {
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add_enabled(
+                                    !self.bone_undo.is_empty(),
+                                    egui::Button::new(crate::i18n::l(
+                                        "Undo Bone Removal",
+                                        "Deshacer elim. ósea",
+                                    )),
+                                )
+                                .clicked()
+                            {
+                                self.undo_bone_removal();
+                                ui.close();
+                            }
+                            if ui
+                                .add_enabled(
+                                    !self.bone_redo.is_empty(),
+                                    egui::Button::new(crate::i18n::l(
+                                        "Redo Bone Removal",
+                                        "Rehacer elim. ósea",
+                                    )),
+                                )
+                                .clicked()
+                            {
+                                self.redo_bone_removal();
+                                ui.close();
+                            }
+                        });
                     }
                     if self
                         .viewport_measure_key(self.active_viewport)
@@ -494,6 +610,16 @@ impl ViewerApp {
                         {
                             self.redo_last_roi();
                             ui.close();
+                        }
+                        let show_labels_lbl =
+                            crate::i18n::l("Show ROI labels", "Mostrar etiquetas de ROI");
+                        if ui
+                            .checkbox(&mut self.show_roi_labels, show_labels_lbl)
+                            .changed()
+                            && let Some(ref db) = self.db
+                        {
+                            crate::settings::AppSettings::new(db)
+                                .set_show_roi_labels(self.show_roi_labels);
                         }
                         if ui.button(tr.clear_rois).clicked() {
                             self.clear_rois_for_viewport(self.active_viewport);
@@ -1589,6 +1715,20 @@ impl ViewerApp {
                         .on_hover_text(crate::i18n::l("Histogram and transfer-function curve editor", "Histograma y editor de la curva de transferencia"));
                     icons::toggle_button(ui, &mut self.viewports[vp_idx].vr_shading, crate::i18n::l("Shading", "Sombreado"))
                         .on_hover_text(crate::i18n::l("Light the surface from its gradient", "Iluminar la superficie según su gradiente"));
+                    if icons::toggle_button(
+                        ui,
+                        &mut self.viewports[vp_idx].vr_cinematic,
+                        crate::i18n::l("Cinematic", "Cinemático"),
+                    )
+                    .on_hover_text(crate::i18n::l(
+                        "Progressive single-scattering volumetric shadows (refines up to 64 samples when still)",
+                        "Sombras volumétricas progresivas de dispersión simple (refina hasta 64 muestras en reposo)",
+                    ))
+                    .changed()
+                    {
+                        self.viewports[vp_idx].vr_cinematic_sample = 0;
+                        self.viewports[vp_idx].vr_cinematic_scene_key = 0;
+                    }
                     if self.viewports[vp_idx].vr_shading {
                         ui.menu_button(crate::i18n::l("Light ▾", "Luz ▾"), |ui| {
                             ui.set_min_width(180.0);
@@ -1668,6 +1808,20 @@ impl ViewerApp {
                 })
                 .response
                 .on_hover_text(crate::i18n::l("Crop the volume along X, Y and Z", "Recortar el volumen en X, Y y Z"));
+                let crop_lbl = crate::i18n::l("Crop Box", "Caja de recorte");
+                if ui
+                    .selectable_label(self.vr_crop_handles, crop_lbl)
+                    .on_hover_text(crate::i18n::l(
+                        "Show draggable 3D crop box handles directly on the volume",
+                        "Mostrar asas arrastrables de la caja de recorte 3D sobre el volumen",
+                    ))
+                    .clicked()
+                {
+                    self.vr_crop_handles = !self.vr_crop_handles;
+                    if !self.vr_crop_handles {
+                        self.vr_crop_drag = None;
+                    }
+                }
                 {
                     use crate::sculpt::CutSide;
                     let label = match (self.sculpt_mode, es) {
