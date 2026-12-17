@@ -13,7 +13,7 @@ use crate::report::{self, Source, Template};
 #[derive(Default)]
 pub(crate) struct ReportEditor {
     pub(crate) open: bool,
-    text: String,
+    pub(crate) text: String,
     patient: String,
     patient_id: String,
     birth: String,

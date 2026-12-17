@@ -7,6 +7,7 @@ mod amm_view;
 mod anon_review;
 mod browser;
 mod cpr_view;
+mod guided_view;
 mod metadata;
 mod modals;
 mod mpr_sync;
@@ -1046,6 +1047,7 @@ pub(crate) struct ViewerApp {
     pub(crate) markups_3d: Vec<Markup3D>,
     pub(crate) show_markups_modal: bool,
     pub(crate) new_markup_label: String,
+    pub(crate) guided: guided_view::GuidedMeasurementsState,
     /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
     pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
 }
@@ -1573,6 +1575,7 @@ impl ViewerApp {
             markups_3d: saved_markups_3d,
             show_markups_modal: false,
             new_markup_label: String::new(),
+            guided: Default::default(),
             study_generated_files: HashMap::new(),
         };
         if let Some(db) = &app.db
@@ -6740,6 +6743,7 @@ impl eframe::App for ViewerApp {
         self.draw_report_editor(&ctx);
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
+        self.draw_guided_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);
         self.draw_calibrate_modal(&ctx);

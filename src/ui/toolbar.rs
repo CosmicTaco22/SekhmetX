@@ -573,6 +573,13 @@ impl ViewerApp {
                             self.show_markups_modal = true;
                             ui.close();
                         }
+                        if ui
+                            .button(crate::i18n::l("Guided Measurements…", "Mediciones guiadas…"))
+                            .clicked()
+                        {
+                            self.guided.open = true;
+                            ui.close();
+                        }
                         let interp_lbl = crate::i18n::l("Interpolate ROIs Between Slices", "Interpolar ROIs entre Cortes");
                         if ui.button(interp_lbl).clicked() {
                             self.interpolate_active_series_rois();

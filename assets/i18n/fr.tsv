@@ -1036,3 +1036,85 @@ Ignore	Ignorer
 CA PEM (optional):	CA PEM (optionnel) :
 A retrieve from this PACS node is already running.	Une récupération depuis ce nœud PACS est déjà en cours.
 Send failed.	Échec de l'envoi.
+MRPI & MRPI 2.0	MRPI et MRPI 2.0
+Evans & Callosal	Evans et calleux
+L3 Body Composition	Composition corporelle L3
+MR Liver Fat & Iron	Graisse et fer hépatique IRM
+CT Emphysema	Emphysème TDM
+Genant Spine	Rachis (Genant)
+Aortic Diameters	Diamètres aortiques
+Cervical Lymph Nodes	Ganglions cervicaux
+Nasopharynx (A/N)	Nasopharynx (A/N)
+Guided Clinical Measurements	Mesures cliniques guidées
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	Calculateurs de référence issus de la littérature médicale (pour l'enseignement, la recherche et les seconds avis — non certifiés pour le diagnostic primaire).
+Insert into Report	Insérer dans le rapport
+Guided measurement summary copied to clipboard.	Résumé de la mesure guidée copié dans le presse-papiers.
+Measurement summary inserted into the Report Editor.	Résumé de mesure inséré dans l'éditeur de rapport.
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI et MRPI 2.0 (Parkinsonisme)
+Pons area (mm²):	Surface du pont (mm²) :
+Midbrain area (mm²):	Surface du mésencéphale (mm²) :
+MCP width (mm, mean):	Largeur PCM (mm, moy.) :
+SCP width (mm, mean):	Largeur PCS (mm, moy.) :
+Include 3rd ventricle / frontal horns (MRPI 2.0)	Inclure 3e ventricule / cornes frontales (MRPI 2.0)
+3rd ventricle max width (mm):	Largeur max. 3e ventricule (mm) :
+Frontal horns max width (mm):	Largeur max. cornes frontales (mm) :
+Evans Index & Callosal Angle	Indice d'Evans et angle calleux
+Frontal horns width (mm):	Largeur des cornes frontales (mm) :
+Inner skull diameter (mm):	Diamètre crânien interne (mm) :
+Include coronal callosal angle (°)	Inclure l'angle calleux coronal (°)
+Callosal angle (°):	Angle calleux (°) :
+L3 Body Composition (Sarcopenia & Adiposity)	Composition corporelle L3 (Sarcopénie et adiposité)
+Estimate from Active Axial CT Slice	Estimer depuis la coupe TDM axiale active
+Sex:	Sexe :
+Male	Homme
+Female	Femme
+Height (cm):	Taille (cm) :
+Weight (kg, 0 = omit):	Poids (kg, 0 = omettre) :
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	Surface musculaire SMA (cm², −29..+150 UH) :
+Mean Muscle Attenuation SMD (HU):	Atténuation musculaire moyenne SMD (UH) :
+Visceral Adipose VAT (cm², −150..−50 HU):	Graisse viscérale VAT (cm², −150..−50 UH) :
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	Graisse sous-cutanée SAT (cm², −190..−30 UH) :
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	Graisse (PDFF) et fer hépatique (R2* / LIC) IRM
+Field strength:	Champ magnétique :
+Direct PDFF map readout (%)	Lecture directe de la carte PDFF (%)
+In-Phase signal:	Signal en phase :
+Opposed-Phase:	En opposition de phase :
+Direct R2* map readout (s⁻¹)	Lecture directe de la carte R2* (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	Paires multi-écho TE (ms) et signal hépatique :
++ Add echo	+ Ajouter un écho
+− Remove last	− Supprimer le dernier
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	Quantification de l'emphysème TDM (poumon entier et par lobe)
+Quantify Emphysema on Active 3D CT Volume	Quantifier l'emphysème sur le volume TDM 3D actif
+Region	Région
+Vol (mL)	Vol (mL)
+Genant Vertebral Fracture Grading	Classification de Genant des fractures vertébrales
+Vertebral level:	Niveau vertébral :
+Anterior height Ha (mm):	Hauteur antérieure Ha (mm) :
+Middle height Hm (mm):	Hauteur moyenne Hm (mm) :
+Posterior height Hp (mm):	Hauteur postérieure Hp (mm) :
+Compare against adjacent normal posterior height (crush check)	Comparer à la hauteur postérieure adjacente normale (tassement)
+Adjacent posterior height (mm):	Hauteur postérieure adjacente (mm) :
+Aortic Diameters Perpendicular to Centre Line	Diamètres aortiques perpendiculaires à la ligne centrale
+Import Current Curved MPR Cross-Section	Importer la coupe transversale du MPR courbe actif
+Aortic station:	Station aortique :
+Maximum orthogonal diameter (mm):	Diamètre orthogonal maximal (mm) :
+Minimum orthogonal diameter (mm):	Diamètre orthogonal minimal (mm) :
+Cervical Lymph-Node Levels (I–VII)	Niveaux ganglionnaires cervicaux (I–VII)
+Nodal level:	Niveau ganglionnaire :
+Short-axis diameter (mm):	Diamètre petit axe (mm) :
+Long-axis diameter (mm):	Diamètre grand axe (mm) :
+Nasopharynx Cephalometry (A/N Ratio)	Céphalométrie du nasopharynx (Rapport A/N)
+Adenoid thickness A (mm):	Épaisseur des végétations A (mm) :
+Nasopharyngeal space N (mm):	Espace nasopharyngé N (mm) :
+Open an axial CT slice first.	Ouvrez d'abord une coupe TDM axiale.
+This image has no calibrated pixel spacing (mm).	Cette image n'a pas d'espacement de pixel calibré (mm).
+L3 CT analysis requires a grayscale HU image.	L'analyse L3 TDM nécessite une image en niveaux de gris (UH).
+Estimated L3 tissue areas from the active CT slice.	Surfaces tissulaires L3 estimées depuis la coupe TDM active.
+Open a 3D chest CT series first.	Ouvrez d'abord une série TDM thoracique 3D.
+3D volume is not loaded yet — switch to MPR or wait for volume build.	Le volume 3D n'est pas encore chargé — passez en MPR ou attendez la construction.
+Computed using loaded anatomy lobe mask.	Calculé à l'aide du masque anatomique lobaire chargé.
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	Calculé par zones pulmonaires automatiques en UH (lancez TotalSegmentator ou chargez un DICOM SEG pour les lobes exacts).
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Aucun parenchyme pulmonaire aéré (−1024 à −250 UH) détecté dans ce volume.
+Imported perpendicular vessel diameters from active Curved MPR.	Diamètres vasculaires perpendiculaires importés du MPR courbe actif.
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Ouvrez le MPR courbe et lancez Sténose vasculaire pour importer les diamètres perpendiculaires.
+Guided Measurements…	Mesures guidées…

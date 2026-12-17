@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.48] - 2026-12-17
+
+### Added
+- **Guided Clinical Measurements Suite** (ROI menu → **Guided Measurements…**; `src/imaging/guided_measurements.rs`, `src/app/guided_view.rs`): nine literature-backed quantitative tools with published reference ranges, severity indicators, **Copy Summary**, and one-click **Insert into Report**:
+  - **MRPI & MRPI 2.0** (Quattrone et al., *Radiology* 2008; *Neurology* 2018)
+  - **Evans Index & Callosal Angle** (Evans 1942; Ishii et al., *AJNR* 2008)
+  - **L3 Body Composition** — SMA, SMI, SMD, VAT, SAT with one-click estimation directly from the active axial CT slice (Prado et al., *Lancet Oncol* 2008; Martin et al., *JCO* 2013)
+  - **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)** — dual-echo IP/OP fat fraction, direct PDFF/R2\* readouts, and signal-weighted multi-echo $T_2^*$ decay fit with 1.5 T / 3.0 T Wood calibration (Reeder et al., *JMRI* 2011; Wood et al., *Blood* 2005)
+  - **CT Emphysema Quantification** — whole-lung and per-lobe (or 6-zone automatic HU) LAA-950%, LAA-910%, Perc15, and Mean Lung Density computed directly on the active 3D CT volume (Gevenois et al., *Radiology* 1996; COPDGene)
+  - **Genant Vertebral Fracture Grading** — Grade 0–3 with wedge / biconcave / crush morphology (Genant et al., *JBMR* 1993)
+  - **Aortic Diameters Perpendicular to Centre Line** — ACC/AHA 2022 station thresholds with direct import from the active Curved MPR cross-section
+  - **Cervical Lymph-Node Levels (I–VII & Retropharyngeal)** — anatomical boundary guide, Som et al. (*AJR* 2000) level-specific short-axis cutoffs, S/L ratio, and RECIST 1.1 target flag
+  - **Nasopharynx Cephalometry (A/N Ratio)** — Fujioka et al. (*AJR* 1979) grading
+
 ## [0.9.47] - 2026-12-17
 
 ### Added

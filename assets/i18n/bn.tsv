@@ -1036,3 +1036,85 @@ Ignore	উপেক্ষা করুন
 CA PEM (optional):	CA PEM (ঐচ্ছিক):
 A retrieve from this PACS node is already running.	এই PACS নোড থেকে পুনরুদ্ধার ইতিমধ্যেই চলছে।
 Send failed.	পাঠানো ব্যর্থ হয়েছে।
+MRPI & MRPI 2.0	MRPI ও MRPI 2.0
+Evans & Callosal	ইভান্স ও ক্যালোসাল
+L3 Body Composition	L3 দেহ গঠন
+MR Liver Fat & Iron	MR লিভার চর্বি ও আয়রন
+CT Emphysema	CT এমফাইসিমা
+Genant Spine	জেনান্ট স্পাইন
+Aortic Diameters	অ্যাওর্টিক ব্যাস
+Cervical Lymph Nodes	সার্ভিক্যাল লিম্ফ নোড
+Nasopharynx (A/N)	ন্যাসোফ্যারিংস (A/N)
+Guided Clinical Measurements	নির্দেশিত ক্লিনিকাল পরিমাপ
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	প্রকাশিত চিকিৎসা সাহিত্য ভিত্তিক রেফারেন্স ক্যালকুলেটর (শিক্ষা, গবেষণা ও দ্বিতীয় মতামতের জন্য — প্রাথমিক নির্ণয়ের জন্য প্রত্যয়িত নয়)।
+Insert into Report	রিপোর্টে যোগ করুন
+Guided measurement summary copied to clipboard.	নির্দেশিত পরিমাপের সারাংশ ক্লিপবোর্ডে কপি করা হয়েছে।
+Measurement summary inserted into the Report Editor.	পরিমাপের সারাংশ রিপোর্ট এডিটরে যোগ করা হয়েছে।
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI ও MRPI 2.0 (পারকিনসনিজম)
+Pons area (mm²):	পন্স ক্ষেত্রফল (mm²):
+Midbrain area (mm²):	মিডব্রেন ক্ষেত্রফল (mm²):
+MCP width (mm, mean):	MCP প্রস্থ (mm, গড়):
+SCP width (mm, mean):	SCP প্রস্থ (mm, গড়):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	৩য় ভেন্ট্রিকল / ফ্রন্টাল হর্ন অন্তর্ভুক্ত করুন (MRPI 2.0)
+3rd ventricle max width (mm):	৩য় ভেন্ট্রিকলের সর্বোচ্চ প্রস্থ (mm):
+Frontal horns max width (mm):	ফ্রন্টাল হর্নের সর্বোচ্চ প্রস্থ (mm):
+Evans Index & Callosal Angle	ইভান্স সূচক ও ক্যালোসাল কোণ
+Frontal horns width (mm):	ফ্রন্টাল হর্নের প্রস্থ (mm):
+Inner skull diameter (mm):	অভ্যন্তরীণ খুলির ব্যাস (mm):
+Include coronal callosal angle (°)	করোনাল ক্যালোসাল কোণ (°) অন্তর্ভুক্ত করুন
+Callosal angle (°):	ক্যালোসাল কোণ (°):
+L3 Body Composition (Sarcopenia & Adiposity)	L3 দেহ গঠন (সারকোপেনিয়া ও চর্বি)
+Estimate from Active Axial CT Slice	সক্রিয় অ্যাক্সিয়াল CT স্লাইস থেকে অনুমান করুন
+Sex:	লিঙ্গ:
+Male	পুরুষ
+Female	মহিলা
+Height (cm):	উচ্চতা (cm):
+Weight (kg, 0 = omit):	ওজন (kg, 0 = বাদ):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	স্কেলেটাল মাসল এরিয়া SMA (cm², −29..+150 HU):
+Mean Muscle Attenuation SMD (HU):	গড় পেশী ঘনত্ব SMD (HU):
+Visceral Adipose VAT (cm², −150..−50 HU):	ভিসেরাল ফ্যাট VAT (cm², −150..−50 HU):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	সাবকিউটেনিয়াস ফ্যাট SAT (cm², −190..−30 HU):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	MR লিভার ফ্যাট (PDFF) ও আয়রন (R2* / LIC)
+Field strength:	চৌম্বক ক্ষেত্র:
+Direct PDFF map readout (%)	সরাসরি PDFF ম্যাপ রিডআউট (%)
+In-Phase signal:	ইন-ফেজ সিগন্যাল:
+Opposed-Phase:	অপোজড-ফেজ:
+Direct R2* map readout (s⁻¹)	সরাসরি R2* ম্যাপ রিডআউট (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	মাল্টি-ইকো TE (ms) ও লিভার সিগন্যাল জোড়া:
++ Add echo	+ ইকো যোগ করুন
+− Remove last	− শেষটি সরান
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	CT এমফাইসিমা পরিমাপ (সম্পূর্ণ ফুসফুস ও লোব অনুযায়ী)
+Quantify Emphysema on Active 3D CT Volume	সক্রিয় 3D CT ভলিউমে এমফাইসিমা পরিমাপ করুন
+Region	অঞ্চল
+Vol (mL)	আয়তন (mL)
+Genant Vertebral Fracture Grading	জেনান্ট ভার্টিব্রাল ফ্র্যাকচার গ্রেডিং
+Vertebral level:	ভার্টিব্রাল স্তর:
+Anterior height Ha (mm):	অগ্র উচ্চতা Ha (mm):
+Middle height Hm (mm):	মধ্য উচ্চতা Hm (mm):
+Posterior height Hp (mm):	পশ্চাৎ উচ্চতা Hp (mm):
+Compare against adjacent normal posterior height (crush check)	পাশের স্বাভাবিক পশ্চাৎ উচ্চতার সাথে তুলনা করুন
+Adjacent posterior height (mm):	পাশের পশ্চাৎ উচ্চতা (mm):
+Aortic Diameters Perpendicular to Centre Line	সেন্টারলাইনের লম্ব অ্যাওর্টিক ব্যাস
+Import Current Curved MPR Cross-Section	সক্রিয় কার্ভড MPR ক্রস-সেকশন আমদানি করুন
+Aortic station:	অ্যাওর্টিক স্থান:
+Maximum orthogonal diameter (mm):	সর্বোচ্চ অর্থোগোনাল ব্যাস (mm):
+Minimum orthogonal diameter (mm):	সর্বনিম্ন অর্থোগোনাল ব্যাস (mm):
+Cervical Lymph-Node Levels (I–VII)	সার্ভিক্যাল লিম্ফ নোড স্তর (I–VII)
+Nodal level:	নোড স্তর:
+Short-axis diameter (mm):	শর্ট-অ্যাক্সিস ব্যাস (mm):
+Long-axis diameter (mm):	লং-অ্যাক্সিস ব্যাস (mm):
+Nasopharynx Cephalometry (A/N Ratio)	ন্যাসোফ্যারিংস সেফালোমেট্রি (A/N অনুপাত)
+Adenoid thickness A (mm):	অ্যাডেনয়েড পুরুত্ব A (mm):
+Nasopharyngeal space N (mm):	ন্যাসোফ্যারিঞ্জিয়াল স্থান N (mm):
+Open an axial CT slice first.	প্রথমে একটি অ্যাক্সিয়াল CT স্লাইস খুলুন।
+This image has no calibrated pixel spacing (mm).	এই ছবিতে ক্যালিব্রেটেড পিক্সেল স্পেসিং (mm) নেই।
+L3 CT analysis requires a grayscale HU image.	L3 CT বিশ্লেষণের জন্য গ্রেস্কেল HU ছবি প্রয়োজন।
+Estimated L3 tissue areas from the active CT slice.	সক্রিয় CT স্লাইস থেকে L3 টিস্যু এলাকা অনুমান করা হয়েছে।
+Open a 3D chest CT series first.	প্রথমে একটি 3D চেস্ট CT সিরিজ খুলুন।
+3D volume is not loaded yet — switch to MPR or wait for volume build.	3D ভলিউম এখনও লোড হয়নি — MPR-এ যান বা অপেক্ষা করুন।
+Computed using loaded anatomy lobe mask.	লোড করা অ্যানাটমি লোব মাস্ক ব্যবহার করে গণনা করা হয়েছে।
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	স্বয়ংক্রিয় HU ফুসফুস অঞ্চল দিয়ে গণনা করা হয়েছে (সঠিক লোবের জন্য TotalSegmentator চালান বা DICOM SEG লোড করুন)।
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	এই ভলিউমে কোনো বায়ুযুক্ত ফুসফুসের প্যারেনকাইমা (−1024 থেকে −250 HU) পাওয়া যায়নি।
+Imported perpendicular vessel diameters from active Curved MPR.	সক্রিয় কার্ভড MPR থেকে লম্ব রক্তনালীর ব্যাস আমদানি করা হয়েছে।
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	লাইভ লম্ব ব্যাস আমদানি করতে কার্ভড MPR খুলুন এবং ভেসেল স্টেনোসিস চালান।
+Guided Measurements…	নির্দেশিত পরিমাপ…

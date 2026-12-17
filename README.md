@@ -61,8 +61,8 @@ Linked three-plane MPR, thick slabs, curved MPR with NASCET stenosis & plaque an
 <tr>
 <td valign="top">
 
-**📏 Honest measurements**<br>
-2D & cross-slice 3D ROIs, painted Brush masks with 3D volumes, Repulsor editing, spacing-aware copy/paste and DICOM SR reports; every value states its scale basis.
+**📏 Honest & guided measurements**<br>
+2D & 3D ROIs, painted Brush masks, Repulsor, 9 guided clinical calculators (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, lymph nodes, A/N), DICOM SR & SEG.
 
 </td>
 <td valign="top">
@@ -209,6 +209,7 @@ Click a group to open it.
   included), filter a series to its key images, and export a case report: an
   HTML page with the images, their measurement values and a findings box, ready
   to print or save as PDF, anonymized.
+- **Guided Clinical Measurements** (ROI menu → **Guided Measurements…**): nine literature-backed quantitative calculators with reference ranges, **Copy Summary**, and one-click **Insert into Report** — **MRPI & MRPI 2.0**, **Evans Index & Callosal Angle**, **L3 Body Composition** (with direct axial CT slice estimation), **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)**, **CT Emphysema** (whole-lung & per-lobe LAA-950% / Perc15 on 3D CT volumes), **Genant** vertebral fracture grading, **Aortic diameters** perpendicular to centre line (imported from Curved MPR), **Cervical lymph-node levels I–VII**, and **Nasopharynx A/N ratio**.
 - **Report editor:** write a report from a template (CT, ultrasound and X-ray
   normal templates built in, in English and Spanish, or your own), with the
   study details filled in and the key images added, then save it as a PDF or

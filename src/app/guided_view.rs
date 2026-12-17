@@ -1,0 +1,774 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//! Interactive Guided Clinical Measurements window (`0.9.48`).
+//!
+//! Provides nine structured radiological measurement calculators with reference
+//! ranges, direct active-slice/volume extraction (L3 CT body composition,
+//! 3D CT emphysema per lobe/zone, Curved MPR aortic cross-section), clipboard
+//! summary export, and one-click insertion into the Report Editor.
+
+use eframe::egui;
+
+use crate::frame::Pixels;
+use crate::i18n::l;
+use crate::imaging::guided_measurements::{
+    AorticStation, CervicalNodeLevel, ClinicalFlag, EmphysemaResult, EvansInput, FieldStrength, GenantInput,
+    L3BodyCompInput, LiverMrInput, MrpiInput, PatientSex, assess_aortic_station, classify_cervical_node,
+    compute_emphysema_from_volume, compute_evans_callosal, compute_genant_grade, compute_l3_body_composition,
+    compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
+};
+use crate::ui::theme;
+
+use super::ViewerApp;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum GuidedToolTab {
+    #[default]
+    Mrpi,
+    EvansCallosal,
+    L3BodyComp,
+    LiverMr,
+    Emphysema,
+    Genant,
+    AorticCpr,
+    CervicalNodes,
+    Nasopharynx,
+}
+
+impl GuidedToolTab {
+    pub const ALL: [Self; 9] = [
+        Self::Mrpi,
+        Self::EvansCallosal,
+        Self::L3BodyComp,
+        Self::LiverMr,
+        Self::Emphysema,
+        Self::Genant,
+        Self::AorticCpr,
+        Self::CervicalNodes,
+        Self::Nasopharynx,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Mrpi => l("MRPI & MRPI 2.0", "MRPI y MRPI 2.0"),
+            Self::EvansCallosal => l("Evans & Callosal", "Evans y Calloso"),
+            Self::L3BodyComp => l("L3 Body Composition", "Composición corporal L3"),
+            Self::LiverMr => l("MR Liver Fat & Iron", "Grasa y hierro hepático RM"),
+            Self::Emphysema => l("CT Emphysema", "Enfisema TC"),
+            Self::Genant => l("Genant Spine", "Fractura vertebral Genant"),
+            Self::AorticCpr => l("Aortic Diameters", "Diámetros aórticos"),
+            Self::CervicalNodes => l("Cervical Lymph Nodes", "Ganglios cervicales"),
+            Self::Nasopharynx => l("Nasopharynx (A/N)", "Nasofaringe (A/N)"),
+        }
+    }
+}
+
+pub(crate) struct GuidedMeasurementsState {
+    pub open: bool,
+    pub tab: GuidedToolTab,
+    // 1. MRPI
+    pub pons_mm2: f64,
+    pub midbrain_mm2: f64,
+    pub mcp_mm: f64,
+    pub scp_mm: f64,
+    pub third_vent_mm: f64,
+    pub mrpi_frontal_horns_mm: f64,
+    pub use_mrpi_2: bool,
+    // 2. Evans & Callosal
+    pub evans_fh_mm: f64,
+    pub evans_skull_mm: f64,
+    pub callosal_deg: f64,
+    pub use_callosal: bool,
+    // 3. L3 Body Composition
+    pub l3_sma: f64,
+    pub l3_smd: f64,
+    pub l3_vat: f64,
+    pub l3_sat: f64,
+    pub l3_imat: f64,
+    pub l3_height_cm: f64,
+    pub l3_weight_kg: f64,
+    pub l3_sex: PatientSex,
+    // 4. MR Liver
+    pub liver_use_direct_pdff: bool,
+    pub liver_direct_pdff: f64,
+    pub liver_ip: f64,
+    pub liver_op: f64,
+    pub liver_use_direct_r2: bool,
+    pub liver_direct_r2: f64,
+    pub liver_echoes: Vec<(f64, f64)>,
+    pub liver_field: FieldStrength,
+    // 5. CT Emphysema
+    pub emphysema_result: Option<EmphysemaResult>,
+    pub emphysema_status: Option<String>,
+    // 6. Genant
+    pub genant_level: String,
+    pub genant_ant: f64,
+    pub genant_mid: f64,
+    pub genant_post: f64,
+    pub genant_ref_post: f64,
+    pub genant_use_ref: bool,
+    // 7. Aortic
+    pub aortic_station: AorticStation,
+    pub aortic_max_mm: f64,
+    pub aortic_min_mm: f64,
+    // 8. Cervical Nodes
+    pub node_level: CervicalNodeLevel,
+    pub node_short_mm: f64,
+    pub node_long_mm: f64,
+    // 9. Nasopharynx
+    pub np_adenoid_mm: f64,
+    pub np_space_mm: f64,
+}
+
+impl Default for GuidedMeasurementsState {
+    fn default() -> Self {
+        Self {
+            open: false,
+            tab: GuidedToolTab::Mrpi,
+            pons_mm2: 500.0,
+            midbrain_mm2: 120.0,
+            mcp_mm: 9.2,
+            scp_mm: 3.8,
+            third_vent_mm: 6.0,
+            mrpi_frontal_horns_mm: 34.0,
+            use_mrpi_2: true,
+            evans_fh_mm: 36.0,
+            evans_skull_mm: 128.0,
+            callosal_deg: 105.0,
+            use_callosal: true,
+            l3_sma: 140.0,
+            l3_smd: 42.0,
+            l3_vat: 95.0,
+            l3_sat: 160.0,
+            l3_imat: 8.0,
+            l3_height_cm: 172.0,
+            l3_weight_kg: 74.0,
+            l3_sex: PatientSex::Male,
+            liver_use_direct_pdff: false,
+            liver_direct_pdff: 6.5,
+            liver_ip: 200.0,
+            liver_op: 170.0,
+            liver_use_direct_r2: false,
+            liver_direct_r2: 45.0,
+            liver_echoes: vec![(1.2, 420.0), (2.4, 370.0), (3.6, 326.0), (4.8, 287.0)],
+            liver_field: FieldStrength::Tesla1_5,
+            emphysema_result: None,
+            emphysema_status: None,
+            genant_level: "T12".into(),
+            genant_ant: 22.0,
+            genant_mid: 23.0,
+            genant_post: 26.0,
+            genant_ref_post: 27.0,
+            genant_use_ref: false,
+            aortic_station: AorticStation::MidAscending,
+            aortic_max_mm: 34.0,
+            aortic_min_mm: 32.0,
+            node_level: CervicalNodeLevel::LevelIIA,
+            node_short_mm: 8.5,
+            node_long_mm: 15.0,
+            np_adenoid_mm: 12.0,
+            np_space_mm: 22.0,
+        }
+    }
+}
+
+fn flag_color(ui: &egui::Ui, flag: ClinicalFlag) -> egui::Color32 {
+    match flag {
+        ClinicalFlag::Normal => theme::ok_color(ui),
+        ClinicalFlag::Borderline => theme::warn_color(ui),
+        ClinicalFlag::Abnormal => theme::error_color(ui),
+    }
+}
+
+impl ViewerApp {
+    pub(crate) fn draw_guided_modal(&mut self, ctx: &egui::Context) {
+        if !self.guided.open {
+            return;
+        }
+        let mut open = self.guided.open;
+        let mut summary_to_copy: Option<String> = None;
+        let mut summary_to_report: Option<String> = None;
+        let mut run_l3_slice = false;
+        let mut run_emphysema = false;
+        let mut pull_cpr_aorta = false;
+
+        let es = self.lang == crate::i18n::Lang::Es;
+
+        egui::Window::new(l("Guided Clinical Measurements", "Mediciones clínicas guiadas"))
+            .open(&mut open)
+            .resizable(true)
+            .default_width(760.0)
+            .default_height(520.0)
+            .show(ctx, |ui| {
+                ui.label(
+                    egui::RichText::new(l(
+                        "Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).",
+                        "Calculadoras de referencia basadas en literatura médica publicada (para docencia, investigación y segundas opiniones; no certificadas para diagnóstico primario).",
+                    ))
+                    .small()
+                    .color(theme::dim_text(ui)),
+                );
+                ui.separator();
+
+                ui.horizontal_top(|ui| {
+                    // Left selector column
+                    ui.vertical(|ui| {
+                        ui.set_min_width(178.0);
+                        for tab in GuidedToolTab::ALL {
+                            let selected = self.guided.tab == tab;
+                            if ui.selectable_label(selected, tab.label()).clicked() {
+                                self.guided.tab = tab;
+                            }
+                        }
+                    });
+
+                    ui.separator();
+
+                    // Right content column
+                    egui::ScrollArea::vertical().id_salt("guided_content_scroll").show(ui, |ui| {
+                        ui.set_min_width(520.0);
+                        let summary = match self.guided.tab {
+                            GuidedToolTab::Mrpi => self.draw_guided_mrpi(ui, es),
+                            GuidedToolTab::EvansCallosal => self.draw_guided_evans(ui, es),
+                            GuidedToolTab::L3BodyComp => self.draw_guided_l3(ui, es, &mut run_l3_slice),
+                            GuidedToolTab::LiverMr => self.draw_guided_liver(ui, es),
+                            GuidedToolTab::Emphysema => self.draw_guided_emphysema(ui, es, &mut run_emphysema),
+                            GuidedToolTab::Genant => self.draw_guided_genant(ui, es),
+                            GuidedToolTab::AorticCpr => self.draw_guided_aorta(ui, es, &mut pull_cpr_aorta),
+                            GuidedToolTab::CervicalNodes => self.draw_guided_cervical(ui, es),
+                            GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
+                        };
+
+                        if let Some(text) = summary {
+                            ui.add_space(10.0);
+                            ui.separator();
+                            ui.horizontal(|ui| {
+                                if ui.button(l("Copy Summary", "Copiar resumen")).clicked() {
+                                    summary_to_copy = Some(text.clone());
+                                }
+                                if ui.button(l("Insert into Report", "Insertar en informe")).clicked() {
+                                    summary_to_report = Some(text);
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+
+        self.guided.open = open;
+
+        if run_l3_slice {
+            self.extract_l3_from_active_viewport();
+        }
+        if run_emphysema {
+            self.run_emphysema_on_active_volume();
+        }
+        if pull_cpr_aorta {
+            self.pull_aortic_diameter_from_cpr();
+        }
+        if let Some(text) = summary_to_copy {
+            ctx.copy_text(text);
+            self.message = Some(l("Guided measurement summary copied to clipboard.", "Resumen de medición guiada copiado al portapapeles.").into());
+        }
+        if let Some(text) = summary_to_report {
+            if !self.report_ed.text.is_empty() && !self.report_ed.text.ends_with('\n') {
+                self.report_ed.text.push('\n');
+            }
+            self.report_ed.text.push_str(&text);
+            self.report_ed.text.push('\n');
+            self.report_ed.open = true;
+            self.message = Some(l("Measurement summary inserted into the Report Editor.", "Resumen insertado en el editor de informes.").into());
+        }
+    }
+
+    fn draw_guided_mrpi(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("MRPI & MRPI 2.0 (Parkinsonism)", "MRPI y MRPI 2.0 (Parkinsonismo)"));
+        ui.label(egui::RichText::new("Quattrone et al., Radiology 2008; Neurology 2018").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        egui::Grid::new("guided_mrpi_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Pons area (mm²):", "Área de la protuberancia (mm²):"));
+            ui.add(egui::DragValue::new(&mut self.guided.pons_mm2).range(10.0..=2000.0).speed(1.0));
+            ui.end_row();
+            ui.label(l("Midbrain area (mm²):", "Área del mesencéfalo (mm²):"));
+            ui.add(egui::DragValue::new(&mut self.guided.midbrain_mm2).range(10.0..=1000.0).speed(1.0));
+            ui.end_row();
+            ui.label(l("MCP width (mm, mean):", "Ancho PCM (mm, media):"));
+            ui.add(egui::DragValue::new(&mut self.guided.mcp_mm).range(1.0..=30.0).speed(0.1));
+            ui.end_row();
+            ui.label(l("SCP width (mm, mean):", "Ancho PCS (mm, media):"));
+            ui.add(egui::DragValue::new(&mut self.guided.scp_mm).range(0.5..=20.0).speed(0.1));
+            ui.end_row();
+        });
+        ui.checkbox(&mut self.guided.use_mrpi_2, l("Include 3rd ventricle / frontal horns (MRPI 2.0)", "Incluir 3.er ventrículo / astas frontales (MRPI 2.0)"));
+        if self.guided.use_mrpi_2 {
+            egui::Grid::new("guided_mrpi2_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                ui.label(l("3rd ventricle max width (mm):", "Ancho máx. 3.er ventrículo (mm):"));
+                ui.add(egui::DragValue::new(&mut self.guided.third_vent_mm).range(1.0..=30.0).speed(0.1));
+                ui.end_row();
+                ui.label(l("Frontal horns max width (mm):", "Ancho máx. astas frontales (mm):"));
+                ui.add(egui::DragValue::new(&mut self.guided.mrpi_frontal_horns_mm).range(5.0..=90.0).speed(0.2));
+                ui.end_row();
+            });
+        }
+        let res = compute_mrpi(&MrpiInput {
+            pons_area_mm2: self.guided.pons_mm2,
+            midbrain_area_mm2: self.guided.midbrain_mm2,
+            mcp_width_mm: self.guided.mcp_mm,
+            scp_width_mm: self.guided.scp_mm,
+            third_ventricle_mm: self.guided.use_mrpi_2.then_some(self.guided.third_vent_mm),
+            frontal_horns_mm: self.guided.use_mrpi_2.then_some(self.guided.mrpi_frontal_horns_mm),
+        })?;
+        ui.add_space(8.0);
+        ui.label(format!("P/M = {:.2}  |  MCP/SCP = {:.2}  |  MRPI = {:.2}", res.pons_midbrain_ratio, res.mcp_scp_ratio, res.mrpi));
+        if let Some(m2) = res.mrpi_2 {
+            ui.label(egui::RichText::new(format!("MRPI 2.0 = {m2:.2}")).strong());
+        }
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(match res.mrpi_2 {
+            Some(m2) => format!("MRPI: {:.2} (P/M {:.2}, MCP/SCP {:.2}), MRPI 2.0: {:.2} — {}", res.mrpi, res.pons_midbrain_ratio, res.mcp_scp_ratio, m2, if es { &res.interpretation_es } else { &res.interpretation_en }),
+            None => format!("MRPI: {:.2} (P/M {:.2}, MCP/SCP {:.2}) — {}", res.mrpi, res.pons_midbrain_ratio, res.mcp_scp_ratio, if es { &res.interpretation_es } else { &res.interpretation_en }),
+        })
+    }
+
+    fn draw_guided_evans(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Evans Index & Callosal Angle", "Índice de Evans y ángulo calloso"));
+        ui.label(egui::RichText::new("Evans 1942; Ishii et al., AJNR 2008").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        egui::Grid::new("guided_evans_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Frontal horns width (mm):", "Ancho de astas frontales (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.evans_fh_mm).range(5.0..=100.0).speed(0.2));
+            ui.end_row();
+            ui.label(l("Inner skull diameter (mm):", "Diámetro craneal interno (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.evans_skull_mm).range(50.0..=220.0).speed(0.5));
+            ui.end_row();
+        });
+        ui.checkbox(&mut self.guided.use_callosal, l("Include coronal callosal angle (°)", "Incluir ángulo calloso coronal (°)"));
+        if self.guided.use_callosal {
+            ui.horizontal(|ui| {
+                ui.label(l("Callosal angle (°):", "Ángulo calloso (°):"));
+                ui.add(egui::DragValue::new(&mut self.guided.callosal_deg).range(20.0..=170.0).speed(0.5));
+            });
+        }
+        let res = compute_evans_callosal(&EvansInput {
+            frontal_horns_mm: self.guided.evans_fh_mm,
+            inner_skull_mm: self.guided.evans_skull_mm,
+            callosal_angle_deg: self.guided.use_callosal.then_some(self.guided.callosal_deg),
+        })?;
+        ui.add_space(8.0);
+        ui.label(egui::RichText::new(format!("Evans Index = {:.3}", res.evans_index)).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(match res.callosal_angle_deg {
+            Some(a) => format!("Evans Index: {:.3}, Callosal Angle: {:.1}° — {}", res.evans_index, a, if es { &res.interpretation_es } else { &res.interpretation_en }),
+            None => format!("Evans Index: {:.3} — {}", res.evans_index, if es { &res.interpretation_es } else { &res.interpretation_en }),
+        })
+    }
+
+    fn draw_guided_l3(&mut self, ui: &mut egui::Ui, es: bool, run_slice: &mut bool) -> Option<String> {
+        ui.heading(l("L3 Body Composition (Sarcopenia & Adiposity)", "Composición corporal L3 (Sarcopenia y adiposidad)"));
+        ui.label(egui::RichText::new("Prado et al., Lancet Oncol 2008; Martin et al., JCO 2013").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        if ui.button(l("Estimate from Active Axial CT Slice", "Estimar desde corte TC axial activo")).clicked() {
+            *run_slice = true;
+        }
+        ui.add_space(4.0);
+        egui::Grid::new("guided_l3_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Sex:", "Sexo:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.l3_sex, PatientSex::Male, l("Male", "Masculino"));
+                ui.selectable_value(&mut self.guided.l3_sex, PatientSex::Female, l("Female", "Femenino"));
+            });
+            ui.end_row();
+            ui.label(l("Height (cm):", "Estatura (cm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.l3_height_cm).range(100.0..=230.0).speed(0.5));
+            ui.end_row();
+            ui.label(l("Weight (kg, 0 = omit):", "Peso (kg, 0 = omitir):"));
+            ui.add(egui::DragValue::new(&mut self.guided.l3_weight_kg).range(0.0..=250.0).speed(0.5));
+            ui.end_row();
+            ui.label(l("Skeletal Muscle Area SMA (cm², −29..+150 HU):", "Área músculo esquelético SMA (cm², −29..+150 UH):"));
+            ui.add(egui::DragValue::new(&mut self.guided.l3_sma).range(0.0..=400.0).speed(0.5));
+            ui.end_row();
+            ui.label(l("Mean Muscle Attenuation SMD (HU):", "Atenuación muscular media SMD (UH):"));
+            ui.add(egui::DragValue::new(&mut self.guided.l3_smd).range(-30.0..=120.0).speed(0.5));
+            ui.end_row();
+            ui.label(l("Visceral Adipose VAT (cm², −150..−50 HU):", "Grasa visceral VAT (cm², −150..−50 UH):"));
+            ui.add(egui::DragValue::new(&mut self.guided.l3_vat).range(0.0..=800.0).speed(1.0));
+            ui.end_row();
+            ui.label(l("Subcutaneous Adipose SAT (cm², −190..−30 HU):", "Grasa subcutánea SAT (cm², −190..−30 UH):"));
+            ui.add(egui::DragValue::new(&mut self.guided.l3_sat).range(0.0..=1000.0).speed(1.0));
+            ui.end_row();
+        });
+        let res = compute_l3_body_composition(&L3BodyCompInput {
+            sma_cm2: self.guided.l3_sma,
+            smd_hu: Some(self.guided.l3_smd),
+            vat_cm2: self.guided.l3_vat,
+            sat_cm2: self.guided.l3_sat,
+            imat_cm2: self.guided.l3_imat,
+            height_cm: self.guided.l3_height_cm,
+            weight_kg: (self.guided.l3_weight_kg > 0.0).then_some(self.guided.l3_weight_kg),
+            sex: self.guided.l3_sex,
+        })?;
+        ui.add_space(8.0);
+        ui.label(egui::RichText::new(format!(
+            "SMI = {:.1} cm²/m² (cutoff {:.1})  |  SMD = {:.1} HU  |  VAT = {:.1} cm²  |  SAT = {:.1} cm²",
+            res.smi_cm2_m2, res.smi_threshold, self.guided.l3_smd, self.guided.l3_vat, self.guided.l3_sat
+        )).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(format!(
+            "L3 Body Composition: SMA {:.1} cm², SMI {:.1} cm²/m² (ref ≥ {:.1}), SMD {:.1} HU, VAT {:.1} cm², SAT {:.1} cm² — {}",
+            self.guided.l3_sma, res.smi_cm2_m2, res.smi_threshold, self.guided.l3_smd, self.guided.l3_vat, self.guided.l3_sat,
+            if es { &res.interpretation_es } else { &res.interpretation_en }
+        ))
+    }
+
+    fn draw_guided_liver(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("MR Liver Fat (PDFF) & Iron (R2* / LIC)", "Grasa (PDFF) y hierro hepático (R2* / LIC) en RM"));
+        ui.label(egui::RichText::new("Reeder et al., JMRI 2011; Wood et al., Blood 2005").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.label(l("Field strength:", "Campo magnético:"));
+            ui.selectable_value(&mut self.guided.liver_field, FieldStrength::Tesla1_5, "1.5 T");
+            ui.selectable_value(&mut self.guided.liver_field, FieldStrength::Tesla3_0, "3.0 T");
+        });
+        ui.checkbox(&mut self.guided.liver_use_direct_pdff, l("Direct PDFF map readout (%)", "Lectura directa de mapa PDFF (%)"));
+        if self.guided.liver_use_direct_pdff {
+            ui.horizontal(|ui| {
+                ui.label("PDFF (%):");
+                ui.add(egui::DragValue::new(&mut self.guided.liver_direct_pdff).range(0.0..=100.0).speed(0.2));
+            });
+        } else {
+            ui.horizontal(|ui| {
+                ui.label(l("In-Phase signal:", "Señal en fase:"));
+                ui.add(egui::DragValue::new(&mut self.guided.liver_ip).range(0.0..=50000.0).speed(1.0));
+                ui.label(l("Opposed-Phase:", "Fuera de fase:"));
+                ui.add(egui::DragValue::new(&mut self.guided.liver_op).range(0.0..=50000.0).speed(1.0));
+            });
+        }
+        ui.separator();
+        ui.checkbox(&mut self.guided.liver_use_direct_r2, l("Direct R2* map readout (s⁻¹)", "Lectura directa de mapa R2* (s⁻¹)"));
+        if self.guided.liver_use_direct_r2 {
+            ui.horizontal(|ui| {
+                ui.label("R2* (s⁻¹):");
+                ui.add(egui::DragValue::new(&mut self.guided.liver_direct_r2).range(1.0..=2000.0).speed(1.0));
+            });
+        } else {
+            ui.label(l("Multi-echo TE (ms) & liver signal pairs:", "Pares multieco TE (ms) y señal hepática:"));
+            for (idx, (te, sig)) in self.guided.liver_echoes.iter_mut().enumerate() {
+                ui.horizontal(|ui| {
+                    ui.label(format!("#{}", idx + 1));
+                    ui.add(egui::DragValue::new(te).prefix("TE ").suffix(" ms").range(0.2..=100.0).speed(0.1));
+                    ui.add(egui::DragValue::new(sig).prefix("S ").range(0.1..=50000.0).speed(1.0));
+                });
+            }
+            ui.horizontal(|ui| {
+                if ui.small_button(l("+ Add echo", "+ Añadir eco")).clicked() && self.guided.liver_echoes.len() < 12 {
+                    let next_te = self.guided.liver_echoes.last().map_or(1.2, |(t, _)| t + 1.2);
+                    let next_s = self.guided.liver_echoes.last().map_or(200.0, |(_, s)| (s * 0.85).max(1.0));
+                    self.guided.liver_echoes.push((next_te, next_s));
+                }
+                if self.guided.liver_echoes.len() > 2 && ui.small_button(l("− Remove last", "− Quitar último")).clicked() {
+                    self.guided.liver_echoes.pop();
+                }
+            });
+        }
+
+        let res = compute_liver_pdff_iron(&LiverMrInput {
+            direct_pdff_pct: self.guided.liver_use_direct_pdff.then_some(self.guided.liver_direct_pdff),
+            signal_in_phase: (!self.guided.liver_use_direct_pdff).then_some(self.guided.liver_ip),
+            signal_opposed_phase: (!self.guided.liver_use_direct_pdff).then_some(self.guided.liver_op),
+            direct_r2_star_s: self.guided.liver_use_direct_r2.then_some(self.guided.liver_direct_r2),
+            multi_echo_pairs: if self.guided.liver_use_direct_r2 { Vec::new() } else { self.guided.liver_echoes.clone() },
+            field_strength: self.guided.liver_field,
+        })?;
+        ui.add_space(8.0);
+        let mut lines = Vec::new();
+        if let Some(pdff) = res.pdff_pct {
+            let lbl = if es { res.steatosis_grade_es.as_deref() } else { res.steatosis_grade_en.as_deref() }.unwrap_or("");
+            ui.label(egui::RichText::new(format!("PDFF = {pdff:.1}% — {lbl}")).strong());
+            lines.push(format!("Liver PDFF: {pdff:.1}% ({lbl})"));
+        }
+        if let (Some(r2), Some(t2), Some(lic)) = (res.r2_star_s, res.t2_star_ms, res.lic_mg_fe_g) {
+            let lbl = if es { res.iron_grade_es.as_deref() } else { res.iron_grade_en.as_deref() }.unwrap_or("");
+            ui.label(egui::RichText::new(format!("R2* = {r2:.1} s⁻¹ (T2* = {t2:.1} ms)  |  LIC = {lic:.2} mg Fe/g — {lbl}")).color(flag_color(ui, res.flag)));
+            lines.push(format!("Liver Iron: R2* {r2:.1} s⁻¹, T2* {t2:.1} ms, LIC {lic:.2} mg Fe/g ({lbl})"));
+        }
+        Some(lines.join("\n"))
+    }
+
+    fn draw_guided_emphysema(&mut self, ui: &mut egui::Ui, es: bool, run_now: &mut bool) -> Option<String> {
+        ui.heading(l("CT Emphysema Quantification (Whole-Lung & Per-Lobe)", "Cuantificación de enfisema en TC (pulmón total y por lóbulo)"));
+        ui.label(egui::RichText::new("Gevenois et al., Radiology 1996; COPDGene (LAA-950%, Perc15)").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        if ui.button(l("Quantify Emphysema on Active 3D CT Volume", "Cuantificar enfisema en volumen TC 3D activo")).clicked() {
+            *run_now = true;
+        }
+        if let Some(msg) = &self.guided.emphysema_status {
+            ui.label(egui::RichText::new(msg).small().color(theme::dim_text(ui)));
+        }
+        let res = self.guided.emphysema_result.as_ref()?;
+        ui.add_space(8.0);
+        ui.label(egui::RichText::new(format!(
+            "Whole Lung: {:.2} L  |  LAA-950 = {:.1}%  |  LAA-910 = {:.1}%  |  Perc15 = {:.0} HU  |  MLD = {:.0} HU",
+            res.whole_lung.volume_ml / 1000.0,
+            res.whole_lung.laa_950_pct,
+            res.whole_lung.laa_910_pct,
+            res.whole_lung.perc15_hu,
+            res.whole_lung.mean_hu
+        )).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        ui.add_space(6.0);
+        egui::Grid::new("guided_emph_grid").striped(true).num_columns(5).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.strong(l("Region", "Región"));
+            ui.strong(l("Vol (mL)", "Vol (mL)"));
+            ui.strong("LAA-950");
+            ui.strong("Perc15");
+            ui.strong("MLD");
+            ui.end_row();
+            for r in &res.regions {
+                ui.label(&r.name);
+                ui.label(format!("{:.0}", r.volume_ml));
+                ui.label(format!("{:.1}%", r.laa_950_pct));
+                ui.label(format!("{:.0} HU", r.perc15_hu));
+                ui.label(format!("{:.0} HU", r.mean_hu));
+                ui.end_row();
+            }
+        });
+        let mut lines = vec![format!(
+            "CT Emphysema (Whole Lung {:.2} L): LAA-950 {:.1}%, Perc15 {:.0} HU, MLD {:.0} HU — {}",
+            res.whole_lung.volume_ml / 1000.0,
+            res.whole_lung.laa_950_pct,
+            res.whole_lung.perc15_hu,
+            res.whole_lung.mean_hu,
+            if es { &res.interpretation_es } else { &res.interpretation_en }
+        )];
+        for r in &res.regions {
+            lines.push(format!("  - {}: {:.0} mL, LAA-950 {:.1}%, Perc15 {:.0} HU", r.name, r.volume_ml, r.laa_950_pct, r.perc15_hu));
+        }
+        Some(lines.join("\n"))
+    }
+
+    fn draw_guided_genant(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Genant Vertebral Fracture Grading", "Clasificación de Genant de fracturas vertebrales"));
+        ui.label(egui::RichText::new("Genant et al., J Bone Miner Res 1993").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        egui::Grid::new("guided_genant_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Vertebral level:", "Nivel vertebral:"));
+            ui.add(egui::TextEdit::singleline(&mut self.guided.genant_level).desired_width(80.0));
+            ui.end_row();
+            ui.label(l("Anterior height Ha (mm):", "Altura anterior Ha (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.genant_ant).range(1.0..=60.0).speed(0.2));
+            ui.end_row();
+            ui.label(l("Middle height Hm (mm):", "Altura media Hm (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.genant_mid).range(1.0..=60.0).speed(0.2));
+            ui.end_row();
+            ui.label(l("Posterior height Hp (mm):", "Altura posterior Hp (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.genant_post).range(1.0..=60.0).speed(0.2));
+            ui.end_row();
+        });
+        ui.checkbox(&mut self.guided.genant_use_ref, l("Compare against adjacent normal posterior height (crush check)", "Comparar con altura posterior adyacente normal (aplastamiento)"));
+        if self.guided.genant_use_ref {
+            ui.horizontal(|ui| {
+                ui.label(l("Adjacent posterior height (mm):", "Altura posterior adyacente (mm):"));
+                ui.add(egui::DragValue::new(&mut self.guided.genant_ref_post).range(1.0..=60.0).speed(0.2));
+            });
+        }
+        let res = compute_genant_grade(&GenantInput {
+            anterior_mm: self.guided.genant_ant,
+            middle_mm: self.guided.genant_mid,
+            posterior_mm: self.guided.genant_post,
+            reference_posterior_mm: self.guided.genant_use_ref.then_some(self.guided.genant_ref_post),
+        })?;
+        ui.add_space(8.0);
+        ui.label(egui::RichText::new(format!(
+            "{} — Grade {} (max height loss {:.1}%)",
+            self.guided.genant_level.trim(), res.grade, res.max_loss_pct
+        )).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(format!(
+            "{} (Ha {:.1} / Hm {:.1} / Hp {:.1} mm): {} ({:.1}% height loss)",
+            self.guided.genant_level.trim(), self.guided.genant_ant, self.guided.genant_mid, self.guided.genant_post,
+            if es { &res.interpretation_es } else { &res.interpretation_en }, res.max_loss_pct
+        ))
+    }
+
+    fn draw_guided_aorta(&mut self, ui: &mut egui::Ui, es: bool, pull_cpr: &mut bool) -> Option<String> {
+        ui.heading(l("Aortic Diameters Perpendicular to Centre Line", "Diámetros aórticos perpendiculares a la línea central"));
+        ui.label(egui::RichText::new("ACC/AHA 2022 Aortic Disease Guidelines").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        if ui.button(l("Import Current Curved MPR Cross-Section", "Importar corte transversal de MPR curvo actual")).clicked() {
+            *pull_cpr = true;
+        }
+        ui.add_space(4.0);
+        egui::Grid::new("guided_aorta_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Aortic station:", "Estación aórtica:"));
+            let cur_lbl = self.guided.aortic_station.label();
+            egui::ComboBox::from_id_salt("guided_aortic_station")
+                .selected_text(if es { cur_lbl.1 } else { cur_lbl.0 })
+                .show_ui(ui, |ui| {
+                    for st in AorticStation::ALL {
+                        let lbl = st.label();
+                        ui.selectable_value(&mut self.guided.aortic_station, st, if es { lbl.1 } else { lbl.0 });
+                    }
+                });
+            ui.end_row();
+            ui.label(l("Maximum orthogonal diameter (mm):", "Diámetro ortogonal máximo (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.aortic_max_mm).range(5.0..=140.0).speed(0.2));
+            ui.end_row();
+            ui.label(l("Minimum orthogonal diameter (mm):", "Diámetro ortogonal mínimo (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.aortic_min_mm).range(5.0..=140.0).speed(0.2));
+            ui.end_row();
+        });
+        let res = assess_aortic_station(self.guided.aortic_station, self.guided.aortic_max_mm, self.guided.aortic_min_mm)?;
+        let st_lbl = res.station.label();
+        ui.add_space(8.0);
+        ui.label(egui::RichText::new(format!(
+            "{}: {:.1} × {:.1} mm (equiv {:.1} mm, area {:.0} mm²)",
+            if es { st_lbl.1 } else { st_lbl.0 }, res.max_diam_mm, res.min_diam_mm, res.equiv_diam_mm, res.area_mm2
+        )).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(format!(
+            "{}: {:.1} × {:.1} mm (area {:.0} mm²) — {}",
+            if es { st_lbl.1 } else { st_lbl.0 }, res.max_diam_mm, res.min_diam_mm, res.area_mm2,
+            if es { &res.interpretation_es } else { &res.interpretation_en }
+        ))
+    }
+
+    fn draw_guided_cervical(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Cervical Lymph-Node Levels (I–VII)", "Niveles ganglionares cervicales (I–VII)"));
+        ui.label(egui::RichText::new("Som et al., AJR 2000; RECIST 1.1").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        egui::Grid::new("guided_node_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Nodal level:", "Nivel ganglionar:"));
+            let (c, en_n, es_n) = self.guided.node_level.code_and_name();
+            egui::ComboBox::from_id_salt("guided_node_level")
+                .selected_text(format!("{c} — {}", if es { es_n } else { en_n }))
+                .show_ui(ui, |ui| {
+                    for lv in CervicalNodeLevel::ALL {
+                        let (lc, le, ls) = lv.code_and_name();
+                        ui.selectable_value(&mut self.guided.node_level, lv, format!("{lc} — {}", if es { ls } else { le }));
+                    }
+                });
+            ui.end_row();
+            ui.label(l("Short-axis diameter (mm):", "Diámetro en eje corto (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.node_short_mm).range(1.0..=80.0).speed(0.2));
+            ui.end_row();
+            ui.label(l("Long-axis diameter (mm):", "Diámetro en eje largo (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.node_long_mm).range(1.0..=100.0).speed(0.2));
+            ui.end_row();
+        });
+        ui.add_space(4.0);
+        ui.label(egui::RichText::new(self.guided.node_level.boundaries_en()).small().color(theme::dim_text(ui)));
+        let res = classify_cervical_node(self.guided.node_level, self.guided.node_short_mm, Some(self.guided.node_long_mm))?;
+        let (code, en_n, es_n) = res.level.code_and_name();
+        ui.add_space(6.0);
+        ui.label(egui::RichText::new(format!(
+            "Level {code} ({}) — Short axis {:.1} mm (S/L = {:.2})",
+            if es { es_n } else { en_n }, res.short_axis_mm, res.short_long_ratio.unwrap_or(0.0)
+        )).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(format!(
+            "Cervical lymph node Level {code} ({}): {:.1} × {:.1} mm — {}",
+            if es { es_n } else { en_n }, res.short_axis_mm, self.guided.node_long_mm,
+            if es { &res.interpretation_es } else { &res.interpretation_en }
+        ))
+    }
+
+    fn draw_guided_nasopharynx(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Nasopharynx Cephalometry (A/N Ratio)", "Cefalometría nasofaríngea (Índice A/N)"));
+        ui.label(egui::RichText::new("Fujioka et al., AJR 1979").small().color(theme::dim_text(ui)));
+        ui.add_space(6.0);
+        egui::Grid::new("guided_np_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Adenoid thickness A (mm):", "Grosor adenoideo A (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.np_adenoid_mm).range(1.0..=50.0).speed(0.2));
+            ui.end_row();
+            ui.label(l("Nasopharyngeal space N (mm):", "Espacio nasofaríngeo N (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.np_space_mm).range(5.0..=60.0).speed(0.2));
+            ui.end_row();
+        });
+        let res = compute_nasopharynx_an(self.guided.np_adenoid_mm, self.guided.np_space_mm)?;
+        ui.add_space(8.0);
+        ui.label(egui::RichText::new(format!("A/N Ratio = {:.2}", res.an_ratio)).strong());
+        ui.label(egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en }).color(flag_color(ui, res.flag)));
+        Some(format!(
+            "Nasopharynx A/N Ratio: {:.2} (A = {:.1} mm, N = {:.1} mm) — {}",
+            res.an_ratio, res.adenoid_mm, res.nasopharynx_mm,
+            if es { &res.interpretation_es } else { &res.interpretation_en }
+        ))
+    }
+
+    fn extract_l3_from_active_viewport(&mut self) {
+        let Some(frame) = self.viewport_frame(self.active_viewport) else {
+            self.message = Some(l("Open an axial CT slice first.", "Abra primero un corte axial de TC.").into());
+            return;
+        };
+        let Some((row_mm, col_mm)) = frame.spacing else {
+            self.message = Some(l("This image has no calibrated pixel spacing (mm).", "Esta imagen no tiene espaciado de píxel calibrado (mm).").into());
+            return;
+        };
+        let Pixels::Gray(ref vals) = frame.pixels else {
+            self.message = Some(l("L3 CT analysis requires a grayscale HU image.", "El análisis L3 en TC requiere una imagen en escala de grises (UH).").into());
+            return;
+        };
+        if let Some((sma, smd, vat, sat)) = estimate_l3_areas_from_hu_slice(
+            vals,
+            frame.width as usize,
+            frame.height as usize,
+            row_mm,
+            col_mm,
+        ) {
+            self.guided.l3_sma = (sma * 10.0).round() / 10.0;
+            self.guided.l3_smd = (smd * 10.0).round() / 10.0;
+            self.guided.l3_vat = (vat * 10.0).round() / 10.0;
+            self.guided.l3_sat = (sat * 10.0).round() / 10.0;
+            self.message = Some(l("Estimated L3 tissue areas from the active CT slice.", "Áreas tisulares L3 estimadas desde el corte TC activo.").into());
+        }
+    }
+
+    fn run_emphysema_on_active_volume(&mut self) {
+        let Some(key) = self.viewports.get(self.active_viewport).and_then(|v| v.selected) else {
+            self.guided.emphysema_status = Some(l("Open a 3D chest CT series first.", "Abra primero una serie de TC de tórax 3D.").into());
+            return;
+        };
+        let Some(vol) = self.volumes.get(&key) else {
+            self.guided.emphysema_status = Some(l("3D volume is not loaded yet — switch to MPR or wait for volume build.", "El volumen 3D aún no está cargado; abra MPR o espere a que se construya.").into());
+            return;
+        };
+        let lobe_info = self
+            .anatomy_overlay
+            .as_ref()
+            .filter(|ov| ov.series_key == key && ov.labels.len() == vol.voxels.len())
+            .map(|ov| {
+                let names: Vec<(u16, String)> = ov.structures.iter().map(|s| (s.id, s.name.clone())).collect();
+                (ov.labels.as_slice(), names)
+            });
+        let lobe_ref = lobe_info.as_ref().map(|(l, n)| (*l, n.as_slice()));
+        match compute_emphysema_from_volume(vol, lobe_ref) {
+            Some(res) => {
+                self.guided.emphysema_status = Some(if res.used_anatomy_lobes {
+                    l("Computed using loaded anatomy lobe mask.", "Calculado con la máscara anatómica de lóbulos cargada.").into()
+                } else {
+                    l("Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).", "Calculado con zonas pulmonares automáticas por UH (ejecute TotalSegmentator o cargue DICOM SEG para lóbulos exactos).").into()
+                });
+                self.guided.emphysema_result = Some(res);
+            }
+            None => {
+                self.guided.emphysema_status = Some(l("No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.", "No se detectó parénquima pulmonar aireado (−1024 a −250 UH) en este volumen.").into());
+            }
+        }
+    }
+
+    fn pull_aortic_diameter_from_cpr(&mut self) {
+        if let Some(cpr) = self.cpr.as_ref()
+            && let Some((_, Some(ref prof))) = cpr.stenosis_cache
+            && let Some(sec) = prof.sections.iter().min_by_key(|s| s.col.abs_diff(cpr.cross_col))
+            && sec.area_mm2 > 0.0
+            && sec.min_diameter_mm > 0.0
+        {
+            let max_d = (4.0 * sec.area_mm2 / (std::f64::consts::PI * sec.min_diameter_mm))
+                .max(sec.min_diameter_mm);
+            self.guided.aortic_max_mm = (max_d * 10.0).round() / 10.0;
+            self.guided.aortic_min_mm = (sec.min_diameter_mm * 10.0).round() / 10.0;
+            self.message = Some(l("Imported perpendicular vessel diameters from active Curved MPR.", "Diámetros perpendiculares importados desde el MPR curvo activo.").into());
+            return;
+        }
+        self.message = Some(l("Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.", "Abra MPR curvo y ejecute Estenosis vascular para importar diámetros perpendiculares en vivo.").into());
+    }
+}

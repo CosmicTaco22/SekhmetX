@@ -1036,3 +1036,85 @@ Ignore	Abaikan
 CA PEM (optional):	CA PEM (opsional):
 A retrieve from this PACS node is already running.	Pengambilan dari node PACS ini sudah berjalan.
 Send failed.	Pengiriman gagal.
+MRPI & MRPI 2.0	MRPI & MRPI 2.0
+Evans & Callosal	Evans & Kalosal
+L3 Body Composition	Komposisi Tubuh L3
+MR Liver Fat & Iron	Lemak & Besi Hati MR
+CT Emphysema	Emfisema CT
+Genant Spine	Tulang Belakang Genant
+Aortic Diameters	Diameter Aorta
+Cervical Lymph Nodes	KGB Servikal
+Nasopharynx (A/N)	Nasofaring (A/N)
+Guided Clinical Measurements	Pengukuran Klinis Terpandu
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	Kalkulator referensi dari literatur medis terpublikasi (untuk pengajaran, riset, dan opini kedua — tidak tersertifikasi untuk diagnosis primer).
+Insert into Report	Sisipkan ke Laporan
+Guided measurement summary copied to clipboard.	Ringkasan pengukuran terpandu disalin ke papan klip.
+Measurement summary inserted into the Report Editor.	Ringkasan pengukuran disisipkan ke Editor Laporan.
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI & MRPI 2.0 (Parkinsonisme)
+Pons area (mm²):	Luas pons (mm²):
+Midbrain area (mm²):	Luas mesensefalon (mm²):
+MCP width (mm, mean):	Lebar MCP (mm, rerata):
+SCP width (mm, mean):	Lebar SCP (mm, rerata):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	Sertakan ventrikel ke-3 / kornu frontal (MRPI 2.0)
+3rd ventricle max width (mm):	Lebar maks. ventrikel ke-3 (mm):
+Frontal horns max width (mm):	Lebar maks. kornu frontal (mm):
+Evans Index & Callosal Angle	Indeks Evans & Sudut Kalosal
+Frontal horns width (mm):	Lebar kornu frontal (mm):
+Inner skull diameter (mm):	Diameter dalam tengkorak (mm):
+Include coronal callosal angle (°)	Sertakan sudut kalosal koronal (°)
+Callosal angle (°):	Sudut kalosal (°):
+L3 Body Composition (Sarcopenia & Adiposity)	Komposisi Tubuh L3 (Sarkopenia & Adipositas)
+Estimate from Active Axial CT Slice	Estimasi dari Irisan CT Aksial Aktif
+Sex:	Jenis kelamin:
+Male	Laki-laki
+Female	Perempuan
+Height (cm):	Tinggi (cm):
+Weight (kg, 0 = omit):	Berat (kg, 0 = abaikan):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	Luas Otot Rangka SMA (cm², −29..+150 HU):
+Mean Muscle Attenuation SMD (HU):	Atenuasi Otot Rerata SMD (HU):
+Visceral Adipose VAT (cm², −150..−50 HU):	Lemak Viseral VAT (cm², −150..−50 HU):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	Lemak Subkutan SAT (cm², −190..−30 HU):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	Lemak (PDFF) & Besi Hati (R2* / LIC) MR
+Field strength:	Kekuatan medan:
+Direct PDFF map readout (%)	Pembacaan peta PDFF langsung (%)
+In-Phase signal:	Sinyal In-Phase:
+Opposed-Phase:	Opposed-Phase:
+Direct R2* map readout (s⁻¹)	Pembacaan peta R2* langsung (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	Pasangan multi-gema TE (ms) & sinyal hati:
++ Add echo	+ Tambah gema
+− Remove last	− Hapus terakhir
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	Kuantifikasi Emfisema CT (Seluruh Paru & per Lobus)
+Quantify Emphysema on Active 3D CT Volume	Kuantifikasi Emfisema pada Volume CT 3D Aktif
+Region	Wilayah
+Vol (mL)	Vol (mL)
+Genant Vertebral Fracture Grading	Penilaian Fraktur Vertebra Genant
+Vertebral level:	Tingkat vertebra:
+Anterior height Ha (mm):	Tinggi anterior Ha (mm):
+Middle height Hm (mm):	Tinggi tengah Hm (mm):
+Posterior height Hp (mm):	Tinggi posterior Hp (mm):
+Compare against adjacent normal posterior height (crush check)	Bandingkan dengan tinggi posterior normal berdekatan
+Adjacent posterior height (mm):	Tinggi posterior berdekatan (mm):
+Aortic Diameters Perpendicular to Centre Line	Diameter Aorta Tegak Lurus Garis Tengah
+Import Current Curved MPR Cross-Section	Impor Penampang MPR Lengkung Aktif
+Aortic station:	Segmen aorta:
+Maximum orthogonal diameter (mm):	Diameter ortogonal maks. (mm):
+Minimum orthogonal diameter (mm):	Diameter ortogonal min. (mm):
+Cervical Lymph-Node Levels (I–VII)	Level Kelenjar Getah Bening Servikal (I–VII)
+Nodal level:	Level KGB:
+Short-axis diameter (mm):	Diameter sumbu pendek (mm):
+Long-axis diameter (mm):	Diameter sumbu panjang (mm):
+Nasopharynx Cephalometry (A/N Ratio)	Sefalometri Nasofaring (Rasio A/N)
+Adenoid thickness A (mm):	Ketebalan adenoid A (mm):
+Nasopharyngeal space N (mm):	Ruang nasofaring N (mm):
+Open an axial CT slice first.	Buka irisan CT aksial terlebih dahulu.
+This image has no calibrated pixel spacing (mm).	Gambar ini tidak memiliki jarak piksel terkalibrasi (mm).
+L3 CT analysis requires a grayscale HU image.	Analisis CT L3 memerlukan gambar HU skala abu-abu.
+Estimated L3 tissue areas from the active CT slice.	Area jaringan L3 diperkirakan dari irisan CT aktif.
+Open a 3D chest CT series first.	Buka seri CT toraks 3D terlebih dahulu.
+3D volume is not loaded yet — switch to MPR or wait for volume build.	Volume 3D belum dimuat — buka MPR atau tunggu hingga selesai.
+Computed using loaded anatomy lobe mask.	Dihitung menggunakan masker lobus anatomi yang dimuat.
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	Dihitung dengan zona paru HU otomatis (jalankan TotalSegmentator atau muat DICOM SEG untuk lobus akurat).
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Tidak ada parenkim paru beraerasi (−1024 hingga −250 HU) yang terdeteksi.
+Imported perpendicular vessel diameters from active Curved MPR.	Diameter pembuluh tegak lurus diimpor dari MPR Lengkung aktif.
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Buka MPR Lengkung dan jalankan Stenosis Pembuluh untuk mengimpor diameter tegak lurus.
+Guided Measurements…	Pengukuran Terpandu…

@@ -1036,3 +1036,85 @@ Ignore	無視
 CA PEM (optional):	CA PEM (任意):
 A retrieve from this PACS node is already running.	この PACS ノードからの取得はすでに実行中です。
 Send failed.	送信に失敗しました。
+MRPI & MRPI 2.0	MRPI & MRPI 2.0
+Evans & Callosal	Evans・脳梁角
+L3 Body Composition	L3 体組成
+MR Liver Fat & Iron	MR 肝脂肪・鉄
+CT Emphysema	CT 肺気腫
+Genant Spine	Genant 脊椎分類
+Aortic Diameters	大動脈径
+Cervical Lymph Nodes	頸部リンパ節
+Nasopharynx (A/N)	上咽頭 (A/N)
+Guided Clinical Measurements	ガイド付き臨床計測
+Reference calculators from published medical literature (for teaching, research, and second opinions — not certified for primary diagnosis).	公表された医学文献に基づく参照計算ツール（教育・研究・セカンドオピニオン用、一次診断用未認証）。
+Insert into Report	レポートに挿入
+Guided measurement summary copied to clipboard.	ガイド付き計測の要約をクリップボードにコピーしました。
+Measurement summary inserted into the Report Editor.	計測の要約をレポートエディタに挿入しました。
+MRPI & MRPI 2.0 (Parkinsonism)	MRPI & MRPI 2.0（パーキンソニズム）
+Pons area (mm²):	橋面積 (mm²):
+Midbrain area (mm²):	中脳面積 (mm²):
+MCP width (mm, mean):	MCP 幅 (mm, 平均):
+SCP width (mm, mean):	SCP 幅 (mm, 平均):
+Include 3rd ventricle / frontal horns (MRPI 2.0)	第3脳室・前角を含める (MRPI 2.0)
+3rd ventricle max width (mm):	第3脳室最大幅 (mm):
+Frontal horns max width (mm):	前角最大幅 (mm):
+Evans Index & Callosal Angle	Evans 指数・脳梁角
+Frontal horns width (mm):	前角幅 (mm):
+Inner skull diameter (mm):	頭蓋内径 (mm):
+Include coronal callosal angle (°)	冠状断脳梁角 (°) を含める
+Callosal angle (°):	脳梁角 (°):
+L3 Body Composition (Sarcopenia & Adiposity)	L3 体組成（サルコペニア・脂肪分布）
+Estimate from Active Axial CT Slice	現在の軸位 CT スライスから推定
+Sex:	性別:
+Male	男性
+Female	女性
+Height (cm):	身長 (cm):
+Weight (kg, 0 = omit):	体重 (kg, 0 = 省略):
+Skeletal Muscle Area SMA (cm², −29..+150 HU):	骨格筋面積 SMA (cm², −29..+150 HU):
+Mean Muscle Attenuation SMD (HU):	平均筋吸収値 SMD (HU):
+Visceral Adipose VAT (cm², −150..−50 HU):	内臓脂肪面積 VAT (cm², −150..−50 HU):
+Subcutaneous Adipose SAT (cm², −190..−30 HU):	皮下脂肪面積 SAT (cm², −190..−30 HU):
+MR Liver Fat (PDFF) & Iron (R2* / LIC)	MR 肝脂肪 (PDFF)・鉄 (R2* / LIC)
+Field strength:	静磁場強度:
+Direct PDFF map readout (%)	PDFF マップ直接読取 (%)
+In-Phase signal:	In-Phase 信号:
+Opposed-Phase:	Opposed-Phase:
+Direct R2* map readout (s⁻¹)	R2* マップ直接読取 (s⁻¹)
+Multi-echo TE (ms) & liver signal pairs:	マルチエコー TE (ms)・肝信号ペア:
++ Add echo	+ エコー追加
+− Remove last	− 最後を削除
+CT Emphysema Quantification (Whole-Lung & Per-Lobe)	CT 肺気腫定量（全肺・肺葉別）
+Quantify Emphysema on Active 3D CT Volume	現在の 3D CT ボリュームで肺気腫を定量
+Region	領域
+Vol (mL)	体積 (mL)
+Genant Vertebral Fracture Grading	Genant 椎体骨折分類
+Vertebral level:	椎体レベル:
+Anterior height Ha (mm):	前縁高 Ha (mm):
+Middle height Hm (mm):	中央高 Hm (mm):
+Posterior height Hp (mm):	後縁高 Hp (mm):
+Compare against adjacent normal posterior height (crush check)	隣接正常椎体の後縁高と比較（圧潰評価）
+Adjacent posterior height (mm):	隣接後縁高 (mm):
+Aortic Diameters Perpendicular to Centre Line	中心線に垂直な大動脈径
+Import Current Curved MPR Cross-Section	現在の曲面 MPR 断面をインポート
+Aortic station:	大動脈部位:
+Maximum orthogonal diameter (mm):	最大直交径 (mm):
+Minimum orthogonal diameter (mm):	最小直交径 (mm):
+Cervical Lymph-Node Levels (I–VII)	頸部リンパ節レベル (I–VII)
+Nodal level:	リンパ節レベル:
+Short-axis diameter (mm):	短径 (mm):
+Long-axis diameter (mm):	長径 (mm):
+Nasopharynx Cephalometry (A/N Ratio)	上咽頭計測（A/N 比）
+Adenoid thickness A (mm):	アデノイド厚 A (mm):
+Nasopharyngeal space N (mm):	上咽頭腔 N (mm):
+Open an axial CT slice first.	先に軸位 CT スライスを開いてください。
+This image has no calibrated pixel spacing (mm).	この画像には校正済みピクセル間隔 (mm) がありません。
+L3 CT analysis requires a grayscale HU image.	L3 CT 解析にはグレースケール HU 画像が必要です。
+Estimated L3 tissue areas from the active CT slice.	現在の CT スライスから L3 組織面積を推定しました。
+Open a 3D chest CT series first.	先に 3D 胸部 CT シリーズを開いてください。
+3D volume is not loaded yet — switch to MPR or wait for volume build.	3D ボリュームが未読込です — MPR に切り替えるか構築完了をお待ちください。
+Computed using loaded anatomy lobe mask.	読み込み済みの解剖学的肺葉マスクで計算しました。
+Computed using automatic HU lung zones (run TotalSegmentator or load DICOM SEG for exact lobes).	自動 HU 肺区域で計算しました（正確な肺葉には TotalSegmentator 実行または DICOM SEG 読込）。
+No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	このボリュームに含気肺実質（−1024〜−250 HU）は検出されませんでした。
+Imported perpendicular vessel diameters from active Curved MPR.	現在の曲面 MPR から垂直血管径をインポートしました。
+Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	曲面 MPR を開いて血管狭窄解析を実行すると垂直径をインポートできます。
+Guided Measurements…	ガイド付き計測…
