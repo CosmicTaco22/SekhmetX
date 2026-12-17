@@ -14,7 +14,7 @@ The Horos way of reading studies, rebuilt in Rust from [IsiX DICOM Viewer](https
 ![Platforms](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-informational?style=flat-square&label=runs%20on)
 ![Made with Rust](https://img.shields.io/badge/made%20with-Rust-dea584?style=flat-square&logo=rust)
 
-[**Download**](#download) · [Features](#features) · [Mouse and keyboard](#mouse-and-keyboard) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
+[**Website**](https://cosmictaco22.github.io/SekhmetX/) · [**Download**](#download) · [Features](#features) · [Mouse and keyboard](#mouse-and-keyboard) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
 
 </div>
 
