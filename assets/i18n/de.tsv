@@ -971,3 +971,5 @@ Merge Brush ROIs	Pinsel-ROIs zusammenführen
 Convert Brush to Polygon	Pinsel in Polygon umwandeln
 Undo Bone Removal	Knochenentf. rückgängig
 Redo Bone Removal	Knochenentf. wiederholen
+Cinematic	Cinematisch
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Progressive volumetrische Schatten mit Einfachstreuung (verfeinert bis 64 Samples im Stillstand)

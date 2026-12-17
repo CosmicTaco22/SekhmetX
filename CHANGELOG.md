@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.43] - 2026-12-17
+
+### Added
+- **Progressive cinematic 3D volume rendering** (3D VR toolbar → **Cinematic**; from IsiX 6.1.5): computes single-scattering volumetric soft shadows from an extended area light source and progressively refines up to 64 samples while the 3D view is still (dropping back to `~0%` idle GPU once converged, and resetting smoothly on orbit/clip/preset changes). Includes the ported `CinematicSequence` sample accumulator (`src/imaging/cinematic.rs`).
+- **JPEG XL DICOM transfer syntaxes** (from IsiX 6.1.5): decodes **JPEG XL Lossless** (`1.2.840.10008.1.2.4.110`), **JPEG XL JPEG Recompression** (`1.2.840.10008.1.2.4.111`), and **JPEG XL** (`1.2.840.10008.1.2.4.112`) images via `dicom-rs` + `jxl-oxide`, validates bare codestream and ISO BMFF container signatures in the decode guard (`src/decode_guard.rs`), and negotiates JPEG XL & HTJ2K transfer syntaxes in PACS transfers (`src/net/rnet/scu.rs`).
+
 ## [0.9.42] - 2026-12-17
 
 ### Added

@@ -971,3 +971,5 @@ Merge Brush ROIs	合并画笔 ROI
 Convert Brush to Polygon	将画笔转为多边形
 Undo Bone Removal	撤销去骨
 Redo Bone Removal	重做去骨
+Cinematic	电影级渲染
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	渐进式单散射容积阴影（静止时最高细化至 64 次采样）

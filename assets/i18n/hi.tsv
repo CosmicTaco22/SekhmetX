@@ -971,3 +971,5 @@ Merge Brush ROIs	ब्रश ROI मर्ज करें
 Convert Brush to Polygon	ब्रश को बहुभुज में बदलें
 Undo Bone Removal	हड्डी हटाना पूर्ववत करें
 Redo Bone Removal	हड्डी हटाना पुनः करें
+Cinematic	सिनेमैटिक
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	प्रोग्रेसिव सिंगल-स्कैटरिंग वॉल्यूमेट्रिक छाया (स्थिर होने पर 64 सैंपल तक परिष्कृत)

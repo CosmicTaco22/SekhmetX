@@ -971,3 +971,5 @@ Merge Brush ROIs	Mesclar ROIs de pincel
 Convert Brush to Polygon	Converter pincel em polígono
 Undo Bone Removal	Desfazer rem. óssea
 Redo Bone Removal	Refazer rem. óssea
+Cinematic	Cinemático
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Sombras volumétricas progresivas de dispersão simples (refina até 64 amostras em repouso)

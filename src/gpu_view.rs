@@ -525,8 +525,18 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
     let density = dt * 48.0;
     let view_dir = -rd;
     let key_light = normalize(u.cam_right.xyz * 0.28 + u.cam_up.xyz * 0.42 + view_dir * 0.86);
+    let cin_sample = u32(round(max(u.bg_color.w, 0.0)));
+    let cinematic = cin_sample > 0u;
+    var rng_state: u32 = (u32(frag_pos.x) * 1973u) ^ (u32(frag_pos.y) * 9277u) ^ (cin_sample * 26699u) ^ 0x9e3779b9u;
+    // PCG step matching IsiX 6.1.5 VolumeMetalRenderer::uniformSample
+    var ray_jitter = jitter;
+    if (cinematic) {
+        rng_state = rng_state * 747796405u + 2891336453u;
+        let w0 = ((rng_state >> ((rng_state >> 28u) + 4u)) ^ rng_state) * 277803737u;
+        ray_jitter = f32(((w0 >> 22u) ^ w0) >> 8u) * (1.0 / 16777216.0);
+    }
     for (var i = 0; i < steps; i = i + 1) {
-        let t = t_start + (f32(i) + jitter) * dt;
+        let t = t_start + (f32(i) + ray_jitter) * dt;
         let p = ro + rd * t;
         let uvw = (p + ext) * inv_two_ext;
         if (!kept(uvw)) {
@@ -538,7 +548,57 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
         let a = 1.0 - pow(max(1.0 - tf.a, 0.0), density);
         if (a > 0.002) {
             var sample_rgb = tf.rgb;
-            if (u.vr_shading != 0u && tf.a > 0.025) {
+            if (cinematic) {
+                // Single-scattering extended area light source above & left of camera (IsiX 6.1.5).
+                rng_state = rng_state * 747796405u + 2891336453u;
+                let w1 = ((rng_state >> ((rng_state >> 28u) + 4u)) ^ rng_state) * 277803737u;
+                let u1 = f32(((w1 >> 22u) ^ w1) >> 8u) * (1.0 / 16777216.0);
+                rng_state = rng_state * 747796405u + 2891336453u;
+                let w2 = ((rng_state >> ((rng_state >> 28u) + 4u)) ^ rng_state) * 277803737u;
+                let u2 = f32(((w2 >> 22u) ^ w2) >> 8u) * (1.0 / 16777216.0);
+                let angle = 6.2831853 * u1;
+                let rad = 0.32 * sqrt(u2);
+                let light = normalize(
+                    view_dir + (-0.65 + rad * cos(angle)) * u.cam_right.xyz
+                    + (0.85 + rad * sin(angle)) * u.cam_up.xyz
+                );
+                let g = sample_gradient(uvw);
+                let g_len = length(g);
+                var diff_c = 0.0;
+                var spec_c = 0.0;
+                if (g_len > 8.0) {
+                    var n = -g / g_len;
+                    if (dot(n, view_dir) < 0.0) {
+                        n = -n;
+                    }
+                    diff_c = max(dot(n, light), 0.0);
+                    let half_vec = normalize(light + view_dir);
+                    spec_c = pow(max(dot(n, half_vec), 0.0), 32.0) * smoothstep(20.0, 140.0, g_len);
+                }
+                var vis = 1.0;
+                let shadow_dt = target_dt * 3.5;
+                let shadow_dens = shadow_dt * 42.0;
+                for (var si = 1; si <= 32; si = si + 1) {
+                    let sp = p + light * (f32(si) * shadow_dt);
+                    let suvw = (sp + ext) * inv_two_ext;
+                    if (any(suvw < cmin) || any(suvw > cmax)) {
+                        break;
+                    }
+                    if (!kept(suvw)) {
+                        continue;
+                    }
+                    let sv = sample_trilinear(suvw);
+                    let sa = sample_tf(clamp((sv - u.low) * u.inv_span, 0.0, 1.0)).a;
+                    if (sa > 0.005) {
+                        vis = vis * pow(max(1.0 - sa, 0.0), shadow_dens);
+                        if (vis < 0.005) {
+                            break;
+                        }
+                    }
+                }
+                let illum = 0.18 + vis * (0.25 + 0.85 * diff_c);
+                sample_rgb = clamp(tf.rgb * illum + vec3<f32>(u.specular * 0.45 * vis * spec_c), vec3<f32>(0.0), vec3<f32>(1.0));
+            } else if (u.vr_shading != 0u && tf.a > 0.025) {
                 let g = sample_gradient(uvw);
                 let g_len = length(g);
                 if (g_len > 8.0) {
@@ -573,7 +633,8 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
         }
     }
     let final_rgb = accum_rgb + (1.0 - accum_a) * u.bg_color.rgb;
-    return vec4<f32>(final_rgb, 1.0);
+    let out_a = select(1.0, 1.0 / f32(cin_sample), cinematic);
+    return vec4<f32>(final_rgb, out_a);
 }
 "#;
 
@@ -671,7 +732,8 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
         discard;
     }
-    return textureSample(t_vr, s_vr, uv);
+    let rgb = textureSample(t_vr, s_vr, uv).rgb;
+    return vec4<f32>(rgb, 1.0);
 }
 "#;
 
@@ -747,6 +809,7 @@ struct Resources {
     layout_3d: wgpu::BindGroupLayout,
     layout_vr: wgpu::BindGroupLayout,
     pipeline_vr: wgpu::RenderPipeline,
+    pipeline_vr_cinematic: wgpu::RenderPipeline,
     layout_vr_blit: wgpu::BindGroupLayout,
     pipeline_vr_blit: wgpu::RenderPipeline,
     vr_blit_sampler: wgpu::Sampler,
@@ -1082,6 +1145,31 @@ pub fn install(cc: &eframe::CreationContext<'_>) -> Option<GpuInfo> {
         multiview_mask: None,
         cache: None,
     });
+    let pipeline_vr_cinematic = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("rdicom-volume-vr-cinematic-rp"),
+        layout: Some(&pipeline_layout_vr),
+        vertex: wgpu::VertexState {
+            module: &shader_vr,
+            entry_point: Some("vs_main"),
+            buffers: &[],
+            compilation_options: Default::default(),
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &shader_vr,
+            entry_point: Some("fs_main"),
+            targets: &[Some(wgpu::ColorTargetState {
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
+            compilation_options: Default::default(),
+        }),
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: wgpu::MultisampleState::default(),
+        multiview_mask: None,
+        cache: None,
+    });
 
     let shader_vr_blit = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("rdicom-vr-blit-shader"),
@@ -1165,6 +1253,7 @@ pub fn install(cc: &eframe::CreationContext<'_>) -> Option<GpuInfo> {
             layout_3d,
             layout_vr,
             pipeline_vr,
+            pipeline_vr_cinematic,
             layout_vr_blit,
             pipeline_vr_blit,
             vr_blit_sampler,
@@ -1557,6 +1646,7 @@ pub struct VolumeVrCallback {
     pub vr_mip: bool,
     pub vr_tf_lut: [u8; 256 * 4],
     pub vr_shading: bool,
+    pub vr_cinematic_sample: u32,
     pub vr_ambient: f32,
     pub vr_diffuse: f32,
     pub vr_specular: f32,
@@ -1839,7 +1929,16 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
             specular: self.vr_specular,
             clip_min: [self.vr_clip_min[0], self.vr_clip_min[1], self.vr_clip_min[2], 0.0],
             clip_max: [self.vr_clip_max[0], self.vr_clip_max[1], self.vr_clip_max[2], 0.0],
-            bg_color: [self.vr_bg_color[0], self.vr_bg_color[1], self.vr_bg_color[2], 1.0],
+            bg_color: [
+                self.vr_bg_color[0],
+                self.vr_bg_color[1],
+                self.vr_bg_color[2],
+                if self.vr_mip {
+                    0.0
+                } else {
+                    self.vr_cinematic_sample as f32
+                },
+            ],
         };
 
         // Hash all scene parameters; if unchanged, skip ray-marching completely (0% idle GPU).
@@ -1864,6 +1963,7 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
         let (Some(bg), Some((_, cache_view, _, _))) = (&slot.bind_group, &slot.vr_cache) else {
             return Vec::new();
         };
+        let blend_progressive = !self.vr_mip && self.vr_cinematic_sample > 1 && slot.vr_cache_key.is_some();
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("rdicom-vr-offscreen-encoder"),
         });
@@ -1875,7 +1975,11 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
                     depth_slice: None,
                     resolve_target: None,
                     ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        load: if blend_progressive {
+                            wgpu::LoadOp::Load
+                        } else {
+                            wgpu::LoadOp::Clear(wgpu::Color::BLACK)
+                        },
                         store: wgpu::StoreOp::Store,
                     },
                 })],
@@ -1884,7 +1988,11 @@ impl egui_wgpu::CallbackTrait for VolumeVrCallback {
                 timestamp_writes: None,
                 multiview_mask: None,
             });
-            rpass.set_pipeline(&res.pipeline_vr);
+            rpass.set_pipeline(if blend_progressive {
+                &res.pipeline_vr_cinematic
+            } else {
+                &res.pipeline_vr
+            });
             rpass.set_bind_group(0, bg, &[]);
             rpass.draw(0..3, 0..1);
         }

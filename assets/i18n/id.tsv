@@ -971,3 +971,5 @@ Merge Brush ROIs	Gabungkan ROI Kuas
 Convert Brush to Polygon	Ubah Kuas ke Poligon
 Undo Bone Removal	Urungkan Hapus Tulang
 Redo Bone Removal	Ulangi Hapus Tulang
+Cinematic	Sinematik
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Bayangan volumetrik hamburan tunggal progresif (disempurnakan hingga 64 sampel saat diam)

@@ -153,9 +153,10 @@ name = "DICOM files: parsing, datasets, character sets, transfer syntaxes, DICOM
 decision = "replace"
 priority = 1
 progress = "partial"
-rdicom = "src/dicom_index.rs, src/frame.rs"
-crates = "dicom-object, dicom-pixeldata, dicom-dictionary-std"
-notes = "dicom-rs covers most of this. Port IsiX's import rules and edge-case fixes (character sets, broken files) on top."
+ported_from = "a62f0a30e1"
+rdicom = "src/dicom_index.rs, src/frame.rs, src/decode_guard.rs"
+crates = "dicom-object, dicom-pixeldata (jxl-oxide, OpenJPEG, CharLS), dicom-dictionary-std"
+notes = "dicom-rs covers most of this, including JPEG XL (1.2.840.10008.1.2.4.110-.112) and HTJ2K (1.2.840.10008.1.2.4.201-.203) transfer syntaxes with codestream/container signature guards in src/decode_guard.rs. Port IsiX's import rules and edge-case fixes on top."
 paths = ['^DCM Framework/',
          '^Modules/IsiXDICOM(Dataset|File)/']
 names = ['DCMUSRegion', 'DCMWaveform', 'DicomCompressor', 'DicomImageDCMTKCategory', 'PathForImage', 'FVTiff',
@@ -403,9 +404,9 @@ decision = "rebuild"
 priority = 3
 progress = "partial"
 ported_from = "a62f0a30e1"
-rdicom = "src/gpu_view.rs, src/app/viewport.rs (3D VR + crop-box handles), src/imaging/vr_presets.rs, src/imaging/stl.rs, src/sculpt.rs"
+rdicom = "src/gpu_view.rs, src/imaging/cinematic.rs, src/app/viewport.rs (3D VR + crop-box handles + progressive cinematic), src/imaging/vr_presets.rs, src/imaging/stl.rs, src/sculpt.rs"
 crates = "wgpu"
-notes = "IsiX renders 3D with VTK and Metal. Rebuilt as a wgpu ray caster with Horos/3D Slicer presets, interactive 3D crop-box wireframe and 6 draggable face handles (`Crop Box` toggle), sculpt scissors with undo, and orientation cube."
+notes = "IsiX renders 3D with VTK and Metal. Rebuilt as a wgpu ray caster with Horos/3D Slicer presets, progressive single-scattering Cinematic volumetric shadows (`CinematicSequence`, up to 64 samples), interactive 3D crop-box wireframe and 6 draggable face handles (`Crop Box` toggle), sculpt scissors with undo, and orientation cube."
 paths = ['^Modules/IsiXVolumeRendering/']
 names = ['SRArrayController', 'NO-VRControllerVPRO',
          'VR.*', 'Volume(MetalRenderer|Session|Allocation)', 'ViewerVolumeSession', 'ThreeD.*', 'Window3DController', 'ThickSlabVR', 'IsiXVTK.*',

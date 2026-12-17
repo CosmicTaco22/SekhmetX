@@ -971,3 +971,5 @@ Merge Brush ROIs	ブラシ ROI を統合
 Convert Brush to Polygon	ブラシをポリゴンに変換
 Undo Bone Removal	骨除去を元に戻す
 Redo Bone Removal	骨除去をやり直す
+Cinematic	シネマティック
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	プログレッシブ単一散乱ボリュームシャドウ（静止時に最大 64 サンプルまで精緻化）

@@ -971,3 +971,5 @@ Merge Brush ROIs	Объединить ROI кисти
 Convert Brush to Polygon	Преобразовать кисть в полигон
 Undo Bone Removal	Отменить удал. костей
 Redo Bone Removal	Повторить удал. костей
+Cinematic	Кинематогр.
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Прогрессивные объёмные тени с однократным рассеянием (уточнение до 64 проходов в покое)

@@ -1,6 +1,6 @@
 [package]
 name = "sekhmetx"
-version = "0.9.42"
+version = "0.9.43"
 edition = "2024"
 description = "SekhmetX: a fast, native cross-platform DICOM viewer in Rust (modeled on IsiX / Horos / OsiriX)"
 license = "LGPL-3.0-or-later"
@@ -47,8 +47,8 @@ dicom-object = "0.10"
 dicom-dictionary-std = "0.10"
 dicom-core = "0.10"
 dicom-encoding = "0.10"
-# native = JPEG baseline/lossless, RLE, deflate; openjpeg-sys = JPEG 2000 via the reference OpenJPEG C library (built from source, no install needed)
-dicom-pixeldata = { version = "0.10", default-features = false, features = ["rayon", "native", "openjpeg-sys", "image"] }
+# native = JPEG baseline/lossless, RLE, deflate; jpegxl = pure-Rust JPEG XL (jxl-oxide + zune-jpegxl); openjpeg-sys = JPEG 2000 via the reference OpenJPEG C library (built from source, no install needed)
+dicom-pixeldata = { version = "0.10", default-features = false, features = ["rayon", "native", "jpegxl", "openjpeg-sys", "image"] }
 # libjpeg-turbo 3 (built from source with CMake) for the JPEG images the pure-Rust
 # decoder refuses: 12-bit JPEG Extended, and scan headers some modalities write wrongly.
 # As in Ruthos (github.com/Ruthos/Ruthos64). Optional: see the jpeg12 feature.

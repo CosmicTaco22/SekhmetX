@@ -971,3 +971,5 @@ Merge Brush ROIs	Fusionner les ROI pinceau
 Convert Brush to Polygon	Convertir le pinceau en polygone
 Undo Bone Removal	Annuler suppr. osseuse
 Redo Bone Removal	Rétablir suppr. osseuse
+Cinematic	Cinématique
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Ombres volumétriques progressives à diffusion simple (affine jusqu'à 64 échantillons à l'arrêt)

@@ -1715,6 +1715,20 @@ impl ViewerApp {
                         .on_hover_text(crate::i18n::l("Histogram and transfer-function curve editor", "Histograma y editor de la curva de transferencia"));
                     icons::toggle_button(ui, &mut self.viewports[vp_idx].vr_shading, crate::i18n::l("Shading", "Sombreado"))
                         .on_hover_text(crate::i18n::l("Light the surface from its gradient", "Iluminar la superficie según su gradiente"));
+                    if icons::toggle_button(
+                        ui,
+                        &mut self.viewports[vp_idx].vr_cinematic,
+                        crate::i18n::l("Cinematic", "Cinemático"),
+                    )
+                    .on_hover_text(crate::i18n::l(
+                        "Progressive single-scattering volumetric shadows (refines up to 64 samples when still)",
+                        "Sombras volumétricas progresivas de dispersión simple (refina hasta 64 muestras en reposo)",
+                    ))
+                    .changed()
+                    {
+                        self.viewports[vp_idx].vr_cinematic_sample = 0;
+                        self.viewports[vp_idx].vr_cinematic_scene_key = 0;
+                    }
                     if self.viewports[vp_idx].vr_shading {
                         ui.menu_button(crate::i18n::l("Light ▾", "Luz ▾"), |ui| {
                             ui.set_min_width(180.0);

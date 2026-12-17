@@ -1364,13 +1364,59 @@ impl ViewerApp {
             .window
             .or_else(|| self.viewport_frame(vp_idx).map(|f| self.effective_window(vp_idx, f)))
             .unwrap_or(fallback_win);
-        let vp = &self.viewports[vp_idx];
-        // 3D Slicer-style Transfer Function Shift: moves the entire preset HU curve cleanly up/down
-        window.level += vp.vr_shift;
-        let invert = vp.effective_invert();
+        let invert = self.viewports[vp_idx].effective_invert();
         let clut = self.active_clut_table(vp_idx);
-        let vr_tf_lut =
-            crate::imaging::vr_presets::build_lut_from_stops(&vp.vr_custom_stops, clut.as_ref());
+        let vr_tf_lut = crate::imaging::vr_presets::build_lut_from_stops(
+            &self.viewports[vp_idx].vr_custom_stops,
+            clut.as_ref(),
+        );
+        window.level += self.viewports[vp_idx].vr_shift;
+
+        let cinematic_sample = {
+            let vp = &mut self.viewports[vp_idx];
+            if vp.vr_cinematic && !vp.vr_mip {
+                use std::hash::{Hash, Hasher};
+                let mut h = std::collections::hash_map::DefaultHasher::new();
+                vol.gpu_id.hash(&mut h);
+                vp.vr_yaw.to_bits().hash(&mut h);
+                vp.vr_pitch.to_bits().hash(&mut h);
+                vp.zoom.to_bits().hash(&mut h);
+                window.level.to_bits().hash(&mut h);
+                window.width.to_bits().hash(&mut h);
+                invert.hash(&mut h);
+                vr_tf_lut.hash(&mut h);
+                vp.vr_shading.hash(&mut h);
+                vp.vr_ambient.to_bits().hash(&mut h);
+                vp.vr_diffuse.to_bits().hash(&mut h);
+                vp.vr_specular.to_bits().hash(&mut h);
+                for v in vp.vr_clip_min.iter().chain(vp.vr_clip_max.iter()).chain(vp.vr_bg_color.iter()) {
+                    v.to_bits().hash(&mut h);
+                }
+                vp.rotation.to_bits().hash(&mut h);
+                vp.x_flipped.hash(&mut h);
+                vp.y_flipped.hash(&mut h);
+                vp.vr_sculpt.as_ref().map(|s| s.version).hash(&mut h);
+                (rect_px.width().round() as u32).hash(&mut h);
+                (rect_px.height().round() as u32).hash(&mut h);
+                let key = h.finish();
+                let max_samples = crate::imaging::cinematic::CinematicSequence::STILL as u32;
+                if vp.vr_cinematic_scene_key != key || vp.vr_cinematic_sample == 0 {
+                    vp.vr_cinematic_scene_key = key;
+                    vp.vr_cinematic_sample = 1;
+                } else if vp.vr_cinematic_sample < max_samples {
+                    vp.vr_cinematic_sample += 1;
+                }
+                if vp.vr_cinematic_sample < max_samples {
+                    ui.ctx().request_repaint();
+                }
+                vp.vr_cinematic_sample
+            } else {
+                vp.vr_cinematic_sample = 0;
+                0
+            }
+        };
+
+        let vp = &self.viewports[vp_idx];
         let cb = VolumeVrCallback {
             viewport_id: vp_idx,
             volume: vol,
@@ -1384,6 +1430,7 @@ impl ViewerApp {
             vr_mip: vp.vr_mip,
             vr_tf_lut,
             vr_shading: vp.vr_shading,
+            vr_cinematic_sample: cinematic_sample,
             vr_ambient: vp.vr_ambient,
             vr_diffuse: vp.vr_diffuse,
             vr_specular: vp.vr_specular,
@@ -1396,6 +1443,30 @@ impl ViewerApp {
             sculpt: vp.vr_sculpt.clone(),
         };
         painter.add(cb.into_shape(view));
+        if cinematic_sample > 0
+            && cinematic_sample < crate::imaging::cinematic::CinematicSequence::STILL as u32
+        {
+            let txt = format!(
+                "{} {}/{}",
+                crate::i18n::l("Cinematic", "Cinemático"),
+                cinematic_sample,
+                crate::imaging::cinematic::CinematicSequence::STILL
+            );
+            let pos = pos2(view.min.x + 10.0, view.max.y - 26.0);
+            let galley = painter.layout_no_wrap(
+                txt,
+                FontId::proportional(11.0),
+                crate::ui::theme::TEXT,
+            );
+            let bg = Rect::from_min_size(pos, galley.size() + vec2(12.0, 6.0));
+            let inset = crate::ui::theme::INSET;
+            painter.rect_filled(
+                bg,
+                4.0,
+                Color32::from_rgba_unmultiplied(inset.r(), inset.g(), inset.b(), 205),
+            );
+            painter.galley(pos + vec2(6.0, 3.0), galley, crate::ui::theme::TEXT);
+        }
         // The scissors loop being drawn.
         if self.sculpt_mode.is_some() && vp_idx == self.active_viewport && self.sculpt_lasso.len() >= 2 {
             let col = crate::ui::theme::accent_bright();

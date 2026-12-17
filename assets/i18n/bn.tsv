@@ -971,3 +971,5 @@ Merge Brush ROIs	ব্রাশ ROI একত্রিত করুন
 Convert Brush to Polygon	ব্রাশকে বহুভুজে রূপান্তর করুন
 Undo Bone Removal	হাড় অপসারণ পূর্বাবস্থায়
 Redo Bone Removal	হাড় অপসারণ পুনরায়
+Cinematic	সিনেম্যাটিক
+Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	প্রগ্রেসিভ সিঙ্গেল-স্ক্যাটারিং ভলিউমেট্রিক ছায়া (স্থির থাকলে ৬৪টি নমুনা পর্যন্ত পরিমার্জিত হয়)
