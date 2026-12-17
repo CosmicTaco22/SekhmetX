@@ -256,6 +256,7 @@ fn node(port: u16) -> Node {
         host: "127.0.0.1".into(),
         port,
         ae_title: "TESTPACS".into(),
+        tls: None,
     }
 }
 
@@ -416,6 +417,7 @@ fn sekhmetx_pacs_actions_work_on_the_test_pacs() {
         use_tls: false,
         retrieve_method: M::Auto,
         activated: true,
+        tls_settings: Default::default(),
     };
     let me = pacs_ops::Listener { port: 11112, on: false };
     assert!(pacs_ops::echo(&node, &me).is_ok());
@@ -457,6 +459,7 @@ fn a_routing_rule_sends_what_arrived_to_the_pacs() {
         use_tls: false,
         retrieve_method: M::Auto,
         activated: true,
+        tls_settings: Default::default(),
     };
     // What "arrived": the test PACS's own study (it stores only its patient).
     let dir = tempfile::tempdir().unwrap();

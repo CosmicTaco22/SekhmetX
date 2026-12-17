@@ -99,6 +99,63 @@ impl Link for ClientAssociation<TcpStream> {
     }
 }
 
+impl Link for ClientAssociation<dicom_ul::association::client::TlsStream> {
+    fn send_pdu(&mut self, pdu: &Pdu) -> Result<(), NetError> {
+        self.send(pdu).map_err(NetError::from_ul)
+    }
+    fn receive_pdu(&mut self) -> Result<Pdu, NetError> {
+        self.receive().map_err(NetError::from_ul)
+    }
+    fn peer_max_pdu(&self) -> u32 {
+        self.acceptor_max_pdu_length()
+    }
+    fn contexts(&self) -> Vec<(u8, String, String)> {
+        accepted(self.presentation_contexts())
+    }
+}
+
+/// Client association over either plain TCP or TLS.
+pub enum ClientAssoc {
+    Plain(Box<ClientAssociation<TcpStream>>),
+    Tls(Box<ClientAssociation<dicom_ul::association::client::TlsStream>>),
+}
+
+impl ClientAssoc {
+    pub fn release(self) -> Result<(), NetError> {
+        match self {
+            Self::Plain(a) => a.release().map_err(NetError::from_ul),
+            Self::Tls(a) => a.release().map_err(NetError::from_ul),
+        }
+    }
+}
+
+impl Link for ClientAssoc {
+    fn send_pdu(&mut self, pdu: &Pdu) -> Result<(), NetError> {
+        match self {
+            Self::Plain(a) => a.send_pdu(pdu),
+            Self::Tls(a) => a.send_pdu(pdu),
+        }
+    }
+    fn receive_pdu(&mut self) -> Result<Pdu, NetError> {
+        match self {
+            Self::Plain(a) => a.receive_pdu(),
+            Self::Tls(a) => a.receive_pdu(),
+        }
+    }
+    fn peer_max_pdu(&self) -> u32 {
+        match self {
+            Self::Plain(a) => a.peer_max_pdu(),
+            Self::Tls(a) => a.peer_max_pdu(),
+        }
+    }
+    fn contexts(&self) -> Vec<(u8, String, String)> {
+        match self {
+            Self::Plain(a) => a.contexts(),
+            Self::Tls(a) => a.contexts(),
+        }
+    }
+}
+
 impl Link for ServerAssociation<TcpStream> {
     fn send_pdu(&mut self, pdu: &Pdu) -> Result<(), NetError> {
         self.send(pdu).map_err(NetError::from_ul)
@@ -111,6 +168,64 @@ impl Link for ServerAssociation<TcpStream> {
     }
     fn contexts(&self) -> Vec<(u8, String, String)> {
         accepted(self.presentation_contexts())
+    }
+}
+
+impl Link for ServerAssociation<dicom_ul::association::server::TlsStream> {
+    fn send_pdu(&mut self, pdu: &Pdu) -> Result<(), NetError> {
+        self.send(pdu).map_err(NetError::from_ul)
+    }
+    fn receive_pdu(&mut self) -> Result<Pdu, NetError> {
+        self.receive().map_err(NetError::from_ul)
+    }
+    fn peer_max_pdu(&self) -> u32 {
+        self.requestor_max_pdu_length()
+    }
+    fn contexts(&self) -> Vec<(u8, String, String)> {
+        accepted(self.presentation_contexts())
+    }
+}
+
+/// Server association over either plain TCP or TLS.
+pub enum ServerAssoc {
+    Plain(Box<ServerAssociation<TcpStream>>),
+    Tls(Box<ServerAssociation<dicom_ul::association::server::TlsStream>>),
+}
+
+impl ServerAssoc {
+    pub fn peer_ae_title(&self) -> &str {
+        use dicom_ul::association::Association;
+        match self {
+            Self::Plain(a) => a.peer_ae_title(),
+            Self::Tls(a) => a.peer_ae_title(),
+        }
+    }
+}
+
+impl Link for ServerAssoc {
+    fn send_pdu(&mut self, pdu: &Pdu) -> Result<(), NetError> {
+        match self {
+            Self::Plain(a) => a.send_pdu(pdu),
+            Self::Tls(a) => a.send_pdu(pdu),
+        }
+    }
+    fn receive_pdu(&mut self) -> Result<Pdu, NetError> {
+        match self {
+            Self::Plain(a) => a.receive_pdu(),
+            Self::Tls(a) => a.receive_pdu(),
+        }
+    }
+    fn peer_max_pdu(&self) -> u32 {
+        match self {
+            Self::Plain(a) => a.peer_max_pdu(),
+            Self::Tls(a) => a.peer_max_pdu(),
+        }
+    }
+    fn contexts(&self) -> Vec<(u8, String, String)> {
+        match self {
+            Self::Plain(a) => a.contexts(),
+            Self::Tls(a) => a.contexts(),
+        }
     }
 }
 

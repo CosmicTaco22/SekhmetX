@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.47] - 2026-12-17
+
+### Added
+- **DICOM TLS on PACS client & SCP receiver** (`src/net/tls.rs`, `src/net/rnet/{dimse,scu,scp,error}.rs`, `src/net/pacs_ops.rs`, `src/app/modals.rs`; ported from IsiX `TLSVerificationPolicy.swift` and `TLSNodeSettings.swift`): full TLS (`rustls` + `ring` via `dicom-ul/sync-tls`) across C-ECHO, C-FIND (study & series), C-GET, C-MOVE, C-STORE, Modality Worklist, Storage Commitment, and the built-in SCP receiver — with fail-closed peer verification (`Require` / `Verify` / `Ignore`), custom hospital CA PEM bundles, mutual-TLS client certificates, and plain-language TLS certificate errors.
+- **Retryable DICOM send queue** (`src/net/send_queue.rs`, `src/net/pacs_ops.rs`, `src/app/modals.rs`; ported from IsiX `DICOMSendQueue.swift`, `DICOMSendRetry.swift`, and `DICOMSendRequest.swift`): selectable retry policies (`No retry`, `Retry 5×`, `Retry 1 h`, `Retry 12 h`) that retry only unsent files every 30 s while releasing their concurrency slot during waits and reporting failures once on the final attempt.
+- **Retrieve concurrency guard & persistent inventory** (`src/net/retrieve.rs`, `src/net/pacs_ops.rs`; ported from IsiX `RetrieveMoveQueue.swift`, `RetrieveFallback.swift`, `RetrieveRules.swift`, and `RetrieveInventory*.swift`): prevents duplicate concurrent retrieves on the same PACS node, tracks expected/received/derived/failed instances with series-level fallback planning, and persists JSON retrieve manifests.
+- **WADO retrieve rules & credential hygiene** (`src/net/wado_rules.rs`, `src/net/dicomweb.rs`; ported from IsiX `WADORetrieveRules.swift`, `WADOCredentialRules.swift`, and `WADOOriginalSyntax.swift`): validates `DICM` magic on WADO-RS payloads so proxy HTML login pages are rejected cleanly, enforces same-origin redirect credential rules, and remembers endpoints refusing `transferSyntax=*`.
+- **RIS deep-link requests** (`src/net/ris.rs`, `src/main.rs`, `src/app/mod.rs`; ported from IsiX `RISRequestRules.swift`): parses `sekhmetx://`, `horos://`, and `osirix://` `DisplayStudy` / `DisplaySeries` links on launch, validates retrieve filters against empty/wildcard-only queries, and redacts URL queries and credentials before display.
+- **Dedicated GitHub Pages landing website** (`docs/index.html`, `docs/styles.css`, `docs/app.js`, `.github/workflows/pages.yml`): reading-room dark theme with OS-detecting live GitHub Releases download links, workstation preview tabs, interactive capabilities explorer, copyable Homebrew/Winget/Chocolatey/AUR commands, and automatic deploy workflow.
+
 ## [0.9.46] - 2026-12-17
 
 ### Added

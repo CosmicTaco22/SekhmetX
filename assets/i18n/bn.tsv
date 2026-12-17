@@ -1021,3 +1021,18 @@ Exported DICOM SEG: {v0}	DICOM SEG রপ্তানি হয়েছে: {v0
 Export DICOM SEG	DICOM SEG রপ্তানি
 No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	এখনো কোনো অ্যানাটমি মাস্ক লোড হয়নি। CT/MR সিরিজে TotalSegmentator চালান অথবা কোনো DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), বা NRRD সেগমেন্টেশন মাস্ক আমদানি করুন।
 Export Brush ROIs as DICOM SEG…	ব্রাশ ROI গুলো DICOM SEG হিসেবে রপ্তানি করুন…
+RIS link did not include a study identifier.	RIS লিঙ্কে কোনো স্টাডি শনাক্তকারী ছিল না।
+Study not in local library for RIS request: {req}	RIS অনুরোধের জন্য স্টাডিটি স্থানীয় লাইব্রেরিতে পাওয়া যায়নি: {req}
+No retry	পুনরায় চেষ্টা নয়
+Retry 5×	৫× পুনরায় চেষ্টা
+Retry 1 h	১ ঘণ্টা পুনরায় চেষ্টা
+Retry 12 h	১২ ঘণ্টা পুনরায় চেষ্টা
+Server cert PEM:	সার্ভার সার্টিফিকেট PEM:
+Key PEM:	কী PEM:
+TLS verify:	TLS যাচাই:
+Require	আবশ্যক
+Verify	যাচাই করুন
+Ignore	উপেক্ষা করুন
+CA PEM (optional):	CA PEM (ঐচ্ছিক):
+A retrieve from this PACS node is already running.	এই PACS নোড থেকে পুনরুদ্ধার ইতিমধ্যেই চলছে।
+Send failed.	পাঠানো ব্যর্থ হয়েছে।

@@ -622,6 +622,7 @@ mod tests {
             use_tls: false,
             retrieve_method: Default::default(),
             activated,
+            tls_settings: Default::default(),
         }
     }
 

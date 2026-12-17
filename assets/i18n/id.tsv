@@ -1021,3 +1021,18 @@ Exported DICOM SEG: {v0}	DICOM SEG diekspor: {v0}
 Export DICOM SEG	Ekspor DICOM SEG
 No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Belum ada masker anatomi yang dimuat. Jalankan TotalSegmentator pada seri CT/MR atau impor masker segmentasi DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), atau NRRD.
 Export Brush ROIs as DICOM SEG…	Ekspor ROI Kuas sebagai DICOM SEG…
+RIS link did not include a study identifier.	Tautan RIS tidak menyertakan pengenal studi.
+Study not in local library for RIS request: {req}	Studi tidak ada di pustaka lokal untuk permintaan RIS: {req}
+No retry	Tanpa ulang
+Retry 5×	Ulangi 5×
+Retry 1 h	Ulangi 1 jam
+Retry 12 h	Ulangi 12 jam
+Server cert PEM:	Sertifikat server PEM:
+Key PEM:	Kunci PEM:
+TLS verify:	Verifikasi TLS:
+Require	Wajib
+Verify	Verifikasi
+Ignore	Abaikan
+CA PEM (optional):	CA PEM (opsional):
+A retrieve from this PACS node is already running.	Pengambilan dari node PACS ini sudah berjalan.
+Send failed.	Pengiriman gagal.

@@ -2111,10 +2111,12 @@ impl ViewerApp {
                 let ctx_c = ctx.clone();
                 let me = self.pacs_listener();
                 let commit = self.pacs_commit;
+                let retry = self.pacs_send_retry;
                 self.pacs_busy = true;
                 self.pacs_status = Some(crate::i18n::lf("Sending {v0} file(s) via C-STORE…", "Enviando {v0} archivos por C-STORE…", &[("v0", &study_files.len())]));
                 std::thread::spawn(move || {
-                    let res = crate::net::pacs_ops::send(&node, &study_files, &me);
+                    let cancel = std::sync::atomic::AtomicBool::new(false);
+                    let res = crate::net::pacs_ops::send_with_retry(&node, &study_files, &me, retry, &cancel);
                     let stored = res.as_ref().map(|s| s.stored.clone()).unwrap_or_default();
                     let _ = tx.send(crate::app::PacsBgResult::Store(res));
                     ctx_c.request_repaint();
@@ -2125,6 +2127,20 @@ impl ViewerApp {
                     }
                 });
             }
+            egui::ComboBox::from_id_salt("pacs_send_retry")
+                .width(96.0)
+                .selected_text(match self.pacs_send_retry {
+                    crate::net::send_queue::SendRetryPolicy::Never => crate::i18n::l("No retry", "Sin reintento"),
+                    crate::net::send_queue::SendRetryPolicy::FiveTimes => crate::i18n::l("Retry 5×", "Reintentar 5×"),
+                    crate::net::send_queue::SendRetryPolicy::ForOneHour => crate::i18n::l("Retry 1 h", "Reintentar 1 h"),
+                    crate::net::send_queue::SendRetryPolicy::ForTwelveHours => crate::i18n::l("Retry 12 h", "Reintentar 12 h"),
+                })
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.pacs_send_retry, crate::net::send_queue::SendRetryPolicy::Never, crate::i18n::l("No retry", "Sin reintento"));
+                    ui.selectable_value(&mut self.pacs_send_retry, crate::net::send_queue::SendRetryPolicy::FiveTimes, crate::i18n::l("Retry 5×", "Reintentar 5×"));
+                    ui.selectable_value(&mut self.pacs_send_retry, crate::net::send_queue::SendRetryPolicy::ForOneHour, crate::i18n::l("Retry 1 h", "Reintentar 1 h"));
+                    ui.selectable_value(&mut self.pacs_send_retry, crate::net::send_queue::SendRetryPolicy::ForTwelveHours, crate::i18n::l("Retry 12 h", "Reintentar 12 h"));
+                });
             ui.checkbox(&mut self.pacs_commit, crate::i18n::l("Ask it to confirm", "Pedir confirmación"))
                 .on_hover_text(crate::i18n::l(
                     "After sending, ask the PACS to confirm it holds every image (storage commitment)",
@@ -2252,6 +2268,7 @@ impl ViewerApp {
                 !listening,
                 egui::TextEdit::singleline(&mut self.scp_port).desired_width(60.0),
             );
+            ui.add_enabled(!listening, egui::Checkbox::new(&mut self.scp_tls_enabled, "TLS"));
             if listening {
                 if ui
                     .button(crate::i18n::l("Stop Listener", "Detener receptor"))
@@ -2268,7 +2285,17 @@ impl ViewerApp {
                     .button(crate::i18n::l("Start Listener", "Iniciar receptor"))
                     .clicked()
             {
-                match std::net::TcpListener::bind(("0.0.0.0", port)) {
+                let tls_res = crate::net::pacs_ops::build_scp_tls(&crate::net::tls::TlsListenerSettings {
+                    enabled: self.scp_tls_enabled,
+                    cert_path: self.scp_tls_cert.clone(),
+                    key_path: self.scp_tls_key.clone(),
+                    ..Default::default()
+                });
+                match tls_res {
+                    Err(e) => {
+                        self.pacs_status = Some(format!("SCP TLS error: {e}"));
+                    }
+                    Ok(tls_cfg) => match std::net::TcpListener::bind(("0.0.0.0", port)) {
                     Ok(listener) => {
                         // The receiver (from Ruthos), answering searches and
                         // retrieves of this library when allowed (from IsiX).
@@ -2283,6 +2310,7 @@ impl ViewerApp {
                             nodes: self.pacs_nodes.clone(),
                             only_listed: self.scp_only_listed,
                             allow: self.scp_allow.clone(),
+                            tls: tls_cfg,
                         };
                         self.pacs_status = Some(crate::i18n::lf("Listening for C-STORE SCP on port {port}…", "Escuchando C-STORE SCP en puerto {port}…", &[("port", &port)]));
                         let events: std::sync::Arc<dyn Fn(crate::net::rnet::scp::Event) + Send + Sync> = std::sync::Arc::new(move |e| {
@@ -2319,9 +2347,19 @@ impl ViewerApp {
                     Err(e) => {
                         self.pacs_status = Some(format!("SCP bind error: {e}"));
                     }
+                },
                 }
             }
         });
+        if self.scp_tls_enabled {
+            let listening = self.scp_stop.is_some();
+            ui.horizontal(|ui| {
+                ui.label(crate::i18n::l("Server cert PEM:", "Certificado servidor PEM:"));
+                ui.add_enabled(!listening, egui::TextEdit::singleline(&mut self.scp_tls_cert).desired_width(150.0));
+                ui.label(crate::i18n::l("Key PEM:", "Clave PEM:"));
+                ui.add_enabled(!listening, egui::TextEdit::singleline(&mut self.scp_tls_key).desired_width(150.0));
+            });
+        }
 
         self.draw_receiver_settings(ui);
         ui.separator();
@@ -2371,6 +2409,12 @@ impl ViewerApp {
                 use_tls: self.new_pacs_tls,
                 retrieve_method: crate::net::RetrieveMethod::Auto,
                 activated: true,
+                tls_settings: crate::net::tls::TlsNodeSettings {
+                    enabled: self.new_pacs_tls,
+                    verification: self.new_pacs_tls_verification,
+                    ca_cert_path: self.new_pacs_tls_ca.trim().to_string(),
+                    ..Default::default()
+                },
             });
             let valid = candidate
                 .as_ref()
@@ -2385,11 +2429,31 @@ impl ViewerApp {
                 self.new_pacs_name.clear();
                 self.new_pacs_ae.clear();
                 self.new_pacs_host.clear();
+                self.new_pacs_tls_ca.clear();
                 if let Some(ref db) = self.db {
                     crate::settings::AppSettings::new(db).set_pacs_nodes(&self.pacs_nodes);
                 }
             }
         });
+        if self.new_pacs_tls {
+            ui.horizontal(|ui| {
+                ui.label(crate::i18n::l("TLS verify:", "Verificar TLS:"));
+                egui::ComboBox::from_id_salt("new_pacs_tls_verify")
+                    .width(90.0)
+                    .selected_text(match self.new_pacs_tls_verification {
+                        crate::net::tls::TlsVerification::Require => crate::i18n::l("Require", "Requerir"),
+                        crate::net::tls::TlsVerification::Verify => crate::i18n::l("Verify", "Verificar"),
+                        crate::net::tls::TlsVerification::Ignore => crate::i18n::l("Ignore", "Ignorar"),
+                    })
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.new_pacs_tls_verification, crate::net::tls::TlsVerification::Require, crate::i18n::l("Require", "Requerir"));
+                        ui.selectable_value(&mut self.new_pacs_tls_verification, crate::net::tls::TlsVerification::Verify, crate::i18n::l("Verify", "Verificar"));
+                        ui.selectable_value(&mut self.new_pacs_tls_verification, crate::net::tls::TlsVerification::Ignore, crate::i18n::l("Ignore", "Ignorar"));
+                    });
+                ui.label(crate::i18n::l("CA PEM (optional):", "CA PEM (opcional):"));
+                ui.add(egui::TextEdit::singleline(&mut self.new_pacs_tls_ca).desired_width(180.0));
+            });
+        }
     }
 
     pub(super) fn draw_rename_zip_modal(&mut self, ctx: &egui::Context) {

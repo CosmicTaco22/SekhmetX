@@ -214,11 +214,25 @@ pub fn wado_retrieve_study(
         Vec::new()
     };
 
+    let mut written = 0usize;
     for (idx, part) in parts.iter().enumerate() {
-        let out = dest_dir.join(format!("inst_{idx:05}.dcm"));
+        if !super::wado_rules::WadoRequestRules::carries_object(part) {
+            continue;
+        }
+        let ext = super::wado_rules::WadoRequestRules::file_extension_of_body(part);
+        if ext == "dcm" && !super::wado_rules::WadoRequestRules::looks_like_dicom(part) {
+            continue;
+        }
+        let out = dest_dir.join(format!("inst_{idx:05}.{ext}"));
         std::fs::write(&out, part)?;
+        written += 1;
     }
-    Ok(parts.len())
+    if written == 0 && !parts.is_empty() {
+        return Err(anyhow!(
+            "WADO-RS returned a non-DICOM response (e.g. a proxy sign-in page); check credentials and URL"
+        ));
+    }
+    Ok(written)
 }
 
 /// Builds a `multipart/related; type="application/dicom"` body for STOW-RS.

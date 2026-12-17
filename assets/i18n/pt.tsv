@@ -1021,3 +1021,18 @@ Exported DICOM SEG: {v0}	DICOM SEG exportado: {v0}
 Export DICOM SEG	Exportar DICOM SEG
 No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Nenhuma máscara anatômica carregada. Execute o TotalSegmentator em uma série TC/RM ou importe uma segmentação DICOM SEG (.dcm), NIfTI (.nii / .nii.gz) ou NRRD.
 Export Brush ROIs as DICOM SEG…	Exportar ROIs de pincel como DICOM SEG…
+RIS link did not include a study identifier.	O link RIS não incluiu um identificador de estudo.
+Study not in local library for RIS request: {req}	Estudo não encontrado na biblioteca local para a solicitação RIS: {req}
+No retry	Sem repetição
+Retry 5×	Repetir 5×
+Retry 1 h	Repetir 1 h
+Retry 12 h	Repetir 12 h
+Server cert PEM:	Certificado do servidor PEM:
+Key PEM:	Chave PEM:
+TLS verify:	Verificação TLS:
+Require	Exigir
+Verify	Verificar
+Ignore	Ignorar
+CA PEM (optional):	CA PEM (opcional):
+A retrieve from this PACS node is already running.	Já existe uma recuperação em andamento a partir deste nó PACS.
+Send failed.	Falha no envio.

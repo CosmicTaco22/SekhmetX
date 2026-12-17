@@ -101,12 +101,17 @@ impl NetError {
             E::NoAcceptedPresentationContexts { .. } => NetError::NotSupported("this service"),
             E::Aborted { .. } => NetError::Aborted,
             E::WireSend { source, .. } => NetError::from_io(source),
+            E::TlsConnection { source, .. } => NetError::Certificate(source.to_string()),
+            E::InvalidServerName { source, .. } => NetError::Certificate(source.to_string()),
+            E::TlsNotSupported => NetError::Certificate("the remote PACS does not speak TLS on this port".into()),
             _ => {
                 // Receive failures carry the I/O error deep inside; the
                 // text is enough to tell a timeout from a reset.
                 let text = format!("{e}: {}", source_chain(&e));
                 let lower = text.to_lowercase();
-                if lower.contains("timed out") || lower.contains("10060") || lower.contains("would block") {
+                if lower.contains("certificate") || lower.contains("tls") || lower.contains("handshake") {
+                    NetError::Certificate(text)
+                } else if lower.contains("timed out") || lower.contains("10060") || lower.contains("would block") {
                     NetError::Timeout
                 } else if lower.contains("reset") || lower.contains("aborted") || lower.contains("eof") {
                     NetError::Aborted
@@ -128,12 +133,13 @@ fn source_chain(e: &dyn std::error::Error) -> String {
     parts.join(": ")
 }
 
-/// The PACS as configured in Ruthos.
+/// The PACS as configured in Ruthos (with optional DICOM TLS settings).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Node {
     pub host: String,
     pub port: u16,
     pub ae_title: String,
+    pub tls: Option<crate::net::tls::TlsNodeSettings>,
 }
 
 /// This computer, as a PACS must be told about it.
@@ -266,6 +272,7 @@ mod tests {
             host: "pacs.local".into(),
             port: 104,
             ae_title: "PACS1".into(),
+            tls: None,
         }
     }
 

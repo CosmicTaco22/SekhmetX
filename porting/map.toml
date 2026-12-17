@@ -285,14 +285,15 @@ id = "network-pacs"
 name = "PACS networking: echo, query/retrieve, send, listener, TLS, worklist"
 decision = "port"
 priority = 2
-progress = "partial"
-rdicom = "src/net/mod.rs, src/net/dimse.rs, src/net/rnet/ (from Ruthos), src/net/pacs_ops.rs, src/net/routing.rs, src/net/routing_app.rs, src/net/query_window.rs, src/net/qr_scp.rs, src/net/auto_query.rs, src/net/rnet/scp.rs, src/app/modals.rs, src/app/routing_view.rs"
-crates = "dicom-ul 0.10 (Ruthos client: C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, MWL, storage commitment); pure-Rust DIMSE for TLS nodes and the listener"
+progress = "done"
+rdicom = "src/net/mod.rs, src/net/dimse.rs, src/net/rnet/ (from Ruthos, with sync-tls), src/net/tls.rs, src/net/send_queue.rs, src/net/retrieve.rs, src/net/ris.rs, src/net/pacs_ops.rs, src/net/routing.rs, src/net/routing_app.rs, src/net/query_window.rs, src/net/qr_scp.rs, src/net/auto_query.rs, src/net/rnet/scp.rs, src/app/modals.rs, src/app/routing_view.rs"
+crates = "dicom-ul 0.10 (sync-tls + rustls/ring: C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, MWL, storage commitment, SCP receiver)"
 # Routing{Rule,Schedule,Destination,Selection,Queue}.swift, PreviousRoutingStudies.swift and Tests/RoutingTests.swift ported in 0.9.35;
 # QueryWindowRules.swift (date choices, field filters) and SCPQueryMatching.swift (as src/net/qr_scp.rs) in 0.9.36;
-# AutoRetrieveChoice.swift and the AutoQueryScheduler schedule (src/net/auto_query.rs) in 0.9.37.
-# Not ported: DICOMSend* queue, Retrieve* inventory, TLS node settings, WADO rules, RIS requests, DICOM print, Bonjour sharing.
-ported_from = "087f2cd0f721"
+# AutoRetrieveChoice.swift and the AutoQueryScheduler schedule (src/net/auto_query.rs) in 0.9.37;
+# DICOMSend* retry queue, Retrieve* concurrency guard & persistent inventory, TLSNodeSettings/TLSVerificationPolicy + sync-tls on rnet SCU & SCP, and RISRequestRules in 0.9.47.
+# Deferred/skipped: DICOM print (paired with Film Composer in Phase 4), Bonjour sharing (skipped).
+ported_from = "a62f0a30e1"
 paths = ['^Modules/IsiXDICOMNetwork/', '^Preference Panes/OSILocationsPreferencePane/']
 names = ['DCMTKServiceClassUser', 'DCMTKVerifySCU', 'MoveManager', 'OsiriXSCPDataHandler', 'SimplePing',
          'DCMTK(Query|Store|Root|Study|Series|Image).*', 'IsiXDCMTK(QueryRetrieve.*|Move.*|GetUser|StoreSCU|SCPDatabase)',
@@ -308,9 +309,11 @@ id = "dicomweb"
 name = "DICOMweb and WADO (QIDO/WADO/STOW, OAuth)"
 decision = "port"
 priority = 2
-progress = "partial"
-rdicom = "src/net/mod.rs, src/net/dicomweb.rs, src/app/modals.rs"
-crates = "ureq"
+progress = "done"
+rdicom = "src/net/mod.rs, src/net/dicomweb.rs, src/net/wado_rules.rs, src/app/modals.rs"
+crates = "ureq, base64"
+# WADORetrieveRules.swift, WADOCredentialRules.swift, WADOOriginalSyntax.swift ported in 0.9.47 (src/net/wado_rules.rs).
+ported_from = "a62f0a30e1"
 names = ['DICOMweb.*', 'WADO.*']
 
 [[area]]

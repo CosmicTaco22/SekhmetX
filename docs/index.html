@@ -176,8 +176,8 @@
           </article>
           <article class="pillar-card">
             <div class="pillar-index">05 · NETWORKING</div>
-            <h3>PACS &amp; DICOMweb</h3>
-            <p>QIDO-RS, WADO-RS, STOW-RS, classic DIMSE search/retrieve/send (including JPEG XL &amp; HTJ2K), worklist, autorouting, and a built-in receiver with plain-language errors.</p>
+            <h3>PACS, DICOM TLS &amp; DICOMweb</h3>
+            <p>QIDO/WADO/STOW, full DICOM TLS on client &amp; receiver, retryable C-STORE send queue, worklist, autorouting, RIS links, and plain-language diagnostics.</p>
           </article>
           <article class="pillar-card">
             <div class="pillar-index">06 · PRIVACY</div>
@@ -265,15 +265,15 @@
             </div>
 
             <div id="fpanel-pacs" class="feature-panel" role="tabpanel" aria-labelledby="ftab-pacs" hidden>
-              <h3>PACS &amp; DICOMweb</h3>
-              <p class="feature-panel-intro">Connect to hospital PACS, modern DICOMweb servers, or peer workstations with clear diagnostics when something fails.</p>
+              <h3>PACS, DICOM TLS &amp; DICOMweb</h3>
+              <p class="feature-panel-intro">Connect to hospital PACS, encrypted TLS nodes, DICOMweb servers, or RIS links with plain-language diagnostics.</p>
               <ul class="feature-list">
-                <li><strong>DICOMweb (REST)</strong>QIDO-RS study search, WADO-RS streaming retrieve and open, and STOW-RS send over standard HTTP/HTTPS.</li>
-                <li><strong>Classic DIMSE PACS</strong>C-ECHO verification, study/series C-FIND, C-GET and C-MOVE retrieve, C-STORE send with transcoding, Modality Worklist, and Storage Commitment.</li>
-                <li><strong>Built-in SCP Receiver</strong>Receive studies directly into your library, answer peer C-FIND/C-MOVE queries against your local library, and restrict access via an allowed-devices list.</li>
-                <li><strong>Autorouting &amp; Auto-Retrieve</strong>Forward incoming studies together with relevant priors using retryable rules, and run automatic periodic searches to pull new exams.</li>
-                <li><strong>Plain-language network errors</strong>Association rejections, AE title mismatches, and port/timeout errors are translated into actionable explanations instead of cryptic status hex.</li>
-                <li><strong>16-bit &amp; derived DICOM export</strong>Export any 2D slice or reformatted MPR plane as compliant 16-bit DICOM preserving calibration and lossy compression history, or write a CD/USB study with <code>DICOMDIR</code>.</li>
+                <li><strong>DICOMweb &amp; WADO hygiene</strong>QIDO-RS study search, WADO-RS streaming retrieve (with DICOM payload verification against proxy sign-in pages), and STOW-RS send over HTTP/HTTPS.</li>
+                <li><strong>Classic DIMSE &amp; DICOM TLS</strong>Full encrypted TLS (with fail-closed peer verification &amp; custom hospital CA PEM) across C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, Modality Worklist, and Storage Commitment.</li>
+                <li><strong>Retryable send &amp; retrieve inventory</strong>Automatic unsent-only C-STORE retries (5×, 1 h, 12 h), duplicate-retrieve node guards, and persistent JSON retrieve manifests.</li>
+                <li><strong>TLS-capable SCP Receiver</strong>Receive studies directly into your library over plain TCP or TLS, answer peer C-FIND/C-MOVE queries, and restrict access via an allowed-devices list.</li>
+                <li><strong>Autorouting &amp; RIS deep links</strong>Forward incoming studies with priors using retryable rules, run periodic auto-queries, and launch directly into studies from <code>sekhmetx://</code> or <code>horos://</code> RIS links.</li>
+                <li><strong>Plain-language diagnostics</strong>Association rejections, AE title mismatches, TLS certificate problems, and timeout errors are explained in clear English &amp; Spanish instead of hex codes.</li>
               </ul>
             </div>
 

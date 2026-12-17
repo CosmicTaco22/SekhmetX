@@ -19,13 +19,13 @@ use dicom_dictionary_std::{tags, uids};
 use dicom_encoding::transfer_syntax::{TransferSyntax, TransferSyntaxIndex};
 use dicom_object::{InMemDicomObject, OpenFileOptions};
 use dicom_transfer_syntax_registry::TransferSyntaxRegistry;
-use dicom_ul::association::client::{ClientAssociation, ClientAssociationOptions};
+use dicom_ul::association::client::ClientAssociationOptions;
 
 use super::dimse::{
     self, command, context_for, decode, encode, is_cancel, is_pending, is_success, is_warning, priority,
-    receive_message, send_message, status_element, str_of, u16_of, Link, Obj, Received, C_CANCEL_RQ, C_ECHO_RQ,
-    C_ECHO_RSP, C_FIND_RQ, C_FIND_RSP, C_GET_RQ, C_GET_RSP, C_MOVE_RQ, C_MOVE_RSP, C_STORE_RQ, C_STORE_RSP,
-    EXPLICIT_VR_LE, IMPLICIT_VR_LE,
+    receive_message, send_message, status_element, str_of, u16_of, ClientAssoc, Link, Obj, Received, C_CANCEL_RQ,
+    C_ECHO_RQ, C_ECHO_RSP, C_FIND_RQ, C_FIND_RSP, C_GET_RQ, C_GET_RSP, C_MOVE_RQ, C_MOVE_RSP, C_STORE_RQ,
+    C_STORE_RSP, EXPLICIT_VR_LE, IMPLICIT_VR_LE,
 };
 use super::error::{NetError, Node};
 
@@ -59,19 +59,34 @@ pub(crate) fn connect<'a>(
     options: ClientAssociationOptions<'a>,
     node: &Node,
     me_ae: &'a str,
-) -> Result<ClientAssociation<std::net::TcpStream>, NetError> {
-    options
+) -> Result<ClientAssoc, NetError> {
+    let host = node.host.trim();
+    let addr = format!("{host}:{}", node.port);
+    let configured = options
         .calling_ae_title(me_ae)
         .called_ae_title(node.ae_title.clone())
         .max_pdu_length(65_536)
         .connection_timeout(TIMEOUT)
         .read_timeout(TIMEOUT)
-        .write_timeout(TIMEOUT)
-        .establish_with(&format!("{}:{}", node.host.trim(), node.port))
-        .map_err(NetError::from_ul)
+        .write_timeout(TIMEOUT);
+    if let Some(tls) = node.tls.as_ref().filter(|t| t.enabled) {
+        let client_cfg = crate::net::tls::build_client_config(tls)
+            .map_err(|e| NetError::Certificate(e.to_string()))?;
+        let assoc = configured
+            .tls_config(client_cfg)
+            .server_name(host)
+            .establish_with_tls(&addr)
+            .map_err(NetError::from_ul)?;
+        Ok(ClientAssoc::Tls(Box::new(assoc)))
+    } else {
+        let assoc = configured
+            .establish_with(&addr)
+            .map_err(NetError::from_ul)?;
+        Ok(ClientAssoc::Plain(Box::new(assoc)))
+    }
 }
 
-fn release(assoc: ClientAssociation<std::net::TcpStream>) {
+fn release(assoc: ClientAssoc) {
     let _ = assoc.release();
 }
 
@@ -198,7 +213,7 @@ fn study_result(obj: &Obj) -> StudyResult {
 
 /// One C-FIND over an open association.
 fn find_once(
-    assoc: &mut ClientAssociation<std::net::TcpStream>,
+    assoc: &mut ClientAssoc,
     identifier: &Obj,
     message_id: u16,
     cancel: &AtomicBool,

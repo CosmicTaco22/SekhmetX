@@ -24,7 +24,6 @@ use dicom_core::{dicom_value, DataElement, VR};
 use dicom_dictionary_std::{tags, uids};
 use dicom_transfer_syntax_registry::TransferSyntaxRegistry;
 use dicom_ul::association::server::ServerAssociationOptions;
-use dicom_ul::association::Association;
 
 use super::dimse::{self, Link, Received};
 use crate::net::{qr_scp, PacsNode};
@@ -76,7 +75,7 @@ pub fn address_matches(spec: &str, ip: Option<std::net::IpAddr>) -> bool {
 }
 
 /// How the receiver runs.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ScpConfig {
     pub ae_title: String,
     /// Where each association's images go (a folder per association).
@@ -87,6 +86,8 @@ pub struct ScpConfig {
     pub nodes: Vec<PacsNode>,
     pub only_listed: bool,
     pub allow: Vec<AllowEntry>,
+    /// Optional TLS server configuration for encrypted DICOM associations.
+    pub tls: Option<Arc<rustls::ServerConfig>>,
 }
 
 /// What happened, for the app.
@@ -181,7 +182,17 @@ fn handle(stream: TcpStream, cfg: &ScpConfig, ev: &dyn Fn(Event)) -> anyhow::Res
             .with_abstract_syntax(uids::STUDY_ROOT_QUERY_RETRIEVE_INFORMATION_MODEL_FIND)
             .with_abstract_syntax(uids::STUDY_ROOT_QUERY_RETRIEVE_INFORMATION_MODEL_MOVE);
     }
-    let mut assoc = match options.establish(stream) {
+    let establish_res = if let Some(tls_cfg) = cfg.tls.as_ref() {
+        options
+            .tls_config(tls_cfg.clone())
+            .establish_tls(stream)
+            .map(|a| dimse::ServerAssoc::Tls(Box::new(a)))
+    } else {
+        options
+            .establish(stream)
+            .map(|a| dimse::ServerAssoc::Plain(Box::new(a)))
+    };
+    let mut assoc = match establish_res {
         Ok(a) => a,
         Err(e) => {
             if let Some(peer_ae) = refused.lock().ok().and_then(|r| r.clone()) {
@@ -269,7 +280,12 @@ fn handle(stream: TcpStream, cfg: &ScpConfig, ev: &dyn Fn(Event)) -> anyhow::Res
                         let mut files: Vec<PathBuf> = qr_scp::answers(&index, lvl, &q).into_iter().flat_map(|a| a.files).collect();
                         files.dedup();
                         let out = super::scu::send_files(
-                            &super::Node { host: node.host.clone(), port: node.port, ae_title: node.ae_title.clone() },
+                            &super::Node {
+                                host: node.host.clone(),
+                                port: node.port,
+                                ae_title: node.ae_title.clone(),
+                                tls: node.effective_tls(),
+                            },
                             &cfg.ae_title,
                             &files,
                             &|_, _| {},
@@ -338,6 +354,7 @@ mod tests {
             nodes: vec![],
             only_listed: false,
             allow: vec![],
+            tls: None,
         });
         let node_b = PacsNode {
             name: "B".into(),
@@ -348,6 +365,7 @@ mod tests {
             use_tls: false,
             retrieve_method: Default::default(),
             activated: true,
+            tls_settings: Default::default(),
         };
         let (port_a, events_a, stop_a) = start(ScpConfig {
             ae_title: "A".into(),
@@ -356,8 +374,9 @@ mod tests {
             nodes: vec![node_b],
             only_listed: false,
             allow: vec![],
+            tls: None,
         });
-        let a = super::super::Node { host: "127.0.0.1".into(), port: port_a, ae_title: "A".into() };
+        let a = super::super::Node { host: "127.0.0.1".into(), port: port_a, ae_title: "A".into(), tls: None };
         assert!(super::super::echo(&a, "ME").is_ok());
         let never = AtomicBool::new(false);
         let found = super::super::find_studies(&a, "ME", &super::super::StudyQuery { patient: "phantom".into(), ..Default::default() }, &never).unwrap();
@@ -377,14 +396,78 @@ mod tests {
             nodes: vec![],
             only_listed: true,
             allow: vec![AllowEntry { name: "Ward".into(), ae_title: "WARD".into(), address: "127.0.0.1".into() }],
+            tls: None,
         });
-        let c = super::super::Node { host: "127.0.0.1".into(), port: port_c, ae_title: "C".into() };
+        let c = super::super::Node { host: "127.0.0.1".into(), port: port_c, ae_title: "C".into(), tls: None };
         assert!(super::super::echo(&c, "ME").is_err());
         assert!(wait(&events_c, |e| matches!(e, Event::Refused { peer_ae, .. } if peer_ae == "ME")));
         assert!(super::super::echo(&c, "WARD").is_ok());
         for s in [stop_a, stop_b, stop_c] {
             s.store(true, Ordering::Relaxed);
         }
+    }
+
+    /// Real end-to-end DICOM TLS loopback: SCP serves over TLS, SCU verifies CA
+    /// certificate (rejects untrusted without CA, succeeds with CA) and executes
+    /// C-ECHO and C-STORE over the encrypted association.
+    #[test]
+    fn tls_echo_and_store_round_trip() {
+        use crate::net::tls::{self, TlsNodeSettings, TlsVerification};
+        let dir = tempfile::tempdir().unwrap();
+        let ca_path = dir.path().join("ca.pem");
+        std::fs::write(&ca_path, tls::test_certs::CA_CERT_PEM).unwrap();
+
+        let server_cfg = tls::build_server_config_from_pem(
+            tls::test_certs::LOCALHOST_CERT_PEM,
+            tls::test_certs::LOCALHOST_KEY_PEM,
+            None,
+            TlsVerification::Require,
+        )
+        .unwrap();
+        let (port, events, stop) = start(ScpConfig {
+            ae_title: "TLS_SCP".into(),
+            out_dir: dir.path().join("tls_in"),
+            library: None,
+            nodes: vec![],
+            only_listed: false,
+            allow: vec![],
+            tls: Some(server_cfg),
+        });
+
+        // 1. Without trusting our test CA under Require, TLS must fail closed with Certificate error.
+        let untrusted = super::super::Node {
+            host: "127.0.0.1".into(),
+            port,
+            ae_title: "TLS_SCP".into(),
+            tls: Some(TlsNodeSettings { enabled: true, verification: TlsVerification::Require, ..Default::default() }),
+        };
+        let err = super::super::echo(&untrusted, "TLS_SCU").unwrap_err();
+        assert!(matches!(err, super::super::error::NetError::Certificate(_)), "got {err:?}");
+
+        // 2. Trusting the CA PEM succeeds for both C-ECHO and C-STORE.
+        let trusted = super::super::Node {
+            host: "127.0.0.1".into(),
+            port,
+            ae_title: "TLS_SCP".into(),
+            tls: Some(TlsNodeSettings {
+                enabled: true,
+                verification: TlsVerification::Require,
+                ca_cert_path: ca_path.display().to_string(),
+                ..Default::default()
+            }),
+        };
+        super::super::echo(&trusted, "TLS_SCU").expect("TLS C-ECHO with trusted CA");
+
+        let src = dir.path().join("src");
+        std::fs::create_dir_all(&src).unwrap();
+        let study = crate::dicomdir_write::tests::two_image_study(&src);
+        let files: Vec<PathBuf> = study.series.iter().flat_map(|s| s.slices.iter().map(|i| i.path.clone())).collect();
+        let sent = super::super::send_files(&trusted, "TLS_SCU", &files, &|_, _| {}, &AtomicBool::new(false)).unwrap();
+        assert_eq!(sent.sent, 2);
+        assert!(sent.failed.is_empty());
+        assert!(wait(&events, |e| matches!(e, Event::Received { count: 2, .. })));
+
+        stop.store(true, Ordering::Relaxed);
     }
 
     /// Ruthos `address_matches` cases.

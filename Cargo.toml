@@ -1,6 +1,6 @@
 [package]
 name = "sekhmetx"
-version = "0.9.46"
+version = "0.9.47"
 edition = "2024"
 description = "SekhmetX: a fast, native cross-platform DICOM viewer in Rust (modeled on IsiX / Horos / OsiriX)"
 license = "LGPL-3.0-or-later"
@@ -32,8 +32,12 @@ tar = "0.4"
 self-replace = "1"
 sha2 = "0.10"
 getrandom = "0.3"
-dicom-ul = "0.10"
+dicom-ul = { version = "0.10", features = ["sync-tls"] }
 dicom-transfer-syntax-registry = "0.10"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1", features = ["std"] }
+webpki-roots = "1"
+base64 = "0.23"
 thiserror = "2"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tempfile = "3"

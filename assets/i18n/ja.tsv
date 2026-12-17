@@ -1021,3 +1021,18 @@ Exported DICOM SEG: {v0}	DICOM SEG を出力しました: {v0}
 Export DICOM SEG	DICOM SEG を出力
 No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	解剖マスクが未読み込みです。CT/MR シリーズで TotalSegmentator を実行するか、DICOM SEG (.dcm)・NIfTI (.nii / .nii.gz)・NRRD マスクを読み込んでください。
 Export Brush ROIs as DICOM SEG…	ブラシ ROI を DICOM SEG として出力…
+RIS link did not include a study identifier.	RIS リンクに検査識別子が含まれていませんでした。
+Study not in local library for RIS request: {req}	RIS リクエストの検査がローカルライブラリに見つかりません: {req}
+No retry	再試行なし
+Retry 5×	5回再試行
+Retry 1 h	1時間再試行
+Retry 12 h	12時間再試行
+Server cert PEM:	サーバー証明書 PEM:
+Key PEM:	秘密鍵 PEM:
+TLS verify:	TLS 検証:
+Require	必須
+Verify	検証
+Ignore	無視
+CA PEM (optional):	CA PEM (任意):
+A retrieve from this PACS node is already running.	この PACS ノードからの取得はすでに実行中です。
+Send failed.	送信に失敗しました。

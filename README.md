@@ -68,7 +68,7 @@ Linked three-plane MPR, thick slabs, curved MPR with NASCET stenosis & plaque an
 <td valign="top">
 
 **🌐 PACS and DICOMweb**<br>
-Search, retrieve, send (including JPEG XL & HTJ2K), worklist, autorouting and a built-in receiver, with errors in plain words.
+Search, retrieve, retryable send (with DICOM TLS, JPEG XL & HTJ2K), worklist, autorouting, RIS links and a TLS-capable receiver, with errors in plain words.
 
 </td>
 <td valign="top">
@@ -245,16 +245,17 @@ Click a group to open it.
 </details>
 
 <details>
-<summary><b>🌐 PACS and DICOMweb</b> &nbsp;·&nbsp; search, retrieve, send, worklist, routing, receiver</summary>
+<summary><b>🌐 PACS and DICOMweb</b> &nbsp;·&nbsp; DICOM TLS, search, retrieve inventory, retryable send, worklist, RIS links, routing, receiver</summary>
 
-- **DICOMweb:** QIDO-RS study search, WADO-RS retrieve and open, STOW-RS send.
-- **Classic PACS (DIMSE):** echo, study and series search, retrieve by C-GET or
-  C-MOVE, send with conversion, modality worklist and storage commitment.
-- Network problems explained in plain words.
+- **DICOMweb & WADO:** QIDO-RS study search, WADO-RS retrieve and open (with DICOM payload verification and credential hygiene), STOW-RS send.
+- **Classic PACS (DIMSE & DICOM TLS):** echo, study and series search, retrieve by C-GET or
+  C-MOVE (with duplicate-retrieve protection and persistent retrieve manifests), retryable C-STORE send with conversion (`No retry`, `5×`, `1 h`, `12 h`), modality worklist and storage commitment — over both plain TCP and encrypted **DICOM TLS** (with fail-closed peer verification and custom hospital CA PEM support).
+- Network and TLS certificate problems explained in plain words.
 - Autorouting rules that forward incoming studies together with earlier ones,
   with retries.
-- A built-in receiver that can also answer other machines' searches and
+- A built-in receiver (plain or TLS) that can also answer other machines' searches and
   retrieves of the library, with an allowed-devices list.
+- **RIS deep links (`sekhmetx://`, `horos://`, `osirix://`):** launch directly into matching studies or series from a hospital RIS, with query/credential redaction.
 - Automatic searches that fetch new studies every few minutes.
 
 </details>

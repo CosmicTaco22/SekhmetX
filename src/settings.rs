@@ -406,6 +406,7 @@ mod tests {
             use_tls: false,
             retrieve_method: crate::net::RetrieveMethod::CMove,
             activated: true,
+            tls_settings: Default::default(),
         }];
         settings.set_pacs_nodes(&nodes);
         assert_eq!(settings.pacs_nodes(), nodes);
