@@ -181,6 +181,7 @@ fn node(port: u16, ae: &str) -> Node {
         host: "127.0.0.1".into(),
         port,
         ae_title: ae.into(),
+        tls: None,
     }
 }
 

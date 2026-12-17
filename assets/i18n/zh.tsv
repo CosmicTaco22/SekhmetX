@@ -973,3 +973,66 @@ Undo Bone Removal	撤销去骨
 Redo Bone Removal	重做去骨
 Cinematic	电影级渲染
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	渐进式单散射容积阴影（静止时最高细化至 64 次采样）
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	NASCET 管腔狭窄分析（排除钙化与斑块成分，CTA）
+Carotid	颈动脉
+Coronary	冠状动脉
+Edge 	边缘 
+Lumen edge as a percentage of each section's centerline intensity	管腔边缘阈值（各截面中心线强度的百分比）
+Ca 	钙化 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	钙化排除阈值（中心线与参考对比度的百分比）
+Margin 	边距 
+Extra blooming margin excluded around dense calcium (mm)	致密钙化周围额外排除的晕影边距（mm）
+NASCET Diam	NASCET 直径
+Area	面积
+Copy Summary	复制摘要
+Stenosis summary copied to clipboard	狭窄摘要已复制到剪贴板
+Plaque	斑块
+Lipid	脂质
+Fibro-fatty	纤维脂质
+Fibrous	纤维
+Calcium	钙化
+Calcium excluded	已排除钙化
+at least this severe (dense calcium occluded lumen)	至少如此严重（致密钙化完全占据管腔）
+No dense calcium above limit touched the lumen	未检测到高于阈值的致密钙化接触管腔
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	沿中心线未检测到对比剂充盈的管腔 — 请确保路径位于造影血管内。
+Coronary stenosis, curved MPR stretch	冠状动脉狭窄，曲面 MPR 段
+Stenosis by diameter	直径狭窄率
+Minimum diameter	最小直径
+equivalent	等效
+Reference diameter	参考直径
+proximal	近端
+distal	远端
+Stenosis by area	面积狭窄率
+Minimum area	最小面积
+Reference area	参考面积
+Stenosis, curved MPR stretch	狭窄，曲面 MPR 段
+NASCET by area	NASCET 面积狭窄率
+NASCET by diameter	NASCET 直径狭窄率
+Mean area of the stretch	段平均面积
+Plaque volume	斑块体积
+of vessel	占血管
+Lipid/necrotic	脂质/坏死
+Sections excluded by dense calcium	因致密钙化排除的截面数
+Lumen edge	管腔边缘
+Calcium limit	钙化上限
+margin	边距
+No painted Brush ROIs in this series to export as DICOM SEG	此序列中没有可导出为 DICOM SEG 的画笔 ROI
+Exported DICOM SEG: {v0}	已导出 DICOM SEG：{v0}
+Export DICOM SEG	导出 DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	尚未加载解剖掩膜。请在 CT/MR 序列上运行 TotalSegmentator，或导入 DICOM SEG (.dcm)、NIfTI (.nii / .nii.gz) 或 NRRD 分割掩膜。
+Export Brush ROIs as DICOM SEG…	将画笔 ROI 导出为 DICOM SEG…
+RIS link did not include a study identifier.	RIS 链接未包含检查标识符。
+Study not in local library for RIS request: {req}	本地资料库中未找到此 RIS 请求对应的检查：{req}
+No retry	不重试
+Retry 5×	重试 5 次
+Retry 1 h	重试 1 小时
+Retry 12 h	重试 12 小时
+Server cert PEM:	服务器证书 PEM：
+Key PEM:	私钥 PEM：
+TLS verify:	TLS 验证：
+Require	必须验证
+Verify	验证
+Ignore	忽略
+CA PEM (optional):	CA PEM（可选）：
+A retrieve from this PACS node is already running.	此 PACS 节点的获取任务已在运行中。
+Send failed.	发送失败。

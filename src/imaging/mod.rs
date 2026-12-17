@@ -14,6 +14,7 @@ pub mod convolution;
 pub mod cpr;
 pub mod decimate;
 pub mod defaults;
+pub mod dicom_seg;
 pub mod drag;
 pub mod endoscopy;
 pub mod fusion;

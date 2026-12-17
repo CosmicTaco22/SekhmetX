@@ -6,6 +6,8 @@ use super::*;
 use crate::imaging::cpr;
 use crate::ui::theme;
 
+pub(crate) type StenosisCacheKey = (u8, i32, i32, i32);
+
 /// A curved MPR made from a path drawn in viewport `vp`.
 pub(crate) struct CprView {
     pub(crate) vp: usize,
@@ -30,8 +32,9 @@ pub(crate) struct CprView {
     pub(crate) cross_texture: Option<TextureHandle>,
     pub(crate) cross_tex_key: Option<(usize, i64, u32, u32, bool, bool, i32)>,
     pub(crate) show_stenosis: bool,
-    pub(crate) stenosis_hu: f32,
-    pub(crate) stenosis_cache: Option<(i32, Option<crate::imaging::stenosis::StenosisProfile>)>,
+    pub(crate) stenosis_settings: crate::imaging::stenosis::StenosisSettings,
+    pub(crate) stenosis_cache:
+        Option<(StenosisCacheKey, Option<crate::imaging::stenosis::StenosisProfile>)>,
     /// A length measured on the straightened image, image pixels.
     pub(crate) measure: Option<(Pos2, Pos2)>,
     pub(crate) open: bool,
@@ -105,7 +108,7 @@ impl ViewerApp {
             cross_texture: None,
             cross_tex_key: None,
             show_stenosis: false,
-            stenosis_hu: 150.0,
+            stenosis_settings: crate::imaging::stenosis::StenosisSettings::default(),
             stenosis_cache: None,
             measure: None,
             open: true,
@@ -254,18 +257,50 @@ impl ViewerApp {
                     }
                     ui.checkbox(&mut view.show_stenosis, t("Stenosis", "Estenosis"))
                         .on_hover_text(t(
-                            "Vessel lumen area & % stenosis profile along the centerline (CTA)",
-                            "Perfil de área luminal y % de estenosis vascular a lo largo del trazado (Angio-TC)",
+                            "NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)",
+                            "Estenosis luminal NASCET con exclusión de calcio y análisis de placa (Angio-TC)",
                         ));
                     if view.show_stenosis {
+                        use crate::imaging::stenosis::Vessel;
+                        for (v, lbl) in [
+                            (Vessel::Carotid, t("Carotid", "Carótida")),
+                            (Vessel::Coronary, t("Coronary", "Coronaria")),
+                        ] {
+                            if ui.selectable_label(view.stenosis_settings.vessel == v, lbl).clicked() {
+                                view.stenosis_settings.measure_as(v);
+                            }
+                        }
+                        let mut edge_pct = (view.stenosis_settings.lower_fraction * 100.0).round() as i32;
+                        if ui
+                            .add(egui::Slider::new(&mut edge_pct, 35..=75).suffix("%").prefix(t("Edge ", "Borde ")))
+                            .on_hover_text(t(
+                                "Lumen edge as a percentage of each section's centerline intensity",
+                                "Borde luminal como porcentaje de la intensidad en la línea central",
+                            ))
+                            .changed()
+                        {
+                            view.stenosis_settings.lower_fraction = edge_pct as f64 / 100.0;
+                        }
+                        let mut calc_pct = (view.stenosis_settings.upper_fraction * 100.0).round() as i32;
+                        if ui
+                            .add(egui::Slider::new(&mut calc_pct, 130..=200).suffix("%").prefix(t("Ca ", "Ca ")))
+                            .on_hover_text(t(
+                                "Calcium exclusion threshold as a percentage of centerline and reference contrast",
+                                "Umbral de exclusión de calcio como porcentaje del contraste central y de referencia",
+                            ))
+                            .changed()
+                        {
+                            view.stenosis_settings.upper_fraction = calc_pct as f64 / 100.0;
+                        }
                         ui.add(
-                            egui::Slider::new(&mut view.stenosis_hu, 50.0..=400.0)
-                                .suffix(" HU")
-                                .step_by(10.0),
+                            egui::Slider::new(&mut view.stenosis_settings.calcium_margin, 0.0..=1.0)
+                                .step_by(0.1)
+                                .suffix(" mm")
+                                .prefix(t("Margin ", "Margen ")),
                         )
                         .on_hover_text(t(
-                            "Contrast lumen HU threshold for stenosis measurement",
-                            "Umbral HU del lumen con contraste para medir la estenosis",
+                            "Extra blooming margin excluded around dense calcium (mm)",
+                            "Margen extra de artefacto excluido alrededor del calcio denso (mm)",
                         ));
                     }
                     if view.show_cross_section
@@ -442,6 +477,54 @@ impl ViewerApp {
                                     Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
                                     Color32::WHITE,
                                 );
+                                // Overlay the segmented lumen outline (and any excluded calcium/thrombus holes)
+                                // on the transverse cross-section when Stenosis analysis is active.
+                                if view.show_stenosis
+                                    && !view.flythrough_mode
+                                    && let Some((_, Some(ref prof))) = view.stenosis_cache
+                                    && let Some(sec) = prof
+                                        .sections
+                                        .iter()
+                                        .min_by_key(|s| s.col.abs_diff(view.cross_col))
+                                    && sec.is_valid()
+                                    && !sec.contour.is_empty()
+                                {
+                                    let col = view.cross_col.min(result.path.len().saturating_sub(1));
+                                    let p0 = result.path[col];
+                                    let u = result.normals[col];
+                                    let v = result.binormals[col];
+                                    let sp = result.spacing;
+                                    let half = (view.half_width_mm / sp).round() as usize;
+                                    let dim = (2 * half + 1).clamp(16, 256);
+                                    let half_f = (dim / 2) as f64;
+                                    let dim_f = dim as f32;
+                                    let map_3d = |pt: [f64; 3]| -> Pos2 {
+                                        let rel = sub3(pt, p0);
+                                        let px = (half_f + dot3(rel, u) / sp) as f32;
+                                        let py = (half_f + dot3(rel, v) / sp) as f32;
+                                        pos2(
+                                            crect.min.x + (px + 0.5) / dim_f * crect.width(),
+                                            crect.min.y + (py + 0.5) / dim_f * crect.height(),
+                                        )
+                                    };
+                                    let cp = ui.painter_at(crect);
+                                    let outer_pts: Vec<Pos2> = sec.contour.iter().copied().map(&map_3d).collect();
+                                    if outer_pts.len() >= 3 {
+                                        cp.add(egui::Shape::closed_line(
+                                            outer_pts,
+                                            Stroke::new(1.5, theme::accent_bright()),
+                                        ));
+                                    }
+                                    for hole in &sec.hole_contours {
+                                        let hpts: Vec<Pos2> = hole.iter().copied().map(&map_3d).collect();
+                                        if hpts.len() >= 3 {
+                                            cp.add(egui::Shape::closed_line(
+                                                hpts,
+                                                Stroke::new(1.2, theme::warn_color(ui)),
+                                            ));
+                                        }
+                                    }
+                                }
                                 let c = crect.center();
                                 let ch_col = theme::accent_bright().gamma_multiply(0.7);
                                 ui.painter().line_segment(
@@ -500,7 +583,7 @@ impl ViewerApp {
                     view.measure = Some((a, to_px(p)));
                 }
                 if let Some((a, b)) = view.measure {
-                    let col = Color32::from_rgb(255, 220, 60);
+                    let col = theme::warn_color(ui);
                     ui.painter().line_segment([to_scr(a), to_scr(b)], Stroke::new(1.6, col));
                     let mm = a.distance(b) as f64 * result.spacing;
                     ui.painter().text(
@@ -524,39 +607,51 @@ impl ViewerApp {
                     }
                 }
 
-                // Vessel stenosis estimate & area chart. A simplified rebuild, NOT yet IsiX's
-                // `StenosisMeasurement` (calcium exclusion, NASCET, coronary reference): see DEVIATIONS.md.
+                // IsiX StenosisMeasurement & StenosisPlaque analysis (calcium exclusion,
+                // stent-strut exclusion, carotid NASCET / coronary proximal-distal reference).
                 if view.show_stenosis
                     && let Some(ref v_ref) = vol
                 {
-                    let hu_key = view.stenosis_hu.round() as i32;
+                    let st_key = (
+                        match view.stenosis_settings.vessel {
+                            crate::imaging::stenosis::Vessel::Carotid => 0u8,
+                            crate::imaging::stenosis::Vessel::Coronary => 1u8,
+                        },
+                        (view.stenosis_settings.lower_fraction * 100.0).round() as i32,
+                        (view.stenosis_settings.upper_fraction * 100.0).round() as i32,
+                        (view.stenosis_settings.calcium_margin * 10.0).round() as i32,
+                    );
                     let need_recalc = view
                         .stenosis_cache
                         .as_ref()
-                        .is_none_or(|(k, _)| *k != hu_key);
+                        .is_none_or(|(k, _)| *k != st_key);
                     if need_recalc {
                         let prof = crate::imaging::stenosis::analyze_vessel_stenosis(
                             v_ref,
                             result,
-                            view.stenosis_hu,
-                            view.half_width_mm.min(20.0),
+                            view.stenosis_settings,
                         );
-                        view.stenosis_cache = Some((hu_key, prof));
+                        view.stenosis_cache = Some((st_key, prof));
                     }
                     ui.separator();
                     if let Some((_, Some(ref prof))) = view.stenosis_cache {
+                        let r = &prof.result;
+                        let dagger = if r.taken_by_calcium_outside_reference { " †" } else { "" };
                         let mut jump_col = None;
                         ui.horizontal_wrapped(|ui| {
+                            let severe = r.nascet_by_diameter >= 50.0 || r.nascet_by_area >= 70.0;
                             ui.label(
                                 egui::RichText::new(format!(
-                                    "{}: {:.1}%  ·  {}: {:.1}%",
-                                    t("Area Stenosis", "Estenosis Área"),
-                                    prof.area_stenosis_pct,
-                                    t("Diam", "Diám"),
-                                    prof.diameter_stenosis_pct,
+                                    "{}: {:.0}%{}  ·  {}: {:.0}%{}",
+                                    t("NASCET Diam", "NASCET Diám"),
+                                    r.nascet_by_diameter,
+                                    dagger,
+                                    t("Area", "Área"),
+                                    r.nascet_by_area,
+                                    dagger,
                                 ))
                                 .strong()
-                                .color(if prof.area_stenosis_pct >= 50.0 {
+                                .color(if severe {
                                     theme::warn_color(ui)
                                 } else {
                                     theme::ok_color(ui)
@@ -564,41 +659,93 @@ impl ViewerApp {
                             );
                             ui.label(
                                 egui::RichText::new(format!(
-                                    "MLA: {:.1} mm² (Ø {:.1} mm)  ·  Ref: {:.1} mm² (Ø {:.1} mm)",
-                                    prof.min_area_mm2,
-                                    prof.min_diameter_mm,
-                                    prof.ref_area_mm2,
-                                    prof.ref_diameter_mm,
+                                    "MLA: {:.1} mm² (Ø {:.2} mm, eq {:.2})  ·  Ref: {:.1} mm² (Ø {:.2} mm)",
+                                    r.minimum_area,
+                                    r.minimum_diameter,
+                                    r.equivalent_diameter,
+                                    r.reference_area,
+                                    r.reference_diameter,
                                 ))
                                 .small()
                                 .monospace()
                                 .color(theme::dim_text(ui)),
                             );
                             if ui.small_button(t("Jump to MLA", "Ir a MLA")).clicked() {
-                                jump_col = Some(prof.min_col);
+                                jump_col = Some(prof.min_col());
+                            }
+                            if ui.small_button(t("Copy Summary", "Copiar resumen")).clicked() {
+                                ui.ctx().copy_text(prof.summary_text());
+                                self.message = Some(
+                                    t("Stenosis summary copied to clipboard", "Resumen de estenosis copiado al portapapeles")
+                                        .into(),
+                                );
                             }
                         });
-                        ui.label(
-                            egui::RichText::new(t(
-                                "Estimate: lumen = everything above the HU threshold, so calcium counts as lumen and can hide a stenosis. Check by hand.",
-                                "Estimación: la luz es todo lo que supera el umbral de HU, así que el calcio cuenta como luz y puede ocultar una estenosis. Compruébelo a mano.",
-                            ))
-                            .small()
-                            .color(theme::dim_text(ui)),
-                        );
+                        if let Some(ref p) = prof.plaque {
+                            let sh = p.band_shares();
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "{}: {:.1} mm³ ({:.0}%) · {} {:.0}% · {} {:.0}% · {} {:.0}% · {} {:.0}%",
+                                    t("Plaque", "Placa"),
+                                    p.plaque_volume,
+                                    p.burden(),
+                                    t("Lipid", "Lípido"),
+                                    sh[0],
+                                    t("Fibro-fatty", "Fibrolipídico"),
+                                    sh[1],
+                                    t("Fibrous", "Fibroso"),
+                                    sh[2],
+                                    t("Calcium", "Calcio"),
+                                    sh[3],
+                                ))
+                                .small()
+                                .color(theme::dim_text(ui)),
+                            );
+                        }
+                        let ca_note = if r.calcium_beside_count > 0 {
+                            format!(
+                                "{} ({}/{}, >{:.0} HU){}",
+                                t("Calcium excluded", "Calcio excluido"),
+                                r.calcium_beside_count,
+                                r.sections_with_contrast,
+                                prof.settings.upper_fraction * r.contrast,
+                                if r.taken_by_calcium_outside_reference {
+                                    format!(
+                                        " · † {}",
+                                        t(
+                                            "at least this severe (dense calcium occluded lumen)",
+                                            "al menos tan severa (calcio denso ocluyó el lumen)"
+                                        )
+                                    )
+                                } else {
+                                    String::new()
+                                }
+                            )
+                        } else {
+                            format!(
+                                "{} (>{:.0} HU)",
+                                t(
+                                    "No dense calcium above limit touched the lumen",
+                                    "Ningún calcio denso por encima del límite tocó el lumen"
+                                ),
+                                prof.settings.upper_fraction * r.contrast,
+                            )
+                        };
+                        ui.label(egui::RichText::new(ca_note).small().color(theme::dim_text(ui)));
+
                         let plot_w = ui.available_width().max(200.0);
                         let (prect, presp) = ui.allocate_exact_size(vec2(plot_w, 86.0), Sense::click_and_drag());
                         let pp = ui.painter_at(prect);
-                        pp.rect_filled(prect, 4.0, Color32::from_gray(18));
-                        pp.rect_stroke(prect, 4.0, Stroke::new(1.0, Color32::from_gray(55)), egui::StrokeKind::Inside);
+                        pp.rect_filled(prect, 4.0, theme::INSET);
+                        pp.rect_stroke(prect, 4.0, Stroke::new(1.0, theme::hairline(ui)), egui::StrokeKind::Inside);
 
                         let inner = prect.shrink2(vec2(8.0, 8.0));
                         let max_area = prof
                             .sections
                             .iter()
-                            .filter(|s| s.is_valid)
+                            .filter(|s| s.is_valid())
                             .map(|s| s.area_mm2)
-                            .fold(prof.ref_area_mm2, f64::max)
+                            .fold(r.reference_area, f64::max)
                             .max(1.0)
                             * 1.15;
                         let len_mm = prof.stretch_length_mm.max(1e-3);
@@ -608,31 +755,51 @@ impl ViewerApp {
                             pos2(inner.min.x + fx * inner.width(), inner.max.y - fy * inner.height())
                         };
 
-                        // Reference area horizontal guide
-                        let ref_y = map_pt(0.0, prof.ref_area_mm2).y;
-                        pp.line_segment(
-                            [pos2(inner.min.x, ref_y), pos2(inner.max.x, ref_y)],
-                            Stroke::new(1.0, Color32::from_rgba_unmultiplied(110, 210, 140, 150)),
-                        );
+                        // Shaded reference zone(s)
+                        let ref_fill = theme::ok_color(ui).gamma_multiply(0.14);
+                        for rng in [Some(prof.reference), prof.proximal_reference].into_iter().flatten() {
+                            let x0 = map_pt(rng.0, 0.0).x;
+                            let x1 = map_pt(rng.1, 0.0).x;
+                            pp.rect_filled(
+                                Rect::from_min_max(pos2(x0, inner.min.y), pos2(x1, inner.max.y)),
+                                0.0,
+                                ref_fill,
+                            );
+                        }
+
+                        // Reference area guide (tapered proximal->distal for Coronary, flat for Carotid)
+                        let ref_stroke = Stroke::new(1.0, theme::ok_color(ui).gamma_multiply(0.75));
+                        if let (Some(prox), Some(dist)) = (r.proximal_reference, r.distal_reference) {
+                            pp.line_segment(
+                                [map_pt(prox.position, prox.area), map_pt(dist.position, dist.area)],
+                                ref_stroke,
+                            );
+                        } else {
+                            let ref_y = map_pt(0.0, r.reference_area).y;
+                            pp.line_segment(
+                                [pos2(inner.min.x, ref_y), pos2(inner.max.x, ref_y)],
+                                ref_stroke,
+                            );
+                        }
 
                         // Lumen area curve
                         let mut seg_pts: Vec<Pos2> = Vec::new();
                         for sec in &prof.sections {
-                            if sec.is_valid {
+                            if sec.is_valid() {
                                 seg_pts.push(map_pt(sec.position_mm, sec.area_mm2));
                             } else if seg_pts.len() >= 2 {
-                                pp.add(egui::Shape::line(std::mem::take(&mut seg_pts), Stroke::new(2.0, crate::ui::theme::accent())));
+                                pp.add(egui::Shape::line(std::mem::take(&mut seg_pts), Stroke::new(2.0, theme::accent())));
                             } else {
                                 seg_pts.clear();
                             }
                         }
                         if seg_pts.len() >= 2 {
-                            pp.add(egui::Shape::line(seg_pts, Stroke::new(2.0, crate::ui::theme::accent())));
+                            pp.add(egui::Shape::line(seg_pts, Stroke::new(2.0, theme::accent())));
                         }
 
                         // MLA marker dot
-                        let mla_p = map_pt(prof.min_position_mm, prof.min_area_mm2);
-                        pp.circle_filled(mla_p, 4.0, Color32::from_rgb(245, 85, 85));
+                        let mla_p = map_pt(r.minimum_position, r.minimum_area);
+                        pp.circle_filled(mla_p, 4.0, theme::error_color(ui));
 
                         // Current cross-section vertical cursor
                         if result.path.len() > 1 {
@@ -640,22 +807,23 @@ impl ViewerApp {
                             let cur_x = inner.min.x + cur_fx * inner.width();
                             pp.line_segment(
                                 [pos2(cur_x, inner.min.y), pos2(cur_x, inner.max.y)],
-                                Stroke::new(1.5, Color32::from_rgb(255, 220, 70)),
+                                Stroke::new(1.5, theme::warn_color(ui)),
                             );
                         }
 
-                        // Hover readout showing exact position, area, and diameter along vessel
+                        // Hover readout showing exact position, area, min Feret diameter & calcium flag
                         if let Some(hp) = presp.hover_pos()
                             && !prof.sections.is_empty()
                         {
                             let fx = ((hp.x - inner.min.x) / inner.width().max(1.0)).clamp(0.0, 1.0);
                             let idx = ((fx * (prof.sections.len() - 1) as f32).round() as usize)
                                 .min(prof.sections.len() - 1);
-                            let sec = prof.sections[idx];
-                            if sec.is_valid {
+                            let sec = &prof.sections[idx];
+                            if sec.is_valid() {
+                                let ca_tag = if sec.calcium_beside { " · Ca" } else { "" };
                                 presp.clone().on_hover_text(format!(
-                                    "{:.1} mm · {:.1} mm² (Ø {:.1} mm) · col {}",
-                                    sec.position_mm, sec.area_mm2, sec.diameter_mm, sec.col
+                                    "{:.1} mm · {:.1} mm² (Ø {:.2} mm){ca_tag}",
+                                    sec.position_mm, sec.area_mm2, sec.min_diameter_mm
                                 ));
                             }
                         }
@@ -677,8 +845,8 @@ impl ViewerApp {
                     } else {
                         ui.label(
                             egui::RichText::new(t(
-                                "No contrast lumen detected at this HU threshold — lower the threshold or ensure the path runs inside the vessel.",
-                                "No se detectó lumen con contraste con este umbral HU — baje el umbral o asegure que el trazado pase dentro del vaso.",
+                                "No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.",
+                                "No se detectó lumen con contraste en la línea central — asegure que el trazado pase dentro del vaso opacificado.",
                             ))
                             .small()
                             .color(theme::warn_color(ui)),

@@ -973,3 +973,66 @@ Undo Bone Removal	हड्डी हटाना पूर्ववत कर�
 Redo Bone Removal	हड्डी हटाना पुनः करें
 Cinematic	सिनेमैटिक
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	प्रोग्रेसिव सिंगल-स्कैटरिंग वॉल्यूमेट्रिक छाया (स्थिर होने पर 64 सैंपल तक परिष्कृत)
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	कैल्शियम बहिष्करण और प्लाक विश्लेषण के साथ NASCET ल्यूमेन स्टेनोसिस (CTA)
+Carotid	कैरोटिड
+Coronary	कोरोनरी
+Edge 	किनारा 
+Lumen edge as a percentage of each section's centerline intensity	प्रत्येक अनुभाग की केंद्र-रेखा तीव्रता के प्रतिशत के रूप में ल्यूमेन किनारा
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	केंद्र-रेखा और संदर्भ कंट्रास्ट के प्रतिशत के रूप में कैल्शियम बहिष्करण सीमा
+Margin 	मार्जिन 
+Extra blooming margin excluded around dense calcium (mm)	घने कैल्शियम के चारों ओर अतिरिक्त बहिष्कृत मार्जिन (mm)
+NASCET Diam	NASCET व्यास
+Area	क्षेत्रफल
+Copy Summary	सारांश कॉपी करें
+Stenosis summary copied to clipboard	स्टेनोसिस सारांश क्लिपबोर्ड पर कॉपी किया गया
+Plaque	प्लाक
+Lipid	लिपिड
+Fibro-fatty	फाइब्रो-फैटी
+Fibrous	फाइब्रस
+Calcium	कैल्शियम
+Calcium excluded	कैल्शियम बहिष्कृत
+at least this severe (dense calcium occluded lumen)	कम से कम इतना गंभीर (घने कैल्शियम ने ल्यूमेन को अवरुद्ध किया)
+No dense calcium above limit touched the lumen	सीमा से ऊपर कोई घना कैल्शियम ल्यूमेन को नहीं छूता
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	केंद्र-रेखा के साथ कोई कंट्रास्ट-युक्त ल्यूमेन नहीं मिला — सुनिश्चित करें कि पथ वाहिका के भीतर है।
+Coronary stenosis, curved MPR stretch	कोरोनरी स्टेनोसिस, वक्र MPR खंड
+Stenosis by diameter	व्यास के अनुसार स्टेनोसिस
+Minimum diameter	न्यूनतम व्यास
+equivalent	समतुल्य
+Reference diameter	संदर्भ व्यास
+proximal	प्रॉक्सिमल
+distal	डिस्टल
+Stenosis by area	क्षेत्रफल के अनुसार स्टेनोसिस
+Minimum area	न्यूनतम क्षेत्रफल
+Reference area	संदर्भ क्षेत्रफल
+Stenosis, curved MPR stretch	स्टेनोसिस, वक्र MPR खंड
+NASCET by area	क्षेत्रफल से NASCET
+NASCET by diameter	व्यास से NASCET
+Mean area of the stretch	खंड का औसत क्षेत्रफल
+Plaque volume	प्लाक आयतन
+of vessel	वाहिका का
+Lipid/necrotic	लिपिड/नेक्रोटिक
+Sections excluded by dense calcium	घने कैल्शियम द्वारा बहिष्कृत अनुभाग
+Lumen edge	ल्यूमेन किनारा
+Calcium limit	कैल्शियम सीमा
+margin	मार्जिन
+No painted Brush ROIs in this series to export as DICOM SEG	DICOM SEG के रूप में निर्यात करने के लिए इस श्रृंखला में कोई ब्रश ROI नहीं है
+Exported DICOM SEG: {v0}	DICOM SEG निर्यात किया गया: {v0}
+Export DICOM SEG	DICOM SEG निर्यात करें
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	अभी कोई एनाटॉमी मास्क लोड नहीं है। CT/MR श्रृंखला पर TotalSegmentator चलाएँ या कोई DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), या NRRD सेगमेंटेशन मास्क आयात करें।
+Export Brush ROIs as DICOM SEG…	ब्रश ROI को DICOM SEG के रूप में निर्यात करें…
+RIS link did not include a study identifier.	RIS लिंक में कोई अध्ययन पहचानकर्ता शामिल नहीं था।
+Study not in local library for RIS request: {req}	RIS अनुरोध के लिए अध्ययन स्थानीय लाइब्रेरी में नहीं मिला: {req}
+No retry	पुनः प्रयास नहीं
+Retry 5×	5× पुनः प्रयास
+Retry 1 h	1 घंटा पुनः प्रयास
+Retry 12 h	12 घंटे पुनः प्रयास
+Server cert PEM:	सर्वर प्रमाणपत्र PEM:
+Key PEM:	कुंजी PEM:
+TLS verify:	TLS सत्यापन:
+Require	आवश्यक
+Verify	सत्यापित करें
+Ignore	अनदेखा करें
+CA PEM (optional):	CA PEM (वैकल्पिक):
+A retrieve from this PACS node is already running.	इस PACS नोड से पुनर्प्राप्ति पहले से चल रही है।
+Send failed.	भेजना विफल रहा।

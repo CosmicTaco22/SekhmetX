@@ -105,7 +105,15 @@ fn main() -> eframe::Result {
 
     let prev_crash = crash_log::previous_run_crashed();
     crash_log::init();
-    let initial: Vec<PathBuf> = args.iter().map(PathBuf::from).collect();
+    let mut initial: Vec<PathBuf> = Vec::new();
+    let mut ris_links: Vec<net::ris::RisLink> = Vec::new();
+    for arg in &args {
+        if let Some(link) = net::ris::parse_ris_uri(arg) {
+            ris_links.push(link);
+        } else {
+            initial.push(PathBuf::from(arg));
+        }
+    }
     #[allow(unused_mut)]
     let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -132,6 +140,9 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             let mut app = app::ViewerApp::new(cc, initial);
             app.previous_crash_pending = prev_crash;
+            for link in &ris_links {
+                app.handle_ris_link(link);
+            }
             Ok(Box::new(app))
         }),
     );

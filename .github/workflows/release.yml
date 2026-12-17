@@ -252,14 +252,15 @@ jobs:
         run: |
           cd artifacts
           sha256sum *.zip *.tar.gz $(ls *-setup.exe 2>/dev/null) > SHA256SUMS
+          cd ..
+          mkdir -p release-metadata
+          cp artifacts/SHA256SUMS RELEASE_NOTES.md release-metadata/
 
       - name: Upload release checksums and notes for package managers
         uses: actions/upload-artifact@v4
         with:
           name: release-metadata
-          path: |
-            artifacts/SHA256SUMS
-            RELEASE_NOTES.md
+          path: release-metadata/
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

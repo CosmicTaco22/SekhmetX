@@ -965,6 +965,8 @@ pub(crate) struct ViewerApp {
     pub(crate) pacs_series: std::collections::HashMap<String, Vec<crate::net::pacs_ops::SeriesResult>>,
     /// Ask the PACS to confirm what was sent (storage commitment).
     pub(crate) pacs_commit: bool,
+    /// Retry policy for failed C-STORE sends (IsiX `DICOMSendRetry`).
+    pub(crate) pacs_send_retry: crate::net::send_queue::SendRetryPolicy,
     pub(crate) pacs_worklist: Vec<crate::net::pacs_ops::WorkItem>,
     pub(crate) pacs_worklist_date: String,
     /// The study-date choice of the DIMSE search (IsiX tags; 0 = as typed).
@@ -974,6 +976,9 @@ pub(crate) struct ViewerApp {
     pub(crate) scp_share: bool,
     pub(crate) scp_only_listed: bool,
     pub(crate) scp_allow: Vec<crate::net::rnet::scp::AllowEntry>,
+    pub(crate) scp_tls_enabled: bool,
+    pub(crate) scp_tls_cert: String,
+    pub(crate) scp_tls_key: String,
     /// Automatic searches (IsiX auto query/retrieve) and their state.
     pub(crate) auto_queries: Vec<crate::net::auto_query::Instance>,
     pub(crate) auto_last: std::collections::HashMap<String, std::time::Instant>,
@@ -991,6 +996,8 @@ pub(crate) struct ViewerApp {
     pub(crate) new_pacs_port: String,
     pub(crate) new_pacs_local_ae: String,
     pub(crate) new_pacs_tls: bool,
+    pub(crate) new_pacs_tls_verification: crate::net::tls::TlsVerification,
+    pub(crate) new_pacs_tls_ca: String,
     pub(crate) pacs_tx: std::sync::mpsc::Sender<PacsBgResult>,
     pacs_rx: Receiver<PacsBgResult>,
     pub(crate) scp_port: String,
@@ -1493,12 +1500,16 @@ impl ViewerApp {
             pacs_busy: false,
             pacs_series: Default::default(),
             pacs_commit: false,
+            pacs_send_retry: crate::net::send_queue::SendRetryPolicy::FiveTimes,
             pacs_worklist: Vec::new(),
             pacs_worklist_date: crate::sr_write::dicom_now().0,
             pacs_date_preset: 0,
             scp_share: false,
             scp_only_listed: false,
             scp_allow: Vec::new(),
+            scp_tls_enabled: false,
+            scp_tls_cert: String::new(),
+            scp_tls_key: String::new(),
             auto_queries: Vec::new(),
             auto_last: Default::default(),
             auto_started: std::time::Instant::now(),
@@ -1515,6 +1526,8 @@ impl ViewerApp {
             new_pacs_port: "4242".to_string(),
             new_pacs_local_ae: "SEKHMETX".to_string(),
             new_pacs_tls: false,
+            new_pacs_tls_verification: crate::net::tls::TlsVerification::Require,
+            new_pacs_tls_ca: String::new(),
             pacs_tx,
             pacs_rx,
             scp_port: "11112".to_string(),
@@ -2319,6 +2332,90 @@ impl ViewerApp {
         }
         after[b_idx] = Measure::Polygon(poly_pts);
         self.apply_roi_batch(vec![(key, after)]);
+    }
+
+    /// Exports all painted Brush ROIs on the active series as a standard BINARY DICOM SEG (`.dcm`) file.
+    pub(crate) fn export_brush_rois_as_dicom_seg(&mut self, vp_idx: usize) {
+        let Some(sel) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(series) = self.viewport_series(vp_idx).cloned() else {
+            return;
+        };
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let width = frame.width as usize;
+        let height = frame.height as usize;
+        let spacing = self
+            .volumes
+            .get(&sel)
+            .map(|v| v.spacing)
+            .unwrap_or_else(|| {
+                let (rs, cs) = frame.spacing.unwrap_or((1.0, 1.0));
+                [cs, rs, frame.slice_thickness.unwrap_or(1.0)]
+            });
+
+        let mut slice_masks = Vec::new();
+        for (slice_idx, sref) in series.slices.iter().enumerate() {
+            let key = (sref.path.clone(), sref.frame);
+            if let Some(list) = self.measures.get(&key) {
+                for m in list {
+                    if let Measure::Brush { mask, name, .. } = m
+                        && !mask.is_empty()
+                    {
+                        let acc = crate::ui::theme::accent();
+                        slice_masks.push((
+                            slice_idx,
+                            name.clone(),
+                            [acc.r(), acc.g(), acc.b()],
+                            mask.clone(),
+                        ));
+                    }
+                }
+            }
+        }
+        if slice_masks.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "No painted Brush ROIs in this series to export as DICOM SEG",
+                    "No hay ROI de pincel en esta serie para exportar como DICOM SEG",
+                )
+                .into(),
+            );
+            return;
+        }
+        if let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM Segmentation", &["dcm"])
+            .set_file_name("brush_segmentation.dcm")
+            .save_file()
+        {
+            let ctx = crate::imaging::dicom_seg::SegExportContext::from_series(&series, spacing);
+            match crate::imaging::dicom_seg::export_brush_masks_dicom_seg(
+                width,
+                height,
+                &slice_masks,
+                &ctx,
+                &path,
+            ) {
+                Ok(()) => {
+                    if let Some(st) = self.study_at(sel.0) {
+                        self.study_generated_files
+                            .entry(st.uid.clone())
+                            .or_default()
+                            .push(path.clone());
+                    }
+                    self.message = Some(crate::i18n::lf(
+                        "Exported DICOM SEG: {v0}",
+                        "Exportado DICOM SEG: {v0}",
+                        &[("v0", &path.display())],
+                    ));
+                }
+                Err(e) => {
+                    self.message = Some(format!("{e:#}"));
+                }
+            }
+        }
     }
 
     /// Computes whole-structure 3D volume (`cm³`) and 3D orthogonal diameters (`mm`) across all
@@ -5809,6 +5906,74 @@ impl ViewerApp {
     /// This computer's receiver, as a PACS must be told about it.
     pub(crate) fn pacs_listener(&self) -> crate::net::pacs_ops::Listener {
         crate::net::pacs_ops::Listener { port: self.scp_port.trim().parse().unwrap_or(11112), on: self.scp_stop.is_some() }
+    }
+
+    /// Handles a RIS deep link (`sekhmetx://`, `horos://`, `osirix://`) per IsiX `RISRequestRules`.
+    pub(crate) fn handle_ris_link(&mut self, link: &crate::net::ris::RisLink) {
+        use crate::net::ris::{SeriesIdentifiers, StudyIdentifiers, describe_request};
+        let method = link.method.as_str();
+        if method.eq_ignore_ascii_case("DisplayStudy") {
+            let ids = StudyIdentifiers::from_params(&link.params);
+            if ids.is_empty() {
+                self.message = Some(crate::i18n::l("RIS link did not include a study identifier.", "El enlace RIS no incluyó ningún identificador de estudio.").to_string());
+                return;
+            }
+            let found = self.index.as_ref().and_then(|idx| {
+                idx.studies.iter().position(|st| {
+                    ids.patient_id.as_deref().filter(|s| !s.is_empty()).is_none_or(|v| st.patient_id == v)
+                        && ids.study_instance_uid.as_deref().filter(|s| !s.is_empty()).is_none_or(|v| st.uid == v)
+                        && ids.accession_number.as_deref().filter(|s| !s.is_empty()).is_none_or(|v| st.accession == v)
+                })
+            });
+            if let Some(si) = found {
+                self.close_all_viewports_and_unload();
+                if !self.apply_hanging_protocol_for_study(si, None) {
+                    self.tile_study_series(si);
+                }
+                self.show_database_view = false;
+            } else {
+                if let Some(v) = ids.patient_id {
+                    self.pacs_filter.patient_id = v;
+                }
+                if let Some(v) = ids.accession_number {
+                    self.pacs_filter.accession_number = v;
+                }
+                self.show_pacs_modal = true;
+                let desc = describe_request(Some(method), link.params.raw_map());
+                self.pacs_status = Some(crate::i18n::lf(
+                    "Study not in local library for RIS request: {req}",
+                    "Estudio no encontrado en la biblioteca local para la solicitud RIS: {req}",
+                    &[("req", &desc)],
+                ));
+            }
+        } else if method.eq_ignore_ascii_case("DisplaySeries") {
+            let ids = SeriesIdentifiers::from_params(&link.params);
+            if ids.is_empty() {
+                return;
+            }
+            let found = self.index.as_ref().and_then(|idx| {
+                for (si, st) in idx.studies.iter().enumerate() {
+                    if ids.patient_id.as_deref().filter(|s| !s.is_empty()).is_some_and(|v| st.patient_id != v) {
+                        continue;
+                    }
+                    if let Some(sei) = st.series.iter().position(|se| {
+                        ids.series_instance_uid.as_deref().filter(|s| !s.is_empty()).is_none_or(|v| se.uid == v)
+                    }) {
+                        return Some((si, sei));
+                    }
+                }
+                None
+            });
+            if let Some((si, sei)) = found {
+                self.close_all_viewports_and_unload();
+                if !self.apply_hanging_protocol_for_study(si, Some(sei)) {
+                    self.active_viewport = 0;
+                    self.assign_series_to_viewport(0, Some((si, sei)));
+                    self.populate_unassigned_viewports();
+                }
+                self.show_database_view = false;
+            }
+        }
     }
 
     /// Re-read albums and study comments from the library.

@@ -2,8 +2,8 @@
 
 ## Where things stand
 
-- `master` is at **0.9.44** with tag **`v0.9.44`** released (combining `0.9.41`–`0.9.44`: Phase 2 IsiX 6.1.5 new features, macOS in-app updater & bundle signing fix, and Homebrew/Winget/Chocolatey release packaging workflows).
-- Branch `antigrav/sekhmetx-work` continues with **Phase 3 (older IsiX pieces)**.
+- `master` is at **0.9.47** with tag **`v0.9.47`** released (combining `0.9.45`–`0.9.47`: NASCET vessel stenosis & coronary plaque analysis, DICOM SEG import/export, full DICOM TLS on client & SCP receiver, retryable send queue, retrieve inventory, WADO hygiene, RIS deep links, Brew/Winget/Chocolatey metadata fix, refreshed README, and GitHub Pages landing website).
+- Branch `antigrav/sekhmetx-work` continues with **Phase 4** (subspecialty workstation tools + DICOM Print paired with Film Composer).
 - All six cargo checks (Linux clippy, test clippy, Windows cross-clippy, release tests, release build, cargo audit), i18n (100% across all 9 non-EN/ES languages), and porting-map checks are green on Rust 1.100.
 - `master` gets one combined commit per update only when the owner asks (see `HANDOFF.md`).
 
@@ -22,10 +22,13 @@
 - **0.9.42** (Phase 2, released in `v0.9.44`): Painted mask / Brush ROIs (`src/roi/brush.rs`), Brush Operations (Erode, Dilate, Close, Open, Merge, Convert to Polygon), multi-slice 3D mask volume & orthogonal 3D diameters, circular Repulsor contour tool, and undoable planar-margin 3D CT Bone Removal (`src/imaging/bone_removal.rs`).
 - **0.9.43** (Phase 2, released in `v0.9.44`): Progressive cinematic 3D volume rendering (`src/imaging/cinematic.rs` + single-scattering volumetric shadows in `src/gpu_view.rs`, refining up to 64 samples when still) and JPEG XL DICOM transfer syntaxes (`1.2.840.10008.1.2.4.110`–`.112` via `dicom-rs` + `jxl-oxide`, decode guard in `src/decode_guard.rs`, PACS negotiation in `src/net/rnet/scu.rs`).
 - **0.9.44** (released in `v0.9.44`): Fixed macOS in-app updater (`src/updater.rs` now updates `Info.plist`, clears extended attributes, ad-hoc re-signs `SekhmetX.app`, refreshes LaunchServices, and relaunches via `open -n`), pinned `MACOSX_DEPLOYMENT_TARGET=12.0` + ad-hoc signing & verification in `.github/workflows/release.yml`, and added Homebrew Cask, Winget v1.10.0 manifest generator, and Chocolatey `.nupkg` packaging workflows (`packaging/`, `docs/PACKAGING.md`).
+- **0.9.45** (Phase 3, released in `v0.9.47`): Ported IsiX `StenosisMeasurement`, `StenosisPlaque`, and `StenosisSummary` (`src/imaging/stenosis.rs`) with calcium exclusion, blooming margin, stent-strut ring & neointima exclusion, Carotid NASCET / Coronary proximal-distal reference interpolation, coronary outer-wall plaque volume & 4 HU bands, cross-section lumen contour overlay, and Copy Summary (`src/app/cpr_view.rs`).
+- **0.9.46** (Phase 3, released in `v0.9.47`): Ported IsiX `MaskSegmentationExchange` and DICOM SEG reading & writing (`src/imaging/dicom_seg.rs`) — Bradford D50 CIELab colours, UID/Frame/3D-position slice matching, multi-layer overlap handling, BINARY/FRACTIONAL/LABELMAP import, and BINARY DICOM SEG export from both Anatomy overlays and painted Brush ROIs (`src/app/modals.rs`, `src/app/mod.rs`, `src/ui/toolbar.rs`); also fixed `release-metadata/` artifact path in `.github/workflows/release.yml` for Homebrew/Winget/Chocolatey jobs.
+- **0.9.47** (Phase 3, released in `v0.9.47`): Completed the Phase 3 PACS remainder — DICOM TLS (`rustls`/`dicom-ul` `sync-tls`) on both the `rnet` PACS client and built-in SCP receiver (`src/net/tls.rs`, `src/net/rnet/*`), retryable DICOM send queue (`src/net/send_queue.rs`), retrieve concurrency guard & persistent inventory (`src/net/retrieve.rs`), WADO retrieve rules & credential hygiene (`src/net/wado_rules.rs`, `src/net/dicomweb.rs`), and RIS deep-link request rules (`src/net/ris.rs`, `src/main.rs`); also added the GitHub Pages landing website (`docs/`, `.github/workflows/pages.yml`).
 
 ## Next, in order
 
-1. Older IsiX pieces (Phase 3): `StenosisMeasurement` (replacing the simplified curved-MPR stenosis estimate), DICOM SEG, send queue, retrieve inventory, TLS, WADO rules, RIS, DICOM print (paired with Film Composer in Phase 4). Bonjour sharing, web portal and CD burning stay skipped. (IsiX plugins wait for owner decision.)
+1. Remaining Phase 3 item: DICOM print (paired with Film Composer in Phase 4). Bonjour sharing, web portal and CD burning stay skipped. (IsiX plugins wait for owner decision.)
 2. The owner's feature list from another viewer (Phase 4, given to the agent privately, rebuilt from published methods).
 3. Quality-of-life & specialty workflow backlog (Phase 5, inspired by Personal DICOM Viewer):
    - Spine & rib auto-numbering stamp (`C2→C7`, `T1→T12`, `L1→S1`, `Rib 1→12`).

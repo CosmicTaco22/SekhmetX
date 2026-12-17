@@ -973,3 +973,66 @@ Undo Bone Removal	Desfazer rem. óssea
 Redo Bone Removal	Refazer rem. óssea
 Cinematic	Cinemático
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Sombras volumétricas progresivas de dispersão simples (refina até 64 amostras em repouso)
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	Estenose luminal NASCET com exclusão de cálcio e análise de placa (Angio-TC)
+Carotid	Carótida
+Coronary	Coronária
+Edge 	Borda 
+Lumen edge as a percentage of each section's centerline intensity	Borda do lúmen como porcentagem da intensidade na linha central de cada corte
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	Limiar de exclusão de cálcio como porcentagem do contraste central e de referência
+Margin 	Margem 
+Extra blooming margin excluded around dense calcium (mm)	Margem extra de artefato excluída ao redor do cálcio denso (mm)
+NASCET Diam	NASCET Diâm
+Area	Área
+Copy Summary	Copiar resumo
+Stenosis summary copied to clipboard	Resumo da estenose copiado para a área de transferência
+Plaque	Placa
+Lipid	Lipídica
+Fibro-fatty	Fibrolipídica
+Fibrous	Fibrosa
+Calcium	Cálcio
+Calcium excluded	Cálcio excluído
+at least this severe (dense calcium occluded lumen)	pelo menos tão grave (cálcio denso ocluiu o lúmen)
+No dense calcium above limit touched the lumen	Nenhum cálcio denso acima do limiar tocou o lúmen
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	Nenhum lúmen contrastado detectado na linha central — verifique se o trajeto passa dentro do vaso opacificado.
+Coronary stenosis, curved MPR stretch	Estenose coronária, segmento de MPR curva
+Stenosis by diameter	Estenose por diâmetro
+Minimum diameter	Diâmetro mínimo
+equivalent	equivalente
+Reference diameter	Diâmetro de referência
+proximal	proximal
+distal	distal
+Stenosis by area	Estenose por área
+Minimum area	Área mínima
+Reference area	Área de referência
+Stenosis, curved MPR stretch	Estenose, segmento de MPR curva
+NASCET by area	NASCET por área
+NASCET by diameter	NASCET por diâmetro
+Mean area of the stretch	Área média do segmento
+Plaque volume	Volume da placa
+of vessel	do vaso
+Lipid/necrotic	Lipídico/necrótico
+Sections excluded by dense calcium	Cortes excluídos por cálcio denso
+Lumen edge	Borda do lúmen
+Calcium limit	Limiar de cálcio
+margin	margem
+No painted Brush ROIs in this series to export as DICOM SEG	Não há ROIs de pincel nesta série para exportar como DICOM SEG
+Exported DICOM SEG: {v0}	DICOM SEG exportado: {v0}
+Export DICOM SEG	Exportar DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Nenhuma máscara anatômica carregada. Execute o TotalSegmentator em uma série TC/RM ou importe uma segmentação DICOM SEG (.dcm), NIfTI (.nii / .nii.gz) ou NRRD.
+Export Brush ROIs as DICOM SEG…	Exportar ROIs de pincel como DICOM SEG…
+RIS link did not include a study identifier.	O link RIS não incluiu um identificador de estudo.
+Study not in local library for RIS request: {req}	Estudo não encontrado na biblioteca local para a solicitação RIS: {req}
+No retry	Sem repetição
+Retry 5×	Repetir 5×
+Retry 1 h	Repetir 1 h
+Retry 12 h	Repetir 12 h
+Server cert PEM:	Certificado do servidor PEM:
+Key PEM:	Chave PEM:
+TLS verify:	Verificação TLS:
+Require	Exigir
+Verify	Verificar
+Ignore	Ignorar
+CA PEM (optional):	CA PEM (opcional):
+A retrieve from this PACS node is already running.	Já existe uma recuperação em andamento a partir deste nó PACS.
+Send failed.	Falha no envio.

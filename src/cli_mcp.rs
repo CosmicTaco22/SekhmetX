@@ -228,6 +228,7 @@ fn dispatch_tool(name: &str, args: &Value) -> anyhow::Result<String> {
                 use_tls: false,
                 retrieve_method: RetrieveMethod::CMove,
                 activated: true,
+                tls_settings: Default::default(),
             };
             let ms = dimse::c_echo(&node)?;
             Ok(serde_json::to_string(&json!({ "ok": true, "latency_ms": ms }))?)

@@ -1120,6 +1120,7 @@ dependencies = [
  "cfg-if",
  "dicom-encoding",
  "dicom-transfer-syntax-registry",
+ "rustls",
  "snafu",
  "tracing",
 ]
@@ -4179,10 +4180,11 @@ dependencies = [
 
 [[package]]
 name = "sekhmetx"
-version = "0.9.44"
+version = "0.9.47"
 dependencies = [
  "anyhow",
  "arboard",
+ "base64",
  "chrono",
  "dicom-core",
  "dicom-dictionary-std",
@@ -4201,6 +4203,8 @@ dependencies = [
  "rayon",
  "rfd",
  "rusqlite",
+ "rustls",
+ "rustls-pki-types",
  "self-replace",
  "serde",
  "serde_json",
@@ -4213,6 +4217,7 @@ dependencies = [
  "turbojpeg-sys",
  "ureq",
  "walkdir",
+ "webpki-roots",
  "winres",
  "zip",
 ]

@@ -1271,7 +1271,7 @@ impl ViewerApp {
         thumb_key
     }
 
-    fn tile_study_series(&mut self, si: usize) {
+    pub(crate) fn tile_study_series(&mut self, si: usize) {
         let n = self.index.as_ref().map_or(1, |idx| idx.studies[si].series.len());
         let tiling = match n {
             0..=1 => ViewportTiling { rows: 1, columns: 1 },

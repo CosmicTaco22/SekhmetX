@@ -8,5 +8,6 @@ FULL_CONVERSATIONS_TRANSCRIPT.txt
 
 # Screenshots shown in the README (synthetic phantom only, no patient data)
 !/docs/screenshots/*.png
+!/docs/assets/*.png
 # The app icon (an original drawing)
 !/assets/icon/*.png

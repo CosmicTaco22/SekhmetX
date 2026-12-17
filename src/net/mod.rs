@@ -13,9 +13,14 @@ pub mod auto_query;
 pub mod pacs_ops;
 pub mod qr_scp;
 pub mod query_window;
+pub mod retrieve;
+pub mod ris;
 pub mod routing;
 pub mod routing_app;
 pub mod rnet;
+pub mod send_queue;
+pub mod tls;
+pub mod wado_rules;
 
 /// How a DICOM DIMSE PACS node delivers requested studies.
 #[allow(dead_code)]
@@ -43,6 +48,9 @@ pub struct PacsNode {
     /// without the setting are on.
     #[serde(default = "yes")]
     pub activated: bool,
+    /// Per-node TLS verification & certificate settings (IsiX `TLSNodeSettings`).
+    #[serde(default)]
+    pub tls_settings: tls::TlsNodeSettings,
 }
 
 fn yes() -> bool {
@@ -51,6 +59,17 @@ fn yes() -> bool {
 
 #[allow(dead_code)]
 impl PacsNode {
+    /// Returns effective `TlsNodeSettings` (`enabled` mirrors `self.use_tls || self.tls_settings.enabled`).
+    pub fn effective_tls(&self) -> Option<tls::TlsNodeSettings> {
+        if self.use_tls || self.tls_settings.enabled {
+            let mut s = self.tls_settings.clone();
+            s.enabled = true;
+            Some(s)
+        } else {
+            None
+        }
+    }
+
     /// Validates basic DIMSE AE Title (1–16 printable ASCII chars) and host/port rules.
     pub fn is_valid(&self) -> bool {
         let valid_ae = |s: &str| {
@@ -170,6 +189,7 @@ mod tests {
             use_tls: false,
             retrieve_method: RetrieveMethod::CMove,
             activated: true,
+            tls_settings: Default::default(),
         };
         assert!(valid.is_valid());
 

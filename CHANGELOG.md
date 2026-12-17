@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.47] - 2026-12-17
+
+### Added
+- **DICOM TLS on PACS client & SCP receiver** (`src/net/tls.rs`, `src/net/rnet/{dimse,scu,scp,error}.rs`, `src/net/pacs_ops.rs`, `src/app/modals.rs`; ported from IsiX `TLSVerificationPolicy.swift` and `TLSNodeSettings.swift`): full TLS (`rustls` + `ring` via `dicom-ul/sync-tls`) across C-ECHO, C-FIND (study & series), C-GET, C-MOVE, C-STORE, Modality Worklist, Storage Commitment, and the built-in SCP receiver — with fail-closed peer verification (`Require` / `Verify` / `Ignore`), custom hospital CA PEM bundles, mutual-TLS client certificates, and plain-language TLS certificate errors.
+- **Retryable DICOM send queue** (`src/net/send_queue.rs`, `src/net/pacs_ops.rs`, `src/app/modals.rs`; ported from IsiX `DICOMSendQueue.swift`, `DICOMSendRetry.swift`, and `DICOMSendRequest.swift`): selectable retry policies (`No retry`, `Retry 5×`, `Retry 1 h`, `Retry 12 h`) that retry only unsent files every 30 s while releasing their concurrency slot during waits and reporting failures once on the final attempt.
+- **Retrieve concurrency guard & persistent inventory** (`src/net/retrieve.rs`, `src/net/pacs_ops.rs`; ported from IsiX `RetrieveMoveQueue.swift`, `RetrieveFallback.swift`, `RetrieveRules.swift`, and `RetrieveInventory*.swift`): prevents duplicate concurrent retrieves on the same PACS node, tracks expected/received/derived/failed instances with series-level fallback planning, and persists JSON retrieve manifests.
+- **WADO retrieve rules & credential hygiene** (`src/net/wado_rules.rs`, `src/net/dicomweb.rs`; ported from IsiX `WADORetrieveRules.swift`, `WADOCredentialRules.swift`, and `WADOOriginalSyntax.swift`): validates `DICM` magic on WADO-RS payloads so proxy HTML login pages are rejected cleanly, enforces same-origin redirect credential rules, and remembers endpoints refusing `transferSyntax=*`.
+- **RIS deep-link requests** (`src/net/ris.rs`, `src/main.rs`, `src/app/mod.rs`; ported from IsiX `RISRequestRules.swift`): parses `sekhmetx://`, `horos://`, and `osirix://` `DisplayStudy` / `DisplaySeries` links on launch, validates retrieve filters against empty/wildcard-only queries, and redacts URL queries and credentials before display.
+- **Dedicated GitHub Pages landing website** (`docs/index.html`, `docs/styles.css`, `docs/app.js`, `.github/workflows/pages.yml`): reading-room dark theme with OS-detecting live GitHub Releases download links, workstation preview tabs, interactive capabilities explorer, copyable Homebrew/Winget/Chocolatey/AUR commands, and automatic deploy workflow.
+
+## [0.9.46] - 2026-12-17
+
+### Added
+- **DICOM SEG reading and writing** (Anatomy / Study Mode modal & Brush Operations menu; ported from IsiX `MaskSegmentationExchange.swift` & `DicomSEG.swift` in `src/imaging/dicom_seg.rs`): exports both 3D anatomy/label masks and painted **Brush ROIs** as standards-compliant BINARY DICOM Segmentation Storage (`1.2.840.10008.5.1.4.1.1.66.4`) `.dcm` files with Bradford D50 CIELab display colours, coded segment metadata, and source-slice references; imports BINARY, FRACTIONAL, and LABELMAP DICOM SEG `.dcm` files aligned to the active series by SOP Instance UID / Frame Number or 3D LPS patient coordinates.
+
+### Fixed
+- **Release packaging metadata path (`.github/workflows/release.yml`):** staged `SHA256SUMS` and `RELEASE_NOTES.md` in a single `release-metadata/` folder before uploading so the Homebrew, Winget, and Chocolatey release jobs read them cleanly.
+
+## [0.9.45] - 2026-12-17
+
+### Added
+- **Accurate NASCET vessel stenosis and coronary plaque analysis** (Curved MPR → **Stenosis**; ported from IsiX `StenosisMeasurement.swift`, `StenosisPlaque.swift`, and `StenosisSummary.swift` in `src/imaging/stenosis.rs`): replaces the temporary single-threshold estimate with per-section lumen segmentation relative to centerline contrast, reference-anchored calcified plaque exclusion (with adjustable **Edge %**, **Ca %**, and **Margin mm**), stent-strut ring and neointima exclusion, minimum Feret & equivalent diameters, **Carotid** (distal NASCET reference) and **Coronary** (linearly interpolated proximal + distal reference plus outer-wall plaque volume and Lipid/Fibro-fatty/Fibrous/Calcium HU bands) presets, live lumen & excluded-hole contours overlaid on the perpendicular cross-section, shaded reference zones on the area chart, and **Copy Summary**.
+
 ## [0.9.44] - 2026-12-17
 
 ### Fixed

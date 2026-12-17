@@ -2,6 +2,7 @@
 //! (`C-ECHO`), querying studies (`C-FIND`), and sending studies (`C-STORE`) to
 //! standard DICOM PACS peers (`network-pacs` area in `PORTING_MAP.md`).
 
+#![allow(dead_code)]
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};

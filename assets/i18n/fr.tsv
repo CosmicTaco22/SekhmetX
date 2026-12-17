@@ -973,3 +973,66 @@ Undo Bone Removal	Annuler suppr. osseuse
 Redo Bone Removal	Rétablir suppr. osseuse
 Cinematic	Cinématique
 Progressive single-scattering volumetric shadows (refines up to 64 samples when still)	Ombres volumétriques progressives à diffusion simple (affine jusqu'à 64 échantillons à l'arrêt)
+NASCET lumen stenosis with calcium exclusion and plaque analysis (CTA)	Sténose luminale NASCET avec exclusion du calcium et analyse de plaque (Angio-TDM)
+Carotid	Carotide
+Coronary	Coronaire
+Edge 	Bord 
+Lumen edge as a percentage of each section's centerline intensity	Bord luminal en pourcentage de l'intensité au centre de chaque coupe
+Ca 	Ca 
+Calcium exclusion threshold as a percentage of centerline and reference contrast	Seuil d'exclusion du calcium en pourcentage du contraste central et de référence
+Margin 	Marge 
+Extra blooming margin excluded around dense calcium (mm)	Marge supplémentaire d'artefact exclue autour du calcium dense (mm)
+NASCET Diam	NASCET Diam
+Area	Aire
+Copy Summary	Copier le résumé
+Stenosis summary copied to clipboard	Résumé de la sténose copié dans le presse-papiers
+Plaque	Plaque
+Lipid	Lipidique
+Fibro-fatty	Fibro-lipidique
+Fibrous	Fibreuse
+Calcium	Calcium
+Calcium excluded	Calcium exclu
+at least this severe (dense calcium occluded lumen)	au moins aussi sévère (calcium dense occluant la lumière)
+No dense calcium above limit touched the lumen	Aucun calcium dense au-dessus du seuil ne touchait la lumière
+No contrast-filled lumen detected along the centerline — ensure the path runs inside the opacified vessel.	Aucune lumière opacifiée détectée le long de l'axe — vérifiez que le tracé passe dans le vaisseau.
+Coronary stenosis, curved MPR stretch	Sténose coronaire, segment MPR courbe
+Stenosis by diameter	Sténose en diamètre
+Minimum diameter	Diamètre minimal
+equivalent	équivalent
+Reference diameter	Diamètre de référence
+proximal	proximal
+distal	distal
+Stenosis by area	Sténose en surface
+Minimum area	Aire minimale
+Reference area	Aire de référence
+Stenosis, curved MPR stretch	Sténose, segment MPR courbe
+NASCET by area	NASCET en surface
+NASCET by diameter	NASCET en diamètre
+Mean area of the stretch	Aire moyenne du segment
+Plaque volume	Volume de plaque
+of vessel	du vaisseau
+Lipid/necrotic	Lipidique/nécrotique
+Sections excluded by dense calcium	Coupes exclues par calcium dense
+Lumen edge	Bord luminal
+Calcium limit	Seuil de calcium
+margin	marge
+No painted Brush ROIs in this series to export as DICOM SEG	Aucune ROI pinceau dans cette série à exporter en DICOM SEG
+Exported DICOM SEG: {v0}	DICOM SEG exporté : {v0}
+Export DICOM SEG	Exporter DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Aucun masque anatomique chargé. Exécutez TotalSegmentator sur une série TDM/IRM ou importez un masque DICOM SEG (.dcm), NIfTI (.nii / .nii.gz) ou NRRD.
+Export Brush ROIs as DICOM SEG…	Exporter les ROI pinceau en DICOM SEG…
+RIS link did not include a study identifier.	Le lien RIS ne contenait aucun identifiant d'étude.
+Study not in local library for RIS request: {req}	Étude absente de la bibliothèque locale pour la requête RIS : {req}
+No retry	Aucune relance
+Retry 5×	Relancer 5×
+Retry 1 h	Relancer 1 h
+Retry 12 h	Relancer 12 h
+Server cert PEM:	Certificat serveur PEM :
+Key PEM:	Clé PEM :
+TLS verify:	Vérification TLS :
+Require	Exiger
+Verify	Vérifier
+Ignore	Ignorer
+CA PEM (optional):	CA PEM (optionnel) :
+A retrieve from this PACS node is already running.	Une récupération depuis ce nœud PACS est déjà en cours.
+Send failed.	Échec de l'envoi.
