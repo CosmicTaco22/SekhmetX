@@ -946,3 +946,28 @@ Previous	Précédent
 Show ROI labels	Afficher les étiquettes ROI
 Crop Box	Boîte de recadrage
 Show draggable 3D crop box handles directly on the volume	Afficher les poignées déplaçables de la boîte de recadrage 3D directement sur le volume
+No brush ROI on this slice.	Aucune ROI pinceau sur cette coupe.
+Need at least two brush ROIs on this slice to merge.	Au moins deux ROI pinceau sont nécessaires sur cette coupe pour fusionner.
+Bone removal is available on CT series only.	La suppression osseuse est disponible uniquement sur les séries TDM.
+Click on a bone to remove it (250–2000 HU).	Cliquez sur un os pour le supprimer (250–2000 UH).
+Applying bone removal…	Suppression osseuse en cours…
+No bone region found at that point.	Aucune région osseuse trouvée à cet endroit.
+Bone removed across {n} slice(s) (undoable).	Os supprimé sur {n} coupe(s) (annulable).
+Undid bone removal.	Suppression osseuse annulée.
+Redid bone removal.	Suppression osseuse rétablie.
+Could not run bone removal on this series.	Impossible d'exécuter la suppression osseuse sur cette série.
+Brush (painted mask)	Pinceau (masque peint)
+Repulsor (push ROI contour)	Répulseur (repousser le contour ROI)
+Bone Removal (CT click)	Suppression osseuse (clic TDM)
+Brush px:	Pinceau px :
+Erase	Gommer
+Or hold Alt while dragging with the Brush tool	Ou maintenez Alt en glissant avec l'outil Pinceau
+Brush Operations	Opérations de pinceau
+Dilate mask (+2 px)	Dilater le masque (+2 px)
+Erode mask (-2 px)	Éroder le masque (-2 px)
+Close holes (2 px)	Combler les trous (2 px)
+Open / smooth (2 px)	Ouvrir / lisser (2 px)
+Merge Brush ROIs	Fusionner les ROI pinceau
+Convert Brush to Polygon	Convertir le pinceau en polygone
+Undo Bone Removal	Annuler suppr. osseuse
+Redo Bone Removal	Rétablir suppr. osseuse

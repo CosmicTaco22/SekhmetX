@@ -229,8 +229,8 @@ decision = "port"
 priority = 1
 progress = "partial"
 ported_from = "a62f0a30e1"
-rdicom = "src/roi/ (geometry, statistics, raster, patient_space, association, undo, mod), src/app/ (mod, viewport, overlays, sr_export)"
-notes = "Ported IsiXROI (ROIPlanarGeometry incl. spacing translation, ROIBoundingBox, ROIDragConstraint, ROISpline, ROIPixelStatistics, ROIValueStatistics, CalciumScoring, ROILengthRatio, ROIRasterConversion, ROIScanline, ROIPolygonClip, ROIPolygonFill, ROIMasks, ROIPatientPositionRevision, ROIImagePlane, ROIPlaneCrossing, ROIPatientSpaceLength, ROIPatientSpacePath, ROIAssociation spacing-aware paste rules, and ROIUndoQueuePolicy with atomic multi-slice batch undo/redo), SQLite ROI persistence (`rois` table), `--roi` CLI comparison mode, cross-slice 3D Length & Open Polygon, and interactive planar ROIs."
+rdicom = "src/roi/ (geometry, statistics, raster, patient_space, association, undo, brush, mod), src/app/ (mod, viewport, overlays, sr_export)"
+notes = "Ported IsiXROI (ROIPlanarGeometry incl. spacing translation, ROIBoundingBox, ROIDragConstraint, ROISpline, ROIPixelStatistics, ROIValueStatistics, CalciumScoring, ROILengthRatio, ROIRasterConversion, ROIScanline, ROIPolygonClip, ROIPolygonFill, ROIMasks, ROIPatientPositionRevision, ROIImagePlane, ROIPlaneCrossing, ROIPatientSpaceLength, ROIPatientSpacePath, ROIAssociation spacing-aware paste rules, ROIUndoQueuePolicy with atomic multi-slice batch undo/redo, ROIBrushMask, BrushROIOperations, ROIRepulsor, ROIMaskVolume, and ROIFromMask), SQLite ROI persistence (`rois` table), `--roi` CLI comparison mode, cross-slice 3D Length & Open Polygon, painted Brush ROIs with morphology/3D volume/diameters, Repulsor, and interactive planar ROIs."
 paths = ['^Modules/IsiXROI/']
 names = ['ROI.*', 'Viewer(ROI.*|BrushROIs|LengthRatio|PointsBetween|VolumeLengths)', 'OSI.*ROI.*', 'OSIROI.*', 'OSIMask.*', 'Brush.*', 'ViewROIEditing', 'StenosisMeasurement', 'StenosisTool',
          'CalciumScoringWindowController', 'HorosVolumeLengthROI', 'HorosMPRBrush', 'HorosLegacyROISeg', 'MyPoint',
@@ -430,9 +430,9 @@ name = "Segmentation, registration, subtraction, SEG objects"
 decision = "port"
 priority = 3
 progress = "partial"
-ported_from = "aceba6ac9898"
-rdicom = "src/volume.rs (RigidTransform3D), src/app.rs"
-notes = "Automatic 6-DOF 3D rigid registration (foreground centroid + multi-scale Normalized Cross-Correlation) and manual 3D lock for cross-study comparison."
+ported_from = "a62f0a30e1"
+rdicom = "src/imaging/bone_removal.rs, src/roi/brush.rs (MorphologyKernel), src/imaging/totalseg.rs, src/volume.rs (RigidTransform3D), src/app/mod.rs"
+notes = "Automatic 6-DOF 3D rigid registration (foreground centroid + multi-scale Normalized Cross-Correlation), manual 3D lock, TotalSegmentator AI anatomy segmentation, and IsiX 6.1.5 undoable planar-margin 3D CT Bone Removal (`CTBoneRemoval`, `MorphologyKernel`)."
 paths = ['^MSRG/',
          '^Modules/IsiXSegmentation/']
 names = ['LL(DCMView|MPRController|MPRView|MPRViewer|ScoutOrthogonalReslice|ScoutView|ScoutViewer|Subtraction)', 'MSRGSegmentation',

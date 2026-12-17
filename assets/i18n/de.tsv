@@ -946,3 +946,28 @@ Previous	Vorstudie
 Show ROI labels	ROI-Beschriftungen anzeigen
 Crop Box	Zuschnittrahmen
 Show draggable 3D crop box handles directly on the volume	Verschiebbare Griffe des 3D-Zuschnittrahmens direkt am Volumen anzeigen
+No brush ROI on this slice.	Keine Pinsel-ROI auf dieser Schicht.
+Need at least two brush ROIs on this slice to merge.	Zum Zusammenführen werden mindestens zwei Pinsel-ROIs auf dieser Schicht benötigt.
+Bone removal is available on CT series only.	Die Knochenentfernung ist nur für CT-Serien verfügbar.
+Click on a bone to remove it (250–2000 HU).	Auf einen Knochen klicken, um ihn zu entfernen (250–2000 HU).
+Applying bone removal…	Knochenentfernung wird angewendet…
+No bone region found at that point.	An dieser Stelle wurde kein Knochenbereich gefunden.
+Bone removed across {n} slice(s) (undoable).	Knochen über {n} Schicht(en) entfernt (rückgängig machbar).
+Undid bone removal.	Knochenentfernung rückgängig gemacht.
+Redid bone removal.	Knochenentfernung wiederhergestellt.
+Could not run bone removal on this series.	Knochenentfernung konnte für diese Serie nicht ausgeführt werden.
+Brush (painted mask)	Pinsel (gemalte Maske)
+Repulsor (push ROI contour)	Repulsor (ROI-Kontur schieben)
+Bone Removal (CT click)	Knochenentfernung (CT-Klick)
+Brush px:	Pinsel px:
+Erase	Radieren
+Or hold Alt while dragging with the Brush tool	Oder beim Ziehen mit dem Pinsel Alt gedrückt halten
+Brush Operations	Pinseloperationen
+Dilate mask (+2 px)	Maske dilatieren (+2 px)
+Erode mask (-2 px)	Maske erodieren (-2 px)
+Close holes (2 px)	Lücken schließen (2 px)
+Open / smooth (2 px)	Öffnen / glätten (2 px)
+Merge Brush ROIs	Pinsel-ROIs zusammenführen
+Convert Brush to Polygon	Pinsel in Polygon umwandeln
+Undo Bone Removal	Knochenentf. rückgängig
+Redo Bone Removal	Knochenentf. wiederholen

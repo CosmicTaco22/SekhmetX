@@ -171,7 +171,7 @@ Click a group to open it.
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and plot an interactive **Vessel Stenosis** lumen area chart (MLA, reference area, `% Area` & `% Diameter Stenosis`; an estimate from one HU threshold, in which calcium counts as lumen).
 - **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard NIfTI (`.nii`/`.nii.gz`) and 3D Slicer NRRD (`.nrrd`) masks with semi-transparent colored overlays and live cursor hover anatomy identification.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
-- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping with draggable 3D **Crop Box** face handles directly on the volume, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
+- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping with draggable 3D **Crop Box** face handles directly on the volume, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), undoable 1-click **CT Bone Removal** (planar-margin 3D connected threshold synced across 2D, MPR and 3D), and an orientation cube.
 - Side-by-side comparison of studies from different dates:
   - automatic 3D alignment that matches the body outline, so a patient lying
     rolled, or a scan covering a different stretch of the body, still lines up;
@@ -187,7 +187,7 @@ Click a group to open it.
 <details>
 <summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; ROIs, DICOM reports, calibration, report editor</summary>
 
-- Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil
+- Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil, painted **Brush** mask (with erase, morphology filters, merge, polygon conversion, and multi-slice 3D volume & diameters), **Repulsor** contour pusher,
   and point, with area, mean, SD, minimum and maximum from the unfiltered
   pixels (also on reconstructed planes); saved per slice. Lengths and open polygons can also span multiple slices in exact 3D patient space.
 - Measurements can be moved, reshaped by their handles, copied and pasted across series (keeping physical size and position in millimetres when pixel spacing differs), undone/redone in single steps (including multi-slice batches), and deleted; callouts

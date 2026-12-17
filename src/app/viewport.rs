@@ -1692,7 +1692,7 @@ impl ViewerApp {
                     (Icon::Rotate, Tool::Rotate, tr.rot_hover),
                     (Icon::Orbit, Tool::Orbit3D, tr.orbit_3d_hover),
                 ];
-                let roi_tools: [(Icon, Tool, &str); 11] = [
+                let roi_tools: [(Icon, Tool, &str); 14] = [
                     (Icon::Length, Tool::Length, tr.roi_length),
                     (Icon::Angle, Tool::Angle, tr.roi_angle),
                     (Icon::Cobb, Tool::CobbAngle, tr.roi_cobb),
@@ -1702,6 +1702,9 @@ impl ViewerApp {
                     (Icon::Polygon, Tool::Polygon, tr.roi_polygon),
                     (Icon::OpenPolygon, Tool::OpenPolygon, crate::i18n::l("Open polygon (length along a path)", "Polígono abierto (longitud de un trazado)")),
                     (Icon::Pencil, Tool::Pencil, tr.roi_pencil),
+                    (Icon::Pencil, Tool::Brush, crate::i18n::l("Brush (painted mask)", "Pincel (máscara pintada)")),
+                    (Icon::Oval, Tool::Repulsor, crate::i18n::l("Repulsor (push ROI contour)", "Repulsor (empujar contorno ROI)")),
+                    (Icon::Anatomy, Tool::BoneRemoval, crate::i18n::l("Bone Removal (CT click)", "Eliminar hueso (clic en TC)")),
                     (Icon::Point, Tool::Point, tr.roi_point),
                     (Icon::Curve, Tool::CurvedPath, tr.roi_curve),
                 ];
@@ -2596,6 +2599,7 @@ impl ViewerApp {
             && self.drawing_lps.is_empty()
             && self.angle_pending.is_none()
             && self.cobb_pending.is_none()
+            && !matches!(self.tool, Tool::Brush | Tool::Repulsor | Tool::BoneRemoval)
             && let Some(press_scr) = response
                 .ctx
                 .input(|i| i.pointer.press_origin())
@@ -2694,6 +2698,7 @@ impl ViewerApp {
             && self.drawing_lps.is_empty()
             && self.angle_pending.is_none()
             && self.cobb_pending.is_none()
+            && !matches!(self.tool, Tool::Brush | Tool::Repulsor | Tool::BoneRemoval)
             && let Some(scr) = response.interact_pointer_pos()
         {
             let hit_callout = self
@@ -3326,6 +3331,208 @@ impl ViewerApp {
                     self.commit_single_roi(k, Measure::Point(px));
                 }
             }
+            Tool::Brush => {
+                let cur_px = pointer_px.or(self.hover_px);
+                let alt_erase = response.ctx.input(|i| i.modifiers.alt);
+                let erasing = self.brush_erase || alt_erase;
+                let paint_val = if erasing { 0u8 } else { 0xFFu8 };
+                let bounds = Some((frame.width as i32, frame.height as i32));
+                let radius = self.brush_radius.clamp(1.0, 64.0);
+
+                if response.drag_started()
+                    && let Some(k) = self.viewport_measure_key(vp_idx)
+                {
+                    let origin = response.ctx.input(|i| i.pointer.press_origin());
+                    if let Some(start_scr) = origin.or(response.interact_pointer_pos()) {
+                        let start_px = self.screen_to_pixel(vp_idx, img, frame, start_scr);
+                        let before = self.measures.get(&k).cloned().unwrap_or_default();
+                        let b_idx = if let Some(idx) = self.target_brush_index_on(&k) {
+                            Some(idx)
+                        } else if !erasing {
+                            let brush_count = before
+                                .iter()
+                                .filter(|m| matches!(m, Measure::Brush { .. }))
+                                .count();
+                            let color = crate::roi::brush::RoiFromMask::colour_rgb8(brush_count);
+                            let name = format!("Brush {}", brush_count + 1);
+                            let entry = self.measures.entry(k.clone()).or_default();
+                            let idx = entry.len();
+                            entry.push(Measure::Brush {
+                                name,
+                                mask: crate::roi::brush::RoiBrushMask::new(),
+                                color,
+                            });
+                            Some(idx)
+                        } else {
+                            None
+                        };
+                        if let Some(idx) = b_idx {
+                            if let Some(list) = self.measures.get_mut(&k)
+                                && let Some(Measure::Brush { mask, .. }) = list.get_mut(idx)
+                            {
+                                mask.paint(
+                                    [start_px.x as f64, start_px.y as f64],
+                                    [start_px.x as f64, start_px.y as f64],
+                                    radius,
+                                    paint_val,
+                                    bounds,
+                                );
+                            }
+                            self.selected_roi = Some((k.0.clone(), k.1, idx));
+                            self.brush_stroke = Some((k, idx, start_px, before));
+                        }
+                    }
+                } else if response.dragged_by(egui::PointerButton::Primary)
+                    && let Some(px) = cur_px
+                    && let Some((ref k, idx, ref mut last_px, _)) = self.brush_stroke
+                {
+                    if let Some(list) = self.measures.get_mut(k)
+                        && let Some(Measure::Brush { mask, .. }) = list.get_mut(idx)
+                    {
+                        mask.paint(
+                            [last_px.x as f64, last_px.y as f64],
+                            [px.x as f64, px.y as f64],
+                            radius,
+                            paint_val,
+                            bounds,
+                        );
+                    }
+                    *last_px = px;
+                } else if is_click
+                    && let Some(px) = cur_px
+                    && let Some(k) = self.viewport_measure_key(vp_idx)
+                {
+                    let mut after = self.measures.get(&k).cloned().unwrap_or_default();
+                    let b_idx = if let Some(idx) = self.target_brush_index_on(&k) {
+                        Some(idx)
+                    } else if !erasing {
+                        let brush_count = after
+                            .iter()
+                            .filter(|m| matches!(m, Measure::Brush { .. }))
+                            .count();
+                        let color = crate::roi::brush::RoiFromMask::colour_rgb8(brush_count);
+                        let name = format!("Brush {}", brush_count + 1);
+                        let idx = after.len();
+                        after.push(Measure::Brush {
+                            name,
+                            mask: crate::roi::brush::RoiBrushMask::new(),
+                            color,
+                        });
+                        Some(idx)
+                    } else {
+                        None
+                    };
+                    if let Some(idx) = b_idx {
+                        if let Some(Measure::Brush { mask, .. }) = after.get_mut(idx) {
+                            mask.paint(
+                                [px.x as f64, px.y as f64],
+                                [px.x as f64, px.y as f64],
+                                radius,
+                                paint_val,
+                                bounds,
+                            );
+                            let (empty, _) = mask.reduce_if_possible();
+                            if empty {
+                                after.remove(idx);
+                            }
+                        }
+                        self.apply_roi_batch(vec![(k, after)]);
+                    }
+                }
+                if response.drag_stopped()
+                    && let Some((k, idx, _, before)) = self.brush_stroke.take()
+                {
+                    let mut after = self.measures.get(&k).cloned().unwrap_or_default();
+                    if let Some(Measure::Brush { mask, .. }) = after.get_mut(idx) {
+                        let (empty, _) = mask.reduce_if_possible();
+                        if empty {
+                            after.remove(idx);
+                        }
+                    }
+                    if before.is_empty() {
+                        self.measures.remove(&k);
+                    } else {
+                        self.measures.insert(k.clone(), before);
+                    }
+                    self.apply_roi_batch(vec![(k, after)]);
+                }
+            }
+            Tool::Repulsor => {
+                let cur_px = pointer_px.or(self.hover_px);
+                let pixel_ratio = frame.pixel_ratio.clamp(0.1, 10.0) as f32;
+                let view_scale = (img.width() / frame.width.max(1) as f32).clamp(0.1, 20.0);
+                let rep_r = self.repulsor_radius.round().clamp(4.0, 96.0) as i32;
+
+                if response.drag_started()
+                    && let Some(k) = self.viewport_measure_key(vp_idx)
+                {
+                    let before = self.measures.get(&k).cloned().unwrap_or_default();
+                    self.repulsor_undo = Some((k, before));
+                }
+                if response.dragged_by(egui::PointerButton::Primary)
+                    && let Some(px) = cur_px
+                    && let Some((ref k, _)) = self.repulsor_undo
+                    && let Some(list) = self.measures.get_mut(k)
+                {
+                    let rep = crate::roi::brush::RoiRepulsor::new(
+                        [px.x, px.y],
+                        rep_r,
+                        pixel_ratio,
+                        view_scale,
+                    );
+                    for m in list.iter_mut() {
+                        match m {
+                            Measure::Polygon(pts) | Measure::Pencil(pts) => {
+                                let mut raw: Vec<[f32; 2]> =
+                                    pts.iter().map(|p| [p.x, p.y]).collect();
+                                if rep.apply_to_points(&mut raw, true) {
+                                    *pts = raw.into_iter().map(|q| pos2(q[0], q[1])).collect();
+                                }
+                            }
+                            Measure::OpenPolygon(pts) => {
+                                let mut raw: Vec<[f32; 2]> =
+                                    pts.iter().map(|p| [p.x, p.y]).collect();
+                                if rep.apply_to_points(&mut raw, false) {
+                                    *pts = raw.into_iter().map(|q| pos2(q[0], q[1])).collect();
+                                }
+                            }
+                            Measure::Point(pt) => {
+                                let mut raw = vec![[pt.x, pt.y]];
+                                if rep.apply_to_points(&mut raw, false) {
+                                    *pt = pos2(raw[0][0], raw[0][1]);
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                if response.drag_stopped()
+                    && let Some((k, before)) = self.repulsor_undo.take()
+                {
+                    let after = self.measures.get(&k).cloned().unwrap_or_default();
+                    if before.is_empty() {
+                        self.measures.remove(&k);
+                    } else {
+                        self.measures.insert(k.clone(), before);
+                    }
+                    self.apply_roi_batch(vec![(k, after)]);
+                }
+            }
+            Tool::BoneRemoval => {
+                if is_click
+                    && let Some(px) = pointer_px.or(self.hover_px)
+                {
+                    let ix = px.x.floor() as isize;
+                    let iy = px.y.floor() as isize;
+                    if ix >= 0
+                        && iy >= 0
+                        && (ix as u32) < frame.width
+                        && (iy as u32) < frame.height
+                    {
+                        self.start_bone_removal_at(vp_idx, [ix as usize, iy as usize]);
+                    }
+                }
+            }
         }
     }
 }
@@ -3382,6 +3589,7 @@ fn measure_center_on_plane(
             let mid = app.outline[app.outline.len() / 2];
             Some(pos2(mid[0] as f32, mid[1] as f32))
         }
+        Measure::Brush { mask, .. } => mask.centroid().map(|c| pos2(c[0], c[1])),
     }
 }
 
@@ -3400,7 +3608,7 @@ fn measure_handles_on_plane(
         Measure::Polygon(pts) | Measure::OpenPolygon(pts) => {
             pts.iter().copied().enumerate().collect()
         }
-        Measure::Pencil(_) => Vec::new(),
+        Measure::Pencil(_) | Measure::Brush { .. } => Vec::new(),
         Measure::Point(p) => vec![(0, *p)],
         Measure::VolumeLength { a_lps, b_lps, .. } => {
             let Some(p) = plane else {
@@ -3477,7 +3685,7 @@ fn set_measure_handle(m: &mut Measure, h_idx: usize, px: Pos2) {
                 *p = px;
             }
         }
-        Measure::Pencil(_) => {}
+        Measure::Pencil(_) | Measure::Brush { .. } => {}
         Measure::Point(p) => {
             if h_idx == 0 {
                 *p = px;
@@ -3659,6 +3867,23 @@ fn measure_screen_distance_on_plane(
                 })
                 .fold(f32::INFINITY, f32::min)
         }
+        Measure::Brush { mask, .. } => {
+            if mask.is_empty() {
+                f32::INFINITY
+            } else {
+                let tl = to_scr(pos2(mask.up_left_x as f32, mask.up_left_y as f32));
+                let br = to_scr(pos2(
+                    (mask.up_left_x + mask.width) as f32,
+                    (mask.up_left_y + mask.height) as f32,
+                ));
+                let rect = Rect::from_two_pos(tl, br);
+                if rect.contains(scr) {
+                    0.0
+                } else {
+                    rect.distance_to_pos(scr)
+                }
+            }
+        }
     }
 }
 
@@ -3690,6 +3915,9 @@ fn translate_measure(m: &mut Measure, d: Vec2) {
         }
         Measure::Point(p) => {
             *p += d;
+        }
+        Measure::Brush { mask, .. } => {
+            mask.translate(d.x.round() as i32, d.y.round() as i32);
         }
         Measure::VolumeLength { .. } | Measure::VolumePath { .. } => {}
     }
@@ -3741,6 +3969,7 @@ fn hit_test_roi_interior_on_plane(
             point_in_polygon(px, pts)
                 || measure_screen_distance_on_plane(m, scr, plane, slab, to_scr) <= 9.0
         }
+        Measure::Brush { mask, .. } => mask.contains_pixel(px.x.floor() as i32, px.y.floor() as i32),
         _ => measure_screen_distance_on_plane(m, scr, plane, slab, to_scr) <= 9.0,
     }
 }

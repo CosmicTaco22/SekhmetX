@@ -77,6 +77,14 @@ pub enum PersistedMeasure {
         #[serde(default)]
         position_revision: i32,
     },
+    /// Painted mask / Brush ROI stored as compact horizontal runs `(y, x_start, x_end_exclusive)`.
+    Brush {
+        #[serde(default)]
+        name: String,
+        #[serde(default)]
+        color: [u8; 3],
+        runs: Vec<(i32, i32, i32)>,
+    },
 }
 
 /// A library album: a list of studies, or a rule (a smart album).

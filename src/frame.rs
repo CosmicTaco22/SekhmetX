@@ -20,6 +20,7 @@ use crate::imaging::{
     voi_lut::VoiLut, window, Window,
 };
 
+#[derive(Clone)]
 pub enum Pixels {
     /// Grey values after the modality LUT (Hounsfield units for CT), and
     /// after a VOI LUT table when the file has one Horos applies.
@@ -28,6 +29,7 @@ pub enum Pixels {
     Rgba(Vec<u8>),
 }
 
+#[derive(Clone)]
 pub struct Frame {
     pub width: u32,
     pub height: u32,

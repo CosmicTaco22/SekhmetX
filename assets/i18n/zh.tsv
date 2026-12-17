@@ -946,3 +946,28 @@ Previous	既往
 Show ROI labels	显示 ROI 标签
 Crop Box	裁剪框
 Show draggable 3D crop box handles directly on the volume	直接在三维容积上显示可拖动的裁剪框手柄
+No brush ROI on this slice.	当前层没有画笔 ROI。
+Need at least two brush ROIs on this slice to merge.	当前层至少需要两个画笔 ROI 才能合并。
+Bone removal is available on CT series only.	去骨功能仅适用于 CT 序列。
+Click on a bone to remove it (250–2000 HU).	点击骨骼以将其去除（250–2000 HU）。
+Applying bone removal…	正在执行去骨…
+No bone region found at that point.	该位置未检测到骨骼区域。
+Bone removed across {n} slice(s) (undoable).	已在 {n} 层上去除骨骼（可撤销）。
+Undid bone removal.	已撤销去骨。
+Redid bone removal.	已重做去骨。
+Could not run bone removal on this series.	无法对此序列执行去骨。
+Brush (painted mask)	画笔（涂绘掩膜）
+Repulsor (push ROI contour)	推挤工具（调整 ROI 轮廓）
+Bone Removal (CT click)	去骨（CT 点击）
+Brush px:	画笔像素：
+Erase	擦除
+Or hold Alt while dragging with the Brush tool	或使用画笔拖动时按住 Alt 键
+Brush Operations	画笔操作
+Dilate mask (+2 px)	膨胀掩膜（+2 像素）
+Erode mask (-2 px)	腐蚀掩膜（-2 像素）
+Close holes (2 px)	闭合孔洞（2 像素）
+Open / smooth (2 px)	开运算 / 平滑（2 像素）
+Merge Brush ROIs	合并画笔 ROI
+Convert Brush to Polygon	将画笔转为多边形
+Undo Bone Removal	撤销去骨
+Redo Bone Removal	重做去骨

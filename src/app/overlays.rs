@@ -1157,7 +1157,105 @@ impl ViewerApp {
                         }
                     }
                 }
+                Measure::Brush { name, mask, color: rgb } => {
+                    if !mask.is_empty() {
+                        let base_col = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
+                        let fill_col = Color32::from_rgba_unmultiplied(
+                            rgb[0],
+                            rgb[1],
+                            rgb[2],
+                            if is_selected { 135 } else { 95 },
+                        );
+                        for (y, x0, x1) in mask.horizontal_runs() {
+                            let p0 = s(pos2(x0 as f32, y as f32));
+                            let p1 = s(pos2(x1 as f32, (y + 1) as f32));
+                            let rect = Rect::from_two_pos(p0, p1);
+                            painter.rect_filled(rect, 0.0, fill_col);
+                        }
+                        if is_selected {
+                            let tl = s(pos2(mask.up_left_x as f32, mask.up_left_y as f32));
+                            let br = s(pos2(
+                                (mask.up_left_x + mask.width) as f32,
+                                (mask.up_left_y + mask.height) as f32,
+                            ));
+                            painter.rect_stroke(
+                                Rect::from_two_pos(tl, br),
+                                1.0,
+                                Stroke::new(1.2, base_col),
+                                egui::StrokeKind::Outside,
+                            );
+                        }
+                        if let Some(c) = mask.centroid() {
+                            draw_move_dot(s(pos2(c[0], c[1])));
+                        }
+                        let (px_cnt, area_mm2, stats) = mask.evaluate_on_frame(f);
+                        let mut lines = Vec::new();
+                        let title = if name.trim().is_empty() { "Brush" } else { name.trim() };
+                        if let Some(mm2) = area_mm2 {
+                            let cm2 = mm2 / 100.0;
+                            lines.push(format!("{title}: {cm2:.2} cm²{approx_tag}"));
+                        } else {
+                            lines.push(format!("{title}: {px_cnt} px"));
+                        }
+                        if !roi_stats_disabled
+                            && let Some(st) = stats
+                        {
+                            lines.push(format!(
+                                "Mean {:.1} · SD {:.1} {}",
+                                st.mean, st.deviation, unit
+                            ));
+                            lines.push(format!(
+                                "Min {:.0} · Max {:.0} {}",
+                                st.minimum, st.maximum, unit
+                            ));
+                        }
+                        if let Some(sum) =
+                            self.mask_structure_summary_for_viewport(vp_idx, name, f)
+                        {
+                            lines.push(format!(
+                                "3D Vol: {:.2} cm³ ({} sl)",
+                                sum.volume_cm3, sum.slice_count
+                            ));
+                            lines.push(format!(
+                                "3D Ø: {:.1} × {:.1} × {:.1} mm",
+                                sum.diameters_mm[0], sum.diameters_mm[1], sum.diameters_mm[2]
+                            ));
+                        }
+                        let anchor_px = mask
+                            .centroid()
+                            .map(|c| pos2(c[0], c[1]))
+                            .unwrap_or_else(|| pos2(mask.up_left_x as f32, mask.up_left_y as f32));
+                        draw_callout(s(anchor_px), &lines, base_col, ckey);
+                    }
+                }
             }
+        }
+
+        // Live circular cursor preview for Brush (solid; red when erasing) and Repulsor (amber).
+        if vp_idx == self.active_viewport
+            && matches!(self.tool, Tool::Brush | Tool::Repulsor)
+            && let Some(hp) = self.hover_px
+        {
+            let center_scr = s(hp);
+            let r_px = if self.tool == Tool::Brush {
+                self.brush_radius
+            } else {
+                self.repulsor_radius
+            };
+            let edge_scr = s(pos2(hp.x + r_px, hp.y));
+            let r_scr = center_scr.distance(edge_scr).max(2.0);
+            let alt_held = painter.ctx().input(|i| i.modifiers.alt);
+            let ring_col = if self.tool == Tool::Brush {
+                if self.brush_erase || alt_held {
+                    Color32::from_rgb(245, 95, 95)
+                } else {
+                    crate::ui::theme::accent_bright()
+                }
+            } else {
+                Color32::from_rgb(245, 190, 65)
+            };
+            painter.circle_stroke(center_scr, r_scr, Stroke::new(1.5, ring_col));
+            painter.circle_filled(center_scr, 1.5, ring_col);
         }
 
         if vp_idx == self.active_viewport && self.tool == Tool::CurvedPath && !self.drawing.is_empty() {

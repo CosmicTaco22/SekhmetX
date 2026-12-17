@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.42] - 2026-12-17
+
+### Added
+- **Painted mask (Brush) ROIs and Brush Operations** (ROI menu & right-click palette; from IsiX 6.1.5): paint pixel-accurate mask ROIs with an adjustable circular brush (`[` / `]` to resize; toggle **Erase** or hold `Alt` to erase), persisted compactly in the library database and exported to DICOM SR. Includes **Dilate**, **Erode**, **Close holes**, **Open / smooth**, **Merge Brush ROIs**, and **Convert Brush to Polygon** (`src/roi/brush.rs`).
+- **Whole-structure 3D Volume and 3D Diameters on multi-slice masks** (from IsiX 6.1.5): when a painted Brush ROI with the same structure name spans two or more slices, its callout reports both per-slice statistics (Area, Mean, SD, Min, Max) and whole-structure 3D volume ($\text{cm}^3$) plus orthogonal 3D diameters ($d_x \times d_y \times d_z$ mm).
+- **Repulsor ROI editing tool** (ROI menu & right-click palette; from IsiX 6.1.5): drag an adjustable circular repulsor (`[` / `]` to resize) across polygon, pencil, open-polygon, or point ROIs to smoothly push vertices to the circle edge with automatic neighbour resampling and single-step undo.
+- **Undoable planar CT Bone Removal** (ROI menu & right-click palette → **Bone Removal (CT click)**; from IsiX 6.1.5): click any bone (`250–2000 HU`) on a CT series to grow the connected 3D bone structure in the background and apply IsiX's planar-only margin (2D disc dilation 10 px, erosion 6 px, never leaking across slices) across all affected slices and 3D MPR/VR views. Original Hounsfield units are stored in compact run-length patches for exact **Undo / Redo Bone Removal** without modifying files on disk (`src/imaging/bone_removal.rs`).
+
 ## [0.9.41] - 2026-12-17
 
 ### Added

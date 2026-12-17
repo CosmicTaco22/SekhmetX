@@ -946,3 +946,28 @@ Previous	Предыдущее
 Show ROI labels	Показывать подписи ROI
 Crop Box	Рамка обрезки
 Show draggable 3D crop box handles directly on the volume	Показать перетаскиваемые маркеры 3D-рамки обрезки прямо на объёме
+No brush ROI on this slice.	На этом срезе нет ROI кисти.
+Need at least two brush ROIs on this slice to merge.	Для объединения нужно не менее двух ROI кисти на этом срезе.
+Bone removal is available on CT series only.	Удаление костей доступно только для серий КТ.
+Click on a bone to remove it (250–2000 HU).	Нажмите на кость, чтобы удалить её (250–2000 HU).
+Applying bone removal…	Выполняется удаление костей…
+No bone region found at that point.	В этой точке костная область не найдена.
+Bone removed across {n} slice(s) (undoable).	Кость удалена на {n} срез(ах) (можно отменить).
+Undid bone removal.	Удаление костей отменено.
+Redid bone removal.	Удаление костей повторено.
+Could not run bone removal on this series.	Не удалось выполнить удаление костей для этой серии.
+Brush (painted mask)	Кисть (маска)
+Repulsor (push ROI contour)	Репульсор (сдвиг контура ROI)
+Bone Removal (CT click)	Удаление костей (клик КТ)
+Brush px:	Кисть пикс.:
+Erase	Стереть
+Or hold Alt while dragging with the Brush tool	Или удерживайте Alt при рисовании кистью
+Brush Operations	Операции с кистью
+Dilate mask (+2 px)	Расширить маску (+2 пикс.)
+Erode mask (-2 px)	Сузить маску (-2 пикс.)
+Close holes (2 px)	Закрыть пустоты (2 пикс.)
+Open / smooth (2 px)	Открыть / сгладить (2 пикс.)
+Merge Brush ROIs	Объединить ROI кисти
+Convert Brush to Polygon	Преобразовать кисть в полигон
+Undo Bone Removal	Отменить удал. костей
+Redo Bone Removal	Повторить удал. костей

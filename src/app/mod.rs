@@ -92,6 +92,12 @@ pub(crate) enum Tool {
     Point,
     /// Curved MPR: click points along a structure, then Enter or double-click.
     CurvedPath,
+    /// Painted mask / Brush ROI tool (IsiX 6.1.5). Hold Alt or toggle Erase to erase.
+    Brush,
+    /// Circular repulsor tool that pushes ROI contour vertices smoothly (IsiX 6.1.5).
+    Repulsor,
+    /// Click a bone on a CT slice to run undoable planar-margin 3D bone removal (IsiX 6.1.5).
+    BoneRemoval,
 }
 
 /// What a library menu asked of albums and comments, applied after drawing.
@@ -145,6 +151,12 @@ pub(crate) enum Measure {
         frame_of_reference_uid: String,
         position_revision: i32,
     },
+    /// Painted mask / Brush ROI (`ROIBrushMask`) with structure name and RGB colour.
+    Brush {
+        name: String,
+        mask: crate::roi::brush::RoiBrushMask,
+        color: [u8; 3],
+    },
 }
 
 /// Copied ROIs together with the geometric context of the image they were copied from.
@@ -191,6 +203,7 @@ impl Measure {
                 !crate::roi::patient_space::RoiPatientSpacePath::new(points_lps.clone(), *smoothed)
                     .is_valid()
             }
+            Measure::Brush { mask, .. } => mask.is_empty(),
         }
     }
 
@@ -275,6 +288,17 @@ impl Measure {
                     position_revision: *position_revision,
                 }
             }
+            Self::Brush { name, mask, color } => {
+                let mut m = mask.clone();
+                let tl = map_pt(pos2(m.up_left_x as f32, m.up_left_y as f32));
+                m.up_left_x = tl.x.round() as i32;
+                m.up_left_y = tl.y.round() as i32;
+                Self::Brush {
+                    name: name.clone(),
+                    mask: m,
+                    color: *color,
+                }
+            }
         };
         Some((mapped, kept_pixels))
     }
@@ -333,6 +357,11 @@ impl Measure {
                 series_uid: series_uid.clone(),
                 frame_of_reference_uid: frame_of_reference_uid.clone(),
                 position_revision: *position_revision,
+            },
+            Self::Brush { name, mask, color } => crate::db::PersistedMeasure::Brush {
+                name: name.clone(),
+                color: *color,
+                runs: mask.horizontal_runs(),
             },
         }
     }
@@ -397,6 +426,19 @@ impl Measure {
                 series_uid,
                 frame_of_reference_uid,
                 position_revision,
+            },
+            crate::db::PersistedMeasure::Brush { name, color, runs } => Self::Brush {
+                name: if name.is_empty() {
+                    "Brush".to_string()
+                } else {
+                    name
+                },
+                mask: crate::roi::brush::RoiBrushMask::from_horizontal_runs(&runs),
+                color: if color == [0, 0, 0] {
+                    crate::roi::brush::RoiFromMask::colour_rgb8(0)
+                } else {
+                    color
+                },
             },
         }
     }
@@ -853,6 +895,25 @@ pub(crate) struct ViewerApp {
     pub(crate) vr_crop_drag: Option<(usize, usize, bool)>,
     /// Previous screen pointer position for precision-scaled ROI handle/body dragging.
     pub(crate) roi_drag_last_scr: Option<Pos2>,
+    /// Painted mask / Brush ROI tool settings and active stroke state `(slice_key, roi_idx, last_px, before_measures)`.
+    pub(crate) brush_radius: f32,
+    pub(crate) brush_erase: bool,
+    pub(crate) repulsor_radius: f32,
+    #[allow(clippy::type_complexity)]
+    pub(crate) brush_stroke: Option<((PathBuf, u32), usize, Pos2, Vec<Measure>)>,
+    pub(crate) repulsor_undo: Option<((PathBuf, u32), Vec<Measure>)>,
+    /// Undo/redo stacks and background worker receiver for planar CT bone removal (IsiX 6.1.5).
+    pub(crate) bone_undo: Vec<crate::imaging::bone_removal::BoneRemovalEdit>,
+    pub(crate) bone_redo: Vec<crate::imaging::bone_removal::BoneRemovalEdit>,
+    #[allow(clippy::type_complexity)]
+    pub(crate) bone_removal_rx: Option<
+        std::sync::mpsc::Receiver<
+            Result<
+                crate::imaging::bone_removal::BoneRemovalEdit,
+                crate::imaging::bone_removal::BoneRemovalError,
+            >,
+        >,
+    >,
     check_updates_on_startup: bool,
     crash_report_opt_in: bool,
     pub(crate) copy_policy: crate::db::CopyToLibraryPolicy,
@@ -1372,6 +1433,14 @@ impl ViewerApp {
             vr_crop_handles: false,
             vr_crop_drag: None,
             roi_drag_last_scr: None,
+            brush_radius: 8.0,
+            brush_erase: false,
+            repulsor_radius: 18.0,
+            brush_stroke: None,
+            repulsor_undo: None,
+            bone_undo: Vec::new(),
+            bone_redo: Vec::new(),
+            bone_removal_rx: None,
             check_updates_on_startup: saved_startup_updates,
             crash_report_opt_in: saved_crash_opt_in,
             copy_policy: saved_copy_policy,
@@ -2089,6 +2158,20 @@ impl ViewerApp {
                                 }
                             }
                         }
+                        Measure::Brush { name, mask, color } => {
+                            mix(&mut h, 13);
+                            for b in name.as_bytes() {
+                                mix(&mut h, *b as u64);
+                            }
+                            mix(&mut h, color[0] as u64);
+                            mix(&mut h, color[1] as u64);
+                            mix(&mut h, color[2] as u64);
+                            mix(&mut h, mask.up_left_x as u64);
+                            mix(&mut h, mask.up_left_y as u64);
+                            mix(&mut h, mask.width as u64);
+                            mix(&mut h, mask.height as u64);
+                            mix(&mut h, mask.pixel_count() as u64);
+                        }
                     }
                 }
             }
@@ -2104,11 +2187,408 @@ impl ViewerApp {
         self.roi_drag_last_scr = None;
         self.roi_handle_original = None;
         self.dragging_roi_body = None;
+        self.brush_stroke = None;
+        self.repulsor_undo = None;
         self.arrow_edit_target = None;
         self.drawing.clear();
         self.drawing_lps.clear();
         self.angle_pending = None;
         self.cobb_pending = None;
+    }
+
+    /// Returns the index of the selected brush ROI on `key`, or the latest brush ROI on `key`.
+    pub(crate) fn target_brush_index_on(&self, key: &(PathBuf, u32)) -> Option<usize> {
+        let list = self.measures.get(key)?;
+        if let Some((ref sp, sfr, idx)) = self.selected_roi
+            && sp == &key.0
+            && sfr == key.1
+            && matches!(list.get(idx), Some(Measure::Brush { .. }))
+        {
+            return Some(idx);
+        }
+        list.iter()
+            .rposition(|m| matches!(m, Measure::Brush { .. }))
+    }
+
+    /// Applies an IsiX planar morphology filter (`Erode`, `Dilate`, `Close`, `Open`) to the
+    /// active Brush ROI on `vp_idx` as a single undoable step.
+    pub(crate) fn apply_brush_morphology(
+        &mut self,
+        vp_idx: usize,
+        op: crate::roi::brush::BrushMorphology,
+        radius: usize,
+    ) {
+        let Some(key) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let Some(b_idx) = self.target_brush_index_on(&key) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "No brush ROI on this slice.",
+                    "No hay ningún ROI de pincel en este corte.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let mut after = self.measures.get(&key).cloned().unwrap_or_default();
+        if let Some(Measure::Brush { mask, .. }) = after.get_mut(b_idx) {
+            mask.apply_morphology(op, radius);
+            if mask.is_empty() {
+                after.remove(b_idx);
+            }
+        }
+        self.apply_roi_batch(vec![(key, after)]);
+    }
+
+    /// Merges all Brush ROIs on the current slice into the last Brush ROI (`BrushROIOperations::merge_plan`).
+    pub(crate) fn merge_brushes_in_viewport(&mut self, vp_idx: usize) {
+        let Some(key) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let list = self.measures.get(&key).cloned().unwrap_or_default();
+        let is_brush: Vec<bool> = list
+            .iter()
+            .map(|m| matches!(m, Measure::Brush { .. }))
+            .collect();
+        let Some((target, merged_idxs)) = crate::roi::brush::BrushRoiOperations::merge_plan(&is_brush)
+        else {
+            return;
+        };
+        if merged_idxs.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "Need at least two brush ROIs on this slice to merge.",
+                    "Se necesitan al menos dos ROI de pincel en este corte para combinarlos.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let mut after = list;
+        let to_union: Vec<crate::roi::brush::RoiBrushMask> = merged_idxs
+            .iter()
+            .filter_map(|&i| match &after[i] {
+                Measure::Brush { mask, .. } => Some(mask.clone()),
+                _ => None,
+            })
+            .collect();
+        if let Some(Measure::Brush { mask, .. }) = after.get_mut(target) {
+            for m in &to_union {
+                mask.merge_with(m);
+            }
+        }
+        for &i in merged_idxs.iter().rev() {
+            after.remove(i);
+        }
+        self.apply_roi_batch(vec![(key, after)]);
+    }
+
+    /// Converts the selected (or latest) Brush ROI on `vp_idx` into a closed Polygon ROI (`BrushROIOperations::polygon_points`).
+    pub(crate) fn convert_brush_to_polygon(&mut self, vp_idx: usize) {
+        let Some(key) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let Some(b_idx) = self.target_brush_index_on(&key) else {
+            return;
+        };
+        let mut after = self.measures.get(&key).cloned().unwrap_or_default();
+        let poly_pts = match after.get(b_idx) {
+            Some(Measure::Brush { mask, .. }) => {
+                let contour = mask.trace_outer_contour();
+                let n = contour.len().clamp(12, 48);
+                crate::roi::brush::BrushRoiOperations::polygon_points(
+                    &contour,
+                    (mask.up_left_x, mask.up_left_y),
+                    n,
+                )
+                .into_iter()
+                .map(|p| pos2(p.x as f32, p.y as f32))
+                .collect::<Vec<_>>()
+            }
+            _ => Vec::new(),
+        };
+        if poly_pts.len() < 3 {
+            return;
+        }
+        after[b_idx] = Measure::Polygon(poly_pts);
+        self.apply_roi_batch(vec![(key, after)]);
+    }
+
+    /// Computes whole-structure 3D volume (`cm³`) and 3D orthogonal diameters (`mm`) across all
+    /// slices of `series` that hold a Brush ROI matching `name`.
+    pub(crate) fn mask_structure_summary_for_viewport(
+        &self,
+        vp_idx: usize,
+        name: &str,
+        frame: &Frame,
+    ) -> Option<crate::roi::brush::MaskStructureSummary> {
+        let (sy, sx) = frame.spacing?;
+        let sel = self.viewports.get(vp_idx)?.selected?;
+        let series = self.series_at(sel)?;
+        let mut positions = Vec::new();
+        let mut slices = Vec::new();
+        for (zi, sref) in series.slices.iter().enumerate() {
+            if let Some(pos) = sref.slice_location {
+                positions.push(pos);
+            }
+            let key = (sref.path.clone(), sref.frame);
+            if let Some(list) = self.measures.get(&key) {
+                for m in list {
+                    if let Measure::Brush {
+                        name: bname, mask, ..
+                    } = m
+                        && bname == name
+                        && !mask.is_empty()
+                    {
+                        slices.push((zi, mask));
+                    }
+                }
+            }
+        }
+        if slices.len() < 2 {
+            return None;
+        }
+        let vol_dz = self.volumes.get(&sel).map(|v| v.spacing[2]).unwrap_or(0.0);
+        let interval = crate::roi::brush::RoiMaskVolume::slice_interval(
+            &positions,
+            frame.slice_thickness.unwrap_or(0.0),
+            vol_dz,
+        )?;
+        crate::roi::brush::summarize_mask_structure(&slices, sx, sy, interval)
+    }
+
+    /// Starts undoable planar-margin CT bone removal seeded at pixel `[x, y]` on `vp_idx`.
+    pub(crate) fn start_bone_removal_at(&mut self, vp_idx: usize, px: [usize; 2]) {
+        if self.bone_removal_rx.is_some() {
+            return;
+        }
+        let Some((si, ri)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        let Some(study) = self.study_at(si) else {
+            return;
+        };
+        let Some(series) = study.series.get(ri) else {
+            return;
+        };
+        if !series.modality.eq_ignore_ascii_case("CT") {
+            self.message = Some(
+                crate::i18n::l(
+                    "Bone removal is available on CT series only.",
+                    "La eliminación ósea solo está disponible en series de TC.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let study_uid = study.uid.clone();
+        let series_uid = series.uid.clone();
+        let slice_idx = self.viewports[vp_idx].slice;
+
+        if let Some(vol) = self.volumes.get(&(si, ri)).cloned() {
+            let z = slice_idx.min(vol.depth.saturating_sub(1));
+            if px[0] >= vol.width || px[1] >= vol.height {
+                return;
+            }
+            let hu = vol.voxel_at(z * vol.width * vol.height + px[1] * vol.width + px[0]);
+            if !crate::imaging::bone_removal::CtBoneRemoval::in_threshold(hu) {
+                self.message = Some(
+                    crate::i18n::l(
+                        "Click on a bone to remove it (250–2000 HU).",
+                        "Haz clic sobre un hueso para eliminarlo (250–2000 UH).",
+                    )
+                    .to_string(),
+                );
+                return;
+            }
+            let (tx, rx) = std::sync::mpsc::channel();
+            self.bone_removal_rx = Some(rx);
+            self.message = Some(
+                crate::i18n::l("Applying bone removal…", "Aplicando eliminación ósea…").to_string(),
+            );
+            std::thread::spawn(move || {
+                let res =
+                    crate::imaging::bone_removal::CtBoneRemoval::grow_volume(&vol, [px[0], px[1], z])
+                        .map(|slices| crate::imaging::bone_removal::BoneRemovalEdit {
+                            study_uid,
+                            series_uid,
+                            slices,
+                        });
+                let _ = tx.send(res);
+            });
+        } else if let Some(frame) = self.viewport_frame(vp_idx).cloned() {
+            let crate::frame::Pixels::Gray(ref pix) = frame.pixels else {
+                return;
+            };
+            match crate::imaging::bone_removal::CtBoneRemoval::grow_single_slice(
+                slice_idx,
+                frame.width as usize,
+                frame.height as usize,
+                pix,
+                px,
+            ) {
+                Ok(Some(sl)) => {
+                    let edit = crate::imaging::bone_removal::BoneRemovalEdit {
+                        study_uid,
+                        series_uid,
+                        slices: vec![sl],
+                    };
+                    self.commit_bone_removal_edit(edit);
+                }
+                Ok(None) | Err(crate::imaging::bone_removal::BoneRemovalError::SeedNotBone) => {
+                    self.message = Some(
+                        crate::i18n::l(
+                            "Click on a bone to remove it (250–2000 HU).",
+                            "Haz clic sobre un hueso para eliminarlo (250–2000 UH).",
+                        )
+                        .to_string(),
+                    );
+                }
+                Err(crate::imaging::bone_removal::BoneRemovalError::InvalidPlane) => {}
+            }
+        }
+    }
+
+    /// Commits a finished `BoneRemovalEdit`, applies it to live 2D/3D buffers, and records Undo.
+    pub(crate) fn commit_bone_removal_edit(
+        &mut self,
+        edit: crate::imaging::bone_removal::BoneRemovalEdit,
+    ) {
+        if edit.slices.is_empty() {
+            self.message = Some(
+                crate::i18n::l("No bone region found at that point.", "No se encontró hueso en ese punto.")
+                    .to_string(),
+            );
+            return;
+        }
+        let n_slices = edit.slices.len();
+        self.apply_bone_removal_edit(&edit, true);
+        self.bone_undo.push(edit);
+        self.bone_redo.clear();
+        self.message = Some(crate::i18n::lf(
+            "Bone removed across {n} slice(s) (undoable).",
+            "Hueso eliminado en {n} corte(s) (se puede deshacer).",
+            &[("n", &n_slices)],
+        ));
+    }
+
+    /// Applies (`removing == true`) or restores (`removing == false`) a `BoneRemovalEdit` across
+    /// any loaded `Volume3D`, cached 2D `Frame`s, and viewport render caches.
+    pub(crate) fn apply_bone_removal_edit(
+        &mut self,
+        edit: &crate::imaging::bone_removal::BoneRemovalEdit,
+        removing: bool,
+    ) {
+        let Some(ref idx) = self.index else {
+            return;
+        };
+        let mut target_series: Option<(usize, usize)> = None;
+        for (si, st) in idx.studies.iter().enumerate() {
+            if st.uid == edit.study_uid {
+                for (ri, se) in st.series.iter().enumerate() {
+                    if se.uid == edit.series_uid {
+                        target_series = Some((si, ri));
+                        break;
+                    }
+                }
+            }
+        }
+        let Some((si, ri)) = target_series else {
+            return;
+        };
+
+        if let Some(vol_arc) = self.volumes.get_mut(&(si, ri)) {
+            let vol = Arc::make_mut(vol_arc);
+            for sl in &edit.slices {
+                sl.write_to_volume(vol, removing);
+            }
+            vol.bump_gpu_id();
+        }
+        for sl in &edit.slices {
+            let key = SliceKey {
+                scan_gen: self.scan_gen,
+                study: si,
+                series: ri,
+                slice: sl.index,
+            };
+            if let Some(frame_arc) = self.cache.get_mut(&key) {
+                let f = Arc::make_mut(frame_arc);
+                if let crate::frame::Pixels::Gray(ref mut pix) = f.pixels {
+                    sl.write(pix, removing);
+                }
+            }
+        }
+        for vp in &mut self.viewports {
+            if vp.selected == Some((si, ri)) {
+                vp.rendered = None;
+                vp.last_gpu = None;
+                vp.mpr_cached = None;
+                vp.conv_cached = None;
+            }
+        }
+    }
+
+    /// Undoes the most recent planar CT bone removal edit.
+    pub(crate) fn undo_bone_removal(&mut self) {
+        if let Some(edit) = self.bone_undo.pop() {
+            self.apply_bone_removal_edit(&edit, false);
+            self.bone_redo.push(edit);
+            self.message = Some(
+                crate::i18n::l("Undid bone removal.", "Eliminación ósea deshecha.").to_string(),
+            );
+        }
+    }
+
+    /// Redoes the most recently undone planar CT bone removal edit.
+    pub(crate) fn redo_bone_removal(&mut self) {
+        if let Some(edit) = self.bone_redo.pop() {
+            self.apply_bone_removal_edit(&edit, true);
+            self.bone_undo.push(edit);
+            self.message = Some(
+                crate::i18n::l("Redid bone removal.", "Eliminación ósea rehecha.").to_string(),
+            );
+        }
+    }
+
+    /// Polls any background 3D bone removal worker and applies its result on completion.
+    pub(crate) fn poll_bone_removal(&mut self, ctx: &egui::Context) {
+        let Some(ref rx) = self.bone_removal_rx else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok(Ok(edit)) => {
+                self.bone_removal_rx = None;
+                self.commit_bone_removal_edit(edit);
+                ctx.request_repaint();
+            }
+            Ok(Err(crate::imaging::bone_removal::BoneRemovalError::SeedNotBone)) => {
+                self.bone_removal_rx = None;
+                self.message = Some(
+                    crate::i18n::l(
+                        "Click on a bone to remove it (250–2000 HU).",
+                        "Haz clic sobre un hueso para eliminarlo (250–2000 UH).",
+                    )
+                    .to_string(),
+                );
+            }
+            Ok(Err(crate::imaging::bone_removal::BoneRemovalError::InvalidPlane)) => {
+                self.bone_removal_rx = None;
+                self.message = Some(
+                    crate::i18n::l(
+                        "Could not run bone removal on this series.",
+                        "No se pudo ejecutar la eliminación ósea en esta serie.",
+                    )
+                    .to_string(),
+                );
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(50));
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.bone_removal_rx = None;
+            }
+        }
     }
 
     /// Applies a multi-slice ROI batch atomically as a single undo step and persists every
@@ -4023,12 +4503,14 @@ impl ViewerApp {
             }
         }
 
+        self.poll_bone_removal(ctx);
+
         for (key, result) in self.loader.poll() {
             if key.scan_gen != self.scan_gen {
                 continue;
             }
             match result {
-                Ok(frame) => {
+                Ok(mut frame) => {
                     // Check if any viewport has this series open and needs its reference default window.
                     let slice_len = self
                         .series_at((key.study, key.series))
@@ -4062,6 +4544,25 @@ impl ViewerApp {
                                 TextureOptions::LINEAR,
                             )
                         });
+                    }
+                    if !self.bone_undo.is_empty()
+                        && let Some(st) = self.study_at(key.study)
+                        && let Some(se) = st.series.get(key.series)
+                    {
+                        let st_uid = st.uid.as_str();
+                        let se_uid = se.uid.as_str();
+                        for edit in &self.bone_undo {
+                            if edit.study_uid == st_uid && edit.series_uid == se_uid {
+                                for sl in &edit.slices {
+                                    if sl.index == key.slice {
+                                        let f = Arc::make_mut(&mut frame);
+                                        if let crate::frame::Pixels::Gray(ref mut pix) = f.pixels {
+                                            sl.write(pix, true);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                     if self.cache.is_empty() {
                         let per = frame.bytes().max(1);
@@ -4923,8 +5424,24 @@ impl ViewerApp {
                     self.drawing.clear();
                     self.angle_pending = None;
                 }
-                Key::OpenBracket => self.step_active_series(-1),
-                Key::CloseBracket => self.step_active_series(1),
+                Key::OpenBracket => {
+                    if self.tool == Tool::Brush {
+                        self.brush_radius = (self.brush_radius - 2.0).clamp(1.0, 64.0);
+                    } else if self.tool == Tool::Repulsor {
+                        self.repulsor_radius = (self.repulsor_radius - 3.0).clamp(4.0, 96.0);
+                    } else {
+                        self.step_active_series(-1);
+                    }
+                }
+                Key::CloseBracket => {
+                    if self.tool == Tool::Brush {
+                        self.brush_radius = (self.brush_radius + 2.0).clamp(1.0, 64.0);
+                    } else if self.tool == Tool::Repulsor {
+                        self.repulsor_radius = (self.repulsor_radius + 3.0).clamp(4.0, 96.0);
+                    } else {
+                        self.step_active_series(1);
+                    }
+                }
                 Key::Num0 => self.set_active_window(None),
                 k => {
                     let preset = NUMBER_KEYS

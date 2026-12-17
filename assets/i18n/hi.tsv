@@ -946,3 +946,28 @@ Previous	पिछला
 Show ROI labels	ROI लेबल दिखाएँ
 Crop Box	क्रॉप बॉक्स
 Show draggable 3D crop box handles directly on the volume	वॉल्यूम पर सीधे खींचने योग्य 3D क्रॉप बॉक्स हैंडल दिखाएँ
+No brush ROI on this slice.	इस स्लाइस पर कोई ब्रश ROI नहीं है।
+Need at least two brush ROIs on this slice to merge.	मर्ज करने के लिए इस स्लाइस पर कम से कम दो ब्रश ROI आवश्यक हैं।
+Bone removal is available on CT series only.	हड्डी हटाना केवल CT सीरीज़ पर उपलब्ध है।
+Click on a bone to remove it (250–2000 HU).	हड्डी हटाने के लिए उस पर क्लिक करें (250–2000 HU)।
+Applying bone removal…	हड्डी हटाई जा रही है…
+No bone region found at that point.	उस बिंदु पर कोई हड्डी क्षेत्र नहीं मिला।
+Bone removed across {n} slice(s) (undoable).	{n} स्लाइस में हड्डी हटाई गई (पूर्ववत किया जा सकता है)।
+Undid bone removal.	हड्डी हटाना पूर्ववत किया गया।
+Redid bone removal.	हड्डी हटाना पुनः किया गया।
+Could not run bone removal on this series.	इस सीरीज़ पर हड्डी हटाना नहीं चलाया जा सका।
+Brush (painted mask)	ब्रश (पेंटेड मास्क)
+Repulsor (push ROI contour)	रिपल्सर (ROI समोच्च धकेलें)
+Bone Removal (CT click)	हड्डी हटाना (CT क्लिक)
+Brush px:	ब्रश px:
+Erase	मिटाएँ
+Or hold Alt while dragging with the Brush tool	या ब्रश टूल से खींचते समय Alt दबाए रखें
+Brush Operations	ब्रश क्रियाएँ
+Dilate mask (+2 px)	मास्क फैलाएँ (+2 px)
+Erode mask (-2 px)	मास्क संकुचित करें (-2 px)
+Close holes (2 px)	छिद्र बंद करें (2 px)
+Open / smooth (2 px)	खोलें / चिकना करें (2 px)
+Merge Brush ROIs	ब्रश ROI मर्ज करें
+Convert Brush to Polygon	ब्रश को बहुभुज में बदलें
+Undo Bone Removal	हड्डी हटाना पूर्ववत करें
+Redo Bone Removal	हड्डी हटाना पुनः करें

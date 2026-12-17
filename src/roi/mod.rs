@@ -14,6 +14,7 @@
 #![allow(unused_imports)]
 
 pub mod association;
+pub mod brush;
 pub mod geometry;
 pub mod patient_space;
 pub mod raster;
@@ -21,6 +22,11 @@ pub mod statistics;
 pub mod undo;
 
 pub use association::{RoiCopyFrame, RoiSpacingChange};
+pub use brush::{
+    BrushMorphology, BrushRoiOperations, MaskRegion, MaskStructureSummary, MaskVolumePlane,
+    MorphologyKernel, RoiBrushMask, RoiFromMask, RoiMaskVolume, RoiMaskVolumeAgreement,
+    RoiRepulsor,
+};
 pub use geometry::{
     RoiBoundingBox, RoiDragConstraint, RoiPlanarGeometry, RoiPoint, RoiRect, RoiSize, RoiSpline,
 };
