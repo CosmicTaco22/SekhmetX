@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	Coupes exclues par calcium dense
 Lumen edge	Bord luminal
 Calcium limit	Seuil de calcium
 margin	marge
+No painted Brush ROIs in this series to export as DICOM SEG	Aucune ROI pinceau dans cette série à exporter en DICOM SEG
+Exported DICOM SEG: {v0}	DICOM SEG exporté : {v0}
+Export DICOM SEG	Exporter DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Aucun masque anatomique chargé. Exécutez TotalSegmentator sur une série TDM/IRM ou importez un masque DICOM SEG (.dcm), NIfTI (.nii / .nii.gz) ou NRRD.
+Export Brush ROIs as DICOM SEG…	Exporter les ROI pinceau en DICOM SEG…

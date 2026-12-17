@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	高吸収石灰化により除外された断
 Lumen edge	内腔辺縁
 Calcium limit	石灰化上限
 margin	余白
+No painted Brush ROIs in this series to export as DICOM SEG	このシリーズには DICOM SEG として出力するブラシ ROI がありません
+Exported DICOM SEG: {v0}	DICOM SEG を出力しました: {v0}
+Export DICOM SEG	DICOM SEG を出力
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	解剖マスクが未読み込みです。CT/MR シリーズで TotalSegmentator を実行するか、DICOM SEG (.dcm)・NIfTI (.nii / .nii.gz)・NRRD マスクを読み込んでください。
+Export Brush ROIs as DICOM SEG…	ブラシ ROI を DICOM SEG として出力…

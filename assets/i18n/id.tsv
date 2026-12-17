@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	Potongan dikecualikan karena kalsium padat
 Lumen edge	Tepi lumen
 Calcium limit	Batas kalsium
 margin	margin
+No painted Brush ROIs in this series to export as DICOM SEG	Tidak ada ROI kuas pada seri ini untuk diekspor sebagai DICOM SEG
+Exported DICOM SEG: {v0}	DICOM SEG diekspor: {v0}
+Export DICOM SEG	Ekspor DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Belum ada masker anatomi yang dimuat. Jalankan TotalSegmentator pada seri CT/MR atau impor masker segmentasi DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), atau NRRD.
+Export Brush ROIs as DICOM SEG…	Ekspor ROI Kuas sebagai DICOM SEG…

@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	因致密钙化排除的截面数
 Lumen edge	管腔边缘
 Calcium limit	钙化上限
 margin	边距
+No painted Brush ROIs in this series to export as DICOM SEG	此序列中没有可导出为 DICOM SEG 的画笔 ROI
+Exported DICOM SEG: {v0}	已导出 DICOM SEG：{v0}
+Export DICOM SEG	导出 DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	尚未加载解剖掩膜。请在 CT/MR 序列上运行 TotalSegmentator，或导入 DICOM SEG (.dcm)、NIfTI (.nii / .nii.gz) 或 NRRD 分割掩膜。
+Export Brush ROIs as DICOM SEG…	将画笔 ROI 导出为 DICOM SEG…

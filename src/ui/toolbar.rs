@@ -506,6 +506,14 @@ impl ViewerApp {
                                 self.convert_brush_to_polygon(self.active_viewport);
                                 ui.close();
                             }
+                            ui.separator();
+                            if ui
+                                .button(crate::i18n::l("Export Brush ROIs as DICOM SEG…", "Exportar ROI de pincel como DICOM SEG…"))
+                                .clicked()
+                            {
+                                self.export_brush_rois_as_dicom_seg(self.active_viewport);
+                                ui.close();
+                            }
                         },
                     );
                     if !self.bone_undo.is_empty() || !self.bone_redo.is_empty() {

@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	Schnitte durch dichtes Kalzium ausgeschlossen
 Lumen edge	Lumenrand
 Calcium limit	Kalziumgrenze
 margin	Rand
+No painted Brush ROIs in this series to export as DICOM SEG	Keine gemalten Pinsel-ROIs in dieser Serie für den DICOM-SEG-Export
+Exported DICOM SEG: {v0}	DICOM SEG exportiert: {v0}
+Export DICOM SEG	DICOM SEG exportieren
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Noch keine Anatomiemaske geladen. Führen Sie TotalSegmentator auf einer CT/MRT-Serie aus oder importieren Sie eine DICOM-SEG- (.dcm), NIfTI- (.nii / .nii.gz) oder NRRD-Maske.
+Export Brush ROIs as DICOM SEG…	Pinsel-ROIs als DICOM SEG exportieren…

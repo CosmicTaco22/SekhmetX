@@ -433,8 +433,8 @@ decision = "port"
 priority = 3
 progress = "partial"
 ported_from = "a62f0a30e1"
-rdicom = "src/imaging/bone_removal.rs, src/roi/brush.rs (MorphologyKernel), src/imaging/totalseg.rs, src/volume.rs (RigidTransform3D), src/app/mod.rs"
-notes = "Automatic 6-DOF 3D rigid registration (foreground centroid + multi-scale Normalized Cross-Correlation), manual 3D lock, TotalSegmentator AI anatomy segmentation, and IsiX 6.1.5 undoable planar-margin 3D CT Bone Removal (`CTBoneRemoval`, `MorphologyKernel`)."
+rdicom = "src/imaging/dicom_seg.rs (IsiX MaskSegmentationExchange + DicomSEG), src/imaging/bone_removal.rs, src/roi/brush.rs (MorphologyKernel), src/imaging/totalseg.rs, src/volume.rs (RigidTransform3D), src/app/mod.rs, src/app/modals.rs"
+notes = "Automatic 6-DOF 3D rigid registration (foreground centroid + multi-scale Normalized Cross-Correlation), manual 3D lock, TotalSegmentator AI anatomy segmentation, IsiX 6.1.5 undoable planar-margin 3D CT Bone Removal (`CTBoneRemoval`, `MorphologyKernel`), and IsiX DICOM SEG reading & writing (`MaskCIELab`, `MaskSliceMatcher`, `MaskSegmentLayering`, `MaskLabelMapAssembly`, BINARY/FRACTIONAL/LABELMAP reader & BINARY writer)."
 paths = ['^MSRG/',
          '^Modules/IsiXSegmentation/']
 names = ['LL(DCMView|MPRController|MPRView|MPRViewer|ScoutOrthogonalReslice|ScoutView|ScoutViewer|Subtraction)', 'MSRGSegmentation',

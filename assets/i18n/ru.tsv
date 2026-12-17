@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	Срезов исключено из-за п�
 Lumen edge	Край просвета
 Calcium limit	Порог кальция
 margin	отступ
+No painted Brush ROIs in this series to export as DICOM SEG	В этой серии нет ROI кистью для экспорта в DICOM SEG
+Exported DICOM SEG: {v0}	DICOM SEG экспортирован: {v0}
+Export DICOM SEG	Экспорт DICOM SEG
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	Анатомическая маска ещё не загружена. Запустите TotalSegmentator для серии КТ/МРТ или импортируйте маску DICOM SEG (.dcm), NIfTI (.nii / .nii.gz) или NRRD.
+Export Brush ROIs as DICOM SEG…	Экспорт ROI кистью в DICOM SEG…

@@ -2321,6 +2321,90 @@ impl ViewerApp {
         self.apply_roi_batch(vec![(key, after)]);
     }
 
+    /// Exports all painted Brush ROIs on the active series as a standard BINARY DICOM SEG (`.dcm`) file.
+    pub(crate) fn export_brush_rois_as_dicom_seg(&mut self, vp_idx: usize) {
+        let Some(sel) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(series) = self.viewport_series(vp_idx).cloned() else {
+            return;
+        };
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let width = frame.width as usize;
+        let height = frame.height as usize;
+        let spacing = self
+            .volumes
+            .get(&sel)
+            .map(|v| v.spacing)
+            .unwrap_or_else(|| {
+                let (rs, cs) = frame.spacing.unwrap_or((1.0, 1.0));
+                [cs, rs, frame.slice_thickness.unwrap_or(1.0)]
+            });
+
+        let mut slice_masks = Vec::new();
+        for (slice_idx, sref) in series.slices.iter().enumerate() {
+            let key = (sref.path.clone(), sref.frame);
+            if let Some(list) = self.measures.get(&key) {
+                for m in list {
+                    if let Measure::Brush { mask, name, .. } = m
+                        && !mask.is_empty()
+                    {
+                        let acc = crate::ui::theme::accent();
+                        slice_masks.push((
+                            slice_idx,
+                            name.clone(),
+                            [acc.r(), acc.g(), acc.b()],
+                            mask.clone(),
+                        ));
+                    }
+                }
+            }
+        }
+        if slice_masks.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "No painted Brush ROIs in this series to export as DICOM SEG",
+                    "No hay ROI de pincel en esta serie para exportar como DICOM SEG",
+                )
+                .into(),
+            );
+            return;
+        }
+        if let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM Segmentation", &["dcm"])
+            .set_file_name("brush_segmentation.dcm")
+            .save_file()
+        {
+            let ctx = crate::imaging::dicom_seg::SegExportContext::from_series(&series, spacing);
+            match crate::imaging::dicom_seg::export_brush_masks_dicom_seg(
+                width,
+                height,
+                &slice_masks,
+                &ctx,
+                &path,
+            ) {
+                Ok(()) => {
+                    if let Some(st) = self.study_at(sel.0) {
+                        self.study_generated_files
+                            .entry(st.uid.clone())
+                            .or_default()
+                            .push(path.clone());
+                    }
+                    self.message = Some(crate::i18n::lf(
+                        "Exported DICOM SEG: {v0}",
+                        "Exportado DICOM SEG: {v0}",
+                        &[("v0", &path.display())],
+                    ));
+                }
+                Err(e) => {
+                    self.message = Some(format!("{e:#}"));
+                }
+            }
+        }
+    }
+
     /// Computes whole-structure 3D volume (`cm³`) and 3D orthogonal diameters (`mm`) across all
     /// slices of `series` that hold a Brush ROI matching `name`.
     pub(crate) fn mask_structure_summary_for_viewport(

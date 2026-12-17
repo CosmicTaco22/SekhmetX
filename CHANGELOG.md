@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.46] - 2026-12-17
+
+### Added
+- **DICOM SEG reading and writing** (Anatomy / Study Mode modal & Brush Operations menu; ported from IsiX `MaskSegmentationExchange.swift` & `DicomSEG.swift` in `src/imaging/dicom_seg.rs`): exports both 3D anatomy/label masks and painted **Brush ROIs** as standards-compliant BINARY DICOM Segmentation Storage (`1.2.840.10008.5.1.4.1.1.66.4`) `.dcm` files with Bradford D50 CIELab display colours, coded segment metadata, and source-slice references; imports BINARY, FRACTIONAL, and LABELMAP DICOM SEG `.dcm` files aligned to the active series by SOP Instance UID / Frame Number or 3D LPS patient coordinates.
+
+### Fixed
+- **Release packaging metadata path (`.github/workflows/release.yml`):** staged `SHA256SUMS` and `RELEASE_NOTES.md` in a single `release-metadata/` folder before uploading so the Homebrew, Winget, and Chocolatey release jobs read them cleanly.
+
 ## [0.9.45] - 2026-12-17
 
 ### Added

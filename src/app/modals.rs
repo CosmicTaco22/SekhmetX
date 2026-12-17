@@ -2776,6 +2776,7 @@ impl ViewerApp {
         let mut import_folder = false;
         let mut export_nifti = false;
         let mut export_nrrd = false;
+        let mut export_dicom_seg = false;
         let mut run_grow_3d = false;
         let mut clear_overlay = false;
 
@@ -3025,6 +3026,9 @@ impl ViewerApp {
                     if ui.small_button(t("Export .nrrd", "Exportar .nrrd")).clicked() {
                         export_nrrd = true;
                     }
+                    if ui.small_button(t("Export DICOM SEG", "Exportar DICOM SEG")).clicked() {
+                        export_dicom_seg = true;
+                    }
                     ui.label(
                         egui::RichText::new(format!(
                             "{} {}",
@@ -3066,8 +3070,8 @@ impl ViewerApp {
             } else {
                 ui.label(
                     egui::RichText::new(t(
-                        "No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any NIfTI (.nii / .nii.gz) segmentation mask.",
-                        "Sin máscara anatómica cargada. Ejecute TotalSegmentator en una serie TC/RM o importe una segmentación NIfTI (.nii / .nii.gz).",
+                        "No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.",
+                        "Sin máscara anatómica cargada. Ejecute TotalSegmentator en una serie TC/RM o importe una segmentación DICOM SEG (.dcm), NIfTI (.nii / .nii.gz) o NRRD.",
                     ))
                     .small()
                     .color(crate::ui::theme::dim_text(ui)),
@@ -3083,7 +3087,7 @@ impl ViewerApp {
         if run_grow_3d {
             self.grow_3d_lesion_at_active_point();
         }
-        if (export_nifti || export_nrrd)
+        if (export_nifti || export_nrrd || export_dicom_seg)
             && let Some(ref ov) = self.anatomy_overlay
         {
             let study_uid_opt = self
@@ -3093,7 +3097,51 @@ impl ViewerApp {
                 .viewport_volume(vp_idx)
                 .map(|v| v.spacing)
                 .unwrap_or([1.0, 1.0, 1.0]);
-            if export_nifti {
+            if export_dicom_seg {
+                if let Some(path) = rfd::FileDialog::new()
+                    .add_filter("DICOM Segmentation", &["dcm"])
+                    .set_file_name("segmentation.dcm")
+                    .save_file()
+                {
+                    let seg_ctx = self
+                        .viewport_series(vp_idx)
+                        .map(|ser| crate::imaging::dicom_seg::SegExportContext::from_series(ser, spacing))
+                        .unwrap_or_else(|| crate::imaging::dicom_seg::SegExportContext {
+                            patient_name: String::new(),
+                            patient_id: String::new(),
+                            study_instance_uid: study_uid_opt.clone().unwrap_or_default(),
+                            series_instance_uid: String::new(),
+                            frame_of_reference_uid: String::new(),
+                            study_date: String::new(),
+                            study_time: String::new(),
+                            accession_number: String::new(),
+                            spacing,
+                            orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+                            slices: Vec::new(),
+                        });
+                    match crate::imaging::dicom_seg::export_anatomy_dicom_seg(
+                        ov,
+                        &seg_ctx,
+                        &path,
+                        "SEKHMETX_SEG",
+                    ) {
+                        Ok(()) => {
+                            if let Some(suid) = study_uid_opt {
+                                self.study_generated_files
+                                    .entry(suid)
+                                    .or_default()
+                                    .push(path.clone());
+                            }
+                            self.totalseg_status = Some(crate::i18n::lf(
+                                "Exported DICOM SEG: {v0}",
+                                "Exportado DICOM SEG: {v0}",
+                                &[("v0", &path.display())],
+                            ));
+                        }
+                        Err(e) => self.totalseg_status = Some(format!("{e:#}")),
+                    }
+                }
+            } else if export_nifti {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("NIfTI-1 Compressed", &["nii.gz", "gz"])
                     .set_file_name("segmentation.nii.gz")
@@ -3199,10 +3247,24 @@ impl ViewerApp {
         if import_file
             && let Some(sel) = active_sel
             && let Some(path) = rfd::FileDialog::new()
-                .add_filter("NIfTI / NRRD Mask", &["nii", "gz", "nrrd"])
+                .add_filter("DICOM SEG / NIfTI / NRRD Mask", &["dcm", "nii", "gz", "nrrd"])
                 .pick_file()
         {
-            match crate::imaging::totalseg::load_anatomy_overlay(&path, sel) {
+            let is_dcm = path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("dcm"));
+            let res = if is_dcm {
+                let spacing = self
+                    .viewport_volume(vp_idx)
+                    .map(|v| v.spacing)
+                    .unwrap_or([1.0, 1.0, 1.0]);
+                let ser = self.viewport_series(vp_idx);
+                crate::imaging::dicom_seg::load_dicom_seg_overlay(&path, sel, ser, spacing)
+            } else {
+                crate::imaging::totalseg::load_anatomy_overlay(&path, sel)
+            };
+            match res {
                 Ok(ov) => {
                     let n = ov.structures.len();
                     self.anatomy_overlay = Some(ov);

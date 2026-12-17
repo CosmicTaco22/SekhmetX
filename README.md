@@ -54,7 +54,7 @@ The same layout, shortcuts, window presets, colour tables and filters, on every 
 <td width="33%" valign="top">
 
 **🧊 MPR, curved MPR and 3D**<br>
-Linked three-plane MPR, thick slabs, curved MPR with stenosis chart, volume rendering with presets.
+Linked three-plane MPR, thick slabs, curved MPR with NASCET stenosis & plaque analysis, progressive Cinematic 3D, crop box, CT bone removal and DICOM SEG.
 
 </td>
 </tr>
@@ -62,13 +62,13 @@ Linked three-plane MPR, thick slabs, curved MPR with stenosis chart, volume rend
 <td valign="top">
 
 **📏 Honest measurements**<br>
-ROIs from unfiltered pixels, saved as DICOM reports; every value says what its scale rests on.
+2D & cross-slice 3D ROIs, painted Brush masks with 3D volumes, Repulsor editing, spacing-aware copy/paste and DICOM SR reports; every value states its scale basis.
 
 </td>
 <td valign="top">
 
 **🌐 PACS and DICOMweb**<br>
-Search, retrieve, send, worklist, autorouting and a built-in receiver, with errors in plain words.
+Search, retrieve, send (including JPEG XL & HTJ2K), worklist, autorouting and a built-in receiver, with errors in plain words.
 
 </td>
 <td valign="top">
@@ -109,7 +109,7 @@ or Pixmeo. It does not use their names or icons in the application.
 Click a group to open it.
 
 <details>
-<summary><b>📚 Library and import</b> &nbsp;·&nbsp; folders, zips, Horos import, albums, watch folders</summary>
+<summary><b>📚 Library and import</b> &nbsp;·&nbsp; folders, zips, JPEG XL, Horos import, Recent &amp; Not Opened, albums, watch folders</summary>
 
 - Opens folders, single DICOM files, `DICOMDIR` media records, and `.zip` / ZIP64 archives (streamed, up to 32 GB).
 - Imports JPEG/PNG photos as a DICOM series, and exports a study with a DICOMDIR for a CD or USB stick.
@@ -139,7 +139,7 @@ Click a group to open it.
 </details>
 
 <details>
-<summary><b>🖼️ 2D viewing</b> &nbsp;·&nbsp; window/level, presets, cine, layouts, PET-CT fusion</summary>
+<summary><b>🖼️ 2D viewing</b> &nbsp;·&nbsp; window/level, presets, precise mouse, cine, layouts, prior framing, PET-CT fusion</summary>
 
 - GPU window/level with optional bilinear smoothing and a CPU fallback.
 - Horos window presets (keys `1`–`9`), 31 Horos colour tables and 22 Horos
@@ -159,7 +159,7 @@ Click a group to open it.
 </details>
 
 <details>
-<summary><b>🧊 MPR and 3D</b> &nbsp;·&nbsp; three-plane MPR, curved MPR, volume rendering, comparison</summary>
+<summary><b>🧊 MPR and 3D</b> &nbsp;·&nbsp; three-plane MPR, curved MPR &amp; NASCET stenosis, Cinematic 3D, bone removal, DICOM SEG, comparison</summary>
 
 - In-place 3D MPR and a three-pane Ax·Cor·Sag view with linked crosshairs.
 - Native planes return the original pixels unchanged; when the scanner already
@@ -169,7 +169,7 @@ Click a group to open it.
   gantry-tilt support and slice-spacing checks.
 - Curved MPR: click along the spine or a vessel and see it straightened, turn
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and run **Vessel Stenosis** analysis (**Carotid** distal NASCET or **Coronary** proximal/distal interpolated reference with calcium & stent-strut exclusion, minimum Feret diameter, outer-wall plaque HU composition bands, live lumen contour overlay, and copyable summary).
-- **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard NIfTI (`.nii`/`.nii.gz`) and 3D Slicer NRRD (`.nrrd`) masks with semi-transparent colored overlays and live cursor hover anatomy identification.
+- **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard **DICOM SEG** (`.dcm`, BINARY / FRACTIONAL / LABELMAP), NIfTI (`.nii`/`.nii.gz`), and 3D Slicer NRRD (`.nrrd`) masks (and export painted Brush ROIs as DICOM SEG) with semi-transparent colored overlays and live cursor hover anatomy identification.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
 - Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, progressive **Cinematic** single-scattering volumetric shadows, a transfer-function editor, clipping with draggable 3D **Crop Box** face handles directly on the volume, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), undoable 1-click **CT Bone Removal** (planar-margin 3D connected threshold synced across 2D, MPR and 3D), and an orientation cube.
 - Side-by-side comparison of studies from different dates:
@@ -185,7 +185,7 @@ Click a group to open it.
 </details>
 
 <details>
-<summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; ROIs, DICOM reports, calibration, report editor</summary>
+<summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; 2D &amp; 3D ROIs, Brush masks, Repulsor, DICOM SR &amp; SEG, calibration</summary>
 
 - Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil, painted **Brush** mask (with erase, morphology filters, merge, polygon conversion, and multi-slice 3D volume & diameters), **Repulsor** contour pusher,
   and point, with area, mean, SD, minimum and maximum from the unfiltered
@@ -348,7 +348,7 @@ not changed.
 |---|---|
 | Previous / next image | Mouse wheel, `↑` `↓` `←` `→`, or the slice slider |
 | Jump 10 images / first / last | `Page Up` / `Page Down`, `Home` / `End` |
-| Previous / next series | `[` / `]` |
+| Previous / next series (or resize Brush / Repulsor) | `[` / `]` |
 | Axial / coronal / sagittal | `A` / `C` / `S` (uses the scanner's own series when available) |
 | Window / level, zoom | `W`, `Z`; right drag zooms, middle drag pans |
 | 3D rotate (oblique MPR) | `O`, then drag; `Shift` + drag to roll |
@@ -356,7 +356,9 @@ not changed.
 | Make the other viewports match this one | Switch a link (**Cut**, **WL/WW**, **Zoom**) on while working in this viewport |
 | Window presets | `1`–`9`, `0` for the default |
 | Invert | `I` |
-| Measurements | `L`/`M` length · `E` oval · `B` rectangle · `G` polygon (`Enter` closes) · `F` pencil · `T` point · `Y` arrow; angle and Cobb angle from the ROI menu or right-click palette |
+| Measurements & masks | `L`/`M` length · `E` oval · `B` rectangle · `G` polygon (`Enter` closes) · `F` pencil · `T` point · `Y` arrow; angle, Cobb angle, **Brush** (`Alt` erases), **Repulsor**, and **Bone Removal** from the ROI menu or right-click palette |
+| Copy / paste ROIs across series | `Ctrl+Shift+C` / `Ctrl+Shift+V` (preserves physical size in mm across different pixel spacings) |
+| Undo / redo ROI edits | `Ctrl+Z` / `Ctrl+Y` (or `Ctrl+Shift+Z`) |
 | Curved MPR | `U`, click along the structure, `Enter` or double-click to straighten |
 | 3D scissors | `X` in a 3D view, then draw a loop; Undo and Restore in the Scissors menu |
 | Delete selected (or last) measurement | `Delete` / `Backspace` |

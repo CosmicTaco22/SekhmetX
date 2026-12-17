@@ -1016,3 +1016,8 @@ Sections excluded by dense calcium	घने कैल्शियम द्व�
 Lumen edge	ल्यूमेन किनारा
 Calcium limit	कैल्शियम सीमा
 margin	मार्जिन
+No painted Brush ROIs in this series to export as DICOM SEG	DICOM SEG के रूप में निर्यात करने के लिए इस श्रृंखला में कोई ब्रश ROI नहीं है
+Exported DICOM SEG: {v0}	DICOM SEG निर्यात किया गया: {v0}
+Export DICOM SEG	DICOM SEG निर्यात करें
+No anatomy mask loaded yet. Run TotalSegmentator on a CT/MR series or import any DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), or NRRD segmentation mask.	अभी कोई एनाटॉमी मास्क लोड नहीं है। CT/MR श्रृंखला पर TotalSegmentator चलाएँ या कोई DICOM SEG (.dcm), NIfTI (.nii / .nii.gz), या NRRD सेगमेंटेशन मास्क आयात करें।
+Export Brush ROIs as DICOM SEG…	ब्रश ROI को DICOM SEG के रूप में निर्यात करें…
