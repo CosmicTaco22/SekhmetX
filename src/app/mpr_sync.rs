@@ -904,6 +904,9 @@ impl ViewerApp {
         self.angle_pending = None;
 
         if let Some((study, series)) = sel {
+            if let Some(uid) = self.study_at(study).map(|st| st.uid.clone()) {
+                self.record_study_opened(&uid);
+            }
             // Queue the middle slice urgently so the series default window is ready immediately.
             if let Some(se) = self.series_at((study, series))
                 && let Some(idx) = defaults::reference_index(se.slices.len()) {

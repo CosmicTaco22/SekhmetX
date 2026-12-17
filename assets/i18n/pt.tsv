@@ -931,3 +931,18 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm no arquivo, {open} mm na imagem aberta. As ROIs permanecem nos mesmos pixels, pois a imagem não tem posição no paciente.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm no arquivo, {open} mm na imagem aberta. As ROIs mantêm o tamanho e a posição em milímetros.
 Redo ROI (Ctrl+Y)	Refazer ROI (Ctrl+Y)
+Recent	Recentes
+Show only recently opened studies	Mostrar apenas estudos abertos recentemente
+Mark as Opened	Marcar como aberto
+Mark as Not Opened	Marcar como não aberto
+Not Opened	Não abertos
+Precise mouse for measurements (reduced sensitivity)	Mouse preciso para medições (sensibilidade reduzida)
+Precise mouse for zoom (reduced sensitivity)	Mouse preciso para zoom (sensibilidade reduzida)
+Show ROI labels on images	Mostrar rótulos de ROI nas imagens
+Only show label of selected ROI	Mostrar rótulo apenas da ROI selecionada
+Show "Previous" badge on older studies	Mostrar aviso "Anterior" em estudos anteriores
+Colour single viewport when showing a previous study	Colorir o visor único ao exibir um estudo anterior
+Previous	Anterior
+Show ROI labels	Mostrar rótulos de ROI
+Crop Box	Caixa de recorte
+Show draggable 3D crop box handles directly on the volume	Mostrar alças arrastáveis da caixa de recorte 3D diretamente no volume

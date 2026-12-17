@@ -931,3 +931,18 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}：文件中为 {saved} mm，当前图像为 {open} mm。由于图像没有患者空间位置，ROI 保持在相同像素上。
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}：文件中为 {saved} mm，当前图像为 {open} mm。ROI 保持其毫米尺寸和位置。
 Redo ROI (Ctrl+Y)	重做 ROI (Ctrl+Y)
+Recent	最近打开
+Show only recently opened studies	仅显示最近打开的检查
+Mark as Opened	标记为已打开
+Mark as Not Opened	标记为未打开
+Not Opened	未打开
+Precise mouse for measurements (reduced sensitivity)	测量时使用精细鼠标（降低灵敏度）
+Precise mouse for zoom (reduced sensitivity)	缩放时使用精细鼠标（降低灵敏度）
+Show ROI labels on images	在图像上显示 ROI 标签
+Only show label of selected ROI	仅显示所选 ROI 的标签
+Show "Previous" badge on older studies	在较早的检查上显示“既往”标记
+Colour single viewport when showing a previous study	单视口显示既往检查时为其着色
+Previous	既往
+Show ROI labels	显示 ROI 标签
+Crop Box	裁剪框
+Show draggable 3D crop box handles directly on the volume	直接在三维容积上显示可拖动的裁剪框手柄

@@ -1035,6 +1035,37 @@ impl ViewerApp {
     }
 
     fn draw_viewport_border(&self, painter: &egui::Painter, vp_idx: usize, view: Rect) {
+        let mark = self.viewport_study_mark(vp_idx);
+        if let Some(m) = mark {
+            let [r, g, b] = m.colour.border_rgb_u8();
+            let col = Color32::from_rgb(r, g, b);
+            let is_active = vp_idx == self.active_viewport;
+            let width = if is_active { 2.5 } else { 2.0 };
+            painter.rect_stroke(view, 0.0, Stroke::new(width, col), egui::StrokeKind::Inside);
+
+            if m.is_previous && self.show_previous_exam_label && self.show_annotations {
+                let amber = Color32::from_rgb(255, 199, 51);
+                let title = format!(
+                    " {} #{} ",
+                    crate::i18n::l("Previous", "Previo"),
+                    m.number
+                );
+                let font = FontId::proportional(13.5);
+                let galley = painter.layout_no_wrap(title, font, amber);
+                let has_scrubber =
+                    Self::viewport_scrubber_rects(view, self.viewport_slice_count(vp_idx)).is_some();
+                let bottom_offset = if has_scrubber { 50.0 } else { 14.0 };
+                let box_sz = galley.size() + vec2(10.0, 4.0);
+                let rect = Rect::from_center_size(
+                    pos2(view.center().x, view.bottom() - bottom_offset - box_sz.y * 0.5),
+                    box_sz,
+                );
+                painter.rect_filled(rect, 4.0, Color32::from_rgba_unmultiplied(0, 0, 0, 190));
+                painter.rect_stroke(rect, 4.0, Stroke::new(1.2, amber), egui::StrokeKind::Inside);
+                painter.galley(rect.min + vec2(5.0, 2.0), galley, amber);
+            }
+            return;
+        }
         if self.tiling.cell_count() > 1 {
             let is_active = vp_idx == self.active_viewport;
             let color = if is_active {
@@ -1210,8 +1241,93 @@ impl ViewerApp {
             }
         }
 
+        // Interactive 3D crop-box face handles (minimum 13 px grab radius, IsiX 6.1.5).
+        let mut crop_consumed_drag = false;
+        if self.vr_crop_handles && self.sculpt_mode.is_none() {
+            let vp_ref = &self.viewports[vp_idx];
+            let cam = crate::sculpt::vr_camera(
+                &vol,
+                vp_ref.vr_yaw,
+                vp_ref.vr_pitch,
+                vp_ref.rotation,
+                vp_ref.x_flipped,
+                vp_ref.y_flipped,
+            );
+            let aspect = view.width() / view.height().max(1.0);
+            let proj = |uvw: [f32; 3]| -> Pos2 {
+                let p_box = [
+                    (uvw[0] * 2.0 - 1.0) * cam.half_ext[0],
+                    (uvw[1] * 2.0 - 1.0) * cam.half_ext[1],
+                    (uvw[2] * 2.0 - 1.0) * cam.half_ext[2],
+                ];
+                let [nx, ny] = cam.project(p_box, vp_ref.zoom, aspect);
+                pos2(view.min.x + nx * view.width(), view.min.y + ny * view.height())
+            };
+            let cmin = vp_ref.vr_clip_min;
+            let cmax = vp_ref.vr_clip_max;
+            let mid = [
+                (cmin[0] + cmax[0]) * 0.5,
+                (cmin[1] + cmax[1]) * 0.5,
+                (cmin[2] + cmax[2]) * 0.5,
+            ];
+            let face_handles: [(usize, bool, [f32; 3]); 6] = [
+                (0, false, [cmin[0], mid[1], mid[2]]),
+                (0, true, [cmax[0], mid[1], mid[2]]),
+                (1, false, [mid[0], cmin[1], mid[2]]),
+                (1, true, [mid[0], cmax[1], mid[2]]),
+                (2, false, [mid[0], mid[1], cmin[2]]),
+                (2, true, [mid[0], mid[1], cmax[2]]),
+            ];
+
+            if response.drag_started_by(egui::PointerButton::Primary)
+                && let Some(origin) = response
+                    .ctx
+                    .input(|i| i.pointer.press_origin())
+                    .or(response.interact_pointer_pos())
+            {
+                let mut best: Option<(usize, bool, f32)> = None;
+                for &(axis, is_max, uvw) in &face_handles {
+                    let d = proj(uvw).distance(origin);
+                    if d <= 13.0 && best.is_none_or(|(_, _, bd)| d < bd) {
+                        best = Some((axis, is_max, d));
+                    }
+                }
+                if let Some((axis, is_max, _)) = best {
+                    self.vr_crop_drag = Some((vp_idx, axis, is_max));
+                }
+            }
+            if let Some((drag_vp, axis, is_max)) = self.vr_crop_drag
+                && drag_vp == vp_idx
+            {
+                crop_consumed_drag = true;
+                if response.dragged_by(egui::PointerButton::Primary) {
+                    let delta = response.drag_delta();
+                    let mut p0 = mid;
+                    let mut p1 = mid;
+                    p0[axis] = 0.0;
+                    p1[axis] = 1.0;
+                    let axis_scr = proj(p1) - proj(p0);
+                    let len2 = axis_scr.length_sq();
+                    if len2 > 16.0 {
+                        let du = delta.dot(axis_scr) / len2;
+                        let vp = &mut self.viewports[vp_idx];
+                        if is_max {
+                            vp.vr_clip_max[axis] =
+                                (vp.vr_clip_max[axis] + du).clamp(vp.vr_clip_min[axis] + 0.04, 1.0);
+                        } else {
+                            vp.vr_clip_min[axis] =
+                                (vp.vr_clip_min[axis] + du).clamp(0.0, vp.vr_clip_max[axis] - 0.04);
+                        }
+                    }
+                }
+                if response.drag_stopped_by(egui::PointerButton::Primary) {
+                    self.vr_crop_drag = None;
+                }
+            }
+        }
+
         // Left-drag orbits 3D camera; Right-drag adjusts WL/WW
-        if response.dragged_by(egui::PointerButton::Primary) {
+        if !crop_consumed_drag && response.dragged_by(egui::PointerButton::Primary) {
             let delta = response.drag_delta();
             let vp = &mut self.viewports[vp_idx];
             vp.vr_yaw -= delta.x * 0.008;
@@ -1296,6 +1412,69 @@ impl ViewerApp {
                 v_ref,
                 &self.viewports[vp_idx],
             );
+            if self.vr_crop_handles {
+                let vp_ref = &self.viewports[vp_idx];
+                let cam = crate::sculpt::vr_camera(
+                    v_ref,
+                    vp_ref.vr_yaw,
+                    vp_ref.vr_pitch,
+                    vp_ref.rotation,
+                    vp_ref.x_flipped,
+                    vp_ref.y_flipped,
+                );
+                let aspect = view.width() / view.height().max(1.0);
+                let clipped = painter.with_clip_rect(view);
+                let proj = |uvw: [f32; 3]| -> Pos2 {
+                    let p_box = [
+                        (uvw[0] * 2.0 - 1.0) * cam.half_ext[0],
+                        (uvw[1] * 2.0 - 1.0) * cam.half_ext[1],
+                        (uvw[2] * 2.0 - 1.0) * cam.half_ext[2],
+                    ];
+                    let [nx, ny] = cam.project(p_box, vp_ref.zoom, aspect);
+                    pos2(view.min.x + nx * view.width(), view.min.y + ny * view.height())
+                };
+                let lo = vp_ref.vr_clip_min;
+                let hi = vp_ref.vr_clip_max;
+                let corners = [
+                    proj([lo[0], lo[1], lo[2]]),
+                    proj([hi[0], lo[1], lo[2]]),
+                    proj([hi[0], hi[1], lo[2]]),
+                    proj([lo[0], hi[1], lo[2]]),
+                    proj([lo[0], lo[1], hi[2]]),
+                    proj([hi[0], lo[1], hi[2]]),
+                    proj([hi[0], hi[1], hi[2]]),
+                    proj([lo[0], hi[1], hi[2]]),
+                ];
+                let wire = Stroke::new(1.2, Color32::from_rgba_unmultiplied(120, 215, 255, 175));
+                for (a, b) in [
+                    (0, 1), (1, 2), (2, 3), (3, 0),
+                    (4, 5), (5, 6), (6, 7), (7, 4),
+                    (0, 4), (1, 5), (2, 6), (3, 7),
+                ] {
+                    clipped.line_segment([corners[a], corners[b]], wire);
+                }
+                let mid = [
+                    (lo[0] + hi[0]) * 0.5,
+                    (lo[1] + hi[1]) * 0.5,
+                    (lo[2] + hi[2]) * 0.5,
+                ];
+                let handles: [(usize, bool, [f32; 3], &str, Color32); 6] = [
+                    (0, false, [lo[0], mid[1], mid[2]], "X-", Color32::from_rgb(120, 225, 160)),
+                    (0, true, [hi[0], mid[1], mid[2]], "X+", Color32::from_rgb(120, 225, 160)),
+                    (1, false, [mid[0], lo[1], mid[2]], "Y-", Color32::from_rgb(255, 195, 95)),
+                    (1, true, [mid[0], hi[1], mid[2]], "Y+", Color32::from_rgb(255, 195, 95)),
+                    (2, false, [mid[0], mid[1], lo[2]], "Z-", Color32::from_rgb(100, 195, 255)),
+                    (2, true, [mid[0], mid[1], hi[2]], "Z+", Color32::from_rgb(100, 195, 255)),
+                ];
+                for (axis, is_max, uvw, lbl, col) in handles {
+                    let sp = proj(uvw);
+                    let active = self.vr_crop_drag == Some((vp_idx, axis, is_max));
+                    let r = if active { 10.0 } else { 8.5 };
+                    clipped.circle_filled(sp, r, Color32::from_rgba_unmultiplied(15, 20, 28, 220));
+                    clipped.circle_stroke(sp, r, Stroke::new(if active { 2.2 } else { 1.5 }, col));
+                    clipped.text(sp, Align2::CENTER_CENTER, lbl, FontId::proportional(9.5), col);
+                }
+            }
             // Project persistent 3D Landmarks directly onto the orbiting 3D VR scene
             if let Some((si, _)) = self.viewports[vp_idx].selected
                 && let Some(suid) = self.study_at(si).map(|s| s.uid.as_str())
@@ -2260,7 +2439,12 @@ impl ViewerApp {
             return;
         }
         if response.dragged_by(egui::PointerButton::Secondary) {
-            let factor = (-delta.y / 200.0).exp();
+            let zoom_scale = if self.precise_mouse_for_zoom {
+                self.precise_mouse_factor
+            } else {
+                1.0
+            };
+            let factor = (-delta.y * zoom_scale / 200.0).exp();
             let z = &mut self.viewports[vp_idx].zoom;
             *z = (*z * factor).clamp(0.05, 50.0);
             self.sync_zoom_from(vp_idx, factor);
@@ -2285,7 +2469,19 @@ impl ViewerApp {
         // 1) Continue dragging an existing ROI handle if active.
         if let Some((ref sp, sfr, m_idx, h_idx)) = self.dragging_roi_handle.clone() {
             let key = (sp.clone(), sfr);
-            if let Some(px) = pointer_px.or(self.hover_px)
+            let effective_px = if self.precise_mouse_for_measuring {
+                if let Some(cur_scr) = response.interact_pointer_pos() {
+                    let prev_scr = self.roi_drag_last_scr.unwrap_or(cur_scr);
+                    let scaled_scr = prev_scr + (cur_scr - prev_scr) * self.precise_mouse_factor;
+                    self.roi_drag_last_scr = Some(scaled_scr);
+                    Some(self.screen_to_pixel(vp_idx, img, frame, scaled_scr))
+                } else {
+                    pointer_px.or(self.hover_px)
+                }
+            } else {
+                pointer_px.or(self.hover_px)
+            };
+            if let Some(px) = effective_px
                 && let Some(list) = self.measures.get_mut(&key)
                 && let Some(m) = list.get_mut(m_idx)
             {
@@ -2324,6 +2520,7 @@ impl ViewerApp {
                     self.persist_measures_for(&key);
                 }
                 self.dragging_roi_handle = None;
+                self.roi_drag_last_scr = None;
             }
             return;
         }
@@ -2332,7 +2529,12 @@ impl ViewerApp {
         if let Some((ref sp, sfr, m_idx, last_px)) = self.dragging_roi_body.clone() {
             let key = (sp.clone(), sfr);
             if let Some(cur_px) = pointer_px.or(self.hover_px) {
-                let delta_px = cur_px - last_px;
+                let scale = if self.precise_mouse_for_measuring {
+                    self.precise_mouse_factor
+                } else {
+                    1.0
+                };
+                let delta_px = (cur_px - last_px) * scale;
                 if delta_px.length_sq() > 0.0
                     && let Some(list) = self.measures.get_mut(&key)
                     && let Some(m) = list.get_mut(m_idx)
@@ -2365,6 +2567,7 @@ impl ViewerApp {
                     self.persist_measures_for(&key);
                 }
                 self.dragging_roi_body = None;
+                self.roi_drag_last_scr = None;
             }
             return;
         }
@@ -2436,6 +2639,7 @@ impl ViewerApp {
                         self.selected_roi = Some((hk.0.clone(), hk.1, hm));
                         self.roi_handle_original = Some(orig);
                         self.dragging_roi_handle = Some((hk.0, hk.1, hm, hh));
+                        self.roi_drag_last_scr = Some(press_scr);
                         return;
                     }
                     (None, Some((ck, cm, _, orig))) => {
@@ -2636,7 +2840,12 @@ impl ViewerApp {
             }
             Tool::Zoom => {
                 if is_drag {
-                    let factor = (-delta.y / 200.0).exp();
+                    let dy = if self.precise_mouse_for_zoom {
+                        delta.y * self.precise_mouse_factor
+                    } else {
+                        delta.y
+                    };
+                    let factor = (-dy / 200.0).exp();
                     let z = &mut self.viewports[vp_idx].zoom;
                     *z = (*z * factor).clamp(0.05, 50.0);
                     self.sync_zoom_from(vp_idx, factor);

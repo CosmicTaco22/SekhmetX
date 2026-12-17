@@ -826,6 +826,33 @@ pub(crate) struct ViewerApp {
     pub(crate) gpu_bilinear: bool,
     /// Magnifier beside the pointer while placing measurements (from Ruthos).
     pub(crate) loupe_enabled: bool,
+    /// Separate reduced mouse sensitivity for ROI measurement dragging (IsiX 6.1.5).
+    pub(crate) precise_mouse_for_measuring: bool,
+    /// Separate reduced mouse sensitivity for zoom dragging (IsiX 6.1.5).
+    pub(crate) precise_mouse_for_zoom: bool,
+    /// Sensitivity multiplier (`0.1..=1.0`) when precision mode is enabled.
+    pub(crate) precise_mouse_factor: f32,
+    /// Master toggle for ROI text callout visibility (IsiX 6.1.5).
+    pub(crate) show_roi_labels: bool,
+    /// When true, only the selected ROI displays its text callout (`ROITEXTIFSELECTED`).
+    pub(crate) roi_labels_only_when_selected: bool,
+    /// Show amber "Previous" badge when viewing an older exam of a patient (IsiX 6.1.5).
+    pub(crate) show_previous_exam_label: bool,
+    /// Apply study rank colour even on a single viewport when viewing a previous exam (IsiX 6.1.5, on by default).
+    pub(crate) previous_exam_colours_lone_window: bool,
+    /// Recently opened studies, newest first (IsiX 6.1.5 `RecentStudies`).
+    pub(crate) recent_studies: crate::db_rules::RecentStudies,
+    /// Filter Study Browser to recently opened studies.
+    pub(crate) browser_recent_only: bool,
+    /// Study opened/added timestamps (`StudyOpening` rules).
+    pub(crate) study_opened_at: HashMap<String, i64>,
+    pub(crate) study_added_at: HashMap<String, i64>,
+    pub(crate) study_opening_start: Option<i64>,
+    /// Interactive 3D volume crop wireframe & handles toggle + active drag `(vp_idx, axis, is_max)`.
+    pub(crate) vr_crop_handles: bool,
+    pub(crate) vr_crop_drag: Option<(usize, usize, bool)>,
+    /// Previous screen pointer position for precision-scaled ROI handle/body dragging.
+    pub(crate) roi_drag_last_scr: Option<Pos2>,
     check_updates_on_startup: bool,
     crash_report_opt_in: bool,
     pub(crate) copy_policy: crate::db::CopyToLibraryPolicy,
@@ -1053,6 +1080,56 @@ impl ViewerApp {
             .and_then(|d| d.get_setting("loupe"))
             .map(|s| s != "0")
             .unwrap_or(true);
+        let saved_precise_measure = settings
+            .as_ref()
+            .map(|s| s.precise_mouse_for_measuring())
+            .unwrap_or(false);
+        let saved_precise_zoom = settings
+            .as_ref()
+            .map(|s| s.precise_mouse_for_zoom())
+            .unwrap_or(false);
+        let saved_precise_factor = settings
+            .as_ref()
+            .map(|s| s.precise_mouse_factor())
+            .unwrap_or(0.35);
+        let saved_show_roi_labels = settings
+            .as_ref()
+            .map(|s| s.show_roi_labels())
+            .unwrap_or(true);
+        let saved_roi_labels_only_sel = settings
+            .as_ref()
+            .map(|s| s.roi_labels_only_when_selected())
+            .unwrap_or(false);
+        let saved_show_prev_label = settings
+            .as_ref()
+            .map(|s| s.show_previous_exam_label())
+            .unwrap_or(true);
+        let saved_prev_lone_colour = settings
+            .as_ref()
+            .map(|s| s.previous_exam_colours_lone_window())
+            .unwrap_or(true);
+        let saved_recent_studies = settings
+            .as_ref()
+            .map(|s| s.recent_studies())
+            .unwrap_or_default();
+        let saved_study_opened_at = settings
+            .as_ref()
+            .map(|s| s.study_opened_at())
+            .unwrap_or_default();
+        let saved_study_added_at = settings
+            .as_ref()
+            .map(|s| s.study_added_at())
+            .unwrap_or_default();
+        let saved_study_opening_start = match settings.as_ref().and_then(|s| s.study_opening_start()) {
+            Some(ts) => Some(ts),
+            None => {
+                let now = Self::now_unix_secs();
+                if let Some(ref s) = settings {
+                    s.set_study_opening_start(now);
+                }
+                Some(now)
+            }
+        };
         crate::scale_basis::set_magnification_correction(
             db.as_ref().and_then(|d| d.get_setting("magnification_correction")).is_some_and(|s| s == "1"),
         );
@@ -1280,6 +1357,21 @@ impl ViewerApp {
             blend_siblings: false,
             gpu_bilinear: saved_bilinear,
             loupe_enabled: saved_loupe,
+            precise_mouse_for_measuring: saved_precise_measure,
+            precise_mouse_for_zoom: saved_precise_zoom,
+            precise_mouse_factor: saved_precise_factor,
+            show_roi_labels: saved_show_roi_labels,
+            roi_labels_only_when_selected: saved_roi_labels_only_sel,
+            show_previous_exam_label: saved_show_prev_label,
+            previous_exam_colours_lone_window: saved_prev_lone_colour,
+            recent_studies: saved_recent_studies,
+            browser_recent_only: false,
+            study_opened_at: saved_study_opened_at,
+            study_added_at: saved_study_added_at,
+            study_opening_start: saved_study_opening_start,
+            vr_crop_handles: false,
+            vr_crop_drag: None,
+            roi_drag_last_scr: None,
             check_updates_on_startup: saved_startup_updates,
             crash_report_opt_in: saved_crash_opt_in,
             copy_policy: saved_copy_policy,
@@ -1405,6 +1497,7 @@ impl ViewerApp {
         app.load_receiver_settings();
         app.load_auto_queries();
         app.load_watch_settings();
+        app.recover_copied_files_journal();
         if let Some(db) = &app.db {
             if let Ok(saved_rois) = db.load_all_rois() {
                 for (k, list) in saved_rois {
@@ -2008,6 +2101,7 @@ impl ViewerApp {
     pub(crate) fn clear_roi_interaction_state(&mut self) {
         self.selected_roi = None;
         self.dragging_roi_handle = None;
+        self.roi_drag_last_scr = None;
         self.roi_handle_original = None;
         self.dragging_roi_body = None;
         self.arrow_edit_target = None;
@@ -2334,6 +2428,195 @@ impl ViewerApp {
         }
         for k in to_persist {
             self.persist_measures_for(&k);
+        }
+    }
+
+    pub(crate) fn now_unix_secs() -> i64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0)
+    }
+
+    /// Marks `study_uid` as opened and adds it to the front of `RecentStudies` (IsiX 6.1.5).
+    pub(crate) fn record_study_opened(&mut self, study_uid: &str) {
+        if study_uid.is_empty() {
+            return;
+        }
+        let now = Self::now_unix_secs();
+        let added = self.study_added_at.get(study_uid).copied();
+        if let Some(ts) = crate::db_rules::StudyOpening::date_opened_after(
+            crate::db_rules::StudyOpenMark::Opened,
+            now,
+            added,
+            self.study_opening_start,
+        ) {
+            self.study_opened_at.insert(study_uid.to_string(), ts);
+        }
+        self.recent_studies
+            .add(study_uid.to_string(), "default", None, 20);
+        if let Some(ref db) = self.db {
+            let s = crate::settings::AppSettings::new(db);
+            s.set_study_opened_at(&self.study_opened_at);
+            s.set_recent_studies(&self.recent_studies);
+        }
+    }
+
+    /// Manually sets a study's opened/not-opened state following IsiX `StudyOpening` rules.
+    pub(crate) fn set_study_opened_mark(
+        &mut self,
+        study_uid: &str,
+        mark: crate::db_rules::StudyOpenMark,
+    ) {
+        let now = Self::now_unix_secs();
+        let added = *self
+            .study_added_at
+            .entry(study_uid.to_string())
+            .or_insert(now);
+        match crate::db_rules::StudyOpening::date_opened_after(
+            mark,
+            now,
+            Some(added),
+            self.study_opening_start,
+        ) {
+            Some(ts) => {
+                self.study_opened_at.insert(study_uid.to_string(), ts);
+            }
+            None => {
+                self.study_opened_at.remove(study_uid);
+            }
+        }
+        if let Some(ref db) = self.db {
+            let s = crate::settings::AppSettings::new(db);
+            s.set_study_added_at(&self.study_added_at);
+            s.set_study_opened_at(&self.study_opened_at);
+        }
+    }
+
+    /// True when `study_uid` counts as unread / not opened (`StudyOpening::is_not_opened`).
+    pub(crate) fn is_study_not_opened(&self, study_uid: &str) -> bool {
+        crate::db_rules::StudyOpening::is_not_opened(
+            self.study_opened_at.get(study_uid).copied(),
+            self.study_added_at.get(study_uid).copied(),
+            self.study_opening_start,
+        )
+    }
+
+    /// Computes the IsiX 6.1.5 study mark (rank number, palette colour, and `is_previous` flag)
+    /// for `vp_idx`, supporting lone-window previous-study colouring by default.
+    pub(crate) fn viewport_study_mark(
+        &self,
+        vp_idx: usize,
+    ) -> Option<crate::study_marks::StudyMark> {
+        let idx = self.index.as_ref()?;
+        let (sel_si, _) = self.viewports.get(vp_idx)?.selected?;
+        let target_study = idx.studies.get(sel_si)?;
+        let patient_id = if !target_study.patient_id.trim().is_empty() {
+            target_study.patient_id.as_str()
+        } else {
+            target_study.patient_name.as_str()
+        };
+        let target_key = crate::study_marks::PreviousStudyRule::patient_key(patient_id)?;
+
+        // Gather all studies of this patient in the local library.
+        let mut patient_studies: Vec<(String, Option<crate::study_marks::CalendarDay>)> = Vec::new();
+        for st in &idx.studies {
+            let pid = if !st.patient_id.trim().is_empty() {
+                st.patient_id.as_str()
+            } else {
+                st.patient_name.as_str()
+            };
+            if crate::study_marks::PreviousStudyRule::patient_key(pid).as_deref()
+                == Some(target_key.as_str())
+            {
+                patient_studies.push((
+                    st.uid.clone(),
+                    crate::study_marks::CalendarDay::parse_dicom_date(&st.date),
+                ));
+            }
+        }
+        let newest_in_db =
+            crate::study_marks::PreviousStudyRule::newest(patient_studies.iter().map(|(_, d)| *d));
+
+        // Build open-window study list across visible viewports.
+        let cell_count = self.tiling.cell_count().min(self.viewports.len());
+        let mut open_studies = Vec::new();
+        let mut target_open_idx = None;
+        for (i, vp) in self.viewports.iter().enumerate().take(cell_count) {
+            if let Some((si, _)) = vp.selected
+                && let Some(st) = idx.studies.get(si)
+            {
+                let pid = if !st.patient_id.trim().is_empty() {
+                    st.patient_id.as_str()
+                } else {
+                    st.patient_name.as_str()
+                };
+                if i == vp_idx {
+                    target_open_idx = Some(open_studies.len());
+                }
+                let db_newest = if crate::study_marks::PreviousStudyRule::patient_key(pid).as_deref()
+                    == Some(target_key.as_str())
+                {
+                    newest_in_db
+                } else {
+                    None
+                };
+                open_studies.push(crate::study_marks::OpenStudy {
+                    patient: pid.to_string(),
+                    date: crate::study_marks::CalendarDay::parse_dicom_date(&st.date),
+                    newest_in_database: db_newest,
+                });
+            }
+        }
+        let open_pos = target_open_idx?;
+        let prev_set = crate::study_marks::PreviousStudyRule::previous_indices(
+            &open_studies,
+            crate::study_marks::PreviousStudyReference::Database,
+        );
+        let is_previous = prev_set.contains(&open_pos);
+        crate::study_marks::study_mark_for_patient(
+            &target_study.uid,
+            &patient_studies,
+            is_previous,
+            self.previous_exam_colours_lone_window,
+            open_studies.len(),
+        )
+    }
+
+    /// Checks `COPIED.noindex` inside the managed studies directory for any batches left behind by
+    /// an earlier interrupted import (`CopiedFilesJournal`) and queues unindexed files for scanning.
+    pub(crate) fn recover_copied_files_journal(&mut self) {
+        let studies_dir = crate::db::managed_studies_dir();
+        let db_dir = studies_dir.parent().unwrap_or(&studies_dir);
+        let journal = crate::db_rules::CopiedFilesJournal::new(db_dir, &studies_dir);
+        let entries = journal.entries_left_by_earlier_runs();
+        if entries.is_empty() {
+            return;
+        }
+        let mut indexed: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
+        if let Some(ref idx) = self.index {
+            for st in &idx.studies {
+                for se in &st.series {
+                    for sl in &se.slices {
+                        indexed.insert(sl.path.clone());
+                    }
+                }
+            }
+        }
+        let mut to_scan = Vec::new();
+        for entry in entries {
+            journal.adopt(&entry);
+            if let Some(batch) = journal.read(&entry) {
+                to_scan.extend(crate::db_rules::CopiedFilesJournal::to_index(
+                    &batch, &indexed,
+                ));
+            }
+            if crate::db_rules::CopiedFilesJournal::is_indexed(true, false) {
+                journal.clear(&entry);
+            }
+        }
+        if !to_scan.is_empty() {
+            self.start_scan(to_scan);
         }
     }
 
@@ -3714,6 +3997,20 @@ impl ViewerApp {
                                 .map(|si| (si, 0))
                         })
                         .or(first);
+                    let now = Self::now_unix_secs();
+                    let mut added_changed = false;
+                    for st in &merged.studies {
+                        if !self.study_added_at.contains_key(&st.uid) {
+                            self.study_added_at.insert(st.uid.clone(), now);
+                            added_changed = true;
+                        }
+                    }
+                    if added_changed
+                        && let Some(ref db) = self.db
+                    {
+                        crate::settings::AppSettings::new(db)
+                            .set_study_added_at(&self.study_added_at);
+                    }
                     self.index = Some(merged);
                     self.route_new_arrivals(ctx);
                     self.active_viewport = 0;

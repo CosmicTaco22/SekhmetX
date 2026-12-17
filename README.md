@@ -120,7 +120,7 @@ Click a group to open it.
   by patient, with manual linking of the same patient under different name
   spellings.
 - Your own albums, smart albums filled by a rule (modality, text, study date, comments), study comments, and watch folders that import new files by themselves.
-- Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Key Images), a sortable study table, series
+- Full-window library view (and optional detached multi-monitor Library window) with modality albums, Smart Albums (Today, Last 7 Days, Last 30 Days, Recent, Not Opened, Key Images), an unread dot with manual **Mark as Opened / Not Opened**, a **Recent** sidebar filter, a sortable study table, series
   thumbnails and a study details pane; search by patient, ID, accession, study
   or series.
 - Series are recognised the way a reader thinks of them: a complete thin-slice
@@ -131,7 +131,7 @@ Click a group to open it.
   codes) and their place in the series list. Non-stack radiographs and scouts show **`RX`**, and dose reports or protocol pages show **`DOC`**.
 - MIP series and incompatible kernels (such as lung vs soft-tissue mediastinum, or brain vs bone) are kept apart; dose reports, protocol pages
   and scouts are gathered under a folded "Extras" group.
-- Optional compressed `.zip` storage for studies copied into the local library.
+- Optional compressed `.zip` storage for studies copied into the local library, with crash-safe recovery if an import is interrupted.
 - Clearing the library only empties SekhmetX's own list and never touches your
   folders; removing a study can also move its image files to the Recycle Bin /
   Trash, after asking.
@@ -146,9 +146,9 @@ Click a group to open it.
   convolution filters.
 - Corner annotations, orientation letters, rulers and reference lines.
 - Dial-friendly shortcuts (Ctrl+Shift with arrows and Page Up/Down) for images, window width and level.
+- Separate **Precise mouse** sensitivity options for measurements and for zoom.
 - Cine playback with a trimmable loop (keep one cardiac cycle of an ultrasound clip); GIF and video export follow the trim. Ultrasound loops are listed one by one in recorded order, several tiles can play different loops at once, and an anatomical M-mode strip can be read along a line drawn on a loop.
-- Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, and
-  colour-coded link groups for zoom, window/level and slice position;
+- Layouts from 1×1 to 4×4, drag-and-drop of series onto any viewport, colour-coded link groups for zoom, window/level and slice position, and study-rank framing with a **Previous** badge even on a single viewport when viewing an older exam;
   double-click a viewport to enlarge it and again to go back.
 - Right-click menu with a palette of every mouse and measurement tool.
 - Patient age shown beside the date of birth.
@@ -171,7 +171,7 @@ Click a group to open it.
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and plot an interactive **Vessel Stenosis** lumen area chart (MLA, reference area, `% Area` & `% Diameter Stenosis`; an estimate from one HU threshold, in which calcium counts as lumen).
 - **AI Anatomy / Study Mode (TotalSegmentator & 3D Lesion Volumetry):** run TotalSegmentator in an isolated Python environment with live progress and automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU fallback), grow a 3D lesion volume (`cm³`, Mean/Min/Max HU, 3D dimensions) from a Point ROI, or import/export standard NIfTI (`.nii`/`.nii.gz`) and 3D Slicer NRRD (`.nrrd`) masks with semi-transparent colored overlays and live cursor hover anatomy identification.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
-- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
+- Smooth GPU volume rendering (`~0%` idle GPU cache) and 3D MIP with Horos & 3D Slicer-inspired clinical presets (**CT Bone**, **CT AAA**, **CT Chest** and **MR Angio** with 3D Slicer's own colour and opacity curves) and Horos's 29 presets, a Transfer Function **Shift** slider, directional crevice shading, a transfer-function editor, clipping with draggable 3D **Crop Box** face handles directly on the volume, scissors with 1-click **Remove Table (Keep Largest Island)** (with undo), and an orientation cube.
 - Side-by-side comparison of studies from different dates:
   - automatic 3D alignment that matches the body outline, so a patient lying
     rolled, or a scan covering a different stretch of the body, still lines up;
@@ -191,7 +191,7 @@ Click a group to open it.
   and point, with area, mean, SD, minimum and maximum from the unfiltered
   pixels (also on reconstructed planes); saved per slice. Lengths and open polygons can also span multiple slices in exact 3D patient space.
 - Measurements can be moved, reshaped by their handles, copied and pasted across series (keeping physical size and position in millimetres when pixel spacing differs), undone/redone in single steps (including multi-slice batches), and deleted; callouts
-  can be dragged aside. Live ratio between two lengths.
+  can be dragged aside, hidden globally, or shown only for the selected ROI. Live ratio between two lengths.
 - Each image says what its measurements rest on: values measured at the
   detector of a radiograph (typically 5–15% larger than the structure) are
   marked `†`, and a pixel spacing with no stated calibration `?`.

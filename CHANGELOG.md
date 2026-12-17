@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.41] - 2026-12-17
+
+### Added
+- **Separate precise-mouse settings for measurements and zoom** (Settings; from IsiX 6.1.5): enable reduced pointer sensitivity independently for dragging ROI handles/bodies and for zooming (Zoom tool or right-drag zoom).
+- **ROI label visibility controls** (ROI menu and Settings; from IsiX 6.1.5): hide measurement callout labels to keep busy images clear, or show the label only for the currently selected ROI (live previews stay visible while drawing).
+- **Interactive 3D crop-box handles** (3D VR toolbar → **Crop Box**; from IsiX 6.1.5): show the 3D clipping box directly over the volume with 6 colour-coded, draggable face handles (`X-`/`X+`/`Y-`/`Y+`/`Z-`/`Z+`) for quick cropping alongside the Clip sliders.
+- **Previous-study lone-window colour and "Previous" badge** (Settings; from IsiX 6.1.5): when opening an older study of a patient who has a newer exam in the library, even in a single 1×1 viewport, its border is tinted with the patient's study-rank colour and shows a clear **Previous** badge (both configurable in Settings).
+- **Opened / Not Opened tracking, Recent studies, and crash-safe import journal** (Study Browser & Library view; from IsiX 6.1.5): newly imported studies show an unread accent dot until opened; right-click any study (or multi-selection) to **Mark as Opened** / **Mark as Not Opened**; filter quickly with **Recent** (sidebar pill and Smart Album) and **Not Opened** (Smart Album); interrupted library copies recover cleanly on next launch via the `COPIED.noindex` journal.
+
 ## [0.9.40] - 2026-12-16
 
 ### Added

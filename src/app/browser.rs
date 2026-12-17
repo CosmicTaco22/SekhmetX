@@ -160,6 +160,17 @@ impl ViewerApp {
                     self.browser_modality = code.to_string();
                 }
             }
+            let recent_lbl = crate::i18n::l("Recent", "Recientes");
+            if ui
+                .selectable_label(self.browser_recent_only, recent_lbl)
+                .on_hover_text(crate::i18n::l(
+                    "Show only recently opened studies",
+                    "Mostrar solo estudios abiertos recientemente",
+                ))
+                .clicked()
+            {
+                self.browser_recent_only = !self.browser_recent_only;
+            }
         });
         ui.separator();
 
@@ -221,6 +232,15 @@ impl ViewerApp {
             .and_then(|si| index.studies.get(si))
             .map(|st| self.patient_group_key(st));
         for (si, study) in index.studies.iter().enumerate() {
+            if self.browser_recent_only
+                && !self
+                    .recent_studies
+                    .entries()
+                    .iter()
+                    .any(|e| e.study_uid == study.uid)
+            {
+                continue;
+            }
             if let Some(ref only_pkey) = active_patient_key
                 && self.patient_group_key(study) != *only_pkey
             {
@@ -282,6 +302,7 @@ impl ViewerApp {
         let mut start_link: Option<(String, Vec<String>)> = None;
         let mut commit_link_target: Option<String> = None;
         let mut unlink_study_uid: Option<String> = None;
+        let mut mark_study_open: Option<(String, crate::db_rules::StudyOpenMark)> = None;
         let mut cancel_linking = false;
 
         if let Some((ref src_name, _)) = self.linking_source {
@@ -330,8 +351,35 @@ impl ViewerApp {
                                 } else {
                                     format!("{desc} — {}", study.date)
                                 };
+                                let unread = self.is_study_not_opened(&study.uid);
+                                let title_job = {
+                                    let mut job = egui::text::LayoutJob::default();
+                                    if unread {
+                                        job.append(
+                                            "● ",
+                                            0.0,
+                                            egui::TextFormat::simple(
+                                                FontId::proportional(10.0),
+                                                theme::accent_bright(),
+                                            ),
+                                        );
+                                    }
+                                    job.append(
+                                        &title,
+                                        0.0,
+                                        egui::TextFormat::simple(
+                                            FontId::proportional(12.5),
+                                            if unread {
+                                                ui.visuals().strong_text_color()
+                                            } else {
+                                                ui.visuals().text_color()
+                                            },
+                                        ),
+                                    );
+                                    job
+                                };
                                 let hdr_resp =
-                                    egui::CollapsingHeader::new(egui::RichText::new(title))
+                                    egui::CollapsingHeader::new(title_job)
                                         .id_salt(&study.uid)
                                         .default_open(active_si == Some(si))
                                         .show(ui, |ui| {
@@ -863,6 +911,21 @@ impl ViewerApp {
                             }
                         });
                                     hdr_resp.header_response.context_menu(|ui| {
+                                        if let Some(mark) = crate::db_rules::StudyOpening::mark_for_selection(&[unread]) {
+                                            let lbl = match mark {
+                                                crate::db_rules::StudyOpenMark::Opened => {
+                                                    crate::i18n::l("Mark as Opened", "Marcar como abierto")
+                                                }
+                                                crate::db_rules::StudyOpenMark::NotOpened => {
+                                                    crate::i18n::l("Mark as Not Opened", "Marcar como sin abrir")
+                                                }
+                                            };
+                                            if ui.button(lbl).clicked() {
+                                                mark_study_open = Some((study.uid.clone(), mark));
+                                                ui.close();
+                                            }
+                                            ui.separator();
+                                        }
                                         if (pg.studies.len() > 1
                                             || self.patient_links.contains_key(&study.uid))
                                             && ui.button(tr.unlink_study).clicked() {
@@ -924,6 +987,9 @@ impl ViewerApp {
                 && let Ok(json) = serde_json::to_string(&self.patient_links) {
                     let _ = db.set_setting("patient_links", &json);
                 }
+        }
+        if let Some((uid, mark)) = mark_study_open {
+            self.set_study_opened_mark(&uid, mark);
         }
 
         if self.pending_copy_prompt {
@@ -1385,6 +1451,16 @@ impl ViewerApp {
                 "TODAY" => digits.len() >= 8 && digits[..8] >= cut_today[..],
                 "LAST7" => digits.len() >= 8 && digits[..8] >= cut_7d[..],
                 "LAST30" => digits.len() >= 8 && digits[..8] >= cut_30d[..],
+                "RECENT" => self
+                    .recent_studies
+                    .entries()
+                    .iter()
+                    .any(|e| e.study_uid == st.uid),
+                "UNREAD" => crate::db_rules::StudyOpening::is_not_opened(
+                    self.study_opened_at.get(&st.uid).copied(),
+                    self.study_added_at.get(&st.uid).copied(),
+                    self.study_opening_start,
+                ),
                 "KEYS" => st.series.iter().any(|se| {
                     se.slices
                         .iter()
@@ -1450,6 +1526,7 @@ impl ViewerApp {
         let mut tile_study: Option<usize> = None;
         let mut remove_uid: Option<String> = None;
         let mut album_action: Option<crate::app::AlbumAction> = None;
+        let mut db_mark_open: Option<(Vec<String>, crate::db_rules::StudyOpenMark)> = None;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let avail_h = ui.available_height();
         let bottom_strip_h = 204.0f32.min((avail_h * 0.38).max(150.0));
@@ -1542,6 +1619,8 @@ impl ViewerApp {
                             ("TODAY", crate::i18n::l("Today", "Hoy")),
                             ("LAST7", crate::i18n::l("Last 7 Days", "Últimos 7 días")),
                             ("LAST30", crate::i18n::l("Last 30 Days", "Últimos 30 días")),
+                            ("RECENT", crate::i18n::l("Recent", "Recientes")),
+                            ("UNREAD", crate::i18n::l("Not Opened", "Sin abrir")),
                             ("KEYS", crate::i18n::l("Key Images", "Imágenes clave")),
                         ] {
                             let cnt = index
@@ -1949,7 +2028,12 @@ impl ViewerApp {
                                     }
                                 }
 
-                                let fg = if is_selected {
+                                let is_unread = crate::db_rules::StudyOpening::is_not_opened(
+                                    self.study_opened_at.get(&st.uid).copied(),
+                                    self.study_added_at.get(&st.uid).copied(),
+                                    self.study_opening_start,
+                                );
+                                let fg = if is_selected || is_unread {
                                     ui.visuals().strong_text_color()
                                 } else {
                                     ui.visuals().text_color()
@@ -1971,6 +2055,16 @@ impl ViewerApp {
                                 let mut x = row_rect.min.x + pad + w_chk;
                                 for (i, (text, primary)) in cells.into_iter().enumerate() {
                                     let w = cols[i];
+                                    let dot_pad = if i == 0 && is_unread {
+                                        ui.painter().circle_filled(
+                                            pos2(x + 3.5, row_rect.center().y),
+                                            3.2,
+                                            theme::accent_bright(),
+                                        );
+                                        11.0
+                                    } else {
+                                        0.0
+                                    };
                                     let color = if primary || i == 3 { fg } else { fg_dim };
                                     let mut job = egui::text::LayoutJob::simple_singleline(
                                         text,
@@ -1978,7 +2072,7 @@ impl ViewerApp {
                                         color,
                                     );
                                     job.wrap = egui::text::TextWrapping {
-                                        max_width: w - 14.0,
+                                        max_width: (w - 14.0 - dot_pad).max(20.0),
                                         max_rows: 1,
                                         break_anywhere: true,
                                         overflow_character: Some('…'),
@@ -1987,7 +2081,7 @@ impl ViewerApp {
                                     let gx = if right_aligned[i] {
                                         x + w - 14.0 - galley.size().x
                                     } else {
-                                        x
+                                        x + dot_pad
                                     };
                                     ui.painter().galley(
                                         pos2(gx, row_rect.center().y - galley.size().y * 0.5),
@@ -2062,6 +2156,41 @@ impl ViewerApp {
                                     open_series = Some((si, 0));
                                 }
                                 row_resp.context_menu(|ui| {
+                                    let target_uids: Vec<String> =
+                                        if self.selected_db_studies.contains(&st.uid)
+                                            && self.selected_db_studies.len() > 1
+                                        {
+                                            self.selected_db_studies.iter().cloned().collect()
+                                        } else {
+                                            vec![st.uid.clone()]
+                                        };
+                                    let unread_flags: Vec<bool> = target_uids
+                                        .iter()
+                                        .map(|u| {
+                                            crate::db_rules::StudyOpening::is_not_opened(
+                                                self.study_opened_at.get(u).copied(),
+                                                self.study_added_at.get(u).copied(),
+                                                self.study_opening_start,
+                                            )
+                                        })
+                                        .collect();
+                                    if let Some(mark) =
+                                        crate::db_rules::StudyOpening::mark_for_selection(&unread_flags)
+                                    {
+                                        let lbl = match mark {
+                                            crate::db_rules::StudyOpenMark::Opened => {
+                                                crate::i18n::l("Mark as Opened", "Marcar como abierto")
+                                            }
+                                            crate::db_rules::StudyOpenMark::NotOpened => {
+                                                crate::i18n::l("Mark as Not Opened", "Marcar como sin abrir")
+                                            }
+                                        };
+                                        if ui.button(lbl).clicked() {
+                                            db_mark_open = Some((target_uids, mark));
+                                            ui.close();
+                                        }
+                                        ui.separator();
+                                    }
                                     ui.menu_button(crate::i18n::l("Add to album", "Añadir al álbum"), |ui| {
                                         for a in self.albums.iter().filter(|a| a.rule.is_none()) {
                                             if !a.studies.contains(&st.uid) && ui.button(&a.name).clicked() {
@@ -2268,6 +2397,11 @@ impl ViewerApp {
         self.flush_thumb_jobs(thumb_jobs);
         if let Some(action) = album_action {
             self.apply_album_action(action);
+        }
+        if let Some((uids, mark)) = db_mark_open {
+            for uid in uids {
+                self.set_study_opened_mark(&uid, mark);
+            }
         }
 
         if let Some(uid) = remove_uid {

@@ -413,6 +413,80 @@ impl ViewerApp {
                     self.cache.clear();
                     self.loader.reset();
                 }
+                let prec_meas_lbl = crate::i18n::l(
+                    "Precise mouse for measurements (reduced sensitivity)",
+                    "Ratón preciso para mediciones (sensibilidad reducida)",
+                );
+                if ui
+                    .checkbox(&mut self.precise_mouse_for_measuring, prec_meas_lbl)
+                    .changed()
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db)
+                        .set_precise_mouse_for_measuring(self.precise_mouse_for_measuring);
+                }
+                let prec_zoom_lbl = crate::i18n::l(
+                    "Precise mouse for zoom (reduced sensitivity)",
+                    "Ratón preciso para zoom (sensibilidad reducida)",
+                );
+                if ui
+                    .checkbox(&mut self.precise_mouse_for_zoom, prec_zoom_lbl)
+                    .changed()
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db)
+                        .set_precise_mouse_for_zoom(self.precise_mouse_for_zoom);
+                }
+                let show_roi_lbl = crate::i18n::l(
+                    "Show ROI labels on images",
+                    "Mostrar etiquetas de ROI en las imágenes",
+                );
+                if ui.checkbox(&mut self.show_roi_labels, show_roi_lbl).changed()
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db)
+                        .set_show_roi_labels(self.show_roi_labels);
+                }
+                if self.show_roi_labels {
+                    let only_sel_lbl = crate::i18n::l(
+                        "Only show label of selected ROI",
+                        "Mostrar etiqueta solo del ROI seleccionado",
+                    );
+                    if ui
+                        .checkbox(&mut self.roi_labels_only_when_selected, only_sel_lbl)
+                        .changed()
+                        && let Some(ref db) = self.db
+                    {
+                        crate::settings::AppSettings::new(db)
+                            .set_roi_labels_only_when_selected(self.roi_labels_only_when_selected);
+                    }
+                }
+                let prev_lbl = crate::i18n::l(
+                    "Show \"Previous\" badge on older studies",
+                    "Mostrar aviso \"Previo\" en estudios anteriores",
+                );
+                if ui
+                    .checkbox(&mut self.show_previous_exam_label, prev_lbl)
+                    .changed()
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db)
+                        .set_show_previous_exam_label(self.show_previous_exam_label);
+                }
+                let prev_lone_lbl = crate::i18n::l(
+                    "Colour single viewport when showing a previous study",
+                    "Colorear el visor único al mostrar un estudio previo",
+                );
+                if ui
+                    .checkbox(&mut self.previous_exam_colours_lone_window, prev_lone_lbl)
+                    .changed()
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db)
+                        .set_previous_exam_colours_lone_window(
+                            self.previous_exam_colours_lone_window,
+                        );
+                }
                 ui.separator();
                 self.draw_watch_settings(ui);
                 ui.add_space(4.0);

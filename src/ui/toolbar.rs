@@ -495,6 +495,16 @@ impl ViewerApp {
                             self.redo_last_roi();
                             ui.close();
                         }
+                        let show_labels_lbl =
+                            crate::i18n::l("Show ROI labels", "Mostrar etiquetas de ROI");
+                        if ui
+                            .checkbox(&mut self.show_roi_labels, show_labels_lbl)
+                            .changed()
+                            && let Some(ref db) = self.db
+                        {
+                            crate::settings::AppSettings::new(db)
+                                .set_show_roi_labels(self.show_roi_labels);
+                        }
                         if ui.button(tr.clear_rois).clicked() {
                             self.clear_rois_for_viewport(self.active_viewport);
                             ui.close();
@@ -1668,6 +1678,20 @@ impl ViewerApp {
                 })
                 .response
                 .on_hover_text(crate::i18n::l("Crop the volume along X, Y and Z", "Recortar el volumen en X, Y y Z"));
+                let crop_lbl = crate::i18n::l("Crop Box", "Caja de recorte");
+                if ui
+                    .selectable_label(self.vr_crop_handles, crop_lbl)
+                    .on_hover_text(crate::i18n::l(
+                        "Show draggable 3D crop box handles directly on the volume",
+                        "Mostrar asas arrastrables de la caja de recorte 3D sobre el volumen",
+                    ))
+                    .clicked()
+                {
+                    self.vr_crop_handles = !self.vr_crop_handles;
+                    if !self.vr_crop_handles {
+                        self.vr_crop_drag = None;
+                    }
+                }
                 {
                     use crate::sculpt::CutSide;
                     let label = match (self.sculpt_mode, es) {

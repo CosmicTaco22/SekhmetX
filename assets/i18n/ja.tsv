@@ -931,3 +931,18 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: ファイル内は{saved} mm、開いている画像は{open} mmです。画像に患者空間位置がないため、ROIは同じピクセルに留まります。
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: ファイル内は{saved} mm、開いている画像は{open} mmです。ROIはミリメートル単位のサイズと位置を維持します。
 Redo ROI (Ctrl+Y)	ROIをやり直す (Ctrl+Y)
+Recent	最近開いた検査
+Show only recently opened studies	最近開いた検査のみを表示
+Mark as Opened	開封済みにする
+Mark as Not Opened	未開封にする
+Not Opened	未開封
+Precise mouse for measurements (reduced sensitivity)	計測用の精密マウス（感度を低減）
+Precise mouse for zoom (reduced sensitivity)	ズーム用の精密マウス（感度を低減）
+Show ROI labels on images	画像上に ROI ラベルを表示
+Only show label of selected ROI	選択中の ROI のみラベルを表示
+Show "Previous" badge on older studies	過去の検査に「過去」バッジを表示
+Colour single viewport when showing a previous study	単一ビューポートで過去の検査を表示するときに枠を色付け
+Previous	過去
+Show ROI labels	ROI ラベルを表示
+Crop Box	クロップボックス
+Show draggable 3D crop box handles directly on the volume	ボリューム上にドラッグ可能な 3D クロップボックスハンドルを表示

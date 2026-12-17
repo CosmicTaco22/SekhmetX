@@ -931,3 +931,18 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} мм в файле, {open} мм на открытом изображении. ROI остаются на тех же пикселях, так как у изображения нет положения в пациенте.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} мм в файле, {open} мм на открытом изображении. ROI сохраняют размер и положение в миллиметрах.
 Redo ROI (Ctrl+Y)	Повторить ROI (Ctrl+Y)
+Recent	Недавние
+Show only recently opened studies	Показать только недавно открытые исследования
+Mark as Opened	Отметить как открытое
+Mark as Not Opened	Отметить как не открытое
+Not Opened	Не открытые
+Precise mouse for measurements (reduced sensitivity)	Точная мышь для измерений (пониженная чувствительность)
+Precise mouse for zoom (reduced sensitivity)	Точная мышь для масштабирования (пониженная чувствительность)
+Show ROI labels on images	Показывать подписи ROI на изображениях
+Only show label of selected ROI	Показывать подпись только выбранной ROI
+Show "Previous" badge on older studies	Показывать метку «Предыдущее» на более ранних исследованиях
+Colour single viewport when showing a previous study	Окрашивать одиночное окно при показе предыдущего исследования
+Previous	Предыдущее
+Show ROI labels	Показывать подписи ROI
+Crop Box	Рамка обрезки
+Show draggable 3D crop box handles directly on the volume	Показать перетаскиваемые маркеры 3D-рамки обрезки прямо на объёме

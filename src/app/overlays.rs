@@ -418,12 +418,21 @@ impl ViewerApp {
         // Values resting on the detector or an unstated calibration get a mark
         // (Ruthos `SpacingBasis::marker`); the corner says what it means.
         let scale_marker = self.effective_scale_basis(vp_idx, f).marker();
+        let show_roi_labels = self.show_roi_labels;
+        let roi_labels_only_selected = self.roi_labels_only_when_selected;
+        let selected_roi = self.selected_roi.clone();
         let mut draw_callout =
             |anchor_scr: Pos2,
              lines: &[String],
              border_col: Color32,
              ckey: Option<(PathBuf, u32, usize)>| {
                 if lines.is_empty() {
+                    return;
+                }
+                if ckey.is_some()
+                    && (!show_roi_labels
+                        || (roi_labels_only_selected && ckey != selected_roi))
+                {
                     return;
                 }
                 let marked: Vec<String> = lines

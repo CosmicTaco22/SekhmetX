@@ -931,3 +931,18 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: {saved} mm di berkas, {open} mm di gambar terbuka. ROI tetap pada piksel yang sama karena gambar tidak memiliki posisi pasien.
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: {saved} mm di berkas, {open} mm di gambar terbuka. ROI mempertahankan ukuran dan posisinya dalam milimeter.
 Redo ROI (Ctrl+Y)	Ulangi ROI (Ctrl+Y)
+Recent	Terbaru
+Show only recently opened studies	Tampilkan hanya pemeriksaan yang baru dibuka
+Mark as Opened	Tandai sudah dibuka
+Mark as Not Opened	Tandai belum dibuka
+Not Opened	Belum dibuka
+Precise mouse for measurements (reduced sensitivity)	Mouse presisi untuk pengukuran (sensitivitas diturunkan)
+Precise mouse for zoom (reduced sensitivity)	Mouse presisi untuk zoom (sensitivitas diturunkan)
+Show ROI labels on images	Tampilkan label ROI pada gambar
+Only show label of selected ROI	Tampilkan label hanya untuk ROI yang dipilih
+Show "Previous" badge on older studies	Tampilkan lencana "Sebelumnya" pada pemeriksaan lama
+Colour single viewport when showing a previous study	Warnai tampilan tunggal saat menampilkan pemeriksaan sebelumnya
+Previous	Sebelumnya
+Show ROI labels	Tampilkan label ROI
+Crop Box	Kotak Potong
+Show draggable 3D crop box handles directly on the volume	Tampilkan pegangan kotak potong 3D yang dapat diseret langsung pada volume

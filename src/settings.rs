@@ -214,6 +214,148 @@ impl<'a> AppSettings<'a> {
             let _ = self.db.set_setting("manually_renamed_zips", &json);
         }
     }
+
+    pub fn precise_mouse_for_measuring(&self) -> bool {
+        self.db
+            .get_setting("precise_mouse_for_measuring")
+            .as_deref()
+            == Some("1")
+    }
+
+    pub fn set_precise_mouse_for_measuring(&self, enabled: bool) {
+        let _ = self.db.set_setting(
+            "precise_mouse_for_measuring",
+            if enabled { "1" } else { "0" },
+        );
+    }
+
+    pub fn precise_mouse_for_zoom(&self) -> bool {
+        self.db.get_setting("precise_mouse_for_zoom").as_deref() == Some("1")
+    }
+
+    pub fn set_precise_mouse_for_zoom(&self, enabled: bool) {
+        let _ = self
+            .db
+            .set_setting("precise_mouse_for_zoom", if enabled { "1" } else { "0" });
+    }
+
+    pub fn precise_mouse_factor(&self) -> f32 {
+        self.db
+            .get_setting("precise_mouse_factor")
+            .and_then(|s| s.parse::<f32>().ok())
+            .filter(|v| v.is_finite())
+            .map(|v| v.clamp(0.1, 1.0))
+            .unwrap_or(0.35)
+    }
+
+    #[allow(dead_code)]
+    pub fn set_precise_mouse_factor(&self, factor: f32) {
+        let clamped = factor.clamp(0.1, 1.0);
+        let _ = self
+            .db
+            .set_setting("precise_mouse_factor", &format!("{clamped:.2}"));
+    }
+
+    pub fn show_roi_labels(&self) -> bool {
+        self.db.get_setting("show_roi_labels").as_deref() != Some("0")
+    }
+
+    pub fn set_show_roi_labels(&self, show: bool) {
+        let _ = self
+            .db
+            .set_setting("show_roi_labels", if show { "1" } else { "0" });
+    }
+
+    pub fn roi_labels_only_when_selected(&self) -> bool {
+        self.db
+            .get_setting("roi_labels_only_when_selected")
+            .as_deref()
+            == Some("1")
+    }
+
+    pub fn set_roi_labels_only_when_selected(&self, only_selected: bool) {
+        let _ = self.db.set_setting(
+            "roi_labels_only_when_selected",
+            if only_selected { "1" } else { "0" },
+        );
+    }
+
+    pub fn show_previous_exam_label(&self) -> bool {
+        self.db.get_setting("show_previous_exam_label").as_deref() != Some("0")
+    }
+
+    pub fn set_show_previous_exam_label(&self, show: bool) {
+        let _ = self
+            .db
+            .set_setting("show_previous_exam_label", if show { "1" } else { "0" });
+    }
+
+    /// On by default (IsiX 6.1.5): a lone viewport showing a previous study takes that study's colour.
+    pub fn previous_exam_colours_lone_window(&self) -> bool {
+        self.db
+            .get_setting("previous_exam_colours_lone_window")
+            .as_deref()
+            != Some("0")
+    }
+
+    pub fn set_previous_exam_colours_lone_window(&self, enabled: bool) {
+        let _ = self.db.set_setting(
+            "previous_exam_colours_lone_window",
+            if enabled { "1" } else { "0" },
+        );
+    }
+
+    pub fn recent_studies(&self) -> crate::db_rules::RecentStudies {
+        self.db
+            .get_setting("recent_studies")
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn set_recent_studies(&self, recent: &crate::db_rules::RecentStudies) {
+        if let Ok(json) = serde_json::to_string(recent) {
+            let _ = self.db.set_setting("recent_studies", &json);
+        }
+    }
+
+    pub fn study_opened_at(&self) -> HashMap<String, i64> {
+        self.db
+            .get_setting("study_opened_at")
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn set_study_opened_at(&self, map: &HashMap<String, i64>) {
+        if let Ok(json) = serde_json::to_string(map) {
+            let _ = self.db.set_setting("study_opened_at", &json);
+        }
+    }
+
+    pub fn study_added_at(&self) -> HashMap<String, i64> {
+        self.db
+            .get_setting("study_added_at")
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn set_study_added_at(&self, map: &HashMap<String, i64>) {
+        if let Ok(json) = serde_json::to_string(map) {
+            let _ = self.db.set_setting("study_added_at", &json);
+        }
+    }
+
+    pub fn study_opening_start(&self) -> Option<i64> {
+        self.db
+            .get_setting("study_opening_start")
+            .and_then(|s| s.parse::<i64>().ok())
+            .filter(|&v| v > 0)
+    }
+
+    pub fn set_study_opening_start(&self, ts: i64) {
+        let _ = self
+            .db
+            .set_setting("study_opening_start", &ts.to_string());
+    }
 }
 
 #[cfg(test)]
@@ -297,5 +439,34 @@ mod tests {
         assert!(!settings.first_run_notice_ack());
         settings.set_first_run_notice_ack(true);
         assert!(settings.first_run_notice_ack());
+
+        assert!(!settings.precise_mouse_for_measuring());
+        settings.set_precise_mouse_for_measuring(true);
+        assert!(settings.precise_mouse_for_measuring());
+
+        assert!(!settings.precise_mouse_for_zoom());
+        settings.set_precise_mouse_for_zoom(true);
+        assert!(settings.precise_mouse_for_zoom());
+
+        assert!(settings.show_roi_labels());
+        settings.set_show_roi_labels(false);
+        assert!(!settings.show_roi_labels());
+
+        assert!(!settings.roi_labels_only_when_selected());
+        settings.set_roi_labels_only_when_selected(true);
+        assert!(settings.roi_labels_only_when_selected());
+
+        assert!(settings.show_previous_exam_label());
+        settings.set_show_previous_exam_label(false);
+        assert!(!settings.show_previous_exam_label());
+
+        assert!(settings.previous_exam_colours_lone_window());
+        settings.set_previous_exam_colours_lone_window(false);
+        assert!(!settings.previous_exam_colours_lone_window());
+
+        let mut recent = crate::db_rules::RecentStudies::new();
+        recent.add("1.2.3", "default", None, 10);
+        settings.set_recent_studies(&recent);
+        assert_eq!(settings.recent_studies(), recent);
     }
 }

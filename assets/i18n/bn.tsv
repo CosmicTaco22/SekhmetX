@@ -931,3 +931,18 @@ Copied at {saved} mm, pasted on an image of {open} mm. The ROIs keep their size 
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs stay on the same pixels, as the image has no position in the patient.	{file}: ফাইলে {saved} মিমি, খোলা ছবিতে {open} মিমি। ছবিতে রোগীর অবস্থান না থাকায় ROI একই পিক্সেলে থাকে।
 {file}: {saved} mm in the file, {open} mm in the open image. The ROIs keep their size and position in millimetres.	{file}: ফাইলে {saved} মিমি, খোলা ছবিতে {open} মিমি। ROI মিলিমিটারে তাদের আকার ও অবস্থান বজায় রাখে।
 Redo ROI (Ctrl+Y)	ROI পুনরায় করুন (Ctrl+Y)
+Recent	সাম্প্রতিক
+Show only recently opened studies	শুধুমাত্র সম্প্রতি খোলা স্টাডি দেখান
+Mark as Opened	খোলা হিসেবে চিহ্নিত করুন
+Mark as Not Opened	অখোলা হিসেবে চিহ্নিত করুন
+Not Opened	অখোলা
+Precise mouse for measurements (reduced sensitivity)	পরিমাপের জন্য সূক্ষ্ম মাউস (কম সংবেদনশীলতা)
+Precise mouse for zoom (reduced sensitivity)	জুমের জন্য সূক্ষ্ম মাউস (কম সংবেদনশীলতা)
+Show ROI labels on images	ছবিতে ROI লেবেল দেখান
+Only show label of selected ROI	শুধুমাত্র নির্বাচিত ROI-এর লেবেল দেখান
+Show "Previous" badge on older studies	পুরোনো স্টাডিতে "পূর্ববর্তী" ব্যাজ দেখান
+Colour single viewport when showing a previous study	পূর্ববর্তী স্টাডি দেখানোর সময় একক ভিউপোর্ট রঙিন করুন
+Previous	পূর্ববর্তী
+Show ROI labels	ROI লেবেল দেখান
+Crop Box	ক্রপ বক্স
+Show draggable 3D crop box handles directly on the volume	ভলিউমের উপর সরাসরি টানার যোগ্য 3D ক্রপ বক্স হ্যান্ডেল দেখান
