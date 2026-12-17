@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	此�
 Imported perpendicular vessel diameters from active Curved MPR.	已从当前曲面 MPR 导入垂直血管直径。
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	请打开曲面 MPR 并运行血管狭窄分析以导入实时垂直直径。
 Guided Measurements…	引导临床测量…
++ Click to link for Compare	+ 点击关联并对比
+Age	年龄
+All RadReport languages	全部 RadReport 语言
+Click any viewports to link or unlink them for comparison (Esc when done)	点击任意视口以关联或取消关联对比（完成后按 Esc）
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	点击此按钮，然后点击要一起对比的视口。完成后按完成或 Esc。
+Click to link & compare this viewport	点击关联并对比此视口
+Compare ({n_sel})	对比 ({n_sel})
+Compare all	全部对比
+Compare all visible viewports	对比所有可见视口
+Compare selected ({n})	对比所选 ({n})
+Comparison stopped	已停止对比
+Comparison unlinked	已取消对比关联
+Link and align every loaded viewport at once (or unlink all)	一键关联并对齐所有已加载视口（或全部取消）
+Linked	已关联
+Linked — click to unlink	已关联 — 点击取消关联
+Linked — click to unlink (Shift+click to cycle group 1–4)	已关联 — 点击取消（Shift+点击切换分组 1–4）
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	一键并排对比（物理缩放 = mm、切面与 XYZ 平面同步）。再次点击取消。
+Open selected studies side-by-side and link them for comparison	并排打开所选检查并关联对比
+Pick viewports to compare…	选择要对比的视口…
+Remove selected ({n}) from Library	从病例库移除所选 ({n})
+Search title, specialty, ID…	搜索标题、专科、ID…
+Starter	基础
+Unlink all	全部取消关联
+Viewport {n} selected — click another viewport to compare	已选择视口 {n} — 请再点击另一个视口进行对比
+Viewport {n} unlinked	视口 {n} 已取消关联
+○ Unlink this viewport	○ 取消关联此视口
+○ Unlinked	○ 未关联
+✓ Comparing	✓ 对比中
+✓ Done picking	✓ 完成选择
+✓ Finish picking viewports	✓ 结束选择视口
+✓ Linked for Compare — click to unlink	✓ 已加入对比 — 点击取消关联
+🔗 Compare	🔗 对比
+🔗 Compare…	🔗 对比…
+🔗 Link & Compare this viewport	🔗 关联并对比此视口
+🔗 Pick compare	🔗 选择对比视口

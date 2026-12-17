@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	इ�
 Imported perpendicular vessel diameters from active Curved MPR.	सक्रिय कर्व्ड MPR से लंबवत वाहिका व्यास आयात किए गए।
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	लाइव लंबवत व्यास आयात करने के लिए कर्व्ड MPR खोलें और वेसल स्टेनोसिस चलाएं।
 Guided Measurements…	निर्देशित माप…
++ Click to link for Compare	+ तुलना हेतु लिंक करने के लिए क्लिक करें
+Age	आयु
+All RadReport languages	सभी RadReport भाषाएँ
+Click any viewports to link or unlink them for comparison (Esc when done)	तुलना हेतु लिंक या अनलिंक करने के लिए व्यूपोर्ट पर क्लिक करें (समाप्त होने पर Esc)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	इस बटन पर क्लिक करें, फिर उन व्यूपोर्ट पर क्लिक करें जिनकी तुलना करनी है। समाप्त होने पर हो गया या Esc दबाएँ।
+Click to link & compare this viewport	इस व्यूपोर्ट को लिंक व तुलना करने के लिए क्लिक करें
+Compare ({n_sel})	तुलना ({n_sel})
+Compare all	सभी की तुलना
+Compare all visible viewports	सभी दृश्य व्यूपोर्ट की तुलना करें
+Compare selected ({n})	चयनित की तुलना ({n})
+Comparison stopped	तुलना रोकी गई
+Comparison unlinked	तुलना अनलिंक की गई
+Link and align every loaded viewport at once (or unlink all)	सभी लोड किए गए व्यूपोर्ट को एक साथ लिंक व संरेखित करें (या सभी अनलिंक करें)
+Linked	लिंक्ड
+Linked — click to unlink	लिंक्ड — अनलिंक करने के लिए क्लिक करें
+Linked — click to unlink (Shift+click to cycle group 1–4)	लिंक्ड — अनलिंक हेतु क्लिक करें (समूह 1–4 हेतु Shift+क्लिक)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	एक-क्लिक साथ-साथ तुलना (ज़ूम = mm, कट और XYZ तल संरेखण)। अनलिंक करने हेतु पुनः क्लिक करें।
+Open selected studies side-by-side and link them for comparison	चयनित स्टडी को साथ-साथ खोलें और तुलना के लिए लिंक करें
+Pick viewports to compare…	तुलना के लिए व्यूपोर्ट चुनें…
+Remove selected ({n}) from Library	चयनित ({n}) को लाइब्रेरी से हटाएँ
+Search title, specialty, ID…	शीर्षक, विशेषज्ञता, ID खोजें…
+Starter	बुनियादी
+Unlink all	सभी अनलिंक करें
+Viewport {n} selected — click another viewport to compare	व्यूपोर्ट {n} चयनित — तुलना के लिए दूसरे व्यूपोर्ट पर क्लिक करें
+Viewport {n} unlinked	व्यूपोर्ट {n} अनलिंक किया गया
+○ Unlink this viewport	○ इस व्यूपोर्ट को अनलिंक करें
+○ Unlinked	○ अनलिंक्ड
+✓ Comparing	✓ तुलना सक्रिय
+✓ Done picking	✓ चयन पूर्ण
+✓ Finish picking viewports	✓ व्यूपोर्ट चयन समाप्त करें
+✓ Linked for Compare — click to unlink	✓ तुलना हेतु लिंक्ड — अनलिंक के लिए क्लिक करें
+🔗 Compare	🔗 तुलना
+🔗 Compare…	🔗 तुलना…
+🔗 Link & Compare this viewport	🔗 इस व्यूपोर्ट को लिंक व तुलना करें
+🔗 Pick compare	🔗 व्यूपोर्ट चुनें

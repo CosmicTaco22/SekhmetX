@@ -25,19 +25,41 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#workstation">Workstation</a>
-        <a href="#features">Features</a>
-        <a href="#download">Download</a>
-        <a href="#shortcuts">Shortcuts</a>
-        <a href="#about">About</a>
+        <a href="#workstation" data-i18n="nav_workstation">Workstation</a>
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="#shortcuts" data-i18n="nav_shortcuts">Shortcuts</a>
+        <a href="#about" data-i18n="nav_about">About</a>
       </nav>
 
       <div class="nav-actions">
+        <div class="lang-wrap">
+          <svg class="lang-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"/>
+            <path d="M2.5 10h15M10 2.5a11.5 11.5 0 0 1 0 15M10 2.5a11.5 11.5 0 0 0 0 15"/>
+          </svg>
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="pt">Português</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+            <option value="hi">हिन्दी</option>
+            <option value="bn">বাংলা</option>
+            <option value="id">Indonesia</option>
+          </select>
+          <svg class="lang-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5"/>
+          </svg>
+        </div>
         <a class="btn btn-secondary btn-sm" href="https://github.com/CosmicTaco22/SekhmetX" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
           GitHub
         </a>
-        <a class="btn btn-primary btn-sm" href="#download">Download</a>
+        <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav_download">Download</a>
       </div>
     </div>
   </header>
@@ -46,9 +68,9 @@
     <section class="hero">
       <div class="container">
         <div class="hero-copy">
-          <p class="hero-kicker">Windows · macOS · Linux · Native Rust</p>
-          <h1>The Horos way of reading studies. Native on every desk.</h1>
-          <p class="hero-lead">
+          <p class="hero-kicker" data-i18n="hero_kicker">Windows · macOS · Linux · Native Rust</p>
+          <h1 data-i18n="hero_title">The Horos way of reading studies. Native on every desk.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
             SekhmetX rebuilds IsiX DICOM Viewer piece by piece in Rust — delivering linked 3D MPR, curved vessel stenosis, progressive Cinematic 3D, DICOM SEG, and built-in PACS in one fast executable.
           </p>
           <div class="hero-cta">
@@ -56,15 +78,15 @@
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12"/></svg>
               <span id="hero-download-label">Download latest release</span>
             </a>
-            <a class="btn btn-secondary" href="#download">All platforms &amp; packages</a>
+            <a class="btn btn-secondary" href="#download" data-i18n="hero_all_platforms">All platforms &amp; packages</a>
             <a id="release-notes-link" class="btn btn-secondary" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest" target="_blank" rel="noopener">
-              <span>Release notes (<span data-release-version>v0.9.47</span>)</span>
+              <span><span data-i18n="hero_release_notes">Release notes</span> (<span data-release-version>v0.9.47</span>)</span>
             </a>
           </div>
           <div class="hero-meta">
-            <span>Latest: <strong data-release-version>v0.9.47</strong><span id="release-date"></span></span>
+            <span><span data-i18n="hero_latest">Latest:</span> <strong data-release-version>v0.9.47</strong><span id="release-date"></span></span>
             <span>·</span>
-            <span>Free &amp; open source (LGPL-3.0-or-later)</span>
+            <span data-i18n="hero_oss">Free &amp; open source (LGPL-3.0-or-later)</span>
             <span>·</span>
             <span>Direct3D 12 · Metal · Vulkan</span>
           </div>
@@ -78,8 +100,9 @@
               role="tab"
               aria-selected="true"
               aria-controls="stage-img-ortho"
-              data-title="Linked Three-Plane MPR"
-              data-caption="Ax · Cor · Sag · Linked Crosshairs · GPU Window/Level">
+              data-title-key="stage_ortho_title"
+              data-caption-key="stage_ortho_caption"
+              data-i18n="stage_ortho_tab">
               Three-Plane MPR
             </button>
             <button
@@ -88,8 +111,9 @@
               role="tab"
               aria-selected="false"
               aria-controls="stage-img-compare"
-              data-title="Automatic 3D Study Comparison"
-              data-caption="6-DOF Alignment · Physical Scale (= mm) · Linked Cut">
+              data-title-key="stage_compare_title"
+              data-caption-key="stage_compare_caption"
+              data-i18n="stage_compare_tab">
               Side-by-Side Comparison
             </button>
             <button
@@ -98,8 +122,9 @@
               role="tab"
               aria-selected="false"
               aria-controls="stage-img-library"
-              data-title="Instant SQLite Library"
-              data-caption="Modality Albums · Smart Albums · Horos Library Import">
+              data-title-key="stage_library_title"
+              data-caption-key="stage_library_caption"
+              data-i18n="stage_library_tab">
               Study Library
             </button>
           </div>
@@ -136,10 +161,9 @@
                 hidden>
             </div>
           </div>
-          <p class="stage-footnote">Screenshots show a synthetic test phantom — never real patient data.</p>
         </div>
 
-        <div class="disclaimer-band" role="note">
+        <div class="disclaimer-band" role="note" data-i18n-html="disclaimer_html">
           <strong>Not a medical device.</strong> SekhmetX is built for personal use, teaching, research, and second opinions. It is not cleared or certified for primary clinical diagnosis.
         </div>
       </div>
@@ -148,41 +172,41 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">Built for reading rooms</p>
-          <h2>Six pillars without platform lock-in.</h2>
-          <p>Written by a radiologist who reads on both Mac and Windows, so the shortcuts, presets, and measurement honesty stay identical wherever you sit.</p>
+          <p class="section-label" data-i18n="pillars_label">Built for reading rooms</p>
+          <h2 data-i18n="pillars_heading">Six pillars without platform lock-in.</h2>
+          <p data-i18n="pillars_sub">Written by a radiologist who reads on both Mac and Windows, so the shortcuts, presets, and measurement honesty stay identical wherever you sit.</p>
         </div>
 
         <div class="pillars-grid">
           <article class="pillar-card">
-            <div class="pillar-index">01 · ENGINE</div>
-            <h3>Light and native</h3>
-            <p>One standalone Rust binary with GPU rendering (Direct3D 12, Metal, or Vulkan), automatic safe fallback, and a local SQLite library that opens instantly.</p>
+            <div class="pillar-index" data-i18n="p1_idx">01 · ENGINE</div>
+            <h3 data-i18n="p1_title">Light and native</h3>
+            <p data-i18n="p1_body">One standalone Rust binary with GPU rendering (Direct3D 12, Metal, or Vulkan), automatic safe fallback, and a local SQLite library that opens instantly.</p>
           </article>
           <article class="pillar-card">
-            <div class="pillar-index">02 · WORKFLOW</div>
-            <h3>Horos muscle memory</h3>
-            <p>Familiar 1–9 window presets, 31 Horos colour tables, 22 convolution filters, drag-and-drop layouts up to 4×4, and zero-copy Horos library import.</p>
+            <div class="pillar-index" data-i18n="p2_idx">02 · WORKFLOW</div>
+            <h3 data-i18n="p2_title">Horos muscle memory</h3>
+            <p data-i18n="p2_body">Familiar 1–9 window presets, 31 Horos colour tables, 22 convolution filters, drag-and-drop layouts up to 4×4, and zero-copy Horos library import.</p>
           </article>
           <article class="pillar-card">
-            <div class="pillar-index">03 · 3D &amp; VASCULAR</div>
-            <h3>MPR, Stenosis &amp; Cinematic 3D</h3>
-            <p>Linked Ax·Cor·Sag and oblique MPR, curved MPR with Carotid NASCET &amp; Coronary stenosis analysis, progressive Cinematic 3D, crop box, and CT bone removal.</p>
+            <div class="pillar-index" data-i18n="p3_idx">03 · 3D &amp; VASCULAR</div>
+            <h3 data-i18n="p3_title">MPR, Stenosis &amp; Cinematic 3D</h3>
+            <p data-i18n="p3_body">Linked Ax·Cor·Sag and oblique MPR, curved MPR with Carotid NASCET &amp; Coronary stenosis analysis, progressive Cinematic 3D, crop box, and CT bone removal.</p>
           </article>
           <article class="pillar-card">
-            <div class="pillar-index">04 · QUANTIFICATION</div>
-            <h3>Honest &amp; guided measurements</h3>
-            <p>2D &amp; 3D ROIs, Brush masks, Repulsor, 9 guided clinical tools (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, nodes, A/N), and DICOM SR &amp; SEG.</p>
+            <div class="pillar-index" data-i18n="p4_idx">04 · QUANTIFICATION</div>
+            <h3 data-i18n="p4_title">Honest &amp; guided measurements</h3>
+            <p data-i18n="p4_body">2D &amp; 3D ROIs, Brush masks, Repulsor, 9 guided clinical tools (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, nodes, A/N), and DICOM SR &amp; SEG.</p>
           </article>
           <article class="pillar-card">
-            <div class="pillar-index">05 · NETWORKING</div>
-            <h3>PACS, DICOM TLS &amp; DICOMweb</h3>
-            <p>QIDO/WADO/STOW, full DICOM TLS on client &amp; receiver, retryable C-STORE send queue, worklist, autorouting, RIS links, and plain-language diagnostics.</p>
+            <div class="pillar-index" data-i18n="p5_idx">05 · NETWORKING</div>
+            <h3 data-i18n="p5_title">PACS, DICOM TLS &amp; DICOMweb</h3>
+            <p data-i18n="p5_body">QIDO/WADO/STOW, full DICOM TLS on client &amp; receiver, retryable C-STORE send queue, worklist, autorouting, RIS links, and plain-language diagnostics.</p>
           </article>
           <article class="pillar-card">
-            <div class="pillar-index">06 · PRIVACY</div>
-            <h3>Verified anonymization</h3>
-            <p>Every anonymized export is read back and audited against original identifiers, plus per-scanner burned-in text blanking and offline HTML5 teaching slides.</p>
+            <div class="pillar-index" data-i18n="p6_idx">06 · PRIVACY</div>
+            <h3 data-i18n="p6_title">Verified anonymization</h3>
+            <p data-i18n="p6_body">Every anonymized export is read back and audited against original identifiers, plus per-scanner burned-in text blanking and offline HTML5 teaching slides.</p>
           </article>
         </div>
       </div>
@@ -191,115 +215,115 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">Capabilities</p>
-          <h2>Everything inside the workstation.</h2>
-          <p>Select an area to inspect what SekhmetX supports today across reading, 3D reconstruction, measurements, networking, and teaching.</p>
+          <p class="section-label" data-i18n="feat_label">Capabilities</p>
+          <h2 data-i18n="feat_heading">Everything inside the workstation.</h2>
+          <p data-i18n="feat_sub">Select an area to inspect what SekhmetX supports today across reading, 3D reconstruction, measurements, networking, and teaching.</p>
         </div>
 
         <div class="feature-shell">
           <div class="feature-nav" role="tablist" aria-label="Feature categories">
             <button id="ftab-reading" class="feature-tab" role="tab" aria-selected="true" aria-controls="fpanel-reading">
-              <span class="feature-tab-title">2D Viewing &amp; Library</span>
-              <span class="feature-tab-sub">Presets, codecs, cine, PET-CT</span>
+              <span class="feature-tab-title" data-i18n="ftab_reading_t">2D Viewing &amp; Library</span>
+              <span class="feature-tab-sub" data-i18n="ftab_reading_s">Presets, codecs, cine, PET-CT</span>
             </button>
             <button id="ftab-mpr" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-mpr">
-              <span class="feature-tab-title">MPR, Stenosis &amp; 3D</span>
-              <span class="feature-tab-sub">Curved MPR, Cinematic 3D, sync</span>
+              <span class="feature-tab-title" data-i18n="ftab_mpr_t">MPR, Stenosis &amp; 3D</span>
+              <span class="feature-tab-sub" data-i18n="ftab_mpr_s">Curved MPR, Cinematic 3D, sync</span>
             </button>
             <button id="ftab-roi" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-roi">
-              <span class="feature-tab-title">ROIs, Masks &amp; DICOM SEG</span>
-              <span class="feature-tab-sub">Brush, Repulsor, SR &amp; SEG</span>
+              <span class="feature-tab-title" data-i18n="ftab_roi_t">ROIs, Guided Tools &amp; SEG</span>
+              <span class="feature-tab-sub" data-i18n="ftab_roi_s">Brush, 9 calculators, SR &amp; SEG</span>
             </button>
             <button id="ftab-pacs" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-pacs">
-              <span class="feature-tab-title">PACS &amp; DICOMweb</span>
-              <span class="feature-tab-sub">DIMSE, QIDO/WADO/STOW, receiver</span>
+              <span class="feature-tab-title" data-i18n="ftab_pacs_t">PACS &amp; DICOMweb</span>
+              <span class="feature-tab-sub" data-i18n="ftab_pacs_s">DIMSE, TLS, QIDO/WADO/STOW</span>
             </button>
             <button id="ftab-privacy" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-privacy">
-              <span class="feature-tab-title">Teaching &amp; Privacy</span>
-              <span class="feature-tab-sub">HTML5 slides, de-ID audit, PDF</span>
+              <span class="feature-tab-title" data-i18n="ftab_privacy_t">Teaching &amp; Privacy</span>
+              <span class="feature-tab-sub" data-i18n="ftab_privacy_s">HTML5 slides, de-ID audit, PDF</span>
             </button>
             <button id="ftab-ai" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-ai">
-              <span class="feature-tab-title">AI &amp; Study Mode</span>
-              <span class="feature-tab-sub">TotalSegmentator, MCP server</span>
+              <span class="feature-tab-title" data-i18n="ftab_ai_t">AI &amp; Study Mode</span>
+              <span class="feature-tab-sub" data-i18n="ftab_ai_s">TotalSegmentator, MCP server</span>
             </button>
           </div>
 
           <div>
             <div id="fpanel-reading" class="feature-panel" role="tabpanel" aria-labelledby="ftab-reading">
-              <h3>2D Viewing &amp; Library</h3>
-              <p class="feature-panel-intro">Instant study access with broad DICOM transfer-syntax support and Horos-familiar hanging and reading ergonomics.</p>
+              <h3 data-i18n="fp_reading_h">2D Viewing &amp; Library</h3>
+              <p class="feature-panel-intro" data-i18n="fp_reading_intro">Instant study access with broad DICOM transfer-syntax support and Horos-familiar hanging and reading ergonomics.</p>
               <ul class="feature-list">
-                <li><strong>Modern DICOM codecs</strong>Uncompressed, RLE, baseline/12-bit/lossless JPEG, JPEG 2000, HTJ2K, JPEG-LS, and JPEG XL — plus on-the-fly repair for malformed scan headers and streaming ZIP64 up to 32 GB.</li>
-                <li><strong>Smart series grouping</strong>Automatically nests scanner-generated axial/coronal/sagittal reconstructions under thin-slice MPR cards, separates incompatible kernels, and flags <code>RX</code> and <code>DOC</code> series.</li>
-                <li><strong>Library &amp; Smart Albums</strong>SQLite library with detached multi-monitor Library window, Today / Last 7 / Last 30 Days / Recent / Not Opened / Key Images, unread dots, watch folders, and non-destructive Horos import.</li>
-                <li><strong>2D reading ergonomics</strong>GPU window/level, Horos presets (<code>1–9</code>), 31 CLUTs, 22 convolution filters, separate Precise Mouse toggles for zoom and ROIs, and prior-study framing with a Previous badge.</li>
-                <li><strong>Ultrasound &amp; Cine</strong>Recorded-order ultrasound loop list, simultaneous multi-tile playback, trimmable cardiac-cycle loops, anatomical M-mode strips, and automatic ultrasound region calibration.</li>
-                <li><strong>PET-CT Fusion &amp; Hanging Protocols</strong>3D patient-space multi-modality fusion on any plane with six alpha curves, calibrated SUV readouts, inline DICOM tag editing, and customizable per-modality Hanging Protocols.</li>
+                <li data-i18n-html="fr_1"><strong>Modern DICOM codecs</strong>Uncompressed, RLE, baseline/12-bit/lossless JPEG, JPEG 2000, HTJ2K, JPEG-LS, and JPEG XL — plus on-the-fly repair for malformed scan headers and streaming ZIP64 up to 32 GB.</li>
+                <li data-i18n-html="fr_2"><strong>Smart series grouping</strong>Automatically nests scanner-generated axial/coronal/sagittal reconstructions under thin-slice MPR cards, separates incompatible kernels, and flags <code>RX</code> and <code>DOC</code> series.</li>
+                <li data-i18n-html="fr_3"><strong>Library &amp; Smart Albums</strong>SQLite library with detached multi-monitor Library window, Today / Last 7 / Last 30 Days / Recent / Not Opened / Key Images, unread dots, watch folders, and non-destructive Horos import.</li>
+                <li data-i18n-html="fr_4"><strong>2D reading ergonomics</strong>GPU window/level, Horos presets (<code>1–9</code>), 31 CLUTs, 22 convolution filters, separate Precise Mouse toggles for zoom and ROIs, and prior-study framing with a Previous badge.</li>
+                <li data-i18n-html="fr_5"><strong>Ultrasound &amp; Cine</strong>Recorded-order ultrasound loop list, simultaneous multi-tile playback, trimmable cardiac-cycle loops, anatomical M-mode strips, and automatic ultrasound region calibration.</li>
+                <li data-i18n-html="fr_6"><strong>PET-CT Fusion &amp; Hanging Protocols</strong>3D patient-space multi-modality fusion on any plane with six alpha curves, calibrated SUV readouts, inline DICOM tag editing, and customizable per-modality Hanging Protocols.</li>
               </ul>
             </div>
 
             <div id="fpanel-mpr" class="feature-panel" role="tabpanel" aria-labelledby="ftab-mpr" hidden>
-              <h3>MPR, Vessel Stenosis &amp; 3D</h3>
-              <p class="feature-panel-intro">Interactive multi-planar reformatting, vascular quantification, and GPU volume rendering without needing a separate workstation.</p>
+              <h3 data-i18n="fp_mpr_h">MPR, Vessel Stenosis &amp; 3D</h3>
+              <p class="feature-panel-intro" data-i18n="fp_mpr_intro">Interactive multi-planar reformatting, vascular quantification, and GPU volume rendering without needing a separate workstation.</p>
               <ul class="feature-list">
-                <li><strong>Three-plane &amp; oblique MPR</strong>In-place and 3-pane Ax·Cor·Sag views with linked crosshairs, native pixel preservation, thick-slab MIP/MinIP/Mean, gantry-tilt support, and 3D rotate.</li>
-                <li><strong>Curved MPR &amp; Vessel Stenosis</strong>Trace any vessel or spine to straighten it, inspect perpendicular cross-sections, fly through virtual endoscopy, and run Carotid distal NASCET or Coronary interpolated stenosis with calcium &amp; stent-strut exclusion, minimum Feret diameter, and plaque HU bands.</li>
-                <li><strong>Progressive Cinematic 3D</strong>GPU volume rendering and 3D MIP with ~0% idle GPU usage, 3D Slicer clinical presets (CT Bone, CT AAA, CT Chest, MR Angio), 29 Horos presets, Transfer Function Shift, crevice shading, and progressive volumetric shadows.</li>
-                <li><strong>Sculpting &amp; CT Bone Removal</strong>Draggable 3D Crop Box face handles directly on the volume, 3D scissors with 1-click Keep Largest Island (table removal), and undoable 1-click planar-margin CT Bone Removal synced across 2D, MPR, and 3D.</li>
-                <li><strong>Automatic 3D Study Comparison</strong>Side-by-side comparison of prior and current exams with 6-DOF body-outline alignment, slice-by-slice breathing refinement, physical scale matching (<code>= mm</code>), and manual <code>Ctrl</code>/<code>Cmd</code> offset lock.</li>
-                <li><strong>3D-Linked Landmarks &amp; Mesh Export</strong>Place persistent named 3D landmarks visible across 2D, MPR, and 3D VR with one-click jump, and export 3D surfaces as <code>.stl</code>, <code>.3mf</code>, <code>.obj</code>, or <code>.ply</code>.</li>
+                <li data-i18n-html="fm_1"><strong>Three-plane &amp; oblique MPR</strong>In-place and 3-pane Ax·Cor·Sag views with linked crosshairs, native pixel preservation, thick-slab MIP/MinIP/Mean, gantry-tilt support, and 3D rotate.</li>
+                <li data-i18n-html="fm_2"><strong>Curved MPR &amp; Vessel Stenosis</strong>Trace any vessel or spine to straighten it, inspect perpendicular cross-sections, fly through virtual endoscopy, and run Carotid distal NASCET or Coronary interpolated stenosis with calcium &amp; stent-strut exclusion, minimum Feret diameter, and plaque HU bands.</li>
+                <li data-i18n-html="fm_3"><strong>Progressive Cinematic 3D</strong>GPU volume rendering and 3D MIP with ~0% idle GPU usage, 3D Slicer clinical presets (CT Bone, CT AAA, CT Chest, MR Angio), 29 Horos presets, Transfer Function Shift, crevice shading, and progressive volumetric shadows.</li>
+                <li data-i18n-html="fm_4"><strong>Sculpting &amp; CT Bone Removal</strong>Draggable 3D Crop Box face handles directly on the volume, 3D scissors with 1-click Keep Largest Island (table removal), and undoable 1-click planar-margin CT Bone Removal synced across 2D, MPR, and 3D.</li>
+                <li data-i18n-html="fm_5"><strong>Automatic 3D Study Comparison</strong>Side-by-side comparison of prior and current exams with 6-DOF body-outline alignment, slice-by-slice breathing refinement, physical scale matching (<code>= mm</code>), and manual <code>Ctrl</code>/<code>Cmd</code> offset lock.</li>
+                <li data-i18n-html="fm_6"><strong>3D-Linked Landmarks &amp; Mesh Export</strong>Place persistent named 3D landmarks visible across 2D, MPR, and 3D VR with one-click jump, and export 3D surfaces as <code>.stl</code>, <code>.3mf</code>, <code>.obj</code>, or <code>.ply</code>.</li>
               </ul>
             </div>
 
             <div id="fpanel-roi" class="feature-panel" role="tabpanel" aria-labelledby="ftab-roi" hidden>
-              <h3>ROIs, Painted Masks &amp; DICOM SEG</h3>
-              <p class="feature-panel-intro">Precision 2D/3D quantification from unfiltered pixels with standards-compliant DICOM interoperability.</p>
+              <h3 data-i18n="fp_roi_h">ROIs, Guided Clinical Tools &amp; DICOM SEG</h3>
+              <p class="feature-panel-intro" data-i18n="fp_roi_intro">Precision 2D/3D quantification from unfiltered pixels with 9 guided clinical calculators and standards-compliant DICOM interoperability.</p>
               <ul class="feature-list">
-                <li><strong>2D &amp; cross-slice 3D ROIs</strong>Length, open polygon, angle, Cobb angle, arrow, oval, rectangle, polygon, pencil, and point — including cross-slice 3D lengths and paths in patient space, plus live two-length ratios and 4× pointer magnifier.</li>
-                <li><strong>Painted Brush &amp; Repulsor</strong>Paint and erase (<code>Alt</code>) pixel masks with morphology filters (dilate/erode/open/close), merge, polygon conversion, multi-slice 3D volume &amp; diameters, and Repulsor contour pushing.</li>
-                <li><strong>Spacing-aware Copy/Paste &amp; Undo</strong>Copy and paste ROIs across series with different pixel spacings while preserving physical size in mm (<code>Ctrl+Shift+C/V</code>), with single-step atomic undo/redo (<code>Ctrl+Z/Y</code>).</li>
-                <li><strong>Honest calibration markers</strong>Flags detector-plane radiograph measurements (<code>†</code>), unstated pixel spacing (<code>?</code>), and optional magnification correction (<code>≈</code>); supports known-length calibration.</li>
-                <li><strong>DICOM SEG &amp; Mask Exchange</strong>Read and write standard DICOM Segmentation Storage (<code>.dcm</code> — BINARY, FRACTIONAL, LABELMAP), export painted Brush ROIs as DICOM SEG, and import/export NIfTI (<code>.nii.gz</code>) and 3D Slicer NRRD (<code>.nrrd</code>).</li>
-                <li><strong>DICOM SR, GSPS &amp; Reports</strong>Save and read back TID 1500 measurement reports and Key Object Selection documents, apply GSPS presentation states, and build structured PDF/HTML reports from built-in or imported Word/RTF templates.</li>
+                <li data-i18n-html="fo_1"><strong>2D &amp; cross-slice 3D ROIs</strong>Length, open polygon, angle, Cobb angle, arrow, oval, rectangle, polygon, pencil, and point — including cross-slice 3D lengths and paths in patient space, plus live two-length ratios and 4× pointer magnifier.</li>
+                <li data-i18n-html="fo_2"><strong>Painted Brush &amp; Repulsor</strong>Paint and erase (<code>Alt</code>) pixel masks with morphology filters (dilate/erode/open/close), merge, polygon conversion, multi-slice 3D volume &amp; diameters, and Repulsor contour pushing.</li>
+                <li data-i18n-html="fo_3"><strong>9 Guided Clinical Measurements</strong>Literature-backed calculators for MRPI / MRPI 2.0, Evans &amp; Callosal Angle, L3 Body Composition, MR Liver Fat (PDFF) &amp; Iron (R2*), CT Emphysema (LAA-950/Perc15), Genant Spine, Aortic Diameters, Cervical Lymph-Node Levels, and Nasopharynx A/N Ratio — with 1-click report insertion.</li>
+                <li data-i18n-html="fo_4"><strong>Spacing-aware Copy/Paste &amp; Calibration</strong>Copy and paste ROIs across series preserving physical mm (<code>Ctrl+Shift+C/V</code>) with atomic undo/redo (<code>Ctrl+Z/Y</code>), plus honest detector-plane (<code>†</code>), unstated spacing (<code>?</code>), and magnification (<code>≈</code>) markers.</li>
+                <li data-i18n-html="fo_5"><strong>DICOM SEG &amp; Mask Exchange</strong>Read and write standard DICOM Segmentation Storage (<code>.dcm</code> — BINARY, FRACTIONAL, LABELMAP), export painted Brush ROIs as DICOM SEG, and import/export NIfTI (<code>.nii.gz</code>) and 3D Slicer NRRD (<code>.nrrd</code>).</li>
+                <li data-i18n-html="fo_6"><strong>DICOM SR, GSPS &amp; Reports</strong>Save and read back TID 1500 measurement reports and Key Object Selection documents, apply GSPS presentation states, and build structured PDF/HTML reports from built-in or imported Word/RTF templates.</li>
               </ul>
             </div>
 
             <div id="fpanel-pacs" class="feature-panel" role="tabpanel" aria-labelledby="ftab-pacs" hidden>
-              <h3>PACS, DICOM TLS &amp; DICOMweb</h3>
-              <p class="feature-panel-intro">Connect to hospital PACS, encrypted TLS nodes, DICOMweb servers, or RIS links with plain-language diagnostics.</p>
+              <h3 data-i18n="fp_pacs_h">PACS, DICOM TLS &amp; DICOMweb</h3>
+              <p class="feature-panel-intro" data-i18n="fp_pacs_intro">Connect to hospital PACS, encrypted TLS nodes, DICOMweb servers, or RIS links with plain-language diagnostics.</p>
               <ul class="feature-list">
-                <li><strong>DICOMweb &amp; WADO hygiene</strong>QIDO-RS study search, WADO-RS streaming retrieve (with DICOM payload verification against proxy sign-in pages), and STOW-RS send over HTTP/HTTPS.</li>
-                <li><strong>Classic DIMSE &amp; DICOM TLS</strong>Full encrypted TLS (with fail-closed peer verification &amp; custom hospital CA PEM) across C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, Modality Worklist, and Storage Commitment.</li>
-                <li><strong>Retryable send &amp; retrieve inventory</strong>Automatic unsent-only C-STORE retries (5×, 1 h, 12 h), duplicate-retrieve node guards, and persistent JSON retrieve manifests.</li>
-                <li><strong>TLS-capable SCP Receiver</strong>Receive studies directly into your library over plain TCP or TLS, answer peer C-FIND/C-MOVE queries, and restrict access via an allowed-devices list.</li>
-                <li><strong>Autorouting &amp; RIS deep links</strong>Forward incoming studies with priors using retryable rules, run periodic auto-queries, and launch directly into studies from <code>sekhmetx://</code> or <code>horos://</code> RIS links.</li>
-                <li><strong>Plain-language diagnostics</strong>Association rejections, AE title mismatches, TLS certificate problems, and timeout errors are explained in clear English &amp; Spanish instead of hex codes.</li>
+                <li data-i18n-html="fp_1"><strong>DICOMweb &amp; WADO hygiene</strong>QIDO-RS study search, WADO-RS streaming retrieve (with DICOM payload verification against proxy sign-in pages), and STOW-RS send over HTTP/HTTPS.</li>
+                <li data-i18n-html="fp_2"><strong>Classic DIMSE &amp; DICOM TLS</strong>Full encrypted TLS (with fail-closed peer verification &amp; custom hospital CA PEM) across C-ECHO, C-FIND, C-GET, C-MOVE, C-STORE, Modality Worklist, and Storage Commitment.</li>
+                <li data-i18n-html="fp_3"><strong>Retryable send &amp; retrieve inventory</strong>Automatic unsent-only C-STORE retries (5×, 1 h, 12 h), duplicate-retrieve node guards, and persistent JSON retrieve manifests.</li>
+                <li data-i18n-html="fp_4"><strong>TLS-capable SCP Receiver</strong>Receive studies directly into your library over plain TCP or TLS, answer peer C-FIND/C-MOVE queries, and restrict access via an allowed-devices list.</li>
+                <li data-i18n-html="fp_5"><strong>Autorouting &amp; RIS deep links</strong>Forward incoming studies with priors using retryable rules, run periodic auto-queries, and launch directly into studies from <code>sekhmetx://</code> or <code>horos://</code> RIS links.</li>
+                <li data-i18n-html="fp_6"><strong>Plain-language diagnostics</strong>Association rejections, AE title mismatches, TLS certificate problems, and timeout errors are explained in clear English &amp; Spanish instead of hex codes.</li>
               </ul>
             </div>
 
             <div id="fpanel-privacy" class="feature-panel" role="tabpanel" aria-labelledby="ftab-privacy" hidden>
-              <h3>Teaching Slides &amp; Built-in Privacy</h3>
-              <p class="feature-panel-intro">Share teaching cases, lectures, and anonymized exports with automatic post-export verification.</p>
+              <h3 data-i18n="fp_priv_h">Teaching Slides &amp; Built-in Privacy</h3>
+              <p class="feature-panel-intro" data-i18n="fp_priv_intro">Share teaching cases, lectures, and anonymized exports with automatic post-export verification.</p>
               <ul class="feature-list">
-                <li><strong>Interactive HTML5 Teaching Slides</strong>Export a single slice, chosen organ range, or full series (with optional Coronal &amp; Sagittal MPR tabs) as one self-contained offline <code>.html</code> file with live W/L, presets, scroll, cine, zoom, and invert.</li>
-                <li><strong>Read-back de-identification audit</strong>Every anonymized copy is read back and verified against the original patient name, ID, institution, station, dates, and UIDs — listing any leftover match before you keep it.</li>
-                <li><strong>Burned-in text blanking</strong>Automatically blanks text outside ultrasound image regions, warns on potentially burned-in annotations, and saves per-scanner blanking rectangle templates.</li>
-                <li><strong>Teaching cases &amp; date shifting</strong>Create de-identified teaching copies with repeatable UIDs and consistent per-case date offsets (preserving patient age and exam intervals) backed by a local-only register.</li>
-                <li><strong>Share packages &amp; clean clipboard</strong>Package key images into a mobile-friendly share folder/zip, export PNG/GIF/MP4/AVI clips, or press <code>Ctrl+C</code> / <code>Cmd+C</code> to copy the viewport stripped of patient info.</li>
-                <li><strong>11 languages &amp; themes</strong>English and Spanish plus 9 beta translations; flat dark carbon-slate, pure-black OLED, light, or system theme with customizable accent colours.</li>
+                <li data-i18n-html="fv_1"><strong>Interactive HTML5 Teaching Slides</strong>Export a single slice, chosen organ range, or full series (with optional Coronal &amp; Sagittal MPR tabs) as one self-contained offline <code>.html</code> file with live W/L, presets, scroll, cine, zoom, and invert.</li>
+                <li data-i18n-html="fv_2"><strong>Read-back de-identification audit</strong>Every anonymized copy is read back and verified against the original patient name, ID, institution, station, dates, and UIDs — listing any leftover match before you keep it.</li>
+                <li data-i18n-html="fv_3"><strong>Burned-in text blanking</strong>Automatically blanks text outside ultrasound image regions, warns on potentially burned-in annotations, and saves per-scanner blanking rectangle templates.</li>
+                <li data-i18n-html="fv_4"><strong>Teaching cases &amp; date shifting</strong>Create de-identified teaching copies with repeatable UIDs and consistent per-case date offsets (preserving patient age and exam intervals) backed by a local-only register.</li>
+                <li data-i18n-html="fv_5"><strong>Share packages &amp; clean clipboard</strong>Package key images into a mobile-friendly share folder/zip, export PNG/GIF/MP4/AVI clips, or press <code>Ctrl+C</code> / <code>Cmd+C</code> to copy the viewport stripped of patient info.</li>
+                <li data-i18n-html="fv_6"><strong>11 languages &amp; themes</strong>English and Spanish plus 9 beta translations; flat dark carbon-slate, pure-black OLED, light, or system theme with customizable accent colours.</li>
               </ul>
             </div>
 
             <div id="fpanel-ai" class="feature-panel" role="tabpanel" aria-labelledby="ftab-ai" hidden>
-              <h3>AI Study Mode &amp; Automation</h3>
-              <p class="feature-panel-intro">Optional local AI anatomy tools and a native Model Context Protocol server for scriptable workflows.</p>
+              <h3 data-i18n="fp_ai_h">AI Study Mode &amp; Automation</h3>
+              <p class="feature-panel-intro" data-i18n="fp_ai_intro">Optional local AI anatomy tools and a native Model Context Protocol server for scriptable workflows.</p>
               <ul class="feature-list">
-                <li><strong>TotalSegmentator Study Mode</strong>Run TotalSegmentator inside an isolated local Python environment with live progress and automatic GPU acceleration (NVIDIA CUDA, AMD ROCm, Intel Arc XPU, Apple Metal, or CPU).</li>
-                <li><strong>Live cursor anatomy hover</strong>Overlay semi-transparent colour-coded organ masks on 2D and MPR slices and see the exact anatomical structure under your cursor in real time.</li>
-                <li><strong>3D Seeded Lesion Volumetry</strong>Grow a 3D lesion volume from a single Point ROI to get volume in <code>cm³</code>, Mean/Min/Max HU, and 3D bounding dimensions — exportable as DICOM SEG, NIfTI, or NRRD.</li>
-                <li><strong>Built-in MCP Server (<code>--mcp</code>)</strong>Stdio JSON-RPC 2.0 Model Context Protocol server exposing <code>list_studies</code>, <code>render_slice</code>, <code>dicom_metadata</code>, <code>pacs_echo</code>, and <code>anonymize_study</code> for AI assistants.</li>
-                <li><strong>CLI inspection &amp; verification</strong>Batch-check archives (<code>--check</code>), list studies (<code>--list</code>), headless-render PNGs (<code>--render</code>), and verify ROI statistics (<code>--roi</code>) from the command line.</li>
-                <li><strong>Verified in-app updates</strong>Checks GitHub Releases, verifies SHA-256 checksums before replacing binaries, and ad-hoc re-signs macOS bundles cleanly in place.</li>
+                <li data-i18n-html="fa_1"><strong>TotalSegmentator Study Mode</strong>Run TotalSegmentator inside an isolated local Python environment with live progress and automatic GPU acceleration (NVIDIA CUDA, AMD ROCm, Intel Arc XPU, Apple Metal, or CPU).</li>
+                <li data-i18n-html="fa_2"><strong>Live cursor anatomy hover</strong>Overlay semi-transparent colour-coded organ masks on 2D and MPR slices and see the exact anatomical structure under your cursor in real time.</li>
+                <li data-i18n-html="fa_3"><strong>3D Seeded Lesion Volumetry</strong>Grow a 3D lesion volume from a single Point ROI to get volume in <code>cm³</code>, Mean/Min/Max HU, and 3D bounding dimensions — exportable as DICOM SEG, NIfTI, or NRRD.</li>
+                <li data-i18n-html="fa_4"><strong>Built-in MCP Server (<code>--mcp</code>)</strong>Stdio JSON-RPC 2.0 Model Context Protocol server exposing <code>list_studies</code>, <code>render_slice</code>, <code>dicom_metadata</code>, <code>pacs_echo</code>, and <code>anonymize_study</code> for AI assistants.</li>
+                <li data-i18n-html="fa_5"><strong>CLI inspection &amp; verification</strong>Batch-check archives (<code>--check</code>), list studies (<code>--list</code>), headless-render PNGs (<code>--render</code>), and verify ROI statistics (<code>--roi</code>) from the command line.</li>
+                <li data-i18n-html="fa_6"><strong>Verified in-app updates</strong>Checks GitHub Releases, verifies SHA-256 checksums before replacing binaries, and ad-hoc re-signs macOS bundles cleanly in place.</li>
               </ul>
             </div>
           </div>
@@ -310,22 +334,22 @@
     <section id="download" class="section">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">Download</p>
-          <h2>Install SekhmetX <span data-release-version>v0.9.47</span>.</h2>
-          <p>Download directly from GitHub Releases (automatically synced with the latest build) or install via your platform's package manager.</p>
+          <p class="section-label" data-i18n="dl_label">Download</p>
+          <h2><span data-i18n="dl_heading">Install SekhmetX</span> <span data-release-version>v0.9.47</span>.</h2>
+          <p data-i18n="dl_sub">Download directly from GitHub Releases (automatically synced with the latest build) or install via your platform's package manager.</p>
         </div>
 
         <div class="download-grid">
           <div class="panel-card">
-            <h3>Direct downloads</h3>
-            <p class="panel-card-sub">Single standalone executable — no runtime dependencies required. Windows installer needs no admin rights.</p>
+            <h3 data-i18n="dl_direct_h">Direct downloads</h3>
+            <p class="panel-card-sub" data-i18n="dl_direct_sub">Single standalone executable — no runtime dependencies required. Windows installer needs no admin rights.</p>
 
             <table class="download-table">
               <thead>
                 <tr>
-                  <th>Platform</th>
-                  <th>Notes</th>
-                  <th>Files</th>
+                  <th data-i18n="dl_col_platform">Platform</th>
+                  <th data-i18n="dl_col_notes">Notes</th>
+                  <th data-i18n="dl_col_files">Files</th>
                 </tr>
               </thead>
               <tbody>
@@ -334,7 +358,7 @@
                     <span class="platform-name">Windows</span>
                     <span class="platform-arch">x86-64 (Intel / AMD)</span>
                   </td>
-                  <td>Installer or portable</td>
+                  <td data-i18n="dl_note_win64">Installer or portable</td>
                   <td>
                     <div class="asset-links">
                       <a class="asset-pill" data-asset-suffix="windows-x86_64-setup.exe" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest">setup.exe</a>
@@ -347,7 +371,7 @@
                     <span class="platform-name">Windows on ARM</span>
                     <span class="platform-arch">ARM64 (Snapdragon / Copilot+)</span>
                   </td>
-                  <td>Native ARM64 build</td>
+                  <td data-i18n="dl_note_winarm">Native ARM64 build</td>
                   <td>
                     <div class="asset-links">
                       <a class="asset-pill" data-asset-suffix="windows-arm64-setup.exe" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest">setup.exe</a>
@@ -360,7 +384,7 @@
                     <span class="platform-name">macOS</span>
                     <span class="platform-arch">Apple Silicon (M1–M4, macOS 12+)</span>
                   </td>
-                  <td>Ad-hoc signed app</td>
+                  <td data-i18n="dl_note_mac">Ad-hoc signed app</td>
                   <td>
                     <div class="asset-links">
                       <a class="asset-pill" data-asset-suffix="macos-arm64-app.zip" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest">.app.zip</a>
@@ -373,7 +397,7 @@
                     <span class="platform-name">Linux</span>
                     <span class="platform-arch">x86-64 (Wayland / X11)</span>
                   </td>
-                  <td>Vulkan or OpenGL</td>
+                  <td data-i18n="dl_note_linux">Vulkan or OpenGL</td>
                   <td>
                     <div class="asset-links">
                       <a class="asset-pill" data-asset-suffix="linux-x86_64.tar.gz" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest">.tar.gz</a>
@@ -384,14 +408,14 @@
             </table>
 
             <div class="checksum-row">
-              <span>Verify every download against published checksums.</span>
+              <span data-i18n="dl_checksum">Verify every download against published checksums.</span>
               <a class="asset-pill" data-asset-suffix="SHA256SUMS" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest">SHA256SUMS</a>
             </div>
           </div>
 
           <div class="panel-card">
-            <h3>Package managers</h3>
-            <p class="panel-card-sub">Automated release workflows generate manifests for Homebrew, Winget, and Chocolatey alongside the community Arch AUR package.</p>
+            <h3 data-i18n="dl_pkg_h">Package managers</h3>
+            <p class="panel-card-sub" data-i18n="dl_pkg_sub">Automated release workflows generate manifests for Homebrew, Winget, and Chocolatey alongside the community Arch AUR package.</p>
 
             <div class="pkg-tabs" role="tablist" aria-label="Package manager commands">
               <button id="ptab-brew" class="pkg-tab" role="tab" aria-selected="true" aria-controls="ppanel-brew">Homebrew</button>
@@ -402,38 +426,38 @@
 
             <div id="ppanel-brew" role="tabpanel" aria-labelledby="ptab-brew">
               <div class="code-box">
-                <button class="copy-btn" type="button" data-copy-target="code-brew">Copy</button>
+                <button class="copy-btn" type="button" data-copy-target="code-brew" data-i18n="copy">Copy</button>
                 <pre id="code-brew">brew tap CosmicTaco22/sekhmetx
 brew install --cask sekhmetx</pre>
               </div>
-              <p class="pkg-note">Requires the <code>CosmicTaco22/homebrew-sekhmetx</code> tap (auto-updated on release once enabled — see <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/docs/PACKAGING.md" target="_blank" rel="noopener">PACKAGING.md</a>).</p>
+              <p class="pkg-note" data-i18n-html="pkg_brew_note">Requires the <code>CosmicTaco22/homebrew-sekhmetx</code> tap (auto-updated on release once enabled — see <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/docs/PACKAGING.md" target="_blank" rel="noopener">PACKAGING.md</a>).</p>
             </div>
 
             <div id="ppanel-winget" role="tabpanel" aria-labelledby="ptab-winget" hidden>
               <div class="code-box">
-                <button class="copy-btn" type="button" data-copy-target="code-winget">Copy</button>
+                <button class="copy-btn" type="button" data-copy-target="code-winget" data-i18n="copy">Copy</button>
                 <pre id="code-winget">winget install CosmicTaco22.SekhmetX</pre>
               </div>
-              <p class="pkg-note">Supports both Windows x64 and Windows ARM64 installers once published to <code>microsoft/winget-pkgs</code> (manifests are generated automatically on each release).</p>
+              <p class="pkg-note" data-i18n-html="pkg_winget_note">Supports both Windows x64 and Windows ARM64 installers once published to <code>microsoft/winget-pkgs</code> (manifests are generated automatically on each release).</p>
             </div>
 
             <div id="ppanel-choco" role="tabpanel" aria-labelledby="ptab-choco" hidden>
               <div class="code-box">
-                <button class="copy-btn" type="button" data-copy-target="code-choco">Copy</button>
+                <button class="copy-btn" type="button" data-copy-target="code-choco" data-i18n="copy">Copy</button>
                 <pre id="code-choco">choco install sekhmetx</pre>
               </div>
-              <p class="pkg-note">Builds a ready-to-install <code>.nupkg</code> on every release and pushes to Chocolatey when configured.</p>
+              <p class="pkg-note" data-i18n-html="pkg_choco_note">Builds a ready-to-install <code>.nupkg</code> on every release and pushes to Chocolatey when configured.</p>
             </div>
 
             <div id="ppanel-aur" role="tabpanel" aria-labelledby="ptab-aur" hidden>
               <div class="code-box">
-                <button class="copy-btn" type="button" data-copy-target="code-aur">Copy</button>
+                <button class="copy-btn" type="button" data-copy-target="code-aur" data-i18n="copy">Copy</button>
                 <pre id="code-aur">yay -S sekhmetx-bin</pre>
               </div>
-              <p class="pkg-note">Community-maintained on the <a href="https://aur.archlinux.org/packages/sekhmetx-bin" target="_blank" rel="noopener">Arch User Repository</a> (by <code>lcd1232</code>). Install <code>vulkan-icd-loader</code> for hardware-accelerated 3D.</p>
+              <p class="pkg-note" data-i18n-html="pkg_aur_note">Community-maintained on the <a href="https://aur.archlinux.org/packages/sekhmetx-bin" target="_blank" rel="noopener">Arch User Repository</a> (by <code>lcd1232</code>). Install <code>vulkan-icd-loader</code> for hardware-accelerated 3D.</p>
             </div>
 
-            <div class="first-launch-notes">
+            <div class="first-launch-notes" data-i18n-html="first_launch_html">
               <strong>First launch note:</strong> Releases are not commercially code-signed. On Windows SmartScreen, click <strong>More info → Run anyway</strong>. On macOS, open via <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>, or run <code>xattr -cr /Applications/SekhmetX.app &amp;&amp; codesign --force --deep --sign - /Applications/SekhmetX.app</code>.
             </div>
           </div>
@@ -444,58 +468,58 @@ brew install --cask sekhmetx</pre>
     <section id="shortcuts" class="section">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">Reading-room speed</p>
-          <h2>Keyboard &amp; mouse shortcuts.</h2>
-          <p>Designed around Horos and IsiX conventions, with customizable bindings in Settings.</p>
+          <p class="section-label" data-i18n="sc_label">Reading-room speed</p>
+          <h2 data-i18n="sc_heading">Keyboard &amp; mouse shortcuts.</h2>
+          <p data-i18n="sc_sub">Designed around Horos and IsiX conventions, with customizable bindings in Settings.</p>
         </div>
 
         <div class="shortcuts-grid">
           <div class="shortcut-row">
-            <span class="shortcut-action">Scroll images / jump 10</span>
+            <span class="shortcut-action" data-i18n="sc_1">Scroll images / jump 10</span>
             <span class="shortcut-keys"><kbd>Wheel</kbd> <kbd>↑</kbd><kbd>↓</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Previous / next series (or Brush size)</span>
+            <span class="shortcut-action" data-i18n="sc_2">Previous / next series (or Brush size)</span>
             <span class="shortcut-keys"><kbd>[</kbd> <kbd>]</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Axial / Coronal / Sagittal plane</span>
+            <span class="shortcut-action" data-i18n="sc_3">Axial / Coronal / Sagittal plane</span>
             <span class="shortcut-keys"><kbd>A</kbd> <kbd>C</kbd> <kbd>S</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Window presets &amp; default</span>
+            <span class="shortcut-action" data-i18n="sc_4">Window presets &amp; default</span>
             <span class="shortcut-keys"><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Window/Level, Zoom, Invert</span>
+            <span class="shortcut-action" data-i18n="sc_5">Window/Level, Zoom, Invert</span>
             <span class="shortcut-keys"><kbd>W</kbd> <kbd>Z</kbd> <kbd>I</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Oblique MPR 3D rotate (+ roll)</span>
+            <span class="shortcut-action" data-i18n="sc_6">Oblique MPR 3D rotate (+ roll)</span>
             <span class="shortcut-keys"><kbd>O</kbd> <kbd>Shift</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Curved MPR / 3D Scissors</span>
+            <span class="shortcut-action" data-i18n="sc_7">Curved MPR / 3D Scissors</span>
             <span class="shortcut-keys"><kbd>U</kbd> <kbd>X</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Measurements (Length, Oval, Rect, Poly, Arrow)</span>
+            <span class="shortcut-action" data-i18n="sc_8">Measurements (Length, Oval, Rect, Poly, Arrow)</span>
             <span class="shortcut-keys"><kbd>L</kbd> <kbd>E</kbd> <kbd>B</kbd> <kbd>G</kbd> <kbd>Y</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Copy / paste ROIs across series (mm-preserved)</span>
+            <span class="shortcut-action" data-i18n="sc_9">Copy / paste ROIs across series (mm-preserved)</span>
             <span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Undo / redo ROI edits</span>
+            <span class="shortcut-action" data-i18n="sc_10">Undo / redo ROI edits</span>
             <span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Z</kbd> <kbd>Ctrl</kbd>+<kbd>Y</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Mark key image / Cine play</span>
+            <span class="shortcut-action" data-i18n="sc_11">Mark key image / Cine play</span>
             <span class="shortcut-keys"><kbd>K</kbd> <kbd>Space</kbd></span>
           </div>
           <div class="shortcut-row">
-            <span class="shortcut-action">Copy clean image (no PHI)</span>
+            <span class="shortcut-action" data-i18n="sc_12">Copy clean image (no PHI)</span>
             <span class="shortcut-keys"><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>C</kbd></span>
           </div>
         </div>
@@ -505,32 +529,32 @@ brew install --cask sekhmetx</pre>
     <section id="about" class="section">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">Open-source craft</p>
-          <h2>How the port works.</h2>
+          <p class="section-label" data-i18n="about_label">Open-source craft</p>
+          <h2 data-i18n="about_heading">How the port works.</h2>
         </div>
 
         <div class="about-grid">
           <div class="prose">
-            <p>
+            <p data-i18n-html="about_p1">
               <strong><a href="https://github.com/ThalesMMS/IsiX-DICOM-Viewer-macOS" target="_blank" rel="noopener">IsiX DICOM Viewer</a></strong>, maintained by Thales Matheus M Santos (<code>@ThalesMMS</code>), is an independent fork of Horos (itself derived from OsiriX) — roughly 380,000 lines of macOS-only Swift and Objective-C.
             </p>
-            <p>
+            <p data-i18n-html="about_p2">
               SekhmetX translates IsiX's clinical logic file by file into Rust — keeping its window/level math, VOI LUTs, geometry, ROI statistics, colour tables, and upstream test suites — while rebuilding the interface cleanly on <strong>egui</strong> and <strong>wgpu</strong> so the exact same viewer runs natively on Windows, macOS, and Linux.
             </p>
-            <p>
+            <p data-i18n-html="about_p3">
               SekhmetX also credits the <strong>Horos Project</strong>, <strong>OsiriX</strong>, <strong>3D Slicer</strong>, <strong>TotalSegmentator</strong>, <strong>Ruthos</strong>, and AUR maintainer <strong>lcd1232</strong>. SekhmetX is independent and is not made, sponsored, or endorsed by IsiX, Horos, Purview, or Pixmeo.
             </p>
           </div>
 
           <div class="panel-card">
-            <h3>Technical stack</h3>
+            <h3 data-i18n="stack_h">Technical stack</h3>
             <ul class="spec-list">
-              <li><span class="spec-label">Language</span><span class="spec-val">Rust (native single binary)</span></li>
-              <li><span class="spec-label">UI &amp; GPU</span><span class="spec-val">egui · wgpu (DX12 / Metal / Vulkan)</span></li>
-              <li><span class="spec-label">DICOM Core</span><span class="spec-val">dicom-rs · OpenJPEG · CharLS · JPEG XL</span></li>
-              <li><span class="spec-label">Database</span><span class="spec-val">Embedded SQLite</span></li>
-              <li><span class="spec-label">Licence</span><span class="spec-val">LGPL-3.0-or-later</span></li>
-              <li><span class="spec-label">Source</span><span class="spec-val"><a href="https://github.com/CosmicTaco22/SekhmetX" target="_blank" rel="noopener">CosmicTaco22/SekhmetX</a></span></li>
+              <li><span class="spec-label" data-i18n="stack_lang">Language</span><span class="spec-val" data-i18n="stack_lang_val">Rust (native single binary)</span></li>
+              <li><span class="spec-label" data-i18n="stack_ui">UI &amp; GPU</span><span class="spec-val">egui · wgpu (DX12 / Metal / Vulkan)</span></li>
+              <li><span class="spec-label" data-i18n="stack_dicom">DICOM Core</span><span class="spec-val">dicom-rs · OpenJPEG · CharLS · JPEG XL</span></li>
+              <li><span class="spec-label" data-i18n="stack_db">Database</span><span class="spec-val" data-i18n="stack_db_val">Embedded SQLite</span></li>
+              <li><span class="spec-label" data-i18n="stack_lic">Licence</span><span class="spec-val">LGPL-3.0-or-later</span></li>
+              <li><span class="spec-label" data-i18n="stack_src">Source</span><span class="spec-val"><a href="https://github.com/CosmicTaco22/SekhmetX" target="_blank" rel="noopener">CosmicTaco22/SekhmetX</a></span></li>
             </ul>
           </div>
         </div>
@@ -540,18 +564,22 @@ brew install --cask sekhmetx</pre>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>Made by a radiologist, for people who read images. · <span data-release-version>v0.9.47</span></div>
+      <div><span data-i18n="footer_tagline">Made by a radiologist, for people who read images.</span> · <span data-release-version>v0.9.47</span></div>
       <nav class="footer-links" aria-label="Footer links">
-        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
-        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/PORTING_MAP.md" target="_blank" rel="noopener">Porting Map</a>
-        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/DEVIATIONS.md" target="_blank" rel="noopener">Deviations</a>
-        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/docs/PACKAGING.md" target="_blank" rel="noopener">Packaging</a>
+        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_changelog">Changelog</a>
+        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/PORTING_MAP.md" target="_blank" rel="noopener" data-i18n="foot_porting">Porting Map</a>
+        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/DEVIATIONS.md" target="_blank" rel="noopener" data-i18n="foot_deviations">Deviations</a>
+        <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/docs/PACKAGING.md" target="_blank" rel="noopener" data-i18n="foot_packaging">Packaging</a>
         <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/LICENSE" target="_blank" rel="noopener">LGPL-3.0</a>
-        <a href="https://github.com/CosmicTaco22/SekhmetX/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/CosmicTaco22/SekhmetX/releases" target="_blank" rel="noopener" data-i18n="foot_releases">Releases</a>
       </nav>
+    </div>
+    <div class="container">
+      <p class="footer-ai-note" data-i18n="footer_ai_note">Showcase medical images are AI-generated synthetic illustrations and do not represent any real patient; the interface and functionality shown reflect the real application.</p>
     </div>
   </footer>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

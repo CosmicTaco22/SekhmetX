@@ -1333,15 +1333,20 @@ impl ViewerApp {
                 .color(theme::dim_text(ui)),
             );
             let mut batch_delete_clicked = false;
-            let selected_uids: Vec<String> = self
+            let mut batch_compare_indices: Option<Vec<usize>> = None;
+            let (selected_uids, selected_indices): (Vec<String>, Vec<usize>) = self
                 .index
                 .as_ref()
                 .map(|idx| {
-                    idx.studies
-                        .iter()
-                        .filter(|s| self.selected_db_studies.contains(&s.uid))
-                        .map(|s| s.uid.clone())
-                        .collect()
+                    let mut uids = Vec::new();
+                    let mut sis = Vec::new();
+                    for (si, s) in idx.studies.iter().enumerate() {
+                        if self.selected_db_studies.contains(&s.uid) {
+                            uids.push(s.uid.clone());
+                            sis.push(si);
+                        }
+                    }
+                    (uids, sis)
                 })
                 .unwrap_or_default();
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1358,7 +1363,7 @@ impl ViewerApp {
                 if ui.button("PACS / DICOMweb…").clicked() {
                     self.show_pacs_modal = true;
                 }
-                if !selected_uids.is_empty() {
+                if selected_uids.len() >= 2 {
                     let n_sel = selected_uids.len();
                     if ui
                         .small_button("×")
@@ -1378,12 +1383,36 @@ impl ViewerApp {
                     {
                         batch_delete_clicked = true;
                     }
+                    if (2..=4).contains(&selected_indices.len()) {
+                        let cmp_lbl = crate::i18n::lf("Compare ({n_sel})", "Comparar ({n_sel})", &[("n_sel", &n_sel)]);
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    egui::RichText::new(cmp_lbl).strong().color(Color32::WHITE),
+                                )
+                                .fill(theme::accent()),
+                            )
+                            .on_hover_text(crate::i18n::l(
+                                "Open selected studies side-by-side and link them for comparison",
+                                "Abrir los estudios seleccionados lado a lado y vincularlos para comparar",
+                            ))
+                            .clicked()
+                        {
+                            batch_compare_indices = Some(selected_indices.clone());
+                        }
+                    }
                 }
             });
             if batch_delete_clicked {
                 self.queue_remove_studies(&selected_uids);
             }
+            if let Some(sis) = batch_compare_indices {
+                self.open_studies_for_compare(&sis);
+            }
         });
+        if !self.show_database_view {
+            return;
+        }
         ui.add_space(4.0);
 
         let Some(index) = &self.index else {
@@ -1507,12 +1536,18 @@ impl ViewerApp {
             matching_studies.sort_by(|&a, &b| {
                 let (sa, sb) = (&index.studies[a], &index.studies[b]);
                 let primary = match col {
-                    1 => sa.series.len().cmp(&sb.series.len()),
-                    2 => images(sa).cmp(&images(sb)),
-                    3 => sa.description.to_lowercase().cmp(&sb.description.to_lowercase()),
-                    4 => modality(sa).cmp(&modality(sb)),
-                    5 => sa.date.cmp(&sb.date),
-                    6 => sa.patient_id.cmp(&sb.patient_id),
+                    1 => crate::app::overlays::patient_age_days(&sa.birth_date, &sa.date)
+                        .unwrap_or(-1)
+                        .cmp(
+                            &crate::app::overlays::patient_age_days(&sb.birth_date, &sb.date)
+                                .unwrap_or(-1),
+                        ),
+                    2 => sa.series.len().cmp(&sb.series.len()),
+                    3 => images(sa).cmp(&images(sb)),
+                    4 => sa.description.to_lowercase().cmp(&sb.description.to_lowercase()),
+                    5 => modality(sa).cmp(&modality(sb)),
+                    6 => sa.date.cmp(&sb.date),
+                    7 => sa.patient_id.cmp(&sb.patient_id),
                     _ => sa.patient_name.to_lowercase().cmp(&sb.patient_name.to_lowercase()),
                 };
                 let primary = if asc { primary } else { primary.reverse() };
@@ -1522,9 +1557,28 @@ impl ViewerApp {
             });
         }
 
+        // Finder / Windows Explorer keyboard shortcuts for the Library table
+        if !ui.ctx().egui_wants_keyboard_input() {
+            if ui.input(|i| (i.modifiers.command || i.modifiers.ctrl) && i.key_pressed(egui::Key::A)) {
+                self.selected_db_studies.clear();
+                for &si in &matching_studies {
+                    self.selected_db_studies.insert(index.studies[si].uid.clone());
+                }
+            } else if ui.input(|i| i.key_pressed(egui::Key::Escape))
+                && self.selected_db_studies.len() > 1
+            {
+                self.selected_db_studies.clear();
+                if let Some(si) = self.selected_db_study.filter(|&i| i < index.studies.len()) {
+                    self.selected_db_studies.insert(index.studies[si].uid.clone());
+                }
+            }
+        }
+
         let mut open_series: Option<(usize, usize)> = None;
         let mut tile_study: Option<usize> = None;
+        let mut compare_studies: Option<Vec<usize>> = None;
         let mut remove_uid: Option<String> = None;
+        let mut remove_uids: Option<Vec<String>> = None;
         let mut album_action: Option<crate::app::AlbumAction> = None;
         let mut db_mark_open: Option<(Vec<String>, crate::db_rules::StudyOpenMark)> = None;
         let mut thumb_jobs: Vec<Job> = Vec::new();
@@ -1766,18 +1820,26 @@ impl ViewerApp {
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 0.0;
                     let table_w = ui.available_width().max(640.0);
-                    // [chk] | name | # | # im | description | modality | date | patient id | actions
-                    let w_chk = 26.0;
-                    let (w_ser, w_im, w_mod, w_date, w_id, w_act) =
-                        (44.0, 60.0, 80.0, 104.0, 130.0, 92.0);
+                    // name | age | # | # im | description | modality | date | patient id | actions
+                    let (w_age, w_ser, w_im, w_mod, w_date, w_id, w_act) =
+                        (52.0, 44.0, 60.0, 76.0, 100.0, 124.0, 92.0);
                     let pad = 12.0;
-                    let fixed_w = w_chk + w_ser + w_im + w_mod + w_date + w_id + w_act + pad * 2.0;
-                    let flex_w = (table_w - fixed_w).max(260.0);
-                    let w_name = (flex_w * 0.42).max(150.0);
-                    let w_desc = (flex_w - w_name).max(110.0);
-                    let cols = [w_name, w_ser, w_im, w_desc, w_mod, w_date, w_id];
-                    let headers: [&str; 7] = [crate::i18n::l("Patient name", "Paciente"), crate::i18n::l("Ser.", "Ser."), crate::i18n::l("Images", "Imág."), crate::i18n::l("Study description", "Descripción del estudio"), crate::i18n::l("Modality", "Mod."), crate::i18n::l("Date", "Fecha"), crate::i18n::l("Patient ID", "ID paciente")];
-                    let right_aligned = [false, true, true, false, false, false, false];
+                    let fixed_w = w_age + w_ser + w_im + w_mod + w_date + w_id + w_act + pad * 2.0;
+                    let flex_w = (table_w - fixed_w).max(240.0);
+                    let w_name = (flex_w * 0.44).max(140.0);
+                    let w_desc = (flex_w - w_name).max(100.0);
+                    let cols = [w_name, w_age, w_ser, w_im, w_desc, w_mod, w_date, w_id];
+                    let headers: [&str; 8] = [
+                        crate::i18n::l("Patient name", "Paciente"),
+                        crate::i18n::l("Age", "Edad"),
+                        crate::i18n::l("Ser.", "Ser."),
+                        crate::i18n::l("Images", "Imág."),
+                        crate::i18n::l("Study description", "Descripción del estudio"),
+                        crate::i18n::l("Modality", "Mod."),
+                        crate::i18n::l("Date", "Fecha"),
+                        crate::i18n::l("Patient ID", "ID paciente"),
+                    ];
+                    let right_aligned = [false, true, true, true, false, false, false, false];
                     let dark = ui.visuals().dark_mode;
 
                     // Header strip
@@ -1796,67 +1858,9 @@ impl ViewerApp {
                             Color32::from_rgb(220, 222, 227)
                         },
                     );
-                    // Select-all checkbox in header
-                    let all_matching_selected = !matching_studies.is_empty()
-                        && matching_studies
-                            .iter()
-                            .all(|&si| self.selected_db_studies.contains(&index.studies[si].uid));
-                    let hdr_chk_rect = Rect::from_center_size(
-                        pos2(hdr_rect.min.x + pad + 8.0, hdr_rect.center().y),
-                        vec2(14.0, 14.0),
-                    );
-                    let hdr_chk_resp = ui
-                        .interact(
-                            hdr_chk_rect.expand(4.0),
-                            ui.scope_id().with("db_hdr_chk"),
-                            Sense::click(),
-                        )
-                        .on_hover_text(crate::i18n::l("Select / deselect all visible studies", "Seleccionar / deseleccionar todos los estudios visibles"));
-                    ui.painter().rect_filled(
-                        hdr_chk_rect,
-                        3.0,
-                        if all_matching_selected {
-                            theme::accent()
-                        } else {
-                            Color32::TRANSPARENT
-                        },
-                    );
-                    ui.painter().rect_stroke(
-                        hdr_chk_rect,
-                        3.0,
-                        Stroke::new(
-                            1.2,
-                            if all_matching_selected || hdr_chk_resp.hovered() {
-                                theme::accent_bright()
-                            } else {
-                                theme::dim_text(ui)
-                            },
-                        ),
-                        egui::StrokeKind::Inside,
-                    );
-                    if all_matching_selected {
-                        ui.painter().text(
-                            hdr_chk_rect.center(),
-                            Align2::CENTER_CENTER,
-                            "✓",
-                            FontId::proportional(10.5),
-                            Color32::WHITE,
-                        );
-                    }
-                    if hdr_chk_resp.clicked() {
-                        if all_matching_selected {
-                            for &si in &matching_studies {
-                                self.selected_db_studies.remove(&index.studies[si].uid);
-                            }
-                        } else {
-                            for &si in &matching_studies {
-                                self.selected_db_studies.insert(index.studies[si].uid.clone());
-                            }
-                        }
-                    }
 
                     // Click a header to sort by it; click again to reverse.
-                    let mut x = hdr_rect.min.x + pad + w_chk;
+                    let mut x = hdr_rect.min.x + pad;
                     for (i, w) in cols.iter().enumerate() {
                         let cell = Rect::from_min_max(
                             pos2(x - 4.0, hdr_rect.min.y),
@@ -1931,15 +1935,23 @@ impl ViewerApp {
                                 });
                             }
                             // The study shown in the preview below (the clicked one, else the
-                            // first in the list) is the one highlighted.
+                            // first in the list) is highlighted when no explicit multi-selection exists.
                             let preview_si = self
                                 .selected_db_study
                                 .filter(|&i| i < index.studies.len())
                                 .or_else(|| matching_studies.first().copied());
+                            let has_explicit_sel = matching_studies
+                                .iter()
+                                .any(|&s| self.selected_db_studies.contains(&index.studies[s].uid));
                             for (row_i, &si) in matching_studies.iter().enumerate() {
                                 let st = &index.studies[si];
-                                let is_selected = preview_si == Some(si);
-                                let is_checked = self.selected_db_studies.contains(&st.uid);
+                                let is_preview = preview_si == Some(si);
+                                let is_in_sel = self.selected_db_studies.contains(&st.uid);
+                                let is_highlighted = if has_explicit_sel {
+                                    is_in_sel
+                                } else {
+                                    is_preview
+                                };
                                 let im_total: usize = st.series.iter().map(|s| s.slices.len()).sum();
                                 let mods: Vec<&str> = {
                                     let mut v: Vec<&str> = st.series.iter().map(|s| s.modality.as_str()).collect();
@@ -1953,15 +1965,15 @@ impl ViewerApp {
                                 } else {
                                     st.patient_name.replace('^', " ")
                                 };
+                                let age_raw = crate::app::overlays::format_patient_age(&st.birth_date, &st.date);
+                                let age_str = if age_raw.is_empty() { "—".to_string() } else { age_raw };
 
                                 let (row_rect, row_resp) = ui.allocate_exact_size(
                                     vec2(table_w, 26.0),
                                     Sense::click(),
                                 );
-                                let row_bg = if is_selected {
+                                let row_bg = if is_highlighted {
                                     theme::selection_fill(ui)
-                                } else if is_checked {
-                                    theme::selection_fill(ui).gamma_multiply(0.65)
                                 } else if row_resp.hovered() {
                                     ui.visuals().widgets.hovered.bg_fill.gamma_multiply(0.55)
                                 } else if row_i % 2 == 1 {
@@ -1970,62 +1982,12 @@ impl ViewerApp {
                                     Color32::TRANSPARENT
                                 };
                                 ui.painter().rect_filled(row_rect, 0.0, row_bg);
-                                if is_selected {
+                                if is_highlighted {
                                     let bar = Rect::from_min_max(
                                         row_rect.min,
                                         pos2(row_rect.min.x + 2.5, row_rect.max.y),
                                     );
                                     ui.painter().rect_filled(bar, 0.0, theme::accent_bright());
-                                }
-                                // Row checkbox for multi-study batch actions
-                                let chk_rect = Rect::from_center_size(
-                                    pos2(row_rect.min.x + pad + 8.0, row_rect.center().y),
-                                    vec2(14.0, 14.0),
-                                );
-                                let chk_resp = ui.interact(
-                                    chk_rect.expand(4.0),
-                                    ui.scope_id().with(("db_row_chk", si)),
-                                    Sense::click(),
-                                );
-                                ui.painter().rect_filled(
-                                    chk_rect,
-                                    3.0,
-                                    if is_checked {
-                                        theme::accent()
-                                    } else {
-                                        Color32::TRANSPARENT
-                                    },
-                                );
-                                ui.painter().rect_stroke(
-                                    chk_rect,
-                                    3.0,
-                                    Stroke::new(
-                                        1.2,
-                                        if is_checked || chk_resp.hovered() {
-                                            theme::accent_bright()
-                                        } else {
-                                            theme::dim_text(ui)
-                                        },
-                                    ),
-                                    egui::StrokeKind::Inside,
-                                );
-                                if is_checked {
-                                    ui.painter().text(
-                                        chk_rect.center(),
-                                        Align2::CENTER_CENTER,
-                                        "✓",
-                                        FontId::proportional(10.5),
-                                        Color32::WHITE,
-                                    );
-                                }
-                                let mut chk_toggled = false;
-                                if chk_resp.clicked() {
-                                    chk_toggled = true;
-                                    if is_checked {
-                                        self.selected_db_studies.remove(&st.uid);
-                                    } else {
-                                        self.selected_db_studies.insert(st.uid.clone());
-                                    }
                                 }
 
                                 let is_unread = crate::db_rules::StudyOpening::is_not_opened(
@@ -2033,18 +1995,19 @@ impl ViewerApp {
                                     self.study_added_at.get(&st.uid).copied(),
                                     self.study_opening_start,
                                 );
-                                let fg = if is_selected || is_unread {
+                                let fg = if is_highlighted || is_unread {
                                     ui.visuals().strong_text_color()
                                 } else {
                                     ui.visuals().text_color()
                                 };
-                                let fg_dim = if is_selected {
+                                let fg_dim = if is_highlighted {
                                     ui.visuals().text_color()
                                 } else {
                                     theme::dim_text(ui)
                                 };
-                                let cells: [(String, bool); 7] = [
+                                let cells: [(String, bool); 8] = [
                                     (pname, true),
+                                    (age_str, false),
                                     (st.series.len().to_string(), false),
                                     (im_total.to_string(), false),
                                     (st.description.clone(), false),
@@ -2052,7 +2015,7 @@ impl ViewerApp {
                                     (st.date.clone(), false),
                                     (st.patient_id.clone(), false),
                                 ];
-                                let mut x = row_rect.min.x + pad + w_chk;
+                                let mut x = row_rect.min.x + pad;
                                 for (i, (text, primary)) in cells.into_iter().enumerate() {
                                     let w = cols[i];
                                     let dot_pad = if i == 0 && is_unread {
@@ -2065,7 +2028,7 @@ impl ViewerApp {
                                     } else {
                                         0.0
                                     };
-                                    let color = if primary || i == 3 { fg } else { fg_dim };
+                                    let color = if primary || i == 4 { fg } else { fg_dim };
                                     let mut job = egui::text::LayoutJob::simple_singleline(
                                         text,
                                         FontId::proportional(if primary { 13.0 } else { 12.5 }),
@@ -2091,12 +2054,12 @@ impl ViewerApp {
                                     x += w;
                                 }
 
-                                // Row actions, shown on the selected or hovered row.
+                                // Row actions, shown on the focused/hovered row.
                                 let act_rect = Rect::from_min_max(
                                     pos2(row_rect.max.x - w_act - pad, row_rect.min.y + 2.0),
                                     pos2(row_rect.max.x - pad, row_rect.max.y - 2.0),
                                 );
-                                let show_actions = is_selected
+                                let show_actions = is_preview
                                     || ui.rect_contains_pointer(row_rect);
                                 if show_actions {
                                     let mut act_ui = ui.new_child(
@@ -2105,7 +2068,7 @@ impl ViewerApp {
                                         ),
                                     );
                                     act_ui.spacing_mut().item_spacing.x = 2.0;
-                                    if is_selected {
+                                    if is_highlighted {
                                         act_ui.visuals_mut().widgets.inactive.fg_stroke.color =
                                             Color32::WHITE;
                                     }
@@ -2130,40 +2093,96 @@ impl ViewerApp {
                                     }
                                 }
 
-                                if row_resp.clicked() && !chk_toggled {
+                                // Finder / Windows Explorer selection:
+                                // - Plain click: select only this row (sets Shift anchor)
+                                // - Ctrl/Cmd+Click: toggle this row in multi-selection
+                                // - Shift+Click: select contiguous range from anchor to this row
+                                if row_resp.clicked() {
                                     let mods = ui.input(|i| i.modifiers);
-                                    if mods.shift
-                                        && let Some(anchor_si) = self.selected_db_study
-                                        && let Some(a_pos) =
-                                            matching_studies.iter().position(|&s| s == anchor_si)
-                                    {
-                                        let lo = a_pos.min(row_i);
-                                        let hi = a_pos.max(row_i);
-                                        for &s_idx in &matching_studies[lo..=hi] {
-                                            self.selected_db_studies
-                                                .insert(index.studies[s_idx].uid.clone());
+                                    let ctrl = mods.command || mods.ctrl;
+                                    if mods.shift {
+                                        let anchor_si = self.db_select_anchor.or(self.selected_db_study);
+                                        if let Some(a_si) = anchor_si
+                                            && let Some(a_pos) =
+                                                matching_studies.iter().position(|&s| s == a_si)
+                                        {
+                                            if !ctrl {
+                                                self.selected_db_studies.clear();
+                                            }
+                                            let lo = a_pos.min(row_i);
+                                            let hi = a_pos.max(row_i);
+                                            for &s_idx in &matching_studies[lo..=hi] {
+                                                self.selected_db_studies
+                                                    .insert(index.studies[s_idx].uid.clone());
+                                            }
+                                        } else {
+                                            self.selected_db_studies.clear();
+                                            self.selected_db_studies.insert(st.uid.clone());
+                                            self.db_select_anchor = Some(si);
                                         }
-                                    } else if mods.command || mods.ctrl {
-                                        if is_checked {
+                                    } else if ctrl {
+                                        if !has_explicit_sel
+                                            && let Some(prev) = preview_si
+                                            && prev != si
+                                        {
+                                            self.selected_db_studies
+                                                .insert(index.studies[prev].uid.clone());
+                                        }
+                                        if is_in_sel {
                                             self.selected_db_studies.remove(&st.uid);
                                         } else {
                                             self.selected_db_studies.insert(st.uid.clone());
                                         }
+                                        self.db_select_anchor = Some(si);
+                                    } else {
+                                        self.selected_db_studies.clear();
+                                        self.selected_db_studies.insert(st.uid.clone());
+                                        self.db_select_anchor = Some(si);
                                     }
                                     self.selected_db_study = Some(si);
                                 }
-                                if row_resp.double_clicked() && !chk_toggled && !st.series.is_empty() {
+                                if row_resp.secondary_clicked() && !is_in_sel {
+                                    self.selected_db_studies.clear();
+                                    self.selected_db_studies.insert(st.uid.clone());
+                                    self.selected_db_study = Some(si);
+                                    self.db_select_anchor = Some(si);
+                                }
+                                if row_resp.double_clicked() && !st.series.is_empty() {
                                     open_series = Some((si, 0));
                                 }
                                 row_resp.context_menu(|ui| {
-                                    let target_uids: Vec<String> =
+                                    let target_indices: Vec<usize> =
                                         if self.selected_db_studies.contains(&st.uid)
                                             && self.selected_db_studies.len() > 1
                                         {
-                                            self.selected_db_studies.iter().cloned().collect()
+                                            matching_studies
+                                                .iter()
+                                                .copied()
+                                                .filter(|&s_idx| {
+                                                    self.selected_db_studies
+                                                        .contains(&index.studies[s_idx].uid)
+                                                })
+                                                .collect()
                                         } else {
-                                            vec![st.uid.clone()]
+                                            vec![si]
                                         };
+                                    let target_uids: Vec<String> = target_indices
+                                        .iter()
+                                        .map(|&s_idx| index.studies[s_idx].uid.clone())
+                                        .collect();
+                                    if (2..=4).contains(&target_indices.len()) {
+                                        let n = target_indices.len();
+                                        let lbl = crate::i18n::lf(
+                                            "Compare selected ({n})",
+                                            "Comparar seleccionados ({n})",
+                                            &[("n", &n)],
+                                        );
+                                        if ui.button(lbl).clicked() {
+                                            compare_studies = Some(target_indices.clone());
+                                            ui.close();
+                                        }
+                                        ui.separator();
+                                    }
                                     let unread_flags: Vec<bool> = target_uids
                                         .iter()
                                         .map(|u| {
@@ -2186,7 +2205,7 @@ impl ViewerApp {
                                             }
                                         };
                                         if ui.button(lbl).clicked() {
-                                            db_mark_open = Some((target_uids, mark));
+                                            db_mark_open = Some((target_uids.clone(), mark));
                                             ui.close();
                                         }
                                         ui.separator();
@@ -2213,6 +2232,37 @@ impl ViewerApp {
                                     }
                                     if ui.button(crate::i18n::l("Comment…", "Comentario…")).clicked() {
                                         album_action = Some(crate::app::AlbumAction::EditComment(st.uid.clone()));
+                                        ui.close();
+                                    }
+                                    ui.separator();
+                                    if target_uids.len() > 1 {
+                                        let n = target_uids.len();
+                                        let del_lbl = crate::i18n::lf(
+                                            "Remove selected ({n}) from Library",
+                                            "Quitar seleccionados ({n}) de la Biblioteca",
+                                            &[("n", &n)],
+                                        );
+                                        if ui
+                                            .button(
+                                                egui::RichText::new(del_lbl)
+                                                    .color(theme::error_color(ui)),
+                                            )
+                                            .clicked()
+                                        {
+                                            remove_uids = Some(target_uids);
+                                            ui.close();
+                                        }
+                                    } else if ui
+                                        .button(
+                                            egui::RichText::new(crate::i18n::l(
+                                                "Remove from Library",
+                                                "Quitar de la Biblioteca",
+                                            ))
+                                            .color(theme::error_color(ui)),
+                                        )
+                                        .clicked()
+                                    {
+                                        remove_uid = Some(st.uid.clone());
                                         ui.close();
                                     }
                                 });
@@ -2404,8 +2454,12 @@ impl ViewerApp {
             }
         }
 
-        if let Some(uid) = remove_uid {
+        if let Some(uids) = remove_uids {
+            self.queue_remove_studies(&uids);
+        } else if let Some(uid) = remove_uid {
             self.queue_remove_study(&uid);
+        } else if let Some(sis) = compare_studies {
+            self.open_studies_for_compare(&sis);
         } else if let Some(si) = tile_study {
             self.close_all_viewports_and_unload();
             if !self.apply_hanging_protocol_for_study(si, None) {
@@ -2421,6 +2475,59 @@ impl ViewerApp {
             }
             self.show_database_view = false;
         }
+    }
+
+    /// Opens 2–4 studies side-by-side (`1×2` or `2×2`) and links them immediately for comparison.
+    pub(crate) fn open_studies_for_compare(&mut self, studies: &[usize]) {
+        let valid: Vec<usize> = studies
+            .iter()
+            .copied()
+            .filter(|&si| {
+                self.index
+                    .as_ref()
+                    .and_then(|idx| idx.studies.get(si))
+                    .is_some_and(|st| !st.series.is_empty())
+            })
+            .take(4)
+            .collect();
+        if valid.len() < 2 {
+            return;
+        }
+        self.close_all_viewports_and_unload();
+        self.tiling = if valid.len() <= 2 {
+            ViewportTiling { rows: 1, columns: 2 }
+        } else {
+            ViewportTiling { rows: 2, columns: 2 }
+        };
+        let cell_count = self.tiling.cell_count();
+        for (vp_i, &si) in valid.iter().enumerate() {
+            // Pick the primary (largest) series of each study so thin-slice stacks open directly.
+            let best_ri = self
+                .index
+                .as_ref()
+                .and_then(|idx| idx.studies.get(si))
+                .and_then(|st| {
+                    st.series
+                        .iter()
+                        .enumerate()
+                        .max_by_key(|(_, s)| s.slices.len())
+                        .map(|(ri, _)| ri)
+                })
+                .unwrap_or(0);
+            self.assign_series_to_viewport(vp_i, Some((si, best_ri)));
+            if let Some(flag) = self.compare_vp_selected.get_mut(vp_i) {
+                *flag = true;
+            }
+        }
+        for vp_i in valid.len()..cell_count {
+            self.assign_series_to_viewport(vp_i, None);
+            if let Some(flag) = self.compare_vp_selected.get_mut(vp_i) {
+                *flag = false;
+            }
+        }
+        self.active_viewport = 0;
+        self.show_database_view = false;
+        self.compare_align_linked_viewports();
     }
 
     pub(crate) fn queue_remove_study(&mut self, uid: &str) {

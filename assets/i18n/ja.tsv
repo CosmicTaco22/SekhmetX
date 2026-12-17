@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	こ�
 Imported perpendicular vessel diameters from active Curved MPR.	現在の曲面 MPR から垂直血管径をインポートしました。
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	曲面 MPR を開いて血管狭窄解析を実行すると垂直径をインポートできます。
 Guided Measurements…	ガイド付き計測…
++ Click to link for Compare	+ クリックして比較リンク
+Age	年齢
+All RadReport languages	すべての RadReport 言語
+Click any viewports to link or unlink them for comparison (Esc when done)	比較にリンクまたは解除するビューポートをクリック（完了時は Esc）
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	このボタンを押し、比較したいビューポートをクリックしてください。完了したら終了または Esc を押します。
+Click to link & compare this viewport	クリックしてこのビューポートを比較リンク
+Compare ({n_sel})	比較 ({n_sel})
+Compare all	すべて比較
+Compare all visible viewports	表示中のすべてのビューポートを比較
+Compare selected ({n})	選択を比較 ({n})
+Comparison stopped	比較を終了しました
+Comparison unlinked	比較リンクを解除しました
+Link and align every loaded viewport at once (or unlink all)	読み込み済みの全ビューポートを一括リンク・位置合わせ（または全解除）
+Linked	リンク中
+Linked — click to unlink	リンク中 — クリックで解除
+Linked — click to unlink (Shift+click to cycle group 1–4)	リンク中 — クリックで解除（Shift+クリックでグループ 1–4 切替）
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	ワンクリック並列比較（Zoom = mm・断面・XYZ 同期）。再クリックで解除。
+Open selected studies side-by-side and link them for comparison	選択した検査を並べて開き、比較リンクを開始
+Pick viewports to compare…	比較するビューポートを選択…
+Remove selected ({n}) from Library	選択 ({n}) をライブラリから削除
+Search title, specialty, ID…	タイトル・専門・ID を検索…
+Starter	基本
+Unlink all	すべて解除
+Viewport {n} selected — click another viewport to compare	ビューポート {n} を選択 — 比較する別のビューポートをクリック
+Viewport {n} unlinked	ビューポート {n} のリンクを解除しました
+○ Unlink this viewport	○ このビューポートを解除
+○ Unlinked	○ 未リンク
+✓ Comparing	✓ 比較中
+✓ Done picking	✓ 選択完了
+✓ Finish picking viewports	✓ ビューポート選択を終了
+✓ Linked for Compare — click to unlink	✓ 比較リンク中 — クリックで解除
+🔗 Compare	🔗 比較
+🔗 Compare…	🔗 比較…
+🔗 Link & Compare this viewport	🔗 このビューポートをリンク比較
+🔗 Pick compare	🔗 比較選択

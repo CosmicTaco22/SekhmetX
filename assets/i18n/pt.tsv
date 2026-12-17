@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Nenhu
 Imported perpendicular vessel diameters from active Curved MPR.	Diâmetros vasculares perpendiculares importados do MPR curvo ativo.
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Abra o MPR curvo e execute Estenose vascular para importar diâmetros perpendiculares ao vivo.
 Guided Measurements…	Medições guiadas…
++ Click to link for Compare	+ Clique para vincular e comparar
+Age	Idade
+All RadReport languages	Todos os idiomas RadReport
+Click any viewports to link or unlink them for comparison (Esc when done)	Clique nos visores que deseja vincular ou desvincular para comparação (Esc ao terminar)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Clique neste botão e depois nos visores que deseja comparar juntos. Pressione Concluir ou Esc ao terminar.
+Click to link & compare this viewport	Clique para vincular e comparar este visor
+Compare ({n_sel})	Comparar ({n_sel})
+Compare all	Comparar todos
+Compare all visible viewports	Comparar todos os visores visíveis
+Compare selected ({n})	Comparar selecionados ({n})
+Comparison stopped	Comparação interrompida
+Comparison unlinked	Comparação desvinculada
+Link and align every loaded viewport at once (or unlink all)	Vincular e alinhar todos os visores carregados de uma vez (ou desvincular todos)
+Linked	Vinculado
+Linked — click to unlink	Vinculado — clique para desvincular
+Linked — click to unlink (Shift+click to cycle group 1–4)	Vinculado — clique para desvincular (Shift+clique para alternar grupo 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Comparação lado a lado em um clique (Zoom = mm, Corte e planos XYZ). Clique novamente para desvincular.
+Open selected studies side-by-side and link them for comparison	Abrir estudos selecionados lado a lado e vinculá-los para comparação
+Pick viewports to compare…	Escolher visores para comparar…
+Remove selected ({n}) from Library	Remover selecionados ({n}) da Biblioteca
+Search title, specialty, ID…	Buscar título, especialidade, ID…
+Starter	Básicos
+Unlink all	Desvincular todos
+Viewport {n} selected — click another viewport to compare	Visor {n} selecionado — clique em outro visor para comparar
+Viewport {n} unlinked	Visor {n} desvinculado
+○ Unlink this viewport	○ Desvincular este visor
+○ Unlinked	○ Sem vínculo
+✓ Comparing	✓ Comparando
+✓ Done picking	✓ Concluir
+✓ Finish picking viewports	✓ Terminar seleção de visores
+✓ Linked for Compare — click to unlink	✓ Vinculado para comparar — clique para desvincular
+🔗 Compare	🔗 Comparar
+🔗 Compare…	🔗 Comparar…
+🔗 Link & Compare this viewport	🔗 Vincular e comparar este visor
+🔗 Pick compare	🔗 Escolher visores

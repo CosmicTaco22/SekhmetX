@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	В э
 Imported perpendicular vessel diameters from active Curved MPR.	Перпендикулярные диаметры сосуда импортированы из криволинейного MPR.
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Откройте криволинейный MPR и запустите анализ стеноза для импорта диаметров.
 Guided Measurements…	Управляемые измерения…
++ Click to link for Compare	+ Нажмите, чтобы связать для сравнения
+Age	Возраст
+All RadReport languages	Все языки RadReport
+Click any viewports to link or unlink them for comparison (Esc when done)	Нажмите на нужные окна, чтобы связать или отвязать их для сравнения (Esc для выхода)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Нажмите эту кнопку, затем выберите нужные окна для сравнения. По завершении нажмите Готово или Esc.
+Click to link & compare this viewport	Нажмите, чтобы связать и сравнить это окно
+Compare ({n_sel})	Сравнить ({n_sel})
+Compare all	Сравнить все
+Compare all visible viewports	Сравнить все видимые окна
+Compare selected ({n})	Сравнить выбранные ({n})
+Comparison stopped	Сравнение остановлено
+Comparison unlinked	Сравнение отвязано
+Link and align every loaded viewport at once (or unlink all)	Связать и выровнять все загруженные окна сразу (или отвязать все)
+Linked	Связан
+Linked — click to unlink	Связан — нажмите, чтобы отвязать
+Linked — click to unlink (Shift+click to cycle group 1–4)	Связан — нажмите для отвязки (Shift+клик для смены группы 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Сравнение рядом в один клик (Zoom = мм, Срез и плоскости XYZ). Нажмите снова, чтобы отвязать.
+Open selected studies side-by-side and link them for comparison	Открыть выбранные исследования рядом и связать их для сравнения
+Pick viewports to compare…	Выбрать окна для сравнения…
+Remove selected ({n}) from Library	Удалить выбранные ({n}) из библиотеки
+Search title, specialty, ID…	Поиск по названию, профилю, ID…
+Starter	Базовые
+Unlink all	Отвязать все
+Viewport {n} selected — click another viewport to compare	Окно {n} выбрано — нажмите на другое окно для сравнения
+Viewport {n} unlinked	Окно {n} отвязано
+○ Unlink this viewport	○ Отвязать это окно
+○ Unlinked	○ Не связан
+✓ Comparing	✓ Сравнение
+✓ Done picking	✓ Готово
+✓ Finish picking viewports	✓ Завершить выбор окон
+✓ Linked for Compare — click to unlink	✓ Связано для сравнения — нажмите, чтобы отвязать
+🔗 Compare	🔗 Сравнить
+🔗 Compare…	🔗 Сравнить…
+🔗 Link & Compare this viewport	🔗 Связать и сравнить это окно
+🔗 Pick compare	🔗 Выбрать окна

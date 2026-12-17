@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Tidak
 Imported perpendicular vessel diameters from active Curved MPR.	Diameter pembuluh tegak lurus diimpor dari MPR Lengkung aktif.
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Buka MPR Lengkung dan jalankan Stenosis Pembuluh untuk mengimpor diameter tegak lurus.
 Guided Measurements…	Pengukuran Terpandu…
++ Click to link for Compare	+ Klik untuk menautkan perbandingan
+Age	Usia
+All RadReport languages	Semua bahasa RadReport
+Click any viewports to link or unlink them for comparison (Esc when done)	Klik viewport mana saja untuk menautkan atau melepas perbandingan (Esc bila selesai)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Klik tombol ini, lalu klik viewport yang ingin dibandingkan bersama. Tekan Selesai atau Esc bila selesai.
+Click to link & compare this viewport	Klik untuk menautkan & membandingkan viewport ini
+Compare ({n_sel})	Bandingkan ({n_sel})
+Compare all	Bandingkan semua
+Compare all visible viewports	Bandingkan semua viewport terlihat
+Compare selected ({n})	Bandingkan terpilih ({n})
+Comparison stopped	Perbandingan dihentikan
+Comparison unlinked	Tautan perbandingan dilepas
+Link and align every loaded viewport at once (or unlink all)	Tautkan & selaraskan semua viewport termuat sekaligus (atau lepas semua)
+Linked	Tertaut
+Linked — click to unlink	Tertaut — klik untuk melepas
+Linked — click to unlink (Shift+click to cycle group 1–4)	Tertaut — klik untuk melepas (Shift+klik untuk ganti grup 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Perbandingan berdampingan 1-klik (Zoom = mm, Potongan & bidang XYZ). Klik lagi untuk melepas.
+Open selected studies side-by-side and link them for comparison	Buka studi terpilih berdampingan dan tautkan untuk perbandingan
+Pick viewports to compare…	Pilih viewport untuk dibandingkan…
+Remove selected ({n}) from Library	Hapus terpilih ({n}) dari Pustaka
+Search title, specialty, ID…	Cari judul, spesialisasi, ID…
+Starter	Dasar
+Unlink all	Lepas semua
+Viewport {n} selected — click another viewport to compare	Viewport {n} dipilih — klik viewport lain untuk membandingkan
+Viewport {n} unlinked	Viewport {n} dilepas
+○ Unlink this viewport	○ Lepas viewport ini
+○ Unlinked	○ Tak tertaut
+✓ Comparing	✓ Membandingkan
+✓ Done picking	✓ Selesai
+✓ Finish picking viewports	✓ Selesai memilih viewport
+✓ Linked for Compare — click to unlink	✓ Tertaut untuk perbandingan — klik untuk melepas
+🔗 Compare	🔗 Bandingkan
+🔗 Compare…	🔗 Bandingkan…
+🔗 Link & Compare this viewport	🔗 Tautkan & bandingkan viewport ini
+🔗 Pick compare	🔗 Pilih banding

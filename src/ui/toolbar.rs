@@ -2006,42 +2006,100 @@ impl ViewerApp {
                 let loaded_vps: Vec<usize> = (0..cell_count)
                     .filter(|&i| self.viewports[i].selected.is_some())
                     .collect();
-                let (cmp_lbl, cmp_hover, lbl_link_wl, lbl_vps, lbl_apply) = (crate::i18n::l("Compare ▾", "Comparar ▾"), crate::i18n::l("Compare selected viewports (Zoom = mm, Cut & XYZ plane alignment)", "Comparar visores seleccionados (Zoom = mm, Corte y planos XYZ)"), crate::i18n::l("Link WL/WW", "Vincular NV/AV"), crate::i18n::l("Viewports to compare:", "Visores a comparar:"), crate::i18n::l("Compare selected", "Comparar seleccionados"));
+                let linked_count = loaded_vps
+                    .iter()
+                    .filter(|&&i| self.is_viewport_linked(i))
+                    .count();
+                if self.compare_pick_mode
+                    && (loaded_vps.len() < 2 || ui.input(|i| i.key_pressed(egui::Key::Escape)))
+                {
+                    self.compare_pick_mode = false;
+                }
                 ui.add_enabled_ui(loaded_vps.len() >= 2, |ui| {
-                    ui.menu_button(cmp_lbl, |ui| {
-                        ui.set_min_width(230.0);
-                        ui.checkbox(&mut self.compare_link_wl, lbl_link_wl);
-                        ui.separator();
-                        ui.label(egui::RichText::new(lbl_vps).small().strong());
-                        let mut chosen_count = 0usize;
-                        for &vp_i in &loaded_vps {
-                            let desc = self
-                                .viewport_series(vp_i)
-                                .map(|s| {
-                                    if s.description.is_empty() {
-                                        s.modality.clone()
-                                    } else {
-                                        format!("{} · {}", s.modality, s.description)
-                                    }
-                                })
-                                .unwrap_or_default();
-                            if let Some(flag) = self.compare_vp_selected.get_mut(vp_i) {
-                                ui.checkbox(flag, format!("VP {}: {}", vp_i + 1, desc));
-                                if *flag {
-                                    chosen_count += 1;
+                    if loaded_vps.len() <= 2 {
+                        // Most common case (1×2): single 1-click toggle button!
+                        let comparing = linked_count >= 2;
+                        let lbl = if comparing {
+                            crate::i18n::l("✓ Comparing", "✓ Comparando")
+                        } else {
+                            crate::i18n::l("🔗 Compare", "🔗 Comparar")
+                        };
+                        let btn = if comparing {
+                            egui::Button::new(egui::RichText::new(lbl).color(Color32::WHITE))
+                                .fill(theme::accent())
+                        } else {
+                            egui::Button::new(lbl)
+                        };
+                        if ui
+                            .add(btn)
+                            .on_hover_text(crate::i18n::l(
+                                "One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.",
+                                "Comparación lado a lado en un clic (Zoom = mm, Corte y planos XYZ). Haz clic de nuevo para desvincular.",
+                            ))
+                            .clicked()
+                        {
+                            if comparing {
+                                self.stop_compare();
+                            } else {
+                                self.compare_all_visible_viewports();
+                            }
+                        }
+                    } else {
+                        // 3+ viewports: interactive click-to-pick mode + 1-click Compare All!
+                        let pick_lbl = if self.compare_pick_mode {
+                            crate::i18n::l("✓ Done picking", "✓ Listo")
+                        } else if linked_count >= 2 {
+                            crate::i18n::l("🔗 Pick compare", "🔗 Elegir visores")
+                        } else {
+                            crate::i18n::l("🔗 Compare…", "🔗 Comparar…")
+                        };
+                        let pick_btn = if self.compare_pick_mode {
+                            egui::Button::new(egui::RichText::new(pick_lbl).strong().color(Color32::WHITE))
+                                .fill(theme::accent())
+                        } else {
+                            egui::Button::new(pick_lbl)
+                        };
+                        if ui
+                            .add(pick_btn)
+                            .on_hover_text(crate::i18n::l(
+                                "Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.",
+                                "Pulsa este botón y luego haz clic en los visores que quieres comparar juntos. Pulsa Listo o Esc al terminar.",
+                            ))
+                            .clicked()
+                        {
+                            self.compare_pick_mode = !self.compare_pick_mode;
+                            if self.compare_pick_mode {
+                                self.message = Some(
+                                    crate::i18n::l(
+                                        "Click any viewports to link or unlink them for comparison (Esc when done)",
+                                        "Haz clic en los visores que quieras vincular o desvincular para comparar (Esc al terminar)",
+                                    )
+                                    .into(),
+                                );
+                            }
+                        }
+                        if !self.compare_pick_mode {
+                            let all_lbl = if linked_count == loaded_vps.len() {
+                                crate::i18n::l("Unlink all", "Desvincular")
+                            } else {
+                                crate::i18n::l("Compare all", "Comparar todos")
+                            };
+                            if ui
+                                .small_button(all_lbl)
+                                .on_hover_text(crate::i18n::l(
+                                    "Link and align every loaded viewport at once (or unlink all)",
+                                    "Vincular y alinear todos los visores cargados a la vez (o desvincular)",
+                                ))
+                                .clicked()
+                            {
+                                if linked_count == loaded_vps.len() {
+                                    self.stop_compare();
+                                } else {
+                                    self.compare_all_visible_viewports();
                                 }
                             }
                         }
-                        ui.separator();
-                        ui.add_enabled_ui(chosen_count >= 2, |ui| {
-                            if ui.button(lbl_apply).clicked() {
-                                self.compare_align_linked_viewports();
-                                ui.close();
-                            }
-                        });
-                    })
-                    .response
-                    .on_hover_text(cmp_hover);
+                    }
                 });
                 if ui
                     .small_button(tr.lock_3d_sync)

@@ -701,7 +701,7 @@ pub(crate) struct ViewerApp {
     /// A Horos library being read in the background (`crate::horos_import`).
     horos_rx: Option<std::sync::mpsc::Receiver<Result<crate::horos_import::HorosCatalog, String>>>,
     scan_gen: u64,
-    message: Option<String>,
+    pub(crate) message: Option<String>,
 
     pub(crate) tiling: ViewportTiling,
     pub(crate) maximized_viewport: Option<usize>,
@@ -714,6 +714,8 @@ pub(crate) struct ViewerApp {
     pub(crate) link_cut: bool,
     pub(crate) compare_link_wl: bool,
     pub(crate) compare_vp_selected: Vec<bool>,
+    /// Interactive click-to-pick mode for choosing which viewports to link and compare.
+    pub(crate) compare_pick_mode: bool,
     pub(crate) show_reference_lines: bool,
     pub(crate) show_annotations: bool,
 
@@ -850,7 +852,9 @@ pub(crate) struct ViewerApp {
     pub(crate) vr_tf_selected_stop: usize,
     pub(crate) vr_histogram_cache: Option<(u64, u32, u32, Vec<f32>)>,
     pub(crate) selected_db_study: Option<usize>,
-    /// Library table sort: column index (0 = patient name … 6 = patient ID) and direction.
+    /// Anchor study index for Finder/Explorer-style Shift+Click range selection in the Library.
+    pub(crate) db_select_anchor: Option<usize>,
+    /// Library table sort: column index (0 = patient name … 7 = patient ID) and direction.
     pub(crate) db_sort: (usize, bool),
     pub(crate) show_metadata_inspector: bool,
     pub(crate) metadata_filter: String,
@@ -1309,6 +1313,7 @@ impl ViewerApp {
             link_cut: false,
             compare_link_wl: false,
             compare_vp_selected: vec![true; 16],
+            compare_pick_mode: false,
             show_reference_lines: true,
             show_annotations: true,
             loader: Loader::new(move || ctx.request_repaint()),
@@ -1410,6 +1415,7 @@ impl ViewerApp {
             vr_tf_selected_stop: 0,
             vr_histogram_cache: None,
             selected_db_study: None,
+            db_select_anchor: None,
             db_sort: saved_db_sort,
             show_metadata_inspector: false,
             metadata_filter: String::new(),

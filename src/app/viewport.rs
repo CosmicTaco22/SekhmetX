@@ -1080,7 +1080,13 @@ impl ViewerApp {
 
     fn draw_link_badge(&mut self, ui: &egui::Ui, painter: &egui::Painter, vp_idx: usize, view: Rect) {
         let cell_count = self.tiling.cell_count();
-        if cell_count <= 1 || self.ortho_mpr_active {
+        if cell_count <= 1 || self.ortho_mpr_active || self.viewports[vp_idx].selected.is_none() {
+            return;
+        }
+        let loaded_count = (0..cell_count)
+            .filter(|&i| self.viewports[i].selected.is_some())
+            .count();
+        if loaded_count < 2 {
             return;
         }
         let any_link = self.any_link_enabled();
@@ -1092,7 +1098,56 @@ impl ViewerApp {
         } else {
             0
         };
-        if eff_group == 0 && !any_link {
+        let is_linked = eff_group > 0 && any_link;
+
+        // Interactive Click-to-Pick Compare mode: clicking anywhere in this viewport toggles its link.
+        if self.compare_pick_mode {
+            let col = if is_linked {
+                Self::link_group_color(eff_group)
+            } else {
+                crate::ui::theme::dim_text(ui)
+            };
+            let stroke_w = if is_linked { 3.0 } else { 1.5 };
+            painter.rect_stroke(
+                view.shrink(1.5),
+                0.0,
+                Stroke::new(stroke_w, col),
+                egui::StrokeKind::Inside,
+            );
+            let banner = if is_linked {
+                crate::i18n::l("✓ Linked for Compare — click to unlink", "✓ Vinculado para comparar — clic para desvincular")
+            } else {
+                crate::i18n::l("+ Click to link for Compare", "+ Clic para vincular y comparar")
+            };
+            let font = FontId::proportional(11.5);
+            let galley = painter.layout_no_wrap(banner.to_string(), font.clone(), Color32::WHITE);
+            let pill_size = galley.size() + vec2(18.0, 8.0);
+            let pill_rect = Rect::from_center_size(
+                pos2(view.center().x, view.top() + 30.0),
+                pill_size,
+            );
+            let pill_bg = if is_linked {
+                col.gamma_multiply(0.92)
+            } else {
+                Color32::from_rgba_unmultiplied(20, 24, 34, 220)
+            };
+            painter.rect_filled(pill_rect, 10.0, pill_bg);
+            painter.rect_stroke(pill_rect, 10.0, Stroke::new(1.2, col), egui::StrokeKind::Inside);
+            painter.text(
+                pill_rect.center(),
+                Align2::CENTER_CENTER,
+                banner,
+                font,
+                if is_linked { Color32::WHITE } else { Color32::from_gray(225) },
+            );
+            let pick_resp = ui.interact(
+                view,
+                ui.scope_id().with(("vp_compare_pick", vp_idx)),
+                Sense::click(),
+            );
+            if pick_resp.clicked() {
+                self.toggle_viewport_compare_link(vp_idx);
+            }
             return;
         }
 
@@ -1107,13 +1162,21 @@ impl ViewerApp {
             flags.push("Cut");
         }
 
-        if eff_group > 0 && any_link {
+        if is_linked {
             let col = Self::link_group_color(eff_group);
             painter.line_segment(
                 [view.left_top() + vec2(2.0, 2.0), view.right_top() + vec2(-2.0, 2.0)],
                 Stroke::new(2.5, col),
             );
-            let label = format!("🔗{} {}", eff_group, flags.join("·"));
+            let label = if cell_count > 2 {
+                format!("🔗{} {}", eff_group, flags.join("·"))
+            } else {
+                format!(
+                    "🔗 {} · {}",
+                    crate::i18n::l("Linked", "Vinculado"),
+                    flags.join("·")
+                )
+            };
             let font = FontId::proportional(10.5);
             let galley = painter.layout_no_wrap(label.clone(), font.clone(), col);
             let pill_size = galley.size() + vec2(12.0, 4.0);
@@ -1121,43 +1184,66 @@ impl ViewerApp {
                 pos2(view.center().x, view.top() + 28.0),
                 pill_size,
             );
-            painter.rect_filled(pill_rect, 8.0, Color32::from_rgba_unmultiplied(12, 16, 22, 200));
+            painter.rect_filled(pill_rect, 8.0, Color32::from_rgba_unmultiplied(12, 16, 22, 205));
             painter.rect_stroke(pill_rect, 8.0, Stroke::new(1.0, col), egui::StrokeKind::Inside);
             painter.text(pill_rect.center(), Align2::CENTER_CENTER, label, font, col);
 
-            if cell_count > 2 {
-                let resp = ui.interact(
-                    pill_rect,
-                    ui.scope_id().with(("vp_link_badge", vp_idx)),
-                    Sense::click(),
-                );
-                if resp.clicked() {
-                    self.viewports[vp_idx].link_group = (raw_group + 1) % 5;
-                }
-                resp.on_hover_text(crate::i18n::l("Click to cycle Link Group (1–4 or Off)", "Clic para cambiar de grupo de vínculo (1–4 o ninguno)"));
-            }
-        } else if cell_count > 2 && any_link {
-            let col = Color32::from_gray(145);
-            let label = crate::i18n::l("○ Link", "○ Vincular").to_string();
-            let font = FontId::proportional(10.5);
-            let galley = painter.layout_no_wrap(label.clone(), font.clone(), col);
-            let pill_size = galley.size() + vec2(12.0, 4.0);
-            let pill_rect = Rect::from_center_size(
-                pos2(view.center().x, view.top() + 28.0),
-                pill_size,
-            );
-            painter.rect_filled(pill_rect, 8.0, Color32::from_rgba_unmultiplied(12, 16, 22, 175));
-            painter.rect_stroke(pill_rect, 8.0, Stroke::new(1.0, Color32::from_gray(80)), egui::StrokeKind::Inside);
-            painter.text(pill_rect.center(), Align2::CENTER_CENTER, label, font, col);
             let resp = ui.interact(
                 pill_rect,
                 ui.scope_id().with(("vp_link_badge", vp_idx)),
                 Sense::click(),
             );
             if resp.clicked() {
-                self.viewports[vp_idx].link_group = 1;
+                if cell_count > 2 && ui.input(|i| i.modifiers.shift) {
+                    self.viewports[vp_idx].link_group = (raw_group + 1) % 5;
+                } else {
+                    self.toggle_viewport_compare_link(vp_idx);
+                }
             }
-            resp.on_hover_text(crate::i18n::l("Click to assign this viewport to a Link Group", "Clic para asignar este visor a un grupo de vínculo"));
+            let tip = if cell_count > 2 {
+                crate::i18n::l(
+                    "Linked — click to unlink (Shift+click to cycle group 1–4)",
+                    "Vinculado — clic para desvincular (Mayús+clic para cambiar de grupo 1–4)",
+                )
+            } else {
+                crate::i18n::l("Linked — click to unlink", "Vinculado — clic para desvincular")
+            };
+            resp.on_hover_text(tip);
+        } else {
+            let col = Color32::from_gray(155);
+            let label = crate::i18n::l("○ Unlinked", "○ Sin vincular").to_string();
+            let font = FontId::proportional(10.5);
+            let galley = painter.layout_no_wrap(label.clone(), font.clone(), col);
+            let pill_size = galley.size() + vec2(12.0, 4.0);
+            let pill_rect = Rect::from_center_size(
+                pos2(view.center().x, view.top() + 28.0),
+                pill_size,
+            );
+            let resp = ui.interact(
+                pill_rect,
+                ui.scope_id().with(("vp_link_badge", vp_idx)),
+                Sense::click(),
+            );
+            let hover_col = if resp.hovered() { crate::ui::theme::accent_bright() } else { col };
+            painter.rect_filled(
+                pill_rect,
+                8.0,
+                Color32::from_rgba_unmultiplied(12, 16, 22, if resp.hovered() { 215 } else { 155 }),
+            );
+            painter.rect_stroke(
+                pill_rect,
+                8.0,
+                Stroke::new(1.0, if resp.hovered() { crate::ui::theme::accent_bright() } else { Color32::from_gray(75) }),
+                egui::StrokeKind::Inside,
+            );
+            painter.text(pill_rect.center(), Align2::CENTER_CENTER, label, font, hover_col);
+            if resp.clicked() {
+                self.toggle_viewport_compare_link(vp_idx);
+            }
+            resp.on_hover_text(crate::i18n::l(
+                "Click to link & compare this viewport",
+                "Clic para vincular y comparar este visor",
+            ));
         }
     }
 
@@ -2178,11 +2264,39 @@ impl ViewerApp {
             if ui.toggle_value(&mut images_only, img_only_lbl).changed() {
                 self.show_annotations = !images_only;
             }
-            if self.viewports[vp_idx].link_group != 0 {
-                let unlink_lbl = crate::i18n::l("Unlink group", "Desenlazar grupo");
-                if ui.button(unlink_lbl).clicked() {
-                    self.viewports[vp_idx].link_group = 0;
-                    ui.close();
+            if self.tiling.cell_count() > 1 && !self.ortho_mpr_active && self.viewports[vp_idx].selected.is_some() {
+                let loaded_count = (0..self.tiling.cell_count())
+                    .filter(|&i| self.viewports[i].selected.is_some())
+                    .count();
+                if loaded_count >= 2 {
+                    let is_linked = self.is_viewport_linked(vp_idx);
+                    let cmp_lbl = if is_linked {
+                        crate::i18n::l("○ Unlink this viewport", "○ Desvincular este visor")
+                    } else {
+                        crate::i18n::l("🔗 Link & Compare this viewport", "🔗 Vincular y comparar este visor")
+                    };
+                    if ui.button(cmp_lbl).clicked() {
+                        self.toggle_viewport_compare_link(vp_idx);
+                        ui.close();
+                    }
+                    if loaded_count >= 3 {
+                        let pick_lbl = if self.compare_pick_mode {
+                            crate::i18n::l("✓ Finish picking viewports", "✓ Terminar selección de visores")
+                        } else {
+                            crate::i18n::l("Pick viewports to compare…", "Elegir visores para comparar…")
+                        };
+                        if ui.button(pick_lbl).clicked() {
+                            self.compare_pick_mode = !self.compare_pick_mode;
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l("Compare all visible viewports", "Comparar todos los visores visibles"))
+                            .clicked()
+                        {
+                            self.compare_all_visible_viewports();
+                            ui.close();
+                        }
+                    }
                 }
             }
             if ui.button(tr.reset_viewport).clicked() {
@@ -2435,6 +2549,9 @@ impl ViewerApp {
         view: Rect,
         frame: &Frame,
     ) {
+        if self.compare_pick_mode {
+            return;
+        }
         if response.double_clicked() {
             if self.tool == Tool::CurvedPath && self.drawing.len() >= 3 {
                 self.finish_curved_path(vp_idx, frame);

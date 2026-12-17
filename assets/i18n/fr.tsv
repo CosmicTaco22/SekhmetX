@@ -1118,3 +1118,38 @@ No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.	Aucun
 Imported perpendicular vessel diameters from active Curved MPR.	Diamètres vasculaires perpendiculaires importés du MPR courbe actif.
 Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.	Ouvrez le MPR courbe et lancez Sténose vasculaire pour importer les diamètres perpendiculaires.
 Guided Measurements…	Mesures guidées…
++ Click to link for Compare	+ Cliquer pour lier et comparer
+Age	Âge
+All RadReport languages	Toutes les langues RadReport
+Click any viewports to link or unlink them for comparison (Esc when done)	Cliquez sur les vues à lier ou délier pour la comparaison (Échap pour terminer)
+Click this button, then click the viewports you want to compare together. Press Done or Esc when finished.	Cliquez sur ce bouton puis sur les vues à comparer ensemble. Appuyez sur Terminé ou Échap ensuite.
+Click to link & compare this viewport	Cliquer pour lier et comparer cette vue
+Compare ({n_sel})	Comparer ({n_sel})
+Compare all	Tout comparer
+Compare all visible viewports	Comparer toutes les vues visibles
+Compare selected ({n})	Comparer la sélection ({n})
+Comparison stopped	Comparaison arrêtée
+Comparison unlinked	Comparaison déliée
+Link and align every loaded viewport at once (or unlink all)	Lier et aligner toutes les vues chargées d'un coup (ou tout délier)
+Linked	Lié
+Linked — click to unlink	Lié — cliquer pour délier
+Linked — click to unlink (Shift+click to cycle group 1–4)	Lié — cliquer pour délier (Maj+clic pour changer de groupe 1–4)
+One-click side-by-side comparison (Zoom = mm, Cut & XYZ plane alignment). Click again to unlink.	Comparaison côte à côte en un clic (Zoom = mm, Coupe et plans XYZ). Cliquer à nouveau pour délier.
+Open selected studies side-by-side and link them for comparison	Ouvrir les examens sélectionnés côte à côte et les lier pour comparaison
+Pick viewports to compare…	Choisir les vues à comparer…
+Remove selected ({n}) from Library	Retirer la sélection ({n}) de la bibliothèque
+Search title, specialty, ID…	Rechercher titre, spécialité, ID…
+Starter	Basiques
+Unlink all	Tout délier
+Viewport {n} selected — click another viewport to compare	Vue {n} sélectionnée — cliquez sur une autre vue pour comparer
+Viewport {n} unlinked	Vue {n} déliée
+○ Unlink this viewport	○ Délier cette vue
+○ Unlinked	○ Non lié
+✓ Comparing	✓ Comparaison
+✓ Done picking	✓ Terminé
+✓ Finish picking viewports	✓ Terminer la sélection des vues
+✓ Linked for Compare — click to unlink	✓ Lié pour comparer — cliquer pour délier
+🔗 Compare	🔗 Comparer
+🔗 Compare…	🔗 Comparer…
+🔗 Link & Compare this viewport	🔗 Lier et comparer cette vue
+🔗 Pick compare	🔗 Choisir vues

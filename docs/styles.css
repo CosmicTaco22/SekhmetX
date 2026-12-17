@@ -139,13 +139,14 @@ a:hover {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 22px;
 }
 
 .nav-links a {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .nav-links a:hover {
@@ -156,6 +157,57 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* Language Selector */
+.lang-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang-icon {
+  position: absolute;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.lang-chevron {
+  position: absolute;
+  right: 8px;
+  width: 12px;
+  height: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 26px 8px 30px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.lang-select:hover {
+  background: var(--bg-hover);
+  border-color: rgba(236, 239, 245, 0.24);
+}
+
+.lang-select option {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
 /* Buttons */
@@ -896,8 +948,22 @@ kbd {
   color: var(--text-primary);
 }
 
+.footer-ai-note {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  opacity: 0.78;
+  line-height: 1.5;
+}
+
 /* Responsive */
-@media (max-width: 960px) {
+@media (max-width: 980px) {
+  .nav-links {
+    display: none;
+  }
+
   .pillars-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -921,10 +987,6 @@ kbd {
 }
 
 @media (max-width: 720px) {
-  .nav-links {
-    display: none;
-  }
-
   .hero {
     padding: 48px 0 32px;
   }
@@ -943,5 +1005,25 @@ kbd {
   .download-table th:nth-child(2),
   .download-table td:nth-child(2) {
     display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-version {
+    display: none;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .lang-select {
+    padding: 7px 22px 7px 26px;
+    font-size: 0.78rem;
+  }
+
+  .btn-sm {
+    padding: 8px 10px;
+    font-size: 0.8rem;
   }
 }

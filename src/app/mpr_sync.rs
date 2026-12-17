@@ -886,6 +886,137 @@ impl ViewerApp {
         self.message = Some(crate::i18n::l("Compare active: Zoom (= mm), Cut & XYZ planes synchronized", "Comparación activa: Zoom (= mm), Corte y planos XYZ sincronizados").into());
     }
 
+    /// Returns whether `vp_idx` is currently linked in an active comparison/link group.
+    pub(crate) fn is_viewport_linked(&self, vp_idx: usize) -> bool {
+        let cell_count = self.tiling.cell_count();
+        if cell_count <= 1 || self.ortho_mpr_active || !self.any_link_enabled() {
+            return false;
+        }
+        let raw_group = self.viewports.get(vp_idx).map_or(0, |v| v.link_group);
+        raw_group > 0 || cell_count == 2
+    }
+
+    /// Toggles `vp_idx` in or out of the active comparison link with a single click.
+    pub(crate) fn toggle_viewport_compare_link(&mut self, vp_idx: usize) {
+        let cell_count = self.tiling.cell_count();
+        if cell_count <= 1 || vp_idx >= cell_count || self.viewports[vp_idx].selected.is_none() {
+            return;
+        }
+        let currently_linked = self.is_viewport_linked(vp_idx);
+        // Materialize implicit 2-viewport linking into explicit group flags before toggling.
+        if cell_count == 2 && self.any_link_enabled() {
+            for vp in self.viewports.iter_mut().take(2) {
+                if vp.link_group == 0 && vp.selected.is_some() {
+                    vp.link_group = 1;
+                }
+            }
+        }
+        if currently_linked {
+            self.viewports[vp_idx].link_group = 0;
+            if let Some(flag) = self.compare_vp_selected.get_mut(vp_idx) {
+                *flag = false;
+            }
+            let remaining: Vec<usize> = (0..cell_count)
+                .filter(|&i| self.viewports[i].selected.is_some() && self.viewports[i].link_group > 0)
+                .collect();
+            if remaining.len() < 2 {
+                for vp in self.viewports.iter_mut().take(cell_count) {
+                    vp.link_group = 0;
+                }
+                self.link_zoom = false;
+                self.link_wl = false;
+                self.link_cut = false;
+                self.link_master = None;
+                self.message = Some(
+                    crate::i18n::l("Comparison unlinked", "Comparación desvinculada").into(),
+                );
+            } else {
+                self.message = Some(
+                    crate::i18n::lf(
+                        "Viewport {n} unlinked",
+                        "Visor {n} desvinculado",
+                        &[("n", &(vp_idx + 1))],
+                    ),
+                );
+            }
+            return;
+        }
+
+        // Link this viewport into group 1.
+        self.viewports[vp_idx].link_group = 1;
+        // Sync `compare_vp_selected` with current linked viewports.
+        let mut linked_now: Vec<usize> = (0..cell_count)
+            .filter(|&i| self.viewports[i].selected.is_some() && self.viewports[i].link_group > 0)
+            .collect();
+        // If only 1 viewport is linked so far and we're not in multi-pick mode, automatically
+        // pair it with the active viewport (or the first other loaded viewport) for 1-click compare!
+        if linked_now.len() == 1 && !self.compare_pick_mode {
+            let partner = if self.active_viewport != vp_idx
+                && self.active_viewport < cell_count
+                && self.viewports[self.active_viewport].selected.is_some()
+            {
+                Some(self.active_viewport)
+            } else {
+                (0..cell_count)
+                    .find(|&i| i != vp_idx && self.viewports[i].selected.is_some())
+            };
+            if let Some(p) = partner {
+                self.viewports[p].link_group = 1;
+                linked_now.push(p);
+            }
+        }
+        for i in 0..cell_count {
+            if let Some(flag) = self.compare_vp_selected.get_mut(i) {
+                *flag = self.viewports[i].selected.is_some() && self.viewports[i].link_group > 0;
+            }
+        }
+        if linked_now.len() >= 2 {
+            self.compare_align_linked_viewports();
+        } else {
+            self.link_zoom = true;
+            self.link_zoom_same_size = true;
+            self.link_cut = true;
+            self.message = Some(
+                crate::i18n::lf(
+                    "Viewport {n} selected — click another viewport to compare",
+                    "Visor {n} seleccionado — haz clic en otro visor para comparar",
+                    &[("n", &(vp_idx + 1))],
+                ),
+            );
+        }
+    }
+
+    /// Links and compares all currently loaded viewports in one click.
+    pub(crate) fn compare_all_visible_viewports(&mut self) {
+        let cell_count = self.tiling.cell_count();
+        for i in 0..cell_count {
+            if let Some(flag) = self.compare_vp_selected.get_mut(i) {
+                *flag = self.viewports[i].selected.is_some();
+            }
+        }
+        self.compare_pick_mode = false;
+        self.compare_align_linked_viewports();
+    }
+
+    /// Stops comparison and unlinks all viewports.
+    pub(crate) fn stop_compare(&mut self) {
+        let cell_count = self.tiling.cell_count();
+        self.compare_pick_mode = false;
+        for vp in self.viewports.iter_mut().take(cell_count) {
+            vp.link_group = 0;
+        }
+        for flag in self.compare_vp_selected.iter_mut().take(cell_count) {
+            *flag = false;
+        }
+        self.link_zoom = false;
+        self.link_wl = false;
+        self.link_cut = false;
+        self.link_master = None;
+        self.message = Some(
+            crate::i18n::l("Comparison stopped", "Comparación detenida").into(),
+        );
+    }
+
     pub(super) fn assign_series_to_viewport(&mut self, vp_idx: usize, sel: Option<(usize, usize)>) {
         if vp_idx >= self.viewports.len() {
             return;
