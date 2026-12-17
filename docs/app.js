@@ -1,6 +1,6 @@
 (() => {
   const REPO = "CosmicTaco22/SekhmetX";
-  const FALLBACK_VERSION = "0.9.44";
+  const FALLBACK_VERSION = "0.9.47";
   const RELEASES_BASE = `https://github.com/${REPO}/releases`;
 
   function detectPlatform() {
