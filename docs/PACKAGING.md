@@ -25,14 +25,10 @@ Users install and update with:
 ```bash
 brew tap CosmicTaco22/sekhmetx
 brew trust --cask CosmicTaco22/sekhmetx/sekhmetx
-brew install --cask sekhmetx
-```
-
-If `SekhmetX.app` is already in `/Applications` from a manual download and you want Homebrew to take over and overwrite it:
-
-```bash
 brew install --cask --force sekhmetx
 ```
+
+Using `--force` works for both fresh installs and replacing an existing manual copy in `/Applications/SekhmetX.app` without Homebrew complaining.
 
 To update later:
 

@@ -313,7 +313,7 @@ On **macOS (Apple Silicon)** via Homebrew:
 ```bash
 brew tap CosmicTaco22/sekhmetx
 brew trust --cask CosmicTaco22/sekhmetx/sekhmetx
-brew install --cask sekhmetx        # add --force to replace an existing manual install
+brew install --cask --force sekhmetx
 ```
 
 Release workflows also generate ready-to-publish packages for **Winget** (Windows x64 & ARM64) and **Chocolatey** (Windows x64) — see [`docs/PACKAGING.md`](docs/PACKAGING.md) for details and one-time publishing setup.
