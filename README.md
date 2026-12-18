@@ -308,10 +308,15 @@ yourself, set the environment variable `WGPU_BACKEND` to `vulkan`, `dx12` or
 
 ### Package managers (Homebrew, Winget, Chocolatey)
 
-Release workflows generate ready-to-publish packages for **Homebrew** (macOS),
-**Winget** (Windows x64 & ARM64), and **Chocolatey** (Windows x64) — see
-[`docs/PACKAGING.md`](docs/PACKAGING.md) for install commands and one-time
-publishing setup.
+On **macOS (Apple Silicon)** via Homebrew:
+
+```bash
+brew tap CosmicTaco22/sekhmetx
+brew trust --cask CosmicTaco22/sekhmetx/sekhmetx
+brew install --cask --force sekhmetx
+```
+
+Release workflows also generate ready-to-publish packages for **Winget** (Windows x64 & ARM64) and **Chocolatey** (Windows x64) — see [`docs/PACKAGING.md`](docs/PACKAGING.md) for details and one-time publishing setup.
 
 ### Arch Linux and derivatives
 

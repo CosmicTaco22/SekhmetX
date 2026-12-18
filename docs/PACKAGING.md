@@ -23,12 +23,20 @@ generated package files as workflow artifacts.
 Users install and update with:
 
 ```bash
-brew install --cask CosmicTaco22/sekhmetx/sekhmetx
+brew tap CosmicTaco22/sekhmetx
+brew trust --cask CosmicTaco22/sekhmetx/sekhmetx
+brew install --cask --force sekhmetx
+```
+
+Using `--force` works for both fresh installs and replacing an existing manual copy in `/Applications/SekhmetX.app` without Homebrew complaining.
+
+To update later:
+
+```bash
 brew upgrade --cask sekhmetx
 ```
 
-The Cask clears macOS download quarantine and ad-hoc signs `SekhmetX.app` during
-install so it opens on first launch.
+The Cask's `postflight` step automatically runs `xattr -cr /Applications/SekhmetX.app` and `codesign --force --deep --sign - /Applications/SekhmetX.app` on both initial install and every `brew upgrade` so it opens cleanly on macOS.
 
 ---
 
