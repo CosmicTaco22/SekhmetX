@@ -1205,3 +1205,24 @@ Add phase	Добавить фазу
 Initial phase:	Начальная фаза:
 Curve:	Кривая:
 Abutment alert: ≤ 2 mm from skin or pectoralis	Внимание: ≤ 2 мм до кожи или грудной мышцы
+Nuclear Medicine	Ядерная медицина
+Nuclear Medicine Scintigraphy	Сцинтиграфия (ядерная медицина)
+Left kidney	Левая почка
+Right kidney	Правая почка
+Uptake counts (2–3 min):	Счет захвата (2–3 мин):
+Tmax (min):	Tmax (мин):
+Diuretic T1/2 (min):	Диуретический T1/2 (мин):
+Split function	Раздельная функция
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Среднее геометрическое √(Ант × Пост) с поправкой на распад Tc-99m
+Timepoint	Точка времени
+Anterior	Передняя
+Posterior	Задняя
+Retention	Задержка
+Gallbladder pre-CCK counts:	Желчный пузырь до ХЦК:
+Background pre-CCK:	Фон до ХЦК:
+Gallbladder post-CCK counts:	Желчный пузырь после ХЦК:
+Background post-CCK:	Фон после ХЦК:
+Neck counts:	Счет шеи:
+Thigh background:	Фон бедра:
+Dose standard counts:	Счет стандарта дозы:
+Room background:	Фон помещения:

@@ -1205,3 +1205,24 @@ Add phase	ধাপ যোগ করুন
 Initial phase:	প্রাথমিক ধাপ:
 Curve:	বক্ররেখা:
 Abutment alert: ≤ 2 mm from skin or pectoralis	সংলগ্নতা সতর্কতা: ত্বক বা পেক্টোরালিস থেকে ≤ 2 mm
+Nuclear Medicine	নিউক্লিয়ার মেডিসিন
+Nuclear Medicine Scintigraphy	নিউক্লিয়ার মেডিসিন সিন্টিগ্রাফি
+Left kidney	বাম কিডনি
+Right kidney	ডান কিডনি
+Uptake counts (2–3 min):	আপটেক কাউন্ট (2–3 মিনিট):
+Tmax (min):	Tmax (মিনিট):
+Diuretic T1/2 (min):	ডাইইউরেটিক T1/2 (মিনিট):
+Split function	বিভক্ত কার্যকারিতা
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Tc-99m ক্ষয়-সংশোধিত জ্যামিতিক গড় √(অ্যান্ট × পোস্ট)
+Timepoint	সময়বিন্দু
+Anterior	সম্মুখ
+Posterior	পশ্চাৎ
+Retention	ধারণহার
+Gallbladder pre-CCK counts:	পিত্তথলি প্রাক-CCK কাউন্ট:
+Background pre-CCK:	পটভূমি প্রাক-CCK:
+Gallbladder post-CCK counts:	পিত্তথলি পরবর্তী-CCK কাউন্ট:
+Background post-CCK:	পটভূমি পরবর্তী-CCK:
+Neck counts:	ঘাড়ের কাউন্ট:
+Thigh background:	উরু পটভূমি:
+Dose standard counts:	ডোজ স্ট্যান্ডার্ড কাউন্ট:
+Room background:	কক্ষ পটভূমি:

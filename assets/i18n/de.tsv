@@ -1205,3 +1205,24 @@ Add phase	Phase hinzufügen
 Initial phase:	Initialphase:
 Curve:	Kurve:
 Abutment alert: ≤ 2 mm from skin or pectoralis	Kontaktwarnung: ≤ 2 mm zu Haut oder M. pectoralis
+Nuclear Medicine	Nuklearmedizin
+Nuclear Medicine Scintigraphy	Nuklearmedizinische Szintigrafie
+Left kidney	Linke Niere
+Right kidney	Rechte Niere
+Uptake counts (2–3 min):	Aufnahme-Counts (2–3 Min):
+Tmax (min):	Tmax (Min):
+Diuretic T1/2 (min):	Diuretikum-T1/2 (Min):
+Split function	Seitengetrennte Funktion
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Tc-99m-zerfallskorrigiertes geometrisches Mittel √(Ant × Post)
+Timepoint	Zeitpunkt
+Anterior	Anterior
+Posterior	Posterior
+Retention	Retention
+Gallbladder pre-CCK counts:	Gallenblase prä-CCK (Counts):
+Background pre-CCK:	Hintergrund prä-CCK:
+Gallbladder post-CCK counts:	Gallenblase post-CCK (Counts):
+Background post-CCK:	Hintergrund post-CCK:
+Neck counts:	Hals-Counts:
+Thigh background:	Oberschenkel-Hintergrund:
+Dose standard counts:	Dosisstandard-Counts:
+Room background:	Raumhintergrund:

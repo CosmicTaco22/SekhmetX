@@ -1205,3 +1205,24 @@ Add phase	चरण जोड़ें
 Initial phase:	प्रारंभिक चरण:
 Curve:	वक्र:
 Abutment alert: ≤ 2 mm from skin or pectoralis	समीपता चेतावनी: त्वचा या पेक्टोरैलिस से ≤ 2 mm
+Nuclear Medicine	नाभिकीय चिकित्सा
+Nuclear Medicine Scintigraphy	नाभिकीय चिकित्सा सिंटिग्राफी
+Left kidney	बायां गुर्दा
+Right kidney	दायां गुर्दा
+Uptake counts (2–3 min):	अपटेक काउंट्स (2–3 मिनट):
+Tmax (min):	Tmax (मिनट):
+Diuretic T1/2 (min):	डायूरेटिक T1/2 (मिनट):
+Split function	विभाजित कार्य
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Tc-99m क्षय-संशोधित ज्यामितीय माध्य √(अग्र × पश्च)
+Timepoint	समय बिंदु
+Anterior	अग्र
+Posterior	पश्च
+Retention	प्रतिधारण
+Gallbladder pre-CCK counts:	पित्ताशय प्री-CCK काउंट्स:
+Background pre-CCK:	पृष्ठभूमि प्री-CCK:
+Gallbladder post-CCK counts:	पित्ताशय पोस्ट-CCK काउंट्स:
+Background post-CCK:	पृष्ठभूमि पोस्ट-CCK:
+Neck counts:	गर्दन काउंट्स:
+Thigh background:	जांघ पृष्ठभूमि:
+Dose standard counts:	खुराक मानक काउंट्स:
+Room background:	कक्ष पृष्ठभूमि:

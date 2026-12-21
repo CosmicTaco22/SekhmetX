@@ -1205,3 +1205,24 @@ Add phase	添加时相
 Initial phase:	早期强化：
 Curve:	曲线：
 Abutment alert: ≤ 2 mm from skin or pectoralis	邻近提示：距皮肤或胸肌 ≤ 2 mm
+Nuclear Medicine	核医学
+Nuclear Medicine Scintigraphy	核医学闪烁显像定量
+Left kidney	左肾
+Right kidney	右肾
+Uptake counts (2–3 min):	摄取计数 (2–3 分钟)：
+Tmax (min):	达峰时间 Tmax (分)：
+Diuretic T1/2 (min):	利尿半排时间 T1/2 (分)：
+Split function	分肾功能
+Tc-99m decay-corrected geometric mean √(Ant × Post)	经 Tc-99m 衰变校正的几何平均数 √(前位 × 后位)
+Timepoint	时间点
+Anterior	前位
+Posterior	后位
+Retention	滞留率
+Gallbladder pre-CCK counts:	胆囊 CCK 前计数：
+Background pre-CCK:	CCK 前本底：
+Gallbladder post-CCK counts:	胆囊 CCK 后计数：
+Background post-CCK:	CCK 后本底：
+Neck counts:	颈部计数：
+Thigh background:	大腿本底：
+Dose standard counts:	剂量标准源计数：
+Room background:	室内本底：

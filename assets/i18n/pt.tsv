@@ -1205,3 +1205,24 @@ Add phase	Adicionar fase
 Initial phase:	Fase inicial:
 Curve:	Curva:
 Abutment alert: ≤ 2 mm from skin or pectoralis	Alerta de contato: ≤ 2 mm da pele ou peitoral
+Nuclear Medicine	Medicina nuclear
+Nuclear Medicine Scintigraphy	Cintilografia de medicina nuclear
+Left kidney	Rim esquerdo
+Right kidney	Rim direito
+Uptake counts (2–3 min):	Contagens de captação (2–3 min):
+Tmax (min):	Tmáx (min):
+Diuretic T1/2 (min):	T1/2 diurético (min):
+Split function	Função diferencial
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Média geométrica √(Ant × Post) corrigida para decaimento de Tc-99m
+Timepoint	Tempo
+Anterior	Anterior
+Posterior	Posterior
+Retention	Retenção
+Gallbladder pre-CCK counts:	Vesícula pré-CCK (contagens):
+Background pre-CCK:	Fundo pré-CCK:
+Gallbladder post-CCK counts:	Vesícula pós-CCK (contagens):
+Background post-CCK:	Fundo pós-CCK:
+Neck counts:	Contagens pescoço:
+Thigh background:	Fundo coxa:
+Dose standard counts:	Contagens padrão de dose:
+Room background:	Fundo ambiental:

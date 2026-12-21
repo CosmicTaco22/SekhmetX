@@ -20,6 +20,9 @@ use crate::imaging::breast_mr::{
     BreastBpe, BreastDensity, BreastMrInput, BreastSide, KineticSample, compute_breast_mr_kinetics,
 };
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
+use crate::imaging::nuclear_medicine::{
+    NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_hida_gbef, compute_renogram,
+};
 use crate::imaging::pet_burden::{
     PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
 };
@@ -42,10 +45,11 @@ pub(crate) enum GuidedToolTab {
     LesionFollowUp,
     PetBurden,
     BreastMr,
+    NuclearMed,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -58,6 +62,7 @@ impl GuidedToolTab {
         Self::LesionFollowUp,
         Self::PetBurden,
         Self::BreastMr,
+        Self::NuclearMed,
     ];
 
     pub fn label(self) -> &'static str {
@@ -74,6 +79,7 @@ impl GuidedToolTab {
             Self::LesionFollowUp => l("Lesion Follow-Up & VDT", "Seguimiento lesional y TDV"),
             Self::PetBurden => l("PET Tumour Burden", "Carga tumoral PET"),
             Self::BreastMr => l("Breast MRI & Kinetics", "RM mamaria y cinética"),
+            Self::NuclearMed => l("Nuclear Medicine", "Medicina nuclear"),
         }
     }
 }
@@ -150,6 +156,28 @@ pub(crate) struct GuidedMeasurementsState {
     pub breast_dist_skin: f64,
     pub breast_dist_pec: f64,
     pub breast_samples: Vec<KineticSample>,
+    // 13. Nuclear Medicine Scintigraphy
+    pub nm_study: NucMedStudy,
+    pub nm_reno_l_uptake: f64,
+    pub nm_reno_r_uptake: f64,
+    pub nm_reno_l_tmax: f64,
+    pub nm_reno_r_tmax: f64,
+    pub nm_reno_l_thalf: f64,
+    pub nm_reno_r_thalf: f64,
+    pub nm_ge_ant: [f64; 4],
+    pub nm_ge_post: [f64; 4],
+    pub nm_hida_gb_pre: f64,
+    pub nm_hida_bg_pre: f64,
+    pub nm_hida_gb_post: f64,
+    pub nm_hida_bg_post: f64,
+    pub nm_dmsa_l_ant: f64,
+    pub nm_dmsa_l_post: f64,
+    pub nm_dmsa_r_ant: f64,
+    pub nm_dmsa_r_post: f64,
+    pub nm_raiu_neck: f64,
+    pub nm_raiu_thigh: f64,
+    pub nm_raiu_std: f64,
+    pub nm_raiu_bg: f64,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -223,6 +251,27 @@ impl Default for GuidedMeasurementsState {
                 KineticSample { time_min: 4.5, signal: 215.0 },
                 KineticSample { time_min: 6.0, signal: 200.0 },
             ],
+            nm_study: NucMedStudy::Renogram,
+            nm_reno_l_uptake: 4800.0,
+            nm_reno_r_uptake: 5200.0,
+            nm_reno_l_tmax: 4.5,
+            nm_reno_r_tmax: 4.0,
+            nm_reno_l_thalf: 7.5,
+            nm_reno_r_thalf: 8.0,
+            nm_ge_ant: [1000.0, 620.0, 340.0, 50.0],
+            nm_ge_post: [1000.0, 620.0, 340.0, 50.0],
+            nm_hida_gb_pre: 1500.0,
+            nm_hida_bg_pre: 200.0,
+            nm_hida_gb_post: 650.0,
+            nm_hida_bg_post: 200.0,
+            nm_dmsa_l_ant: 5000.0,
+            nm_dmsa_l_post: 5200.0,
+            nm_dmsa_r_ant: 5100.0,
+            nm_dmsa_r_post: 5000.0,
+            nm_raiu_neck: 2400.0,
+            nm_raiu_thigh: 150.0,
+            nm_raiu_std: 10150.0,
+            nm_raiu_bg: 150.0,
         }
     }
 }
@@ -296,6 +345,7 @@ impl ViewerApp {
                             GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
                             GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
                             GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
+                            GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -1310,6 +1360,204 @@ impl ViewerApp {
             res.delayed_change_pct,
             if es { &res.interpretation_es } else { &res.interpretation_en },
         ))
+    }
+
+    fn draw_guided_nuclear_med(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Nuclear Medicine Scintigraphy", "Gammagrafía de medicina nuclear"));
+        ui.label(
+            egui::RichText::new("SNMMI / EANM Guidelines (Renogram, Tougas Gastric Emptying, HIDA GBEF, DMSA, RAIU)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            for study in NucMedStudy::ALL {
+                ui.selectable_value(&mut self.guided.nm_study, study, study.label(es));
+            }
+        });
+        ui.separator();
+
+        match self.guided.nm_study {
+            NucMedStudy::Renogram => {
+                egui::Grid::new("guided_nm_reno_grid").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.label("");
+                    ui.strong(l("Left kidney", "Riñón izquierdo"));
+                    ui.strong(l("Right kidney", "Riñón derecho"));
+                    ui.end_row();
+
+                    ui.label(l("Uptake counts (2–3 min):", "Cuentas captación (2–3 min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_l_uptake).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_r_uptake).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+
+                    ui.label(l("Tmax (min):", "Tmáx (min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_l_tmax).range(0.0..=60.0).speed(0.2).fixed_decimals(1));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_r_tmax).range(0.0..=60.0).speed(0.2).fixed_decimals(1));
+                    ui.end_row();
+
+                    ui.label(l("Diuretic T1/2 (min):", "T1/2 diurético (min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_l_thalf).range(0.0..=120.0).speed(0.5).fixed_decimals(1));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_r_thalf).range(0.0..=120.0).speed(0.5).fixed_decimals(1));
+                    ui.end_row();
+                });
+
+                let res = compute_renogram(
+                    self.guided.nm_reno_l_uptake,
+                    self.guided.nm_reno_r_uptake,
+                    self.guided.nm_reno_l_tmax,
+                    self.guided.nm_reno_r_tmax,
+                    self.guided.nm_reno_l_thalf,
+                    self.guided.nm_reno_r_thalf,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{}: L {:.1}% / R {:.1}%  ·  L: {}  ·  R: {}",
+                        l("Split function", "Función diferencial"),
+                        res.left_split_pct,
+                        res.right_split_pct,
+                        if es { res.left_grade_es } else { res.left_grade_en },
+                        if es { res.right_grade_es } else { res.right_grade_en },
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::GastricEmptying => {
+                ui.label(
+                    egui::RichText::new(l(
+                        "Tc-99m decay-corrected geometric mean √(Ant × Post)",
+                        "Media geométrica √(Ant × Post) corregida por decaimiento Tc-99m",
+                    ))
+                    .small()
+                    .color(theme::dim_text(ui)),
+                );
+                egui::Grid::new("guided_nm_ge_grid").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Timepoint", "Tiempo"));
+                    ui.strong(l("Anterior", "Anterior"));
+                    ui.strong(l("Posterior", "Posterior"));
+                    ui.end_row();
+
+                    for (i, lbl) in ["0 h", "1 h", "2 h", "4 h"].into_iter().enumerate() {
+                        ui.label(lbl);
+                        ui.add(egui::DragValue::new(&mut self.guided.nm_ge_ant[i]).range(0.0..=1e7).speed(10.0));
+                        ui.add(egui::DragValue::new(&mut self.guided.nm_ge_post[i]).range(0.0..=1e7).speed(10.0));
+                        ui.end_row();
+                    }
+                });
+
+                let res = compute_gastric_emptying(self.guided.nm_ge_ant, self.guided.nm_ge_post)?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{}: 1 h {:.1}%  ·  2 h {:.1}%  ·  4 h {:.1}%",
+                        l("Retention", "Retención"),
+                        res.ret_1h_pct,
+                        res.ret_2h_pct,
+                        res.ret_4h_pct,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::HidaGbef => {
+                egui::Grid::new("guided_nm_hida_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Gallbladder pre-CCK counts:", "Vesícula pre-CCK (cuentas):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_gb_pre).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Background pre-CCK:", "Fondo pre-CCK:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_bg_pre).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                    ui.label(l("Gallbladder post-CCK counts:", "Vesícula post-CCK (cuentas):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_gb_post).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Background post-CCK:", "Fondo post-CCK:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_bg_post).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                });
+
+                let res = compute_hida_gbef(
+                    self.guided.nm_hida_gb_pre,
+                    self.guided.nm_hida_bg_pre,
+                    self.guided.nm_hida_gb_post,
+                    self.guided.nm_hida_bg_post,
+                )?;
+                ui.add_space(6.0);
+                ui.label(egui::RichText::new(format!("GBEF: {:.1}%", res.gbef_pct)).strong());
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::DmsaThyroid => {
+                egui::Grid::new("guided_nm_dt_grid").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.strong("DMSA");
+                    ui.strong(l("Anterior", "Anterior"));
+                    ui.strong(l("Posterior", "Posterior"));
+                    ui.end_row();
+
+                    ui.label(l("Left kidney", "Riñón izquierdo"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_l_ant).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_l_post).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+
+                    ui.label(l("Right kidney", "Riñón derecho"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_r_ant).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_r_post).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                });
+                ui.add_space(6.0);
+                egui::Grid::new("guided_nm_raiu_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Neck counts:", "Cuentas cuello:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_neck).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Thigh background:", "Fondo muslo:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_thigh).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                    ui.label(l("Dose standard counts:", "Cuentas estándar de dosis:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_std).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Room background:", "Fondo ambiental:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_bg).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                });
+
+                let res = compute_dmsa_and_thyroid(
+                    [self.guided.nm_dmsa_l_ant, self.guided.nm_dmsa_l_post],
+                    [self.guided.nm_dmsa_r_ant, self.guided.nm_dmsa_r_post],
+                    [
+                        self.guided.nm_raiu_neck,
+                        self.guided.nm_raiu_thigh,
+                        self.guided.nm_raiu_std,
+                        self.guided.nm_raiu_bg,
+                    ],
+                )?;
+                ui.add_space(6.0);
+                let raiu_txt = res.raiu_pct.map(|r| format!("{r:.1}%")).unwrap_or_else(|| "—".into());
+                ui.label(
+                    egui::RichText::new(format!(
+                        "DMSA L {:.1}% / R {:.1}%  ·  RAIU: {}",
+                        res.dmsa_left_pct, res.dmsa_right_pct, raiu_txt,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+        }
     }
 
     fn extract_l3_from_active_viewport(&mut self) {
