@@ -21,7 +21,7 @@
       <a class="brand" href="#top" aria-label="SekhmetX home">
         <img src="assets/sekhmetx-256.png" alt="SekhmetX emblem" width="32" height="32">
         <span>SekhmetX</span>
-        <span class="brand-version" data-release-version>v0.9.48</span>
+        <span class="brand-version" data-release-version>v0.9.49</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
@@ -80,11 +80,11 @@
             </a>
             <a class="btn btn-secondary" href="#download" data-i18n="hero_all_platforms">All platforms &amp; packages</a>
             <a id="release-notes-link" class="btn btn-secondary" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest" target="_blank" rel="noopener">
-              <span><span data-i18n="hero_release_notes">Release notes</span> (<span data-release-version>v0.9.48</span>)</span>
+              <span><span data-i18n="hero_release_notes">Release notes</span> (<span data-release-version>v0.9.49</span>)</span>
             </a>
           </div>
           <div class="hero-meta">
-            <span><span data-i18n="hero_latest">Latest:</span> <strong data-release-version>v0.9.48</strong><span id="release-date"></span></span>
+            <span><span data-i18n="hero_latest">Latest:</span> <strong data-release-version>v0.9.49</strong><span id="release-date"></span></span>
             <span>·</span>
             <span data-i18n="hero_oss">Free &amp; open source (LGPL-3.0-or-later)</span>
             <span>·</span>
@@ -196,7 +196,7 @@
           <article class="pillar-card">
             <div class="pillar-index" data-i18n="p4_idx">04 · QUANTIFICATION</div>
             <h3 data-i18n="p4_title">Honest &amp; guided measurements</h3>
-            <p data-i18n="p4_body">2D &amp; 3D ROIs, Brush masks, Repulsor, 9 guided clinical tools (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, nodes, A/N), and DICOM SR &amp; SEG.</p>
+            <p data-i18n="p4_body">2D &amp; 3D ROIs, Brush masks, Repulsor, 14 guided clinical tools (VDT/RECIST, PET MTV/TLG, Breast MR, Nuclear Med, DWI/DTI/DSC, MRPI, L3, liver PDFF/R2*, CT emphysema), BI-RADS/LI-RADS/TI-RADS, DICOM SR, SEG &amp; PDF.</p>
           </article>
           <article class="pillar-card">
             <div class="pillar-index" data-i18n="p5_idx">05 · NETWORKING</div>
@@ -277,14 +277,14 @@
 
             <div id="fpanel-roi" class="feature-panel" role="tabpanel" aria-labelledby="ftab-roi" hidden>
               <h3 data-i18n="fp_roi_h">ROIs, Guided Clinical Tools &amp; DICOM SEG</h3>
-              <p class="feature-panel-intro" data-i18n="fp_roi_intro">Precision 2D/3D quantification from unfiltered pixels with 9 guided clinical calculators and standards-compliant DICOM interoperability.</p>
+              <p class="feature-panel-intro" data-i18n="fp_roi_intro">Precision 2D/3D quantification from unfiltered pixels with 14 guided clinical calculators and standards-compliant DICOM interoperability.</p>
               <ul class="feature-list">
                 <li data-i18n-html="fo_1"><strong>2D &amp; cross-slice 3D ROIs</strong>Length, open polygon, angle, Cobb angle, arrow, oval, rectangle, polygon, pencil, and point — including cross-slice 3D lengths and paths in patient space, plus live two-length ratios and 4× pointer magnifier.</li>
                 <li data-i18n-html="fo_2"><strong>Painted Brush &amp; Repulsor</strong>Paint and erase (<code>Alt</code>) pixel masks with morphology filters (dilate/erode/open/close), merge, polygon conversion, multi-slice 3D volume &amp; diameters, and Repulsor contour pushing.</li>
-                <li data-i18n-html="fo_3"><strong>9 Guided Clinical Measurements</strong>Literature-backed calculators for MRPI / MRPI 2.0, Evans &amp; Callosal Angle, L3 Body Composition, MR Liver Fat (PDFF) &amp; Iron (R2*), CT Emphysema (LAA-950/Perc15), Genant Spine, Aortic Diameters, Cervical Lymph-Node Levels, and Nasopharynx A/N Ratio — with 1-click report insertion.</li>
+                <li data-i18n-html="fo_3"><strong>14 Guided Clinical Measurements</strong>Literature-backed calculators for MRPI / MRPI 2.0, Evans &amp; Callosal Angle, L3 Body Composition, MR Liver Fat (PDFF) &amp; Iron (R2*), CT Emphysema, Genant Spine, Aortic Diameters, Cervical Lymph Nodes, Nasopharynx A/N, Lesion Follow-Up / VDT / RECIST 1.1, PET Tumour Burden (MTV/TLG/SUVpeak), Breast MRI Kinetics, Nuclear Medicine, and MR DWI/IVIM, DTI &amp; DSC Perfusion.</li>
                 <li data-i18n-html="fo_4"><strong>Spacing-aware Copy/Paste &amp; Calibration</strong>Copy and paste ROIs across series preserving physical mm (<code>Ctrl+Shift+C/V</code>) with atomic undo/redo (<code>Ctrl+Z/Y</code>), plus honest detector-plane (<code>†</code>), unstated spacing (<code>?</code>), and magnification (<code>≈</code>) markers.</li>
                 <li data-i18n-html="fo_5"><strong>DICOM SEG &amp; Mask Exchange</strong>Read and write standard DICOM Segmentation Storage (<code>.dcm</code> — BINARY, FRACTIONAL, LABELMAP), export painted Brush ROIs as DICOM SEG, and import/export NIfTI (<code>.nii.gz</code>) and 3D Slicer NRRD (<code>.nrrd</code>).</li>
-                <li data-i18n-html="fo_6"><strong>DICOM SR, GSPS &amp; Reports</strong>Save and read back TID 1500 measurement reports and Key Object Selection documents, apply GSPS presentation states, and build structured PDF/HTML reports from built-in or imported Word/RTF templates.</li>
+                <li data-i18n-html="fo_6"><strong>DICOM SR, RADS Pickers &amp; DICOM PDF Reports</strong>Save TID 1500 measurement reports, apply GSPS states, use 434 RSNA RadReport templates with ACR BI-RADS / LI-RADS / TI-RADS pickers, and export reports as PDF or DICOM Encapsulated PDF (<code>.dcm</code>).</li>
               </ul>
             </div>
 
@@ -335,7 +335,7 @@
       <div class="container">
         <div class="section-head">
           <p class="section-label" data-i18n="dl_label">Download</p>
-          <h2><span data-i18n="dl_heading">Install SekhmetX</span> <span data-release-version>v0.9.48</span>.</h2>
+          <h2><span data-i18n="dl_heading">Install SekhmetX</span> <span data-release-version>v0.9.49</span>.</h2>
           <p data-i18n="dl_sub">Download directly from GitHub Releases (automatically synced with the latest build) or install via your platform's package manager.</p>
         </div>
 
@@ -565,7 +565,7 @@ brew install --cask --force sekhmetx</pre>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div><span data-i18n="footer_tagline">Made by a radiologist, for people who read images.</span> · <span data-release-version>v0.9.48</span></div>
+      <div><span data-i18n="footer_tagline">Made by a radiologist, for people who read images.</span> · <span data-release-version>v0.9.49</span></div>
       <nav class="footer-links" aria-label="Footer links">
         <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_changelog">Changelog</a>
         <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/PORTING_MAP.md" target="_blank" rel="noopener" data-i18n="foot_porting">Porting Map</a>

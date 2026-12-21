@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.49] - 2026-12-21
+
+### Added
+- **Longitudinal Lesion Follow-Up, VDT & RECIST 1.1** (Guided Clinical Measurements → **Lesion Follow-Up & VDT**; `src/imaging/lesion_followup.rs`, `src/app/guided_view.rs`): multi-timepoint lesion tracker with 1-click **Use open study dates**, exponential Volume Doubling Time (Schwartz 1961; Fleischner / BTS `<400 d`, `400–600 d`, `>600 d`), and RECIST 1.1 response grading (`CR` / `PR` / `SD` / `PD`) with nadir tracking.
+- **PET Tumour Burden Quantification** (Guided Clinical Measurements → **PET Tumour Burden**; `src/imaging/pet_burden.rs`, `src/app/guided_view.rs`): 3D 6-connected whole-body lesion extraction directly on the active PET volume for **FDG** (MTV / TLG), **PSMA** (PSMA-TV / TL-PSMA), and **DOTA / SSTR** (SSTR-TV / TL-SSTR) using Fixed SUV, PERCIST Liver (`1.5 × mean + 2 × SD`), or `% SUVmax` thresholds — computing lesion count, total MTV, total TLG, `SUVmax`, 1-cm³ spherical `SUVpeak`, `SUVmean`, and a ranked lesion table.
+- **Breast MRI Kinetics & Landmarks** (Guided Clinical Measurements → **Breast MRI & Kinetics**; `src/imaging/breast_mr.rs`, `src/app/guided_view.rs`): DCE-MRI time-intensity table with live colour-coded curve preview, initial enhancement speed (Slow / Medium / Fast), Kuhl delayed curve typing (**Type I Persistent**, **Type II Plateau**, **Type III Washout**), PEI, MSI, SER, ACR BI-RADS composition (`A–D`) & BPE, clock-face localization, and nipple / skin / pectoralis distances (with `≤ 2 mm` abutment alert).
+- **Nuclear Medicine Scintigraphy Calculators** (Guided Clinical Measurements → **Nuclear Medicine**; `src/imaging/nuclear_medicine.rs`, `src/app/guided_view.rs`): 4 quantitative modes following SNMMI / EANM guidelines — **Renogram (MAG3 / DTPA)** split function & diuretic `T1/2` obstruction grading, **Gastric Emptying** geometric mean with automatic Tc-99m physical decay correction (`0–4 h`), **HIDA GBEF**, and **DMSA split function & Thyroid RAIU**.
+- **MR Diffusion / IVIM, DTI & DSC Perfusion** (Guided Clinical Measurements → **MR Diffusion & Perfusion**; `src/imaging/mr_quant.rs`, `src/app/guided_view.rs`): multi-`b` log-linear **ADC** with two-step IVIM true diffusion **D** and perfusion fraction **f (%)**, **DTI** (`FA`, `MD`, `AD`, `RD`) from principal eigenvalues, and **DSC Perfusion** (`rCBV`, `rCBF`, `MTT`, `Tmax`) with Law (`rCBV > 1.75`) and DEFUSE 3 (`Tmax > 6 s`) flags.
+- **Structured BI-RADS · LI-RADS · ACR TI-RADS Report Pickers** (Report Editor; `src/report/rads.rs`, `src/app/report_view.rs`): collapsible structured scoring bar with ACR BI-RADS (`0`–`6`), ACR LI-RADS (`LR-NC`, `LR-1`–`LR-5`, `LR-M`, `LR-TIV`), and interactive 5-feature ACR TI-RADS (`TR1`–`TR5`) point calculator with size-based FNA/follow-up recommendations and 1-click insertion into the report.
+- **DICOM Encapsulated PDF (`.dcm`) Report Export** (Report Editor → **Export DICOM PDF…**; `src/report/encapsulated_pdf.rs`, `src/app/report_view.rs`): wraps rendered PDF reports (including key images) into standards-compliant DICOM Encapsulated PDF Storage (`1.2.840.10008.5.1.4.1.1.104.1`, Modality `DOC`) preserving patient metadata and the active study's `StudyInstanceUID` for PACS archiving.
+- **4-Level Viewport Overlay Cycling** (`src/app/mod.rs`, `src/app/overlays.rs`, `src/app/viewport.rs`, `src/ui/toolbar.rs`): click the toolbar **Overlay** button, open **View → Overlays**, or right-click any viewport to switch between **Full**, **Minimal**, **Anonymized (no PHI)** (hides patient identity & study date while preserving scan parameters for teaching and tumour boards), and **Off**.
+
 ## [0.9.48] - 2026-12-17
 
 ### Added
