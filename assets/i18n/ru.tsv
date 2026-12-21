@@ -1250,3 +1250,11 @@ Macrocalcifications (1)	Макрокальцинаты (1)
 Rim calcifications (2)	Периферические кальцинаты (2)
 Punctate foci (3)	Точечные включения (3)
 Nodule size (cm):	Размер узла (см):
+MR Diffusion & Perfusion	Диффузия и перфузия МРТ
+MR Diffusion, DTI & Perfusion	Диффузия, DTI и перфузия МРТ
+Multi-b DWI signal decay	Затухание сигнала DWI по значениям b
+Add b-value	Добавить b-значение
+Lesion CBV:	CBV очага:
+Reference WM CBV:	CBV референсного БВ:
+Lesion CBF:	CBF очага:
+Reference WM CBF:	CBF референсного БВ:

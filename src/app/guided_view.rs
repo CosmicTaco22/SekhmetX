@@ -20,6 +20,9 @@ use crate::imaging::breast_mr::{
     BreastBpe, BreastDensity, BreastMrInput, BreastSide, KineticSample, compute_breast_mr_kinetics,
 };
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
+use crate::imaging::mr_quant::{
+    DwiSample, MrQuantMode, compute_dsc_perfusion, compute_dti_metrics, compute_dwi_ivim,
+};
 use crate::imaging::nuclear_medicine::{
     NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_hida_gbef, compute_renogram,
 };
@@ -46,10 +49,11 @@ pub(crate) enum GuidedToolTab {
     PetBurden,
     BreastMr,
     NuclearMed,
+    MrQuant,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -63,6 +67,7 @@ impl GuidedToolTab {
         Self::PetBurden,
         Self::BreastMr,
         Self::NuclearMed,
+        Self::MrQuant,
     ];
 
     pub fn label(self) -> &'static str {
@@ -80,6 +85,7 @@ impl GuidedToolTab {
             Self::PetBurden => l("PET Tumour Burden", "Carga tumoral PET"),
             Self::BreastMr => l("Breast MRI & Kinetics", "RM mamaria y cinética"),
             Self::NuclearMed => l("Nuclear Medicine", "Medicina nuclear"),
+            Self::MrQuant => l("MR Diffusion & Perfusion", "Difusión y perfusión RM"),
         }
     }
 }
@@ -178,6 +184,18 @@ pub(crate) struct GuidedMeasurementsState {
     pub nm_raiu_thigh: f64,
     pub nm_raiu_std: f64,
     pub nm_raiu_bg: f64,
+    // 14. MR Diffusion, DTI & Perfusion
+    pub mrq_mode: MrQuantMode,
+    pub mrq_dwi: Vec<DwiSample>,
+    pub mrq_l1: f64,
+    pub mrq_l2: f64,
+    pub mrq_l3: f64,
+    pub mrq_lesion_cbv: f64,
+    pub mrq_ref_cbv: f64,
+    pub mrq_lesion_cbf: f64,
+    pub mrq_ref_cbf: f64,
+    pub mrq_mtt_s: f64,
+    pub mrq_tmax_s: f64,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -272,6 +290,24 @@ impl Default for GuidedMeasurementsState {
             nm_raiu_thigh: 150.0,
             nm_raiu_std: 10150.0,
             nm_raiu_bg: 150.0,
+            mrq_mode: MrQuantMode::DwiIvim,
+            mrq_dwi: vec![
+                DwiSample { b_value: 0.0, signal: 1000.0 },
+                DwiSample { b_value: 50.0, signal: 840.0 },
+                DwiSample { b_value: 200.0, signal: 660.0 },
+                DwiSample { b_value: 500.0, signal: 485.0 },
+                DwiSample { b_value: 800.0, signal: 360.0 },
+                DwiSample { b_value: 1000.0, signal: 295.0 },
+            ],
+            mrq_l1: 1.65,
+            mrq_l2: 0.45,
+            mrq_l3: 0.40,
+            mrq_lesion_cbv: 6.5,
+            mrq_ref_cbv: 3.0,
+            mrq_lesion_cbf: 95.0,
+            mrq_ref_cbf: 50.0,
+            mrq_mtt_s: 4.2,
+            mrq_tmax_s: 3.0,
         }
     }
 }
@@ -346,6 +382,7 @@ impl ViewerApp {
                             GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
                             GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
                             GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es),
+                            GuidedToolTab::MrQuant => self.draw_guided_mr_quant(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -1548,6 +1585,141 @@ impl ViewerApp {
                     egui::RichText::new(format!(
                         "DMSA L {:.1}% / R {:.1}%  ·  RAIU: {}",
                         res.dmsa_left_pct, res.dmsa_right_pct, raiu_txt,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+        }
+    }
+
+    fn draw_guided_mr_quant(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("MR Diffusion, DTI & Perfusion", "Difusión, DTI y perfusión RM"));
+        ui.label(
+            egui::RichText::new("Le Bihan 1988 (IVIM); Basser & Pierpaoli 1996 (DTI); Law 2008 / DEFUSE 3 (DSC)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            for mode in MrQuantMode::ALL {
+                ui.selectable_value(&mut self.guided.mrq_mode, mode, mode.label(es));
+            }
+        });
+        ui.separator();
+
+        match self.guided.mrq_mode {
+            MrQuantMode::DwiIvim => {
+                ui.horizontal(|ui| {
+                    ui.strong(l("Multi-b DWI signal decay", "Caída de señal DWI multi-b"));
+                    if ui.small_button(l("Add b-value", "Añadir valor b")).clicked() && self.guided.mrq_dwi.len() < 10 {
+                        let next_b = self.guided.mrq_dwi.last().map(|s| s.b_value + 200.0).unwrap_or(0.0);
+                        let next_s = self.guided.mrq_dwi.last().map(|s| (s.signal * 0.8).max(1.0)).unwrap_or(500.0);
+                        self.guided.mrq_dwi.push(DwiSample { b_value: next_b, signal: next_s });
+                    }
+                });
+                let mut remove_idx: Option<usize> = None;
+                egui::Grid::new("guided_mrq_dwi_grid").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
+                    ui.label("b (s/mm²)");
+                    ui.label(l("Signal", "Señal"));
+                    ui.label("");
+                    ui.end_row();
+                    let can_del = self.guided.mrq_dwi.len() > 2;
+                    for (i, pt) in self.guided.mrq_dwi.iter_mut().enumerate() {
+                        ui.add(egui::DragValue::new(&mut pt.b_value).range(0.0..=5000.0).speed(10.0).fixed_decimals(0));
+                        ui.add(egui::DragValue::new(&mut pt.signal).range(0.1..=1e6).speed(5.0).fixed_decimals(1));
+                        if can_del && i > 0 && ui.small_button("✕").clicked() {
+                            remove_idx = Some(i);
+                        } else {
+                            ui.label("");
+                        }
+                        ui.end_row();
+                    }
+                });
+                if let Some(i) = remove_idx {
+                    self.guided.mrq_dwi.remove(i);
+                }
+                let res = compute_dwi_ivim(&self.guided.mrq_dwi)?;
+                ui.add_space(6.0);
+                let ivim_line = match (res.ivim_d_e3, res.ivim_f_pct) {
+                    (Some(d), Some(f)) => format!("  ·  IVIM D: {d:.2}  ·  f: {f:.1}%"),
+                    _ => String::new(),
+                };
+                ui.label(
+                    egui::RichText::new(format!("ADC: {:.2} ×10⁻³ mm²/s{}", res.adc_e3, ivim_line)).strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            MrQuantMode::DtiTensor => {
+                egui::Grid::new("guided_mrq_dti_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label("λ₁ (×10⁻³ mm²/s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_l1).range(0.01..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label("λ₂ (×10⁻³ mm²/s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_l2).range(0.01..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label("λ₃ (×10⁻³ mm²/s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_l3).range(0.01..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                });
+                let res = compute_dti_metrics(self.guided.mrq_l1, self.guided.mrq_l2, self.guided.mrq_l3)?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "FA: {:.2}  ·  MD: {:.2}  ·  AD: {:.2}  ·  RD: {:.2} (×10⁻³ mm²/s)",
+                        res.fa, res.md_e3, res.ad_e3, res.rd_e3,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            MrQuantMode::DscPerfusion => {
+                egui::Grid::new("guided_mrq_dsc_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Lesion CBV:", "CBV lesión:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_lesion_cbv).range(0.0..=50.0).speed(0.1).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label(l("Reference WM CBV:", "CBV sustancia blanca ref.:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_ref_cbv).range(0.05..=50.0).speed(0.1).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label(l("Lesion CBF:", "CBF lesión:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_lesion_cbf).range(0.0..=500.0).speed(1.0).fixed_decimals(1));
+                    ui.end_row();
+                    ui.label(l("Reference WM CBF:", "CBF sustancia blanca ref.:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_ref_cbf).range(0.1..=500.0).speed(1.0).fixed_decimals(1));
+                    ui.end_row();
+                    ui.label("MTT (s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_mtt_s).range(0.0..=30.0).speed(0.1).fixed_decimals(1));
+                    ui.end_row();
+                    ui.label("Tmax (s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_tmax_s).range(0.0..=30.0).speed(0.1).fixed_decimals(1));
+                    ui.end_row();
+                });
+                let res = compute_dsc_perfusion(
+                    self.guided.mrq_lesion_cbv,
+                    self.guided.mrq_ref_cbv,
+                    self.guided.mrq_lesion_cbf,
+                    self.guided.mrq_ref_cbf,
+                    self.guided.mrq_mtt_s,
+                    self.guided.mrq_tmax_s,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "rCBV: {:.2}  ·  rCBF: {:.2}  ·  MTT: {:.1} s  ·  Tmax: {:.1} s",
+                        res.rcbv, res.rcbf, self.guided.mrq_mtt_s, self.guided.mrq_tmax_s,
                     ))
                     .strong(),
                 );

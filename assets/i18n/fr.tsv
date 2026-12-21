@@ -1250,3 +1250,11 @@ Macrocalcifications (1)	Macrocalcifications (1)
 Rim calcifications (2)	Calcifications périphériques (2)
 Punctate foci (3)	Foyers punctiformes (3)
 Nodule size (cm):	Taille du nodule (cm) :
+MR Diffusion & Perfusion	Diffusion et perfusion IRM
+MR Diffusion, DTI & Perfusion	Diffusion, DTI et perfusion IRM
+Multi-b DWI signal decay	Décroissance du signal DWI multi-b
+Add b-value	Ajouter une valeur b
+Lesion CBV:	CBV de la lésion :
+Reference WM CBV:	CBV substance blanche réf. :
+Lesion CBF:	CBF de la lésion :
+Reference WM CBF:	CBF substance blanche réf. :

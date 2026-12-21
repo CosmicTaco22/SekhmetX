@@ -1250,3 +1250,11 @@ Macrocalcifications (1)	粗大钙化 (1)
 Rim calcifications (2)	周边钙化 (2)
 Punctate foci (3)	点状强回声 (3)
 Nodule size (cm):	结节大小 (cm)：
+MR Diffusion & Perfusion	MR 弥散与灌注
+MR Diffusion, DTI & Perfusion	MR 弥散、DTI 与灌注定量
+Multi-b DWI signal decay	多 b 值 DWI 信号衰减
+Add b-value	添加 b 值
+Lesion CBV:	病灶 CBV：
+Reference WM CBV:	对照白质 CBV：
+Lesion CBF:	病灶 CBF：
+Reference WM CBF:	对照白质 CBF：

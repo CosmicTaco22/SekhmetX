@@ -1250,3 +1250,11 @@ Macrocalcifications (1)	粗大石灰化 (1)
 Rim calcifications (2)	辺縁石灰化 (2)
 Punctate foci (3)	点状高エコー (3)
 Nodule size (cm):	結節サイズ (cm)：
+MR Diffusion & Perfusion	MR 拡散・灌流
+MR Diffusion, DTI & Perfusion	MR 拡散・DTI・灌流定量
+Multi-b DWI signal decay	マルチ b 値 DWI 信号減衰
+Add b-value	b 値を追加
+Lesion CBV:	病変 CBV：
+Reference WM CBV:	対照白質 CBV：
+Lesion CBF:	病変 CBF：
+Reference WM CBF:	対照白質 CBF：
