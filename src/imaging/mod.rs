@@ -24,6 +24,7 @@ pub mod lesion_followup;
 pub mod mesh_io;
 pub mod horos_vr_presets;
 pub mod mr_maps;
+pub mod pet_burden;
 pub mod photometry;
 pub mod presets;
 pub mod radiograph_spacing;

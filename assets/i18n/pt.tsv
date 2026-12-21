@@ -1166,3 +1166,26 @@ Use open study dates	Usar datas dos exames abertos
 Volume	Volume
 Volume (cm³)	Volume (cm³)
 halving	redução à metade
+PET Tumour Burden	Carga tumoral PET
+PET Tumour Burden (MTV / TLG)	Carga tumoral PET (MTV / TLG)
+Radiotracer:	Radiotraçador:
+Threshold mode:	Modo de limiar:
+Fixed SUV	SUV fixo
+PERCIST Liver	Fígado PERCIST
+% SUVmax	% SUVmáx
+Fixed SUV threshold:	Limiar de SUV fixo:
+Liver mean SUV:	SUV médio hepático:
+Liver SUV SD:	DP do SUV hepático:
+Relative % of SUVmax:	% relativo do SUVmáx:
+Min lesion volume (mL):	Volume mínimo da lesão (mL):
+Analyze active PET 3D volume	Analisar volume PET 3D ativo
+Effective threshold:	Limiar efetivo:
+Unscaled activity (no DICOM SUV calibration)	Atividade sem escala (sem calibração DICOM SUV)
+Lesions:	Lesões:
+Top lesions (by burden)	Principais lesões (por carga)
+Lesion	Lesão
+Peak (x,y,z)	Pico (x,y,z)
+Open a 3D PET series first.	Abra primeiro uma série PET 3D.
+PET burden computed using calibrated DICOM SUVbw.	Carga PET calculada com SUVbw DICOM calibrado.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Carga PET calculada na atividade bruta (sem tags DICOM SUV).
+No lesions above threshold and minimum volume were found in this volume.	Nenhuma lesão acima do limiar e volume mínimo foi encontrada neste volume.

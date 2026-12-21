@@ -1166,3 +1166,26 @@ Use open study dates	খোলা স্টাডির তারিখ ব্�
 Volume	আয়তন
 Volume (cm³)	আয়তন (cm³)
 halving	অর্ধেক সময়
+PET Tumour Burden	PET টিউমার ভার
+PET Tumour Burden (MTV / TLG)	PET টিউমার ভার (MTV / TLG)
+Radiotracer:	রেডিওট্রেসার:
+Threshold mode:	থ্রেশহোল্ড মোড:
+Fixed SUV	নির্দিষ্ট SUV
+PERCIST Liver	PERCIST যকৃত
+% SUVmax	% SUVmax
+Fixed SUV threshold:	নির্দিষ্ট SUV থ্রেশহোল্ড:
+Liver mean SUV:	যকৃত গড় SUV:
+Liver SUV SD:	যকৃত SUV আদর্শ বিচ্যুতি:
+Relative % of SUVmax:	SUVmax-এর আপেক্ষিক %:
+Min lesion volume (mL):	ন্যূনতম ক্ষতের আয়তন (mL):
+Analyze active PET 3D volume	সক্রিয় PET 3D ভলিউম বিশ্লেষণ করুন
+Effective threshold:	কার্যকর থ্রেশহোল্ড:
+Unscaled activity (no DICOM SUV calibration)	অপরিমাপিত সক্রিয়তা (DICOM SUV ক্যালিব্রেশন নেই)
+Lesions:	ক্ষত:
+Top lesions (by burden)	প্রধান ক্ষতসমূহ (ভার অনুযায়ী)
+Lesion	ক্ষত
+Peak (x,y,z)	শীর্ষ (x,y,z)
+Open a 3D PET series first.	প্রথমে একটি 3D PET সিরিজ খুলুন।
+PET burden computed using calibrated DICOM SUVbw.	ক্যালিব্রেটেড DICOM SUVbw ব্যবহার করে PET ভার গণনা করা হয়েছে।
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	অপরিশোধিত পিক্সেল সক্রিয়তায় PET ভার গণনা করা হয়েছে (DICOM SUV ট্যাগ অনুপস্থিত)।
+No lesions above threshold and minimum volume were found in this volume.	এই ভলিউমে থ্রেশহোল্ড ও ন্যূনতম আয়তনের উপরে কোনো ক্ষত পাওয়া যায়নি।

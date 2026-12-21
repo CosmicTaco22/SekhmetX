@@ -1166,3 +1166,26 @@ Use open study dates	खुली स्टडी की तिथियाँ �
 Volume	आयतन
 Volume (cm³)	आयतन (cm³)
 halving	आधा होने का समय
+PET Tumour Burden	PET ट्यूमर भार
+PET Tumour Burden (MTV / TLG)	PET ट्यूमर भार (MTV / TLG)
+Radiotracer:	रेडियोट्रेसर:
+Threshold mode:	थ्रेशोल्ड मोड:
+Fixed SUV	निश्चित SUV
+PERCIST Liver	PERCIST यकृत
+% SUVmax	% SUVmax
+Fixed SUV threshold:	निश्चित SUV थ्रेशोल्ड:
+Liver mean SUV:	यकृत औसत SUV:
+Liver SUV SD:	यकृत SUV मानक विचलन:
+Relative % of SUVmax:	SUVmax का सापेक्ष %:
+Min lesion volume (mL):	न्यूनतम घाव आयतन (mL):
+Analyze active PET 3D volume	सक्रिय PET 3D वॉल्यूम का विश्लेषण करें
+Effective threshold:	प्रभावी थ्रेशोल्ड:
+Unscaled activity (no DICOM SUV calibration)	बिना स्केल गतिविधि (DICOM SUV कैलिब्रेशन नहीं)
+Lesions:	घाव:
+Top lesions (by burden)	प्रमुख घाव (भार के अनुसार)
+Lesion	घाव
+Peak (x,y,z)	शिखर (x,y,z)
+Open a 3D PET series first.	पहले एक 3D PET श्रृंखला खोलें।
+PET burden computed using calibrated DICOM SUVbw.	कैलिब्रेटेड DICOM SUVbw से PET भार की गणना की गई।
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	कच्ची पिक्सेल गतिविधि पर PET भार की गणना की गई (DICOM SUV टैग अनुपस्थित)।
+No lesions above threshold and minimum volume were found in this volume.	इस वॉल्यूम में थ्रेशोल्ड और न्यूनतम आयतन से ऊपर कोई घाव नहीं मिला।

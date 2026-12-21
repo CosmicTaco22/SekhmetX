@@ -1166,3 +1166,26 @@ Use open study dates	開いている検査の日付を使用
 Volume	体積
 Volume (cm³)	体積 (cm³)
 halving	半減期
+PET Tumour Burden	PET 腫瘍負荷
+PET Tumour Burden (MTV / TLG)	PET 腫瘍負荷 (MTV / TLG)
+Radiotracer:	放射性トレーサー：
+Threshold mode:	閾値モード：
+Fixed SUV	固定 SUV
+PERCIST Liver	PERCIST 肝臓
+% SUVmax	% SUVmax
+Fixed SUV threshold:	固定 SUV 閾値：
+Liver mean SUV:	肝臓平均 SUV：
+Liver SUV SD:	肝臓 SUV 標準偏差：
+Relative % of SUVmax:	SUVmax に対する割合 (%)：
+Min lesion volume (mL):	最小病変体積 (mL)：
+Analyze active PET 3D volume	アクティブな PET 3D ボリュームを解析
+Effective threshold:	実効閾値：
+Unscaled activity (no DICOM SUV calibration)	未校正アクティビティ（DICOM SUV 校正なし）
+Lesions:	病変数：
+Top lesions (by burden)	主要病変（負荷順）
+Lesion	病変
+Peak (x,y,z)	ピーク (x,y,z)
+Open a 3D PET series first.	最初に 3D PET シリーズを開いてください。
+PET burden computed using calibrated DICOM SUVbw.	校正済み DICOM SUVbw を用いて PET 負荷を計算しました。
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	生のピクセル値で PET 負荷を計算しました（DICOM SUV タグなし）。
+No lesions above threshold and minimum volume were found in this volume.	このボリューム内で閾値および最小体積を超える病変は見つかりませんでした。

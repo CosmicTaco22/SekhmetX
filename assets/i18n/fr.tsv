@@ -1166,3 +1166,26 @@ Use open study dates	Utiliser les dates des examens ouverts
 Volume	Volume
 Volume (cm³)	Volume (cm³)
 halving	réduction de moitié
+PET Tumour Burden	Charge tumorale TEP
+PET Tumour Burden (MTV / TLG)	Charge tumorale TEP (MTV / TLG)
+Radiotracer:	Radiotraceur :
+Threshold mode:	Mode de seuil :
+Fixed SUV	SUV fixe
+PERCIST Liver	Foie PERCIST
+% SUVmax	% SUVmax
+Fixed SUV threshold:	Seuil SUV fixe :
+Liver mean SUV:	SUV moyen hépatique :
+Liver SUV SD:	Écart-type SUV hépatique :
+Relative % of SUVmax:	% relatif du SUVmax :
+Min lesion volume (mL):	Volume minimal de lésion (mL) :
+Analyze active PET 3D volume	Analyser le volume TEP 3D actif
+Effective threshold:	Seuil effectif :
+Unscaled activity (no DICOM SUV calibration)	Activité non calibrée (pas de calibration DICOM SUV)
+Lesions:	Lésions :
+Top lesions (by burden)	Principales lésions (par charge)
+Lesion	Lésion
+Peak (x,y,z)	Pic (x,y,z)
+Open a 3D PET series first.	Ouvrez d'abord une série TEP 3D.
+PET burden computed using calibrated DICOM SUVbw.	Charge TEP calculée avec SUVbw DICOM calibré.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Charge TEP calculée sur activité brute (balises DICOM SUV absentes).
+No lesions above threshold and minimum volume were found in this volume.	Aucune lésion au-dessus du seuil et du volume minimal n'a été trouvée.

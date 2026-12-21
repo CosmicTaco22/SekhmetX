@@ -1166,3 +1166,26 @@ Use open study dates	Gunakan tanggal studi terbuka
 Volume	Volume
 Volume (cm³)	Volume (cm³)
 halving	waktu paruh
+PET Tumour Burden	Beban Tumor PET
+PET Tumour Burden (MTV / TLG)	Beban Tumor PET (MTV / TLG)
+Radiotracer:	Radiotracer:
+Threshold mode:	Mode ambang:
+Fixed SUV	SUV Tetap
+PERCIST Liver	Hati PERCIST
+% SUVmax	% SUVmax
+Fixed SUV threshold:	Ambang SUV tetap:
+Liver mean SUV:	SUV rata-rata hati:
+Liver SUV SD:	SD SUV hati:
+Relative % of SUVmax:	% relatif dari SUVmax:
+Min lesion volume (mL):	Volume lesi minimum (mL):
+Analyze active PET 3D volume	Analisis volume PET 3D aktif
+Effective threshold:	Ambang efektif:
+Unscaled activity (no DICOM SUV calibration)	Aktivitas tanpa skala (tanpa kalibrasi DICOM SUV)
+Lesions:	Lesi:
+Top lesions (by burden)	Lesi utama (berdasarkan beban)
+Lesion	Lesi
+Peak (x,y,z)	Puncak (x,y,z)
+Open a 3D PET series first.	Buka seri PET 3D terlebih dahulu.
+PET burden computed using calibrated DICOM SUVbw.	Beban PET dihitung menggunakan DICOM SUVbw terkalibrasi.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Beban PET dihitung pada aktivitas piksel mentah (tag DICOM SUV tidak ada).
+No lesions above threshold and minimum volume were found in this volume.	Tidak ada lesi di atas ambang dan volume minimum yang ditemukan pada volume ini.

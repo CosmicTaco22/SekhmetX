@@ -1166,3 +1166,26 @@ Use open study dates	Взять даты открытых исследовани
 Volume	Объём
 Volume (cm³)	Объём (см³)
 halving	уменьшение вдвое
+PET Tumour Burden	Опухолевая нагрузка ПЭТ
+PET Tumour Burden (MTV / TLG)	Опухолевая нагрузка ПЭТ (MTV / TLG)
+Radiotracer:	Радиофармпрепарат:
+Threshold mode:	Режим порога:
+Fixed SUV	Фиксированный SUV
+PERCIST Liver	Печень PERCIST
+% SUVmax	% SUVmax
+Fixed SUV threshold:	Фиксированный порог SUV:
+Liver mean SUV:	Средний SUV печени:
+Liver SUV SD:	СО SUV печени:
+Relative % of SUVmax:	Относительный % SUVmax:
+Min lesion volume (mL):	Мин. объем очага (мл):
+Analyze active PET 3D volume	Анализировать активный 3D ПЭТ-объем
+Effective threshold:	Эффективный порог:
+Unscaled activity (no DICOM SUV calibration)	Некалиброванная активность (нет тегов DICOM SUV)
+Lesions:	Очаги:
+Top lesions (by burden)	Основные очаги (по нагрузке)
+Lesion	Очаг
+Peak (x,y,z)	Пик (x,y,z)
+Open a 3D PET series first.	Сначала откройте 3D ПЭТ-серию.
+PET burden computed using calibrated DICOM SUVbw.	Нагрузка ПЭТ рассчитана с калиброванным DICOM SUVbw.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Нагрузка ПЭТ рассчитана по сырой активности (нет тегов DICOM SUV).
+No lesions above threshold and minimum volume were found in this volume.	Очагов выше порога и минимального объема в этом объеме не найдено.

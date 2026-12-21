@@ -17,6 +17,9 @@ use crate::imaging::guided_measurements::{
     compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
 };
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
+use crate::imaging::pet_burden::{
+    PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
+};
 use crate::ui::theme;
 
 use super::ViewerApp;
@@ -34,10 +37,11 @@ pub(crate) enum GuidedToolTab {
     CervicalNodes,
     Nasopharynx,
     LesionFollowUp,
+    PetBurden,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -48,6 +52,7 @@ impl GuidedToolTab {
         Self::CervicalNodes,
         Self::Nasopharynx,
         Self::LesionFollowUp,
+        Self::PetBurden,
     ];
 
     pub fn label(self) -> &'static str {
@@ -62,6 +67,7 @@ impl GuidedToolTab {
             Self::CervicalNodes => l("Cervical Lymph Nodes", "Ganglios cervicales"),
             Self::Nasopharynx => l("Nasopharynx (A/N)", "Nasofaringe (A/N)"),
             Self::LesionFollowUp => l("Lesion Follow-Up & VDT", "Seguimiento lesional y TDV"),
+            Self::PetBurden => l("PET Tumour Burden", "Carga tumoral PET"),
         }
     }
 }
@@ -125,6 +131,10 @@ pub(crate) struct GuidedMeasurementsState {
     pub lesion_label: String,
     pub lesion_use_direct_vol: bool,
     pub lesion_points: Vec<LesionTimepoint>,
+    // 11. PET Tumour Burden
+    pub pet_cfg: PetBurdenConfig,
+    pub pet_result: Option<PetBurdenResult>,
+    pub pet_status: Option<String>,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -181,6 +191,9 @@ impl Default for GuidedMeasurementsState {
                 LesionTimepoint { date: "2026-01-15".into(), diameter_mm: 10.0, volume_cm3: Some(0.52) },
                 LesionTimepoint { date: "2026-07-15".into(), diameter_mm: 13.0, volume_cm3: Some(1.15) },
             ],
+            pet_cfg: PetBurdenConfig::default(),
+            pet_result: None,
+            pet_status: None,
         }
     }
 }
@@ -203,6 +216,7 @@ impl ViewerApp {
         let mut summary_to_report: Option<String> = None;
         let mut run_l3_slice = false;
         let mut run_emphysema = false;
+        let mut run_pet_burden = false;
         let mut pull_cpr_aorta = false;
 
         let es = self.lang == crate::i18n::Lang::Es;
@@ -251,6 +265,7 @@ impl ViewerApp {
                             GuidedToolTab::CervicalNodes => self.draw_guided_cervical(ui, es),
                             GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
                             GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
+                            GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
                         };
 
                         if let Some(text) = summary {
@@ -276,6 +291,9 @@ impl ViewerApp {
         }
         if run_emphysema {
             self.run_emphysema_on_active_volume();
+        }
+        if run_pet_burden {
+            self.run_pet_burden_on_active_volume();
         }
         if pull_cpr_aorta {
             self.pull_aortic_diameter_from_cpr();
@@ -894,6 +912,198 @@ impl ViewerApp {
         ))
     }
 
+    fn draw_guided_pet_burden(&mut self, ui: &mut egui::Ui, es: bool, run_pet: &mut bool) -> Option<String> {
+        ui.heading(l("PET Tumour Burden (MTV / TLG)", "Carga tumoral PET (MTV / TLG)"));
+        ui.label(
+            egui::RichText::new("PERCIST 1.0 (Wahl 2009); EANM FDG (Boellaard 2015); PSMA-TV (Seifert/Gafita 2020)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        egui::Grid::new("guided_pet_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Radiotracer:", "Radiotrazador:"));
+            ui.horizontal(|ui| {
+                for tracer in PetTracer::ALL {
+                    let selected = self.guided.pet_cfg.tracer == tracer;
+                    if ui.selectable_label(selected, tracer.code()).clicked() && !selected {
+                        self.guided.pet_cfg.tracer = tracer;
+                        self.guided.pet_cfg.fixed_suv = tracer.default_fixed_suv();
+                    }
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Threshold mode:", "Modo de umbral:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(
+                    &mut self.guided.pet_cfg.mode,
+                    PetThresholdMode::FixedSuv,
+                    l("Fixed SUV", "SUV fijo"),
+                );
+                ui.selectable_value(
+                    &mut self.guided.pet_cfg.mode,
+                    PetThresholdMode::LiverPercist,
+                    l("PERCIST Liver", "Hígado PERCIST"),
+                );
+                ui.selectable_value(
+                    &mut self.guided.pet_cfg.mode,
+                    PetThresholdMode::RelativeMaxPct,
+                    l("% SUVmax", "% SUVmáx"),
+                );
+            });
+            ui.end_row();
+
+            match self.guided.pet_cfg.mode {
+                PetThresholdMode::FixedSuv => {
+                    ui.label(l("Fixed SUV threshold:", "Umbral de SUV fijo:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.fixed_suv)
+                            .range(0.5..=50.0)
+                            .speed(0.1)
+                            .fixed_decimals(1),
+                    );
+                    ui.end_row();
+                }
+                PetThresholdMode::LiverPercist => {
+                    ui.label(l("Liver mean SUV:", "SUV medio hepático:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.liver_suv_mean)
+                            .range(0.5..=15.0)
+                            .speed(0.05)
+                            .fixed_decimals(2),
+                    );
+                    ui.end_row();
+
+                    ui.label(l("Liver SUV SD:", "DE de SUV hepático:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.liver_suv_sd)
+                            .range(0.0..=5.0)
+                            .speed(0.05)
+                            .fixed_decimals(2),
+                    );
+                    ui.end_row();
+                }
+                PetThresholdMode::RelativeMaxPct => {
+                    ui.label(l("Relative % of SUVmax:", "% relativo de SUVmáx:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.relative_pct)
+                            .range(10.0..=90.0)
+                            .speed(1.0)
+                            .suffix("%")
+                            .fixed_decimals(0),
+                    );
+                    ui.end_row();
+                }
+            }
+
+            ui.label(l("Min lesion volume (mL):", "Volumen mínimo de lesión (mL):"));
+            ui.add(
+                egui::DragValue::new(&mut self.guided.pet_cfg.min_lesion_ml)
+                    .range(0.05..=20.0)
+                    .speed(0.05)
+                    .fixed_decimals(2),
+            );
+            ui.end_row();
+        });
+
+        ui.add_space(6.0);
+        if ui
+            .button(l("Analyze active PET 3D volume", "Analizar volumen PET 3D activo"))
+            .clicked()
+        {
+            *run_pet = true;
+        }
+        if let Some(ref status) = self.guided.pet_status {
+            ui.label(egui::RichText::new(status).small().color(theme::dim_text(ui)));
+        }
+
+        let res = self.guided.pet_result.as_ref()?;
+        let (vol_name, burden_name) = res.tracer.metric_names();
+        let unit = if res.suv_calibrated { "SUV" } else { "raw" };
+
+        ui.add_space(8.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "{}  ·  {}: {:.1} mL  ·  {}: {:.1}  ·  {} {}",
+                res.tracer.code(),
+                vol_name,
+                res.total_mtv_ml,
+                burden_name,
+                res.total_tlg,
+                l("Lesions:", "Lesiones:"),
+                res.lesion_count,
+            ))
+            .strong(),
+        );
+        ui.label(format!(
+            "SUVmax: {:.2}  ·  SUVpeak (1 cm³): {:.2}  ·  SUVmean: {:.2} ({})  ·  {} {:.2}",
+            res.suv_max,
+            res.suv_peak,
+            res.suv_mean,
+            unit,
+            l("Effective threshold:", "Umbral efectivo:"),
+            res.threshold_suv,
+        ));
+        if !res.suv_calibrated {
+            ui.label(
+                egui::RichText::new(l(
+                    "Unscaled activity (no DICOM SUV calibration)",
+                    "Actividad sin escalar (sin calibración DICOM SUV)",
+                ))
+                .small()
+                .color(theme::warn_color(ui)),
+            );
+        }
+        ui.label(
+            egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                .color(flag_color(ui, res.flag)),
+        );
+
+        if !res.lesions.is_empty() {
+            ui.add_space(6.0);
+            ui.label(egui::RichText::new(l("Top lesions (by burden)", "Principales lesiones (por carga)")).strong());
+            egui::Grid::new("guided_pet_lesions_grid")
+                .striped(true)
+                .spacing([10.0, 4.0])
+                .show(ui, |ui| {
+                    ui.strong(l("Lesion", "Lesión"));
+                    ui.strong(l("Vol (mL)", "Vol (mL)"));
+                    ui.strong("SUVmax");
+                    ui.strong("SUVmean");
+                    ui.strong(burden_name);
+                    ui.strong(l("Peak (x,y,z)", "Pico (x,y,z)"));
+                    ui.end_row();
+
+                    for les in res.lesions.iter().take(15) {
+                        ui.label(format!("#{}", les.index));
+                        ui.label(format!("{:.2}", les.volume_ml));
+                        ui.label(format!("{:.2}", les.suv_max));
+                        ui.label(format!("{:.2}", les.suv_mean));
+                        ui.label(format!("{:.1}", les.tlg));
+                        ui.label(format!("({}, {}, {})", les.max_ijk[0], les.max_ijk[1], les.max_ijk[2]));
+                        ui.end_row();
+                    }
+                });
+        }
+
+        Some(format!(
+            "{} PET tumour burden (threshold ≥ {:.2} {}): {} lesion(s), {} {:.1} mL, {} {:.1}, SUVmax {:.2}, SUVpeak(1cm³) {:.2}, SUVmean {:.2} — {}",
+            res.tracer.code(),
+            res.threshold_suv,
+            unit,
+            res.lesion_count,
+            vol_name,
+            res.total_mtv_ml,
+            burden_name,
+            res.total_tlg,
+            res.suv_max,
+            res.suv_peak,
+            res.suv_mean,
+            if es { &res.interpretation_es } else { &res.interpretation_en },
+        ))
+    }
+
     fn extract_l3_from_active_viewport(&mut self) {
         let Some(frame) = self.viewport_frame(self.active_viewport) else {
             self.message = Some(l("Open an axial CT slice first.", "Abra primero un corte axial de TC.").into());
@@ -951,6 +1161,51 @@ impl ViewerApp {
             }
             None => {
                 self.guided.emphysema_status = Some(l("No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.", "No se detectó parénquima pulmonar aireado (−1024 a −250 UH) en este volumen.").into());
+            }
+        }
+    }
+
+    fn run_pet_burden_on_active_volume(&mut self) {
+        let Some(key) = self.viewports.get(self.active_viewport).and_then(|v| v.selected) else {
+            self.guided.pet_status = Some(l("Open a 3D PET series first.", "Abra primero una serie PET 3D.").into());
+            return;
+        };
+        let Some(vol) = self.volumes.get(&key) else {
+            self.guided.pet_status = Some(
+                l(
+                    "3D volume is not loaded yet — switch to MPR or wait for volume build.",
+                    "El volumen 3D aún no está cargado; abra MPR o espere a que se construya.",
+                )
+                .into(),
+            );
+            return;
+        };
+        match compute_pet_burden_from_volume(vol, &self.guided.pet_cfg) {
+            Some(res) => {
+                self.guided.pet_status = Some(if res.suv_calibrated {
+                    l(
+                        "PET burden computed using calibrated DICOM SUVbw.",
+                        "Carga PET calculada con SUVbw DICOM calibrado.",
+                    )
+                    .into()
+                } else {
+                    l(
+                        "PET burden computed on raw pixel activity (DICOM SUV tags missing).",
+                        "Carga PET calculada sobre actividad sin calibrar (faltan etiquetas DICOM de SUV).",
+                    )
+                    .into()
+                });
+                self.guided.pet_result = Some(res);
+            }
+            None => {
+                self.guided.pet_result = None;
+                self.guided.pet_status = Some(
+                    l(
+                        "No lesions above threshold and minimum volume were found in this volume.",
+                        "No se encontraron lesiones por encima del umbral y volumen mínimo en este volumen.",
+                    )
+                    .into(),
+                );
             }
         }
     }
