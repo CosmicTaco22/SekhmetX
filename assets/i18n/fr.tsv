@@ -1226,3 +1226,27 @@ Neck counts:	Coups cou :
 Thigh background:	Fond cuisse :
 Dose standard counts:	Coups standard de dose :
 Room background:	Fond ambiant :
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Scores structurés (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Insérer dans le compte rendu
+Composition:	Composition :
+Cystic/spongiform (0)	Kystique/spongiforme (0)
+Mixed cystic/solid (1)	Mixte kystique/solide (1)
+Solid (2)	Solide (2)
+Echogenicity:	Échogénicité :
+Anechoic (0)	Anéchogène (0)
+Hyper/isoechoic (1)	Hyper/isoéchogène (1)
+Hypoechoic (2)	Hypoéchogène (2)
+Very hypoechoic (3)	Très hypoéchogène (3)
+Shape:	Forme :
+Wider-than-tall (0)	Plus large que haut (0)
+Taller-than-wide (3)	Plus haut que large (3)
+Margin:	Contours :
+Smooth/ill-defined (0)	Réguliers/mal définis (0)
+Lobulated/irregular (2)	Lobulés/irréguliers (2)
+Extrathyroidal ext. (3)	Extension extrathyroïdienne (3)
+Echogenic foci:	Foyers échogènes :
+None/comet-tail (0)	Aucun/queue de comète (0)
+Macrocalcifications (1)	Macrocalcifications (1)
+Rim calcifications (2)	Calcifications périphériques (2)
+Punctate foci (3)	Foyers punctiformes (3)
+Nodule size (cm):	Taille du nodule (cm) :

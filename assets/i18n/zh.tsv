@@ -1226,3 +1226,27 @@ Neck counts:	颈部计数：
 Thigh background:	大腿本底：
 Dose standard counts:	剂量标准源计数：
 Room background:	室内本底：
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	结构化评分（BI-RADS · LI-RADS · TI-RADS）
+Insert into report	插入报告
+Composition:	成分：
+Cystic/spongiform (0)	囊性/海绵状 (0)
+Mixed cystic/solid (1)	囊实性混合 (1)
+Solid (2)	实性 (2)
+Echogenicity:	回声：
+Anechoic (0)	无回声 (0)
+Hyper/isoechoic (1)	高/等回声 (1)
+Hypoechoic (2)	低回声 (2)
+Very hypoechoic (3)	极低回声 (3)
+Shape:	形态：
+Wider-than-tall (0)	横径大于纵径 (0)
+Taller-than-wide (3)	纵横比大于 1 (3)
+Margin:	边缘：
+Smooth/ill-defined (0)	光滑/模糊 (0)
+Lobulated/irregular (2)	分叶/不规则 (2)
+Extrathyroidal ext. (3)	甲状腺外侵犯 (3)
+Echogenic foci:	强回声灶：
+None/comet-tail (0)	无/彗星尾 (0)
+Macrocalcifications (1)	粗大钙化 (1)
+Rim calcifications (2)	周边钙化 (2)
+Punctate foci (3)	点状强回声 (3)
+Nodule size (cm):	结节大小 (cm)：

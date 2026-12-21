@@ -1226,3 +1226,27 @@ Neck counts:	Contagens pescoço:
 Thigh background:	Fundo coxa:
 Dose standard counts:	Contagens padrão de dose:
 Room background:	Fundo ambiental:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Classificação estruturada (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Inserir no laudo
+Composition:	Composição:
+Cystic/spongiform (0)	Cístico/espongiforme (0)
+Mixed cystic/solid (1)	Misto cístico/sólido (1)
+Solid (2)	Sólido (2)
+Echogenicity:	Ecogenicidade:
+Anechoic (0)	Anecoico (0)
+Hyper/isoechoic (1)	Hiper/isoecoico (1)
+Hypoechoic (2)	Hipoecoico (2)
+Very hypoechoic (3)	Muito hipoecoico (3)
+Shape:	Forma:
+Wider-than-tall (0)	Mais largo que alto (0)
+Taller-than-wide (3)	Mais alto que largo (3)
+Margin:	Margens:
+Smooth/ill-defined (0)	Lisas/mal definidas (0)
+Lobulated/irregular (2)	Lobuladas/irregulares (2)
+Extrathyroidal ext. (3)	Extensão extratireoidiana (3)
+Echogenic foci:	Focos ecogênicos:
+None/comet-tail (0)	Nenhum/cauda de cometa (0)
+Macrocalcifications (1)	Macrocalcificações (1)
+Rim calcifications (2)	Calcificações periféricas (2)
+Punctate foci (3)	Focos puntiformes (3)
+Nodule size (cm):	Tamanho do nódulo (cm):

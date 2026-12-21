@@ -1226,3 +1226,27 @@ Neck counts:	Hals-Counts:
 Thigh background:	Oberschenkel-Hintergrund:
 Dose standard counts:	Dosisstandard-Counts:
 Room background:	Raumhintergrund:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Strukturierte Bewertung (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	In Befund einfügen
+Composition:	Zusammensetzung:
+Cystic/spongiform (0)	Zystisch/spongiform (0)
+Mixed cystic/solid (1)	Gemischt zystisch/solide (1)
+Solid (2)	Solide (2)
+Echogenicity:	Echogenität:
+Anechoic (0)	Echofrei (0)
+Hyper/isoechoic (1)	Hyper-/isoechogen (1)
+Hypoechoic (2)	Echoarm (2)
+Very hypoechoic (3)	Stark echoarm (3)
+Shape:	Form:
+Wider-than-tall (0)	Breiter als hoch (0)
+Taller-than-wide (3)	Höher als breit (3)
+Margin:	Rand:
+Smooth/ill-defined (0)	Glatt/unscharf (0)
+Lobulated/irregular (2)	Lobuliert/irregulär (2)
+Extrathyroidal ext. (3)	Extrathyreoidale Ausbreitung (3)
+Echogenic foci:	Echogene Foci:
+None/comet-tail (0)	Keine/Kometenschweif (0)
+Macrocalcifications (1)	Makrokalzifikationen (1)
+Rim calcifications (2)	Randkalzifikationen (2)
+Punctate foci (3)	Punktförmige Foci (3)
+Nodule size (cm):	Knotengröße (cm):

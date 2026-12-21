@@ -1226,3 +1226,27 @@ Neck counts:	Счет шеи:
 Thigh background:	Фон бедра:
 Dose standard counts:	Счет стандарта дозы:
 Room background:	Фон помещения:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Структурированная оценка (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Вставить в заключение
+Composition:	Структура:
+Cystic/spongiform (0)	Кистозный/губчатый (0)
+Mixed cystic/solid (1)	Смешанный (1)
+Solid (2)	Солидный (2)
+Echogenicity:	Эхогенность:
+Anechoic (0)	Анэхогенный (0)
+Hyper/isoechoic (1)	Гипер-/изоэхогенный (1)
+Hypoechoic (2)	Гипоэхогенный (2)
+Very hypoechoic (3)	Выраженно гипоэхогенный (3)
+Shape:	Форма:
+Wider-than-tall (0)	Шире, чем выше (0)
+Taller-than-wide (3)	Выше, чем шире (3)
+Margin:	Контуры:
+Smooth/ill-defined (0)	Ровные/нечеткие (0)
+Lobulated/irregular (2)	Дольчатые/неровные (2)
+Extrathyroidal ext. (3)	Экстратиреоидное распространение (3)
+Echogenic foci:	Эхогенные включения:
+None/comet-tail (0)	Нет/хвост кометы (0)
+Macrocalcifications (1)	Макрокальцинаты (1)
+Rim calcifications (2)	Периферические кальцинаты (2)
+Punctate foci (3)	Точечные включения (3)
+Nodule size (cm):	Размер узла (см):

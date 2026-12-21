@@ -11,6 +11,7 @@
 
 pub mod import;
 pub mod pdf;
+pub mod rads;
 
 use std::path::{Path, PathBuf};
 

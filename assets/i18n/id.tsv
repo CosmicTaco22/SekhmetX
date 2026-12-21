@@ -1226,3 +1226,27 @@ Neck counts:	Hitungan leher:
 Thigh background:	Latar paha:
 Dose standard counts:	Hitungan standar dosis:
 Room background:	Latar ruangan:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Skor Terstruktur (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Sisipkan ke laporan
+Composition:	Komposisi:
+Cystic/spongiform (0)	Kistik/spongiform (0)
+Mixed cystic/solid (1)	Campuran kistik/padat (1)
+Solid (2)	Padat (2)
+Echogenicity:	Ekogenisitas:
+Anechoic (0)	Anekoik (0)
+Hyper/isoechoic (1)	Hiper/isoekoik (1)
+Hypoechoic (2)	Hipoekoik (2)
+Very hypoechoic (3)	Sangat hipoekoik (3)
+Shape:	Bentuk:
+Wider-than-tall (0)	Lebih lebar dari tinggi (0)
+Taller-than-wide (3)	Lebih tinggi dari lebar (3)
+Margin:	Tepi:
+Smooth/ill-defined (0)	Halus/tidak tegas (0)
+Lobulated/irregular (2)	Berlobus/ireguler (2)
+Extrathyroidal ext. (3)	Ekstensi ekstratiroid (3)
+Echogenic foci:	Fokus ekogenik:
+None/comet-tail (0)	Tidak ada/ekor komet (0)
+Macrocalcifications (1)	Makrokalsifikasi (1)
+Rim calcifications (2)	Kalsifikasi tepi (2)
+Punctate foci (3)	Fokus punktata (3)
+Nodule size (cm):	Ukuran nodul (cm):

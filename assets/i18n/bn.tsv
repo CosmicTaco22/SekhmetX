@@ -1226,3 +1226,27 @@ Neck counts:	ঘাড়ের কাউন্ট:
 Thigh background:	উরু পটভূমি:
 Dose standard counts:	ডোজ স্ট্যান্ডার্ড কাউন্ট:
 Room background:	কক্ষ পটভূমি:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	কাঠামোগত স্কোরিং (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	রিপোর্টে যোগ করুন
+Composition:	গঠন:
+Cystic/spongiform (0)	সিস্টিক/স্পঞ্জিফর্ম (0)
+Mixed cystic/solid (1)	মিশ্র সিস্টিক/কঠিন (1)
+Solid (2)	কঠিন (2)
+Echogenicity:	ইকোজেনিসিটি:
+Anechoic (0)	অ্যানেকোয়িক (0)
+Hyper/isoechoic (1)	হাইপার/আইসোইকোয়িক (1)
+Hypoechoic (2)	হাইপোইকোয়িক (2)
+Very hypoechoic (3)	অত্যন্ত হাইপোইকোয়িক (3)
+Shape:	আকৃতি:
+Wider-than-tall (0)	উচ্চতার চেয়ে প্রশস্ত (0)
+Taller-than-wide (3)	প্রস্থের চেয়ে উঁচু (3)
+Margin:	সীমানা:
+Smooth/ill-defined (0)	মসৃণ/অস্পষ্ট (0)
+Lobulated/irregular (2)	লোবুলেটেড/অনিয়মিত (2)
+Extrathyroidal ext. (3)	এক্সট্রাথাইরয়েডাল বিস্তার (3)
+Echogenic foci:	ইকোজেনিক ফোসি:
+None/comet-tail (0)	নেই/ধূমকেতু লেজ (0)
+Macrocalcifications (1)	ম্যাক্রোক্যালসিফিকেশন (1)
+Rim calcifications (2)	প্রান্তীয় ক্যালসিফিকেশন (2)
+Punctate foci (3)	পাংক্টেট ফোসি (3)
+Nodule size (cm):	নডিউলের আকার (cm):

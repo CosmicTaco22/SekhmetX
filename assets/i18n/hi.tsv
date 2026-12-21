@@ -1226,3 +1226,27 @@ Neck counts:	गर्दन काउंट्स:
 Thigh background:	जांघ पृष्ठभूमि:
 Dose standard counts:	खुराक मानक काउंट्स:
 Room background:	कक्ष पृष्ठभूमि:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	संरचित स्कोरिंग (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	रिपोर्ट में जोड़ें
+Composition:	संरचना:
+Cystic/spongiform (0)	सिस्टिक/स्पंजीफॉर्म (0)
+Mixed cystic/solid (1)	मिश्रित सिस्टिक/ठोस (1)
+Solid (2)	ठोस (2)
+Echogenicity:	इकोजेनिसिटी:
+Anechoic (0)	एनेकोइक (0)
+Hyper/isoechoic (1)	हाइपर/आइसोइकोइक (1)
+Hypoechoic (2)	हाइपोइकोइक (2)
+Very hypoechoic (3)	अत्यधिक हाइपोइकोइक (3)
+Shape:	आकार:
+Wider-than-tall (0)	ऊंचाई से चौड़ा (0)
+Taller-than-wide (3)	चौड़ाई से ऊंचा (3)
+Margin:	किनारा:
+Smooth/ill-defined (0)	चिकना/अस्पष्ट (0)
+Lobulated/irregular (2)	लोबुलेटेड/अनियमित (2)
+Extrathyroidal ext. (3)	एक्स्ट्राथायरॉइडल विस्तार (3)
+Echogenic foci:	इकोजेनिक फोसी:
+None/comet-tail (0)	कोई नहीं/कॉमेट-टेल (0)
+Macrocalcifications (1)	मैक्रोकैल्सीफिकेशन (1)
+Rim calcifications (2)	रिम कैल्सीफिकेशन (2)
+Punctate foci (3)	पंक्टेट फोसी (3)
+Nodule size (cm):	नोड्यूल आकार (cm):
