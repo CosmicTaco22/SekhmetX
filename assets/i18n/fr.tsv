@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	Ouvrez d'abord une série TEP 3D.
 PET burden computed using calibrated DICOM SUVbw.	Charge TEP calculée avec SUVbw DICOM calibré.
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	Charge TEP calculée sur activité brute (balises DICOM SUV absentes).
 No lesions above threshold and minimum volume were found in this volume.	Aucune lésion au-dessus du seuil et du volume minimal n'a été trouvée.
+Breast MRI & Kinetics	IRM mammaire et cinétique
+Breast MRI Kinetics & Landmarks	Cinétique et repères en IRM mammaire
+Side & clock face:	Côté et cadran horaire :
+o'clock	h
+ACR Breast Composition:	Composition mammaire ACR :
+Background Enhancement (BPE):	Rehaussement parenchymateux de fond (BPE) :
+Distance to nipple (mm):	Distance au mamelon (mm) :
+Distance to skin (mm):	Distance à la peau (mm) :
+Distance to pectoralis (mm):	Distance au pectoral (mm) :
+DCE Time-Intensity Curve	Courbe temps-intensité DCE
+Time (min)	Temps (min)
+Signal	Signal
+Add phase	Ajouter une phase
+Initial phase:	Phase initiale :
+Curve:	Courbe :
+Abutment alert: ≤ 2 mm from skin or pectoralis	Alerte de contact : ≤ 2 mm de la peau ou du pectoral

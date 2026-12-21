@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	Сначала откройте 3D ПЭТ-серию
 PET burden computed using calibrated DICOM SUVbw.	Нагрузка ПЭТ рассчитана с калиброванным DICOM SUVbw.
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	Нагрузка ПЭТ рассчитана по сырой активности (нет тегов DICOM SUV).
 No lesions above threshold and minimum volume were found in this volume.	Очагов выше порога и минимального объема в этом объеме не найдено.
+Breast MRI & Kinetics	МРТ молочной железы и кинетика
+Breast MRI Kinetics & Landmarks	Кинетика и ориентиры МРТ молочной железы
+Side & clock face:	Сторона и часовой сектор:
+o'clock	ч
+ACR Breast Composition:	Плотность по ACR:
+Background Enhancement (BPE):	Фоновое контрастирование (BPE):
+Distance to nipple (mm):	Расстояние до соска (мм):
+Distance to skin (mm):	Расстояние до кожи (мм):
+Distance to pectoralis (mm):	Расстояние до грудной мышцы (мм):
+DCE Time-Intensity Curve	Кривая время-интенсивность DCE
+Time (min)	Время (мин)
+Signal	Сигнал
+Add phase	Добавить фазу
+Initial phase:	Начальная фаза:
+Curve:	Кривая:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Внимание: ≤ 2 мм до кожи или грудной мышцы

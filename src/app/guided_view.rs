@@ -16,6 +16,9 @@ use crate::imaging::guided_measurements::{
     compute_emphysema_from_volume, compute_evans_callosal, compute_genant_grade, compute_l3_body_composition,
     compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
 };
+use crate::imaging::breast_mr::{
+    BreastBpe, BreastDensity, BreastMrInput, BreastSide, KineticSample, compute_breast_mr_kinetics,
+};
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
 use crate::imaging::pet_burden::{
     PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
@@ -38,10 +41,11 @@ pub(crate) enum GuidedToolTab {
     Nasopharynx,
     LesionFollowUp,
     PetBurden,
+    BreastMr,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -53,6 +57,7 @@ impl GuidedToolTab {
         Self::Nasopharynx,
         Self::LesionFollowUp,
         Self::PetBurden,
+        Self::BreastMr,
     ];
 
     pub fn label(self) -> &'static str {
@@ -68,6 +73,7 @@ impl GuidedToolTab {
             Self::Nasopharynx => l("Nasopharynx (A/N)", "Nasofaringe (A/N)"),
             Self::LesionFollowUp => l("Lesion Follow-Up & VDT", "Seguimiento lesional y TDV"),
             Self::PetBurden => l("PET Tumour Burden", "Carga tumoral PET"),
+            Self::BreastMr => l("Breast MRI & Kinetics", "RM mamaria y cinética"),
         }
     }
 }
@@ -135,6 +141,15 @@ pub(crate) struct GuidedMeasurementsState {
     pub pet_cfg: PetBurdenConfig,
     pub pet_result: Option<PetBurdenResult>,
     pub pet_status: Option<String>,
+    // 12. Breast MRI Kinetics & Landmarks
+    pub breast_side: BreastSide,
+    pub breast_clock: u8,
+    pub breast_density: BreastDensity,
+    pub breast_bpe: BreastBpe,
+    pub breast_dist_nipple: f64,
+    pub breast_dist_skin: f64,
+    pub breast_dist_pec: f64,
+    pub breast_samples: Vec<KineticSample>,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -194,6 +209,20 @@ impl Default for GuidedMeasurementsState {
             pet_cfg: PetBurdenConfig::default(),
             pet_result: None,
             pet_status: None,
+            breast_side: BreastSide::Left,
+            breast_clock: 2,
+            breast_density: BreastDensity::B,
+            breast_bpe: BreastBpe::Mild,
+            breast_dist_nipple: 35.0,
+            breast_dist_skin: 12.0,
+            breast_dist_pec: 18.0,
+            breast_samples: vec![
+                KineticSample { time_min: 0.0, signal: 100.0 },
+                KineticSample { time_min: 1.5, signal: 240.0 },
+                KineticSample { time_min: 3.0, signal: 230.0 },
+                KineticSample { time_min: 4.5, signal: 215.0 },
+                KineticSample { time_min: 6.0, signal: 200.0 },
+            ],
         }
     }
 }
@@ -266,6 +295,7 @@ impl ViewerApp {
                             GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
                             GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
                             GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
+                            GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -1100,6 +1130,184 @@ impl ViewerApp {
             res.suv_max,
             res.suv_peak,
             res.suv_mean,
+            if es { &res.interpretation_es } else { &res.interpretation_en },
+        ))
+    }
+
+    fn draw_guided_breast_mr(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Breast MRI Kinetics & Landmarks", "Cinética y referencias en RM mamaria"));
+        ui.label(
+            egui::RichText::new("Kuhl et al., Radiology 1999; ACR BI-RADS 5th Ed. MRI Atlas; Esserman / Hylton SER")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        egui::Grid::new("guided_breast_mr_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Side & clock face:", "Lado y radio horario:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.breast_side, BreastSide::Right, BreastSide::Right.label(es));
+                ui.selectable_value(&mut self.guided.breast_side, BreastSide::Left, BreastSide::Left.label(es));
+                ui.add(
+                    egui::DragValue::new(&mut self.guided.breast_clock)
+                        .range(1..=12)
+                        .speed(0.1),
+                );
+                ui.label(l("o'clock", "h"));
+            });
+            ui.end_row();
+
+            ui.label(l("ACR Breast Composition:", "Composición mamaria ACR:"));
+            egui::ComboBox::from_id_salt("guided_breast_density")
+                .selected_text(self.guided.breast_density.label(es))
+                .show_ui(ui, |ui| {
+                    for d in BreastDensity::ALL {
+                        ui.selectable_value(&mut self.guided.breast_density, d, d.label(es));
+                    }
+                });
+            ui.end_row();
+
+            ui.label(l("Background Enhancement (BPE):", "Realce parenquimatoso basal (BPE):"));
+            egui::ComboBox::from_id_salt("guided_breast_bpe")
+                .selected_text(self.guided.breast_bpe.label(es))
+                .show_ui(ui, |ui| {
+                    for b in BreastBpe::ALL {
+                        ui.selectable_value(&mut self.guided.breast_bpe, b, b.label(es));
+                    }
+                });
+            ui.end_row();
+
+            ui.label(l("Distance to nipple (mm):", "Distancia al pezón (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.breast_dist_nipple).range(0.0..=250.0).speed(0.5).fixed_decimals(1));
+            ui.end_row();
+
+            ui.label(l("Distance to skin (mm):", "Distancia a la piel (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.breast_dist_skin).range(0.0..=200.0).speed(0.5).fixed_decimals(1));
+            ui.end_row();
+
+            ui.label(l("Distance to pectoralis (mm):", "Distancia al pectoral (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.breast_dist_pec).range(0.0..=200.0).speed(0.5).fixed_decimals(1));
+            ui.end_row();
+        });
+
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.strong(l("DCE Time-Intensity Curve", "Curva tiempo-intensidad DCE"));
+            if ui.small_button(l("Add phase", "Añadir fase")).clicked() && self.guided.breast_samples.len() < 10 {
+                let next_t = self.guided.breast_samples.last().map(|s| s.time_min + 1.5).unwrap_or(0.0);
+                let next_s = self.guided.breast_samples.last().map(|s| s.signal).unwrap_or(100.0);
+                self.guided.breast_samples.push(KineticSample { time_min: next_t, signal: next_s });
+            }
+        });
+
+        let mut remove_idx: Option<usize> = None;
+        egui::Grid::new("guided_breast_samples").num_columns(3).spacing([8.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Time (min)", "Tiempo (min)"));
+            ui.label(l("Signal", "Señal"));
+            ui.label("");
+            ui.end_row();
+            let can_remove = self.guided.breast_samples.len() > 3;
+            for (i, sample) in self.guided.breast_samples.iter_mut().enumerate() {
+                ui.add(egui::DragValue::new(&mut sample.time_min).range(0.0..=30.0).speed(0.1).fixed_decimals(1));
+                ui.add(egui::DragValue::new(&mut sample.signal).range(1.0..=50000.0).speed(2.0).fixed_decimals(1));
+                if can_remove && i > 0 && ui.small_button("✕").clicked() {
+                    remove_idx = Some(i);
+                } else {
+                    ui.label("");
+                }
+                ui.end_row();
+            }
+        });
+        if let Some(idx) = remove_idx {
+            self.guided.breast_samples.remove(idx);
+        }
+
+        let input = BreastMrInput {
+            dist_skin_mm: self.guided.breast_dist_skin,
+            dist_pectoralis_mm: self.guided.breast_dist_pec,
+            samples: self.guided.breast_samples.clone(),
+        };
+        let res = compute_breast_mr_kinetics(&input)?;
+
+        // Compact kinetic enhancement curve preview
+        ui.add_space(6.0);
+        let (plot_rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().min(460.0), 84.0), egui::Sense::hover());
+        let painter = ui.painter_at(plot_rect);
+        painter.rect_filled(plot_rect, 4.0, ui.visuals().extreme_bg_color);
+        painter.rect_stroke(plot_rect, 4.0, ui.visuals().widgets.noninteractive.bg_stroke, egui::StrokeKind::Inside);
+
+        let pad = egui::vec2(10.0, 10.0);
+        let inner = plot_rect.shrink2(pad);
+        let t_min = res.enhancement_curve.first().map(|p| p.0).unwrap_or(0.0);
+        let t_max = res.enhancement_curve.last().map(|p| p.0).unwrap_or(6.0).max(t_min + 0.5);
+        let y_min = res.enhancement_curve.iter().map(|p| p.1).fold(0.0f64, f64::min).min(0.0);
+        let y_max = res.enhancement_curve.iter().map(|p| p.1).fold(50.0f64, f64::max).max(y_min + 20.0);
+        let to_pos = |t: f64, y: f64| -> egui::Pos2 {
+            let fx = ((t - t_min) / (t_max - t_min)).clamp(0.0, 1.0) as f32;
+            let fy = ((y - y_min) / (y_max - y_min)).clamp(0.0, 1.0) as f32;
+            egui::pos2(inner.left() + fx * inner.width(), inner.bottom() - fy * inner.height())
+        };
+        let curve_color = flag_color(ui, res.flag);
+        let screen_pts: Vec<egui::Pos2> = res.enhancement_curve.iter().map(|&(t, y)| to_pos(t, y)).collect();
+        for w in screen_pts.windows(2) {
+            painter.line_segment([w[0], w[1]], egui::Stroke::new(2.0, curve_color));
+        }
+        for p in screen_pts {
+            painter.circle_filled(p, 3.0, curve_color);
+        }
+        painter.text(
+            inner.right_top(),
+            egui::Align2::RIGHT_TOP,
+            format!("{} ({:+.0}%)", res.curve_type.code(), res.delayed_change_pct),
+            egui::FontId::proportional(11.0),
+            curve_color,
+        );
+
+        ui.add_space(6.0);
+        let ser_str = res.ser.map(|v| format!("{v:.2}")).unwrap_or_else(|| "—".into());
+        ui.label(
+            egui::RichText::new(format!(
+                "{} {}  ·  {} {}  ·  PEI: {:.0}%  ·  MSI: {:.0}%/min  ·  SER: {}",
+                l("Initial phase:", "Fase inicial:"),
+                res.initial_phase.label(es),
+                l("Curve:", "Curva:"),
+                res.curve_type.label(es),
+                res.pei_pct,
+                res.msi_pct_per_min,
+                ser_str,
+            ))
+            .strong(),
+        );
+        if res.skin_or_pec_abutment {
+            ui.label(
+                egui::RichText::new(l(
+                    "Abutment alert: ≤ 2 mm from skin or pectoralis",
+                    "Alerta de contacto: ≤ 2 mm de piel o pectoral",
+                ))
+                .small()
+                .color(theme::warn_color(ui)),
+            );
+        }
+        ui.label(
+            egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                .color(flag_color(ui, res.flag)),
+        );
+
+        Some(format!(
+            "{} breast ({}:00, ACR {}, BPE {}; nipple {:.1} mm, skin {:.1} mm, pectoralis {:.1} mm): initial {}, {} (PEI {:.0}%, MSI {:.0}%/min, SER {}, delayed {:+.1}%) — {}",
+            self.guided.breast_side.label(es),
+            self.guided.breast_clock,
+            self.guided.breast_density.code(),
+            self.guided.breast_bpe.label(es),
+            self.guided.breast_dist_nipple,
+            self.guided.breast_dist_skin,
+            self.guided.breast_dist_pec,
+            res.initial_phase.label(es),
+            res.curve_type.label(es),
+            res.pei_pct,
+            res.msi_pct_per_min,
+            ser_str,
+            res.delayed_change_pct,
             if es { &res.interpretation_es } else { &res.interpretation_en },
         ))
     }

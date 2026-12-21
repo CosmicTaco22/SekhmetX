@@ -6,6 +6,7 @@
 //! (commit 80e6680199, 1 Dec 2026).
 
 pub mod bone_removal;
+pub mod breast_mr;
 pub mod cinematic;
 pub mod clut;
 pub mod clut_tables;

@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	最初に 3D PET シリーズを開いてくださ�
 PET burden computed using calibrated DICOM SUVbw.	校正済み DICOM SUVbw を用いて PET 負荷を計算しました。
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	生のピクセル値で PET 負荷を計算しました（DICOM SUV タグなし）。
 No lesions above threshold and minimum volume were found in this volume.	このボリューム内で閾値および最小体積を超える病変は見つかりませんでした。
+Breast MRI & Kinetics	乳房 MRI と動態解析
+Breast MRI Kinetics & Landmarks	乳房 MRI 動態と解剖指標
+Side & clock face:	左右と時計位置：
+o'clock	時方向
+ACR Breast Composition:	ACR 乳腺構成：
+Background Enhancement (BPE):	背景実質増強 (BPE)：
+Distance to nipple (mm):	乳頭までの距離 (mm)：
+Distance to skin (mm):	皮膚までの距離 (mm)：
+Distance to pectoralis (mm):	大胸筋までの距離 (mm)：
+DCE Time-Intensity Curve	DCE 時間-信号強度曲線
+Time (min)	時間 (分)
+Signal	信号
+Add phase	時相を追加
+Initial phase:	早期相：
+Curve:	曲線：
+Abutment alert: ≤ 2 mm from skin or pectoralis	近接警告：皮膚または大胸筋から 2 mm 以下

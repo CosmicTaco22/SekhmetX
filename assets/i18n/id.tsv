@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	Buka seri PET 3D terlebih dahulu.
 PET burden computed using calibrated DICOM SUVbw.	Beban PET dihitung menggunakan DICOM SUVbw terkalibrasi.
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	Beban PET dihitung pada aktivitas piksel mentah (tag DICOM SUV tidak ada).
 No lesions above threshold and minimum volume were found in this volume.	Tidak ada lesi di atas ambang dan volume minimum yang ditemukan pada volume ini.
+Breast MRI & Kinetics	MRI Payudara & Kinetika
+Breast MRI Kinetics & Landmarks	Kinetika & Penanda MRI Payudara
+Side & clock face:	Sisi & posisi jam:
+o'clock	arah jam
+ACR Breast Composition:	Komposisi Payudara ACR:
+Background Enhancement (BPE):	Peningkatan Parenkim Latar (BPE):
+Distance to nipple (mm):	Jarak ke puting (mm):
+Distance to skin (mm):	Jarak ke kulit (mm):
+Distance to pectoralis (mm):	Jarak ke otot pektoralis (mm):
+DCE Time-Intensity Curve	Kurva Waktu-Intensitas DCE
+Time (min)	Waktu (menit)
+Signal	Sinyal
+Add phase	Tambah fase
+Initial phase:	Fase awal:
+Curve:	Kurva:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Peringatan kedekatan: ≤ 2 mm dari kulit atau pektoralis

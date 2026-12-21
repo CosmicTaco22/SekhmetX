@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	প্রথমে একটি 3D PET সিরি�
 PET burden computed using calibrated DICOM SUVbw.	ক্যালিব্রেটেড DICOM SUVbw ব্যবহার করে PET ভার গণনা করা হয়েছে।
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	অপরিশোধিত পিক্সেল সক্রিয়তায় PET ভার গণনা করা হয়েছে (DICOM SUV ট্যাগ অনুপস্থিত)।
 No lesions above threshold and minimum volume were found in this volume.	এই ভলিউমে থ্রেশহোল্ড ও ন্যূনতম আয়তনের উপরে কোনো ক্ষত পাওয়া যায়নি।
+Breast MRI & Kinetics	স্তন MRI ও কাইনেটিক্স
+Breast MRI Kinetics & Landmarks	স্তন MRI কাইনেটিক্স ও শারীরস্থানিক দূরত্ব
+Side & clock face:	পাশ ও ঘড়ির অবস্থান:
+o'clock	ঘড়ি
+ACR Breast Composition:	ACR স্তন গঠন:
+Background Enhancement (BPE):	ব্যাকগ্রাউন্ড এনহ্যান্সমেন্ট (BPE):
+Distance to nipple (mm):	নিপল থেকে দূরত্ব (mm):
+Distance to skin (mm):	ত্বক থেকে দূরত্ব (mm):
+Distance to pectoralis (mm):	পেক্টোরালিস থেকে দূরত্ব (mm):
+DCE Time-Intensity Curve	DCE সময়-তীব্রতা বক্ররেখা
+Time (min)	সময় (মিনিট)
+Signal	সিগন্যাল
+Add phase	ধাপ যোগ করুন
+Initial phase:	প্রাথমিক ধাপ:
+Curve:	বক্ররেখা:
+Abutment alert: ≤ 2 mm from skin or pectoralis	সংলগ্নতা সতর্কতা: ত্বক বা পেক্টোরালিস থেকে ≤ 2 mm

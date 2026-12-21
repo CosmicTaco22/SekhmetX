@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	Abra primeiro uma série PET 3D.
 PET burden computed using calibrated DICOM SUVbw.	Carga PET calculada com SUVbw DICOM calibrado.
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	Carga PET calculada na atividade bruta (sem tags DICOM SUV).
 No lesions above threshold and minimum volume were found in this volume.	Nenhuma lesão acima do limiar e volume mínimo foi encontrada neste volume.
+Breast MRI & Kinetics	RM mamária e cinética
+Breast MRI Kinetics & Landmarks	Cinética e referências em RM mamária
+Side & clock face:	Lado e posição horária:
+o'clock	h
+ACR Breast Composition:	Composição mamária ACR:
+Background Enhancement (BPE):	Realce parenquimatoso basal (BPE):
+Distance to nipple (mm):	Distância ao mamilo (mm):
+Distance to skin (mm):	Distância à pele (mm):
+Distance to pectoralis (mm):	Distância ao peitoral (mm):
+DCE Time-Intensity Curve	Curva tempo-intensidade DCE
+Time (min)	Tempo (min)
+Signal	Sinal
+Add phase	Adicionar fase
+Initial phase:	Fase inicial:
+Curve:	Curva:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Alerta de contato: ≤ 2 mm da pele ou peitoral

@@ -1189,3 +1189,19 @@ Open a 3D PET series first.	Öffnen Sie zuerst eine 3D-PET-Serie.
 PET burden computed using calibrated DICOM SUVbw.	PET-Last mit kalibriertem DICOM-SUVbw berechnet.
 PET burden computed on raw pixel activity (DICOM SUV tags missing).	PET-Last auf Rohaktivität berechnet (DICOM-SUV-Tags fehlen).
 No lesions above threshold and minimum volume were found in this volume.	Keine Läsionen über Schwellenwert und Mindestvolumen in diesem Volumen gefunden.
+Breast MRI & Kinetics	Mamma-MRT & Kinetik
+Breast MRI Kinetics & Landmarks	Mamma-MRT-Kinetik & Landmarken
+Side & clock face:	Seite & Uhrzeitposition:
+o'clock	Uhr
+ACR Breast Composition:	ACR-Brustdichte:
+Background Enhancement (BPE):	Hintergrundanreicherung (BPE):
+Distance to nipple (mm):	Abstand zur Mamille (mm):
+Distance to skin (mm):	Abstand zur Haut (mm):
+Distance to pectoralis (mm):	Abstand zum M. pectoralis (mm):
+DCE Time-Intensity Curve	DCE-Zeit-Intensitäts-Kurve
+Time (min)	Zeit (Min)
+Signal	Signal
+Add phase	Phase hinzufügen
+Initial phase:	Initialphase:
+Curve:	Kurve:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Kontaktwarnung: ≤ 2 mm zu Haut oder M. pectoralis
