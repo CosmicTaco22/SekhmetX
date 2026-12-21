@@ -62,7 +62,7 @@ Linked three-plane MPR, thick slabs, curved MPR with NASCET stenosis & plaque an
 <td valign="top">
 
 **📏 Honest & guided measurements**<br>
-2D & 3D ROIs, painted Brush masks, Repulsor, 9 guided clinical calculators (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, lymph nodes, A/N), DICOM SR & SEG.
+2D & 3D ROIs, painted Brush masks, Repulsor, 14 guided clinical calculators (MRPI, Evans, L3, liver PDFF/R2*, CT emphysema, Genant, aorta, nodes, A/N, VDT/RECIST, PET MTV/TLG, Breast MR, Nuclear Med, DWI/DTI/DSC), BI-RADS/LI-RADS/TI-RADS, DICOM SR, SEG & Encapsulated PDF.
 
 </td>
 <td valign="top">
@@ -209,8 +209,9 @@ Click a group to open it.
   included), filter a series to its key images, and export a case report: an
   HTML page with the images, their measurement values and a findings box, ready
   to print or save as PDF, anonymized.
-- **Guided Clinical Measurements** (ROI menu → **Guided Measurements…**): nine literature-backed quantitative calculators with reference ranges, **Copy Summary**, and one-click **Insert into Report** — **MRPI & MRPI 2.0**, **Evans Index & Callosal Angle**, **L3 Body Composition** (with direct axial CT slice estimation), **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)**, **CT Emphysema** (whole-lung & per-lobe LAA-950% / Perc15 on 3D CT volumes), **Genant** vertebral fracture grading, **Aortic diameters** perpendicular to centre line (imported from Curved MPR), **Cervical lymph-node levels I–VII**, and **Nasopharynx A/N ratio**.
-- **Report editor:** write a report from built-in starter templates, all **434 bundled RSNA RadReport structured templates** (radreport.org, across 16 languages with search by title, specialty, or ID), or your own templates — with study details filled in and key images added — then save as PDF or copy text. Word (`.docx`), RTF and text files can be imported as your own templates; your templates are listed first.
+- **Guided Clinical Measurements** (ROI menu → **Guided Measurements…**): **14 literature-backed quantitative calculators** with reference ranges, **Copy Summary**, and one-click **Insert into Report** — **MRPI & MRPI 2.0**, **Evans Index & Callosal Angle**, **L3 Body Composition** (direct axial CT slice estimation), **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)**, **CT Emphysema** (whole-lung & per-lobe LAA-950% / Perc15 on 3D CT volumes), **Genant** vertebral fracture grading, **Aortic diameters** perpendicular to centre line (from Curved MPR), **Cervical lymph-node levels I–VII**, **Nasopharynx A/N ratio**, **Lesion Follow-Up, VDT & RECIST 1.1**, **PET Tumour Burden** (FDG / PSMA / DOTA MTV, TLG & 1-cm³ SUVpeak on 3D PET volumes), **Breast MRI DCE Kinetics & Landmarks** (Type I/II/III curve plot, PEI, MSI, SER, BI-RADS composition/BPE, distances), **Nuclear Medicine Scintigraphy** (Renogram, Tc-99m decay-corrected Gastric Emptying, HIDA GBEF, DMSA & Thyroid RAIU), and **MR Diffusion / IVIM, DTI & DSC Perfusion**.
+- **Report editor:** write a report from built-in starter templates, all **434 bundled RSNA RadReport structured templates** (radreport.org, across 16 languages with search by title, specialty, or ID), or your own templates — with study details filled in, key images added, and collapsible **ACR BI-RADS · LI-RADS · TI-RADS** structured scoring pickers — then save as **PDF**, **DICOM Encapsulated PDF (`.dcm`)** carrying the study's UID for PACS, or copy text. Word (`.docx`), RTF and text files can be imported as your own templates; your templates are listed first.
+- **4-level viewport overlays:** cycle or jump between **Full**, **Minimal**, **Anonymized (no PHI)** (hides patient identity while keeping scan parameters for tumour boards and teaching), and **Off** from the toolbar, View menu, or viewport right-click menu.
 
 </details>
 

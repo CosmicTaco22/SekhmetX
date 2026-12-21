@@ -2262,7 +2262,22 @@ impl ViewerApp {
             let mut images_only = !self.show_annotations;
             let img_only_lbl = crate::i18n::l("Images only (hide HUD)", "Solo imágenes (ocultar HUD)");
             if ui.toggle_value(&mut images_only, img_only_lbl).changed() {
-                self.show_annotations = !images_only;
+                self.set_annotation_level(if images_only {
+                    AnnotationLevel::Off
+                } else {
+                    AnnotationLevel::Full
+                });
+            }
+            if ui
+                .button(format!(
+                    "{}: {}",
+                    crate::i18n::l("Cycle overlays", "Rotar anotaciones"),
+                    self.annotation_level.label()
+                ))
+                .clicked()
+            {
+                self.cycle_annotation_level();
+                ui.close();
             }
             if self.tiling.cell_count() > 1 && !self.ortho_mpr_active && self.viewports[vp_idx].selected.is_some() {
                 let loaded_count = (0..self.tiling.cell_count())

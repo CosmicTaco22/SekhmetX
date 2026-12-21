@@ -1153,3 +1153,119 @@ Viewport {n} unlinked	Viewport {n} dilepas
 🔗 Compare…	🔗 Bandingkan…
 🔗 Link & Compare this viewport	🔗 Tautkan & bandingkan viewport ini
 🔗 Pick compare	🔗 Pilih banding
++ Add timepoint	+ Tambah waktu kontrol
+Date (YYYY-MM-DD)	Tanggal (YYYY-MM-DD)
+Diameter (mm)	Diameter (mm)
+Enter 3D volume (cm³)	Masukkan volume 3D (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	Masukkan minimal dua tanggal valid yang berbeda (YYYY-MM-DD).
+Lesion Follow-Up & VDT	Tindak Lanjut Lesi & VDT
+Lesion label:	Label lesi:
+Longitudinal Lesion Follow-Up & Doubling Time	Tindak Lanjut Lesi Longitudinal & Waktu Penggandaan
+Stable	Stabil
+Use open study dates	Gunakan tanggal studi terbuka
+Volume	Volume
+Volume (cm³)	Volume (cm³)
+halving	waktu paruh
+PET Tumour Burden	Beban Tumor PET
+PET Tumour Burden (MTV / TLG)	Beban Tumor PET (MTV / TLG)
+Radiotracer:	Radiotracer:
+Threshold mode:	Mode ambang:
+Fixed SUV	SUV Tetap
+PERCIST Liver	Hati PERCIST
+% SUVmax	% SUVmax
+Fixed SUV threshold:	Ambang SUV tetap:
+Liver mean SUV:	SUV rata-rata hati:
+Liver SUV SD:	SD SUV hati:
+Relative % of SUVmax:	% relatif dari SUVmax:
+Min lesion volume (mL):	Volume lesi minimum (mL):
+Analyze active PET 3D volume	Analisis volume PET 3D aktif
+Effective threshold:	Ambang efektif:
+Unscaled activity (no DICOM SUV calibration)	Aktivitas tanpa skala (tanpa kalibrasi DICOM SUV)
+Lesions:	Lesi:
+Top lesions (by burden)	Lesi utama (berdasarkan beban)
+Lesion	Lesi
+Peak (x,y,z)	Puncak (x,y,z)
+Open a 3D PET series first.	Buka seri PET 3D terlebih dahulu.
+PET burden computed using calibrated DICOM SUVbw.	Beban PET dihitung menggunakan DICOM SUVbw terkalibrasi.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Beban PET dihitung pada aktivitas piksel mentah (tag DICOM SUV tidak ada).
+No lesions above threshold and minimum volume were found in this volume.	Tidak ada lesi di atas ambang dan volume minimum yang ditemukan pada volume ini.
+Breast MRI & Kinetics	MRI Payudara & Kinetika
+Breast MRI Kinetics & Landmarks	Kinetika & Penanda MRI Payudara
+Side & clock face:	Sisi & posisi jam:
+o'clock	arah jam
+ACR Breast Composition:	Komposisi Payudara ACR:
+Background Enhancement (BPE):	Peningkatan Parenkim Latar (BPE):
+Distance to nipple (mm):	Jarak ke puting (mm):
+Distance to skin (mm):	Jarak ke kulit (mm):
+Distance to pectoralis (mm):	Jarak ke otot pektoralis (mm):
+DCE Time-Intensity Curve	Kurva Waktu-Intensitas DCE
+Time (min)	Waktu (menit)
+Signal	Sinyal
+Add phase	Tambah fase
+Initial phase:	Fase awal:
+Curve:	Kurva:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Peringatan kedekatan: ≤ 2 mm dari kulit atau pektoralis
+Nuclear Medicine	Kedokteran Nuklir
+Nuclear Medicine Scintigraphy	Skintigrafi Kedokteran Nuklir
+Left kidney	Ginjal kiri
+Right kidney	Ginjal kanan
+Uptake counts (2–3 min):	Hitungan ambilan (2–3 mnt):
+Tmax (min):	Tmax (mnt):
+Diuretic T1/2 (min):	T1/2 diuretik (mnt):
+Split function	Fungsi terpisah
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Rata-rata geometris √(Ant × Post) terkoreksi peluruhan Tc-99m
+Timepoint	Titik waktu
+Anterior	Anterior
+Posterior	Posterior
+Retention	Retensi
+Gallbladder pre-CCK counts:	Kandung empedu pra-CCK:
+Background pre-CCK:	Latar pra-CCK:
+Gallbladder post-CCK counts:	Kandung empedu pasca-CCK:
+Background post-CCK:	Latar pasca-CCK:
+Neck counts:	Hitungan leher:
+Thigh background:	Latar paha:
+Dose standard counts:	Hitungan standar dosis:
+Room background:	Latar ruangan:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Skor Terstruktur (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Sisipkan ke laporan
+Composition:	Komposisi:
+Cystic/spongiform (0)	Kistik/spongiform (0)
+Mixed cystic/solid (1)	Campuran kistik/padat (1)
+Solid (2)	Padat (2)
+Echogenicity:	Ekogenisitas:
+Anechoic (0)	Anekoik (0)
+Hyper/isoechoic (1)	Hiper/isoekoik (1)
+Hypoechoic (2)	Hipoekoik (2)
+Very hypoechoic (3)	Sangat hipoekoik (3)
+Shape:	Bentuk:
+Wider-than-tall (0)	Lebih lebar dari tinggi (0)
+Taller-than-wide (3)	Lebih tinggi dari lebar (3)
+Margin:	Tepi:
+Smooth/ill-defined (0)	Halus/tidak tegas (0)
+Lobulated/irregular (2)	Berlobus/ireguler (2)
+Extrathyroidal ext. (3)	Ekstensi ekstratiroid (3)
+Echogenic foci:	Fokus ekogenik:
+None/comet-tail (0)	Tidak ada/ekor komet (0)
+Macrocalcifications (1)	Makrokalsifikasi (1)
+Rim calcifications (2)	Kalsifikasi tepi (2)
+Punctate foci (3)	Fokus punktata (3)
+Nodule size (cm):	Ukuran nodul (cm):
+MR Diffusion & Perfusion	Difusi & Perfusi MR
+MR Diffusion, DTI & Perfusion	Difusi, DTI & Perfusi MR
+Multi-b DWI signal decay	Peluruhan sinyal DWI multi-b
+Add b-value	Tambah nilai b
+Lesion CBV:	CBV lesi:
+Reference WM CBV:	CBV substansi alba ref.:
+Lesion CBF:	CBF lesi:
+Reference WM CBF:	CBF substansi alba ref.:
+Export DICOM PDF…	Ekspor DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Simpan laporan sebagai DICOM Encapsulated PDF (.dcm) dengan UID studi ini untuk PACS
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF tersimpan: {v0}
+Could not create DICOM PDF: {e}	Tidak dapat membuat DICOM PDF: {e}
+Full	Penuh
+Minimal	Minimal
+Anonymized (no PHI)	Anonim (tanpa PHI)
+Off	Mati
+ANONYMIZED	ANONIM
+Cycle overlays	Ganti mode overlay
+click to cycle	klik untuk mengganti

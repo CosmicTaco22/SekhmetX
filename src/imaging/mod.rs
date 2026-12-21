@@ -6,6 +6,7 @@
 //! (commit 80e6680199, 1 Dec 2026).
 
 pub mod bone_removal;
+pub mod breast_mr;
 pub mod cinematic;
 pub mod clut;
 pub mod clut_tables;
@@ -20,9 +21,13 @@ pub mod endoscopy;
 pub mod fusion;
 pub mod grow_seeds;
 pub mod guided_measurements;
+pub mod lesion_followup;
 pub mod mesh_io;
 pub mod horos_vr_presets;
 pub mod mr_maps;
+pub mod mr_quant;
+pub mod nuclear_medicine;
+pub mod pet_burden;
 pub mod photometry;
 pub mod presets;
 pub mod radiograph_spacing;

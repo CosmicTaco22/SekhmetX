@@ -1153,3 +1153,119 @@ Viewport {n} unlinked	ビューポート {n} のリンクを解除しました
 🔗 Compare…	🔗 比較…
 🔗 Link & Compare this viewport	🔗 このビューポートをリンク比較
 🔗 Pick compare	🔗 比較選択
++ Add timepoint	+ 時点を追加
+Date (YYYY-MM-DD)	日付 (YYYY-MM-DD)
+Diameter (mm)	径 (mm)
+Enter 3D volume (cm³)	3D 体積を入力 (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	有効で異なる日付を2つ以上入力してください (YYYY-MM-DD)。
+Lesion Follow-Up & VDT	病変経過・倍加時間
+Lesion label:	病変ラベル:
+Longitudinal Lesion Follow-Up & Doubling Time	病変の経時追跡と体積倍加時間
+Stable	安定
+Use open study dates	開いている検査の日付を使用
+Volume	体積
+Volume (cm³)	体積 (cm³)
+halving	半減期
+PET Tumour Burden	PET 腫瘍負荷
+PET Tumour Burden (MTV / TLG)	PET 腫瘍負荷 (MTV / TLG)
+Radiotracer:	放射性トレーサー：
+Threshold mode:	閾値モード：
+Fixed SUV	固定 SUV
+PERCIST Liver	PERCIST 肝臓
+% SUVmax	% SUVmax
+Fixed SUV threshold:	固定 SUV 閾値：
+Liver mean SUV:	肝臓平均 SUV：
+Liver SUV SD:	肝臓 SUV 標準偏差：
+Relative % of SUVmax:	SUVmax に対する割合 (%)：
+Min lesion volume (mL):	最小病変体積 (mL)：
+Analyze active PET 3D volume	アクティブな PET 3D ボリュームを解析
+Effective threshold:	実効閾値：
+Unscaled activity (no DICOM SUV calibration)	未校正アクティビティ（DICOM SUV 校正なし）
+Lesions:	病変数：
+Top lesions (by burden)	主要病変（負荷順）
+Lesion	病変
+Peak (x,y,z)	ピーク (x,y,z)
+Open a 3D PET series first.	最初に 3D PET シリーズを開いてください。
+PET burden computed using calibrated DICOM SUVbw.	校正済み DICOM SUVbw を用いて PET 負荷を計算しました。
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	生のピクセル値で PET 負荷を計算しました（DICOM SUV タグなし）。
+No lesions above threshold and minimum volume were found in this volume.	このボリューム内で閾値および最小体積を超える病変は見つかりませんでした。
+Breast MRI & Kinetics	乳房 MRI と動態解析
+Breast MRI Kinetics & Landmarks	乳房 MRI 動態と解剖指標
+Side & clock face:	左右と時計位置：
+o'clock	時方向
+ACR Breast Composition:	ACR 乳腺構成：
+Background Enhancement (BPE):	背景実質増強 (BPE)：
+Distance to nipple (mm):	乳頭までの距離 (mm)：
+Distance to skin (mm):	皮膚までの距離 (mm)：
+Distance to pectoralis (mm):	大胸筋までの距離 (mm)：
+DCE Time-Intensity Curve	DCE 時間-信号強度曲線
+Time (min)	時間 (分)
+Signal	信号
+Add phase	時相を追加
+Initial phase:	早期相：
+Curve:	曲線：
+Abutment alert: ≤ 2 mm from skin or pectoralis	近接警告：皮膚または大胸筋から 2 mm 以下
+Nuclear Medicine	核医学
+Nuclear Medicine Scintigraphy	核医学シンチグラフィ定量
+Left kidney	左腎
+Right kidney	右腎
+Uptake counts (2–3 min):	集積カウント (2–3 分)：
+Tmax (min):	Tmax (分)：
+Diuretic T1/2 (min):	利尿 T1/2 (分)：
+Split function	分腎機能
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Tc-99m 減衰補正済み幾何平均 √(前面 × 後面)
+Timepoint	時点
+Anterior	前面
+Posterior	後面
+Retention	停滞率
+Gallbladder pre-CCK counts:	胆嚢 CCK 前カウント：
+Background pre-CCK:	CCK 前バックグラウンド：
+Gallbladder post-CCK counts:	胆嚢 CCK 後カウント：
+Background post-CCK:	CCK 後バックグラウンド：
+Neck counts:	頸部カウント：
+Thigh background:	大腿バックグラウンド：
+Dose standard counts:	線量標準カウント：
+Room background:	室内バックグラウンド：
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	構造化スコア（BI-RADS · LI-RADS · TI-RADS）
+Insert into report	レポートに挿入
+Composition:	性状：
+Cystic/spongiform (0)	嚢胞性/海綿状 (0)
+Mixed cystic/solid (1)	嚢胞充実混合性 (1)
+Solid (2)	充実性 (2)
+Echogenicity:	エコー輝度：
+Anechoic (0)	無エコー (0)
+Hyper/isoechoic (1)	高/等エコー (1)
+Hypoechoic (2)	低エコー (2)
+Very hypoechoic (3)	著明な低エコー (3)
+Shape:	形状：
+Wider-than-tall (0)	横長 (0)
+Taller-than-wide (3)	縦長 (3)
+Margin:	境界・辺縁：
+Smooth/ill-defined (0)	平滑/不明瞭 (0)
+Lobulated/irregular (2)	分葉状/不整 (2)
+Extrathyroidal ext. (3)	甲状腺外浸潤 (3)
+Echogenic foci:	高エコー焦点：
+None/comet-tail (0)	なし/コメットテイル (0)
+Macrocalcifications (1)	粗大石灰化 (1)
+Rim calcifications (2)	辺縁石灰化 (2)
+Punctate foci (3)	点状高エコー (3)
+Nodule size (cm):	結節サイズ (cm)：
+MR Diffusion & Perfusion	MR 拡散・灌流
+MR Diffusion, DTI & Perfusion	MR 拡散・DTI・灌流定量
+Multi-b DWI signal decay	マルチ b 値 DWI 信号減衰
+Add b-value	b 値を追加
+Lesion CBV:	病変 CBV：
+Reference WM CBV:	対照白質 CBV：
+Lesion CBF:	病変 CBF：
+Reference WM CBF:	対照白質 CBF：
+Export DICOM PDF…	DICOM PDF を書き出し…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	この検査の UID を含む DICOM Encapsulated PDF（.dcm）として PACS 向けに保存
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF を保存しました：{v0}
+Could not create DICOM PDF: {e}	DICOM PDF を作成できませんでした：{e}
+Full	完全
+Minimal	最小
+Anonymized (no PHI)	匿名化（個人情報非表示）
+Off	オフ
+ANONYMIZED	匿名化
+Cycle overlays	オーバーレイ切替
+click to cycle	クリックで切替

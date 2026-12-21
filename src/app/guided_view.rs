@@ -16,6 +16,19 @@ use crate::imaging::guided_measurements::{
     compute_emphysema_from_volume, compute_evans_callosal, compute_genant_grade, compute_l3_body_composition,
     compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
 };
+use crate::imaging::breast_mr::{
+    BreastBpe, BreastDensity, BreastMrInput, BreastSide, KineticSample, compute_breast_mr_kinetics,
+};
+use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
+use crate::imaging::mr_quant::{
+    DwiSample, MrQuantMode, compute_dsc_perfusion, compute_dti_metrics, compute_dwi_ivim,
+};
+use crate::imaging::nuclear_medicine::{
+    NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_hida_gbef, compute_renogram,
+};
+use crate::imaging::pet_burden::{
+    PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
+};
 use crate::ui::theme;
 
 use super::ViewerApp;
@@ -32,10 +45,15 @@ pub(crate) enum GuidedToolTab {
     AorticCpr,
     CervicalNodes,
     Nasopharynx,
+    LesionFollowUp,
+    PetBurden,
+    BreastMr,
+    NuclearMed,
+    MrQuant,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 14] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -45,6 +63,11 @@ impl GuidedToolTab {
         Self::AorticCpr,
         Self::CervicalNodes,
         Self::Nasopharynx,
+        Self::LesionFollowUp,
+        Self::PetBurden,
+        Self::BreastMr,
+        Self::NuclearMed,
+        Self::MrQuant,
     ];
 
     pub fn label(self) -> &'static str {
@@ -58,6 +81,11 @@ impl GuidedToolTab {
             Self::AorticCpr => l("Aortic Diameters", "Diámetros aórticos"),
             Self::CervicalNodes => l("Cervical Lymph Nodes", "Ganglios cervicales"),
             Self::Nasopharynx => l("Nasopharynx (A/N)", "Nasofaringe (A/N)"),
+            Self::LesionFollowUp => l("Lesion Follow-Up & VDT", "Seguimiento lesional y TDV"),
+            Self::PetBurden => l("PET Tumour Burden", "Carga tumoral PET"),
+            Self::BreastMr => l("Breast MRI & Kinetics", "RM mamaria y cinética"),
+            Self::NuclearMed => l("Nuclear Medicine", "Medicina nuclear"),
+            Self::MrQuant => l("MR Diffusion & Perfusion", "Difusión y perfusión RM"),
         }
     }
 }
@@ -117,6 +145,57 @@ pub(crate) struct GuidedMeasurementsState {
     // 9. Nasopharynx
     pub np_adenoid_mm: f64,
     pub np_space_mm: f64,
+    // 10. Lesion Follow-Up & VDT
+    pub lesion_label: String,
+    pub lesion_use_direct_vol: bool,
+    pub lesion_points: Vec<LesionTimepoint>,
+    // 11. PET Tumour Burden
+    pub pet_cfg: PetBurdenConfig,
+    pub pet_result: Option<PetBurdenResult>,
+    pub pet_status: Option<String>,
+    // 12. Breast MRI Kinetics & Landmarks
+    pub breast_side: BreastSide,
+    pub breast_clock: u8,
+    pub breast_density: BreastDensity,
+    pub breast_bpe: BreastBpe,
+    pub breast_dist_nipple: f64,
+    pub breast_dist_skin: f64,
+    pub breast_dist_pec: f64,
+    pub breast_samples: Vec<KineticSample>,
+    // 13. Nuclear Medicine Scintigraphy
+    pub nm_study: NucMedStudy,
+    pub nm_reno_l_uptake: f64,
+    pub nm_reno_r_uptake: f64,
+    pub nm_reno_l_tmax: f64,
+    pub nm_reno_r_tmax: f64,
+    pub nm_reno_l_thalf: f64,
+    pub nm_reno_r_thalf: f64,
+    pub nm_ge_ant: [f64; 4],
+    pub nm_ge_post: [f64; 4],
+    pub nm_hida_gb_pre: f64,
+    pub nm_hida_bg_pre: f64,
+    pub nm_hida_gb_post: f64,
+    pub nm_hida_bg_post: f64,
+    pub nm_dmsa_l_ant: f64,
+    pub nm_dmsa_l_post: f64,
+    pub nm_dmsa_r_ant: f64,
+    pub nm_dmsa_r_post: f64,
+    pub nm_raiu_neck: f64,
+    pub nm_raiu_thigh: f64,
+    pub nm_raiu_std: f64,
+    pub nm_raiu_bg: f64,
+    // 14. MR Diffusion, DTI & Perfusion
+    pub mrq_mode: MrQuantMode,
+    pub mrq_dwi: Vec<DwiSample>,
+    pub mrq_l1: f64,
+    pub mrq_l2: f64,
+    pub mrq_l3: f64,
+    pub mrq_lesion_cbv: f64,
+    pub mrq_ref_cbv: f64,
+    pub mrq_lesion_cbf: f64,
+    pub mrq_ref_cbf: f64,
+    pub mrq_mtt_s: f64,
+    pub mrq_tmax_s: f64,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -167,6 +246,68 @@ impl Default for GuidedMeasurementsState {
             node_long_mm: 15.0,
             np_adenoid_mm: 12.0,
             np_space_mm: 22.0,
+            lesion_label: "Target lesion 1".into(),
+            lesion_use_direct_vol: false,
+            lesion_points: vec![
+                LesionTimepoint { date: "2026-01-15".into(), diameter_mm: 10.0, volume_cm3: Some(0.52) },
+                LesionTimepoint { date: "2026-07-15".into(), diameter_mm: 13.0, volume_cm3: Some(1.15) },
+            ],
+            pet_cfg: PetBurdenConfig::default(),
+            pet_result: None,
+            pet_status: None,
+            breast_side: BreastSide::Left,
+            breast_clock: 2,
+            breast_density: BreastDensity::B,
+            breast_bpe: BreastBpe::Mild,
+            breast_dist_nipple: 35.0,
+            breast_dist_skin: 12.0,
+            breast_dist_pec: 18.0,
+            breast_samples: vec![
+                KineticSample { time_min: 0.0, signal: 100.0 },
+                KineticSample { time_min: 1.5, signal: 240.0 },
+                KineticSample { time_min: 3.0, signal: 230.0 },
+                KineticSample { time_min: 4.5, signal: 215.0 },
+                KineticSample { time_min: 6.0, signal: 200.0 },
+            ],
+            nm_study: NucMedStudy::Renogram,
+            nm_reno_l_uptake: 4800.0,
+            nm_reno_r_uptake: 5200.0,
+            nm_reno_l_tmax: 4.5,
+            nm_reno_r_tmax: 4.0,
+            nm_reno_l_thalf: 7.5,
+            nm_reno_r_thalf: 8.0,
+            nm_ge_ant: [1000.0, 620.0, 340.0, 50.0],
+            nm_ge_post: [1000.0, 620.0, 340.0, 50.0],
+            nm_hida_gb_pre: 1500.0,
+            nm_hida_bg_pre: 200.0,
+            nm_hida_gb_post: 650.0,
+            nm_hida_bg_post: 200.0,
+            nm_dmsa_l_ant: 5000.0,
+            nm_dmsa_l_post: 5200.0,
+            nm_dmsa_r_ant: 5100.0,
+            nm_dmsa_r_post: 5000.0,
+            nm_raiu_neck: 2400.0,
+            nm_raiu_thigh: 150.0,
+            nm_raiu_std: 10150.0,
+            nm_raiu_bg: 150.0,
+            mrq_mode: MrQuantMode::DwiIvim,
+            mrq_dwi: vec![
+                DwiSample { b_value: 0.0, signal: 1000.0 },
+                DwiSample { b_value: 50.0, signal: 840.0 },
+                DwiSample { b_value: 200.0, signal: 660.0 },
+                DwiSample { b_value: 500.0, signal: 485.0 },
+                DwiSample { b_value: 800.0, signal: 360.0 },
+                DwiSample { b_value: 1000.0, signal: 295.0 },
+            ],
+            mrq_l1: 1.65,
+            mrq_l2: 0.45,
+            mrq_l3: 0.40,
+            mrq_lesion_cbv: 6.5,
+            mrq_ref_cbv: 3.0,
+            mrq_lesion_cbf: 95.0,
+            mrq_ref_cbf: 50.0,
+            mrq_mtt_s: 4.2,
+            mrq_tmax_s: 3.0,
         }
     }
 }
@@ -189,6 +330,7 @@ impl ViewerApp {
         let mut summary_to_report: Option<String> = None;
         let mut run_l3_slice = false;
         let mut run_emphysema = false;
+        let mut run_pet_burden = false;
         let mut pull_cpr_aorta = false;
 
         let es = self.lang == crate::i18n::Lang::Es;
@@ -236,6 +378,11 @@ impl ViewerApp {
                             GuidedToolTab::AorticCpr => self.draw_guided_aorta(ui, es, &mut pull_cpr_aorta),
                             GuidedToolTab::CervicalNodes => self.draw_guided_cervical(ui, es),
                             GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
+                            GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
+                            GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
+                            GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
+                            GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es),
+                            GuidedToolTab::MrQuant => self.draw_guided_mr_quant(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -261,6 +408,9 @@ impl ViewerApp {
         }
         if run_emphysema {
             self.run_emphysema_on_active_volume();
+        }
+        if run_pet_burden {
+            self.run_pet_burden_on_active_volume();
         }
         if pull_cpr_aorta {
             self.pull_aortic_diameter_from_cpr();
@@ -694,6 +844,894 @@ impl ViewerApp {
         ))
     }
 
+    fn draw_guided_lesion_followup(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Longitudinal Lesion Follow-Up & Doubling Time", "Seguimiento lesional longitudinal y tiempo de duplicación"));
+        ui.label(
+            egui::RichText::new("Schwartz 1961 (VDT) · Fleischner / BTS (< 400 d / 400–600 d / > 600 d) · RECIST 1.1")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal(|ui| {
+            ui.label(l("Lesion label:", "Etiqueta de lesión:"));
+            ui.add(egui::TextEdit::singleline(&mut self.guided.lesion_label).desired_width(180.0));
+            ui.checkbox(
+                &mut self.guided.lesion_use_direct_vol,
+                l("Enter 3D volume (cm³)", "Ingresar volumen 3D (cm³)"),
+            );
+        });
+
+        // 1-click button to pull study dates directly from open viewports (e.g. side-by-side comparison!)
+        let open_dates: Vec<String> = {
+            let mut ds = Vec::new();
+            let count = self.tiling.cell_count();
+            for vp_i in 0..count {
+                if let Some((si, _)) = self.viewports.get(vp_i).and_then(|v| v.selected)
+                    && let Some(st) = self.study_at(si)
+                {
+                    let d = crate::dicom_index::format_date(&st.date);
+                    if !d.is_empty() && !ds.contains(&d) {
+                        ds.push(d);
+                    }
+                }
+            }
+            ds.sort();
+            ds
+        };
+        if !open_dates.is_empty() {
+            ui.add_space(2.0);
+            if ui
+                .small_button(l("Use open study dates", "Usar fechas de estudios abiertos"))
+                .clicked()
+            {
+                if open_dates.len() >= 2 && self.guided.lesion_points.len() >= 2 {
+                    self.guided.lesion_points[0].date = open_dates[0].clone();
+                    if let Some(last) = self.guided.lesion_points.last_mut() {
+                        last.date = open_dates[open_dates.len() - 1].clone();
+                    }
+                } else if let Some(last) = self.guided.lesion_points.last_mut() {
+                    last.date = open_dates[0].clone();
+                }
+            }
+        }
+
+        ui.add_space(6.0);
+        let use_vol = self.guided.lesion_use_direct_vol;
+        let mut remove_idx: Option<usize> = None;
+        egui::Grid::new("guided_lesion_grid")
+            .num_columns(if use_vol { 5 } else { 4 })
+            .spacing([10.0, 4.0])
+            .show(ui, |ui| {
+                ui.label(egui::RichText::new("#").small().strong());
+                ui.label(egui::RichText::new(l("Date (YYYY-MM-DD)", "Fecha (AAAA-MM-DD)")).small().strong());
+                ui.label(egui::RichText::new(l("Diameter (mm)", "Diámetro (mm)")).small().strong());
+                if use_vol {
+                    ui.label(egui::RichText::new(l("Volume (cm³)", "Volumen (cm³)")).small().strong());
+                }
+                ui.label("");
+                ui.end_row();
+
+                let n_pts = self.guided.lesion_points.len();
+                for (i, tp) in self.guided.lesion_points.iter_mut().enumerate() {
+                    ui.label(format!("{}", i + 1));
+                    ui.add(egui::TextEdit::singleline(&mut tp.date).desired_width(105.0));
+                    ui.add(egui::DragValue::new(&mut tp.diameter_mm).range(0.0..=300.0).speed(0.2));
+                    if use_vol {
+                        let mut v = tp.volume_cm3.unwrap_or_else(|| tp.effective_volume_cm3());
+                        if ui
+                            .add(egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.05).max_decimals(2))
+                            .changed()
+                        {
+                            tp.volume_cm3 = Some(v);
+                        }
+                    }
+                    if n_pts > 2 && ui.small_button("×").clicked() {
+                        remove_idx = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some(i) = remove_idx {
+            self.guided.lesion_points.remove(i);
+        }
+        ui.add_space(4.0);
+        if self.guided.lesion_points.len() < 10
+            && ui.small_button(l("+ Add timepoint", "+ Agregar control")).clicked()
+        {
+            let next_d = self.guided.lesion_points.last().map_or(10.0, |p| p.diameter_mm);
+            self.guided.lesion_points.push(LesionTimepoint {
+                date: "2026-12-01".into(),
+                diameter_mm: next_d,
+                volume_cm3: None,
+            });
+        }
+
+        // Prepare effective inputs (clear direct volume if user unchecked direct-volume mode)
+        let effective_pts: Vec<LesionTimepoint> = self
+            .guided
+            .lesion_points
+            .iter()
+            .map(|p| LesionTimepoint {
+                date: p.date.clone(),
+                diameter_mm: p.diameter_mm,
+                volume_cm3: if use_vol { p.volume_cm3 } else { None },
+            })
+            .collect();
+
+        let Some(res) = compute_lesion_followup(&self.guided.lesion_label, &effective_pts) else {
+            ui.add_space(6.0);
+            ui.label(
+                egui::RichText::new(l(
+                    "Enter at least two valid, distinct dates (YYYY-MM-DD).",
+                    "Ingrese al menos dos fechas válidas y distintas (AAAA-MM-DD).",
+                ))
+                .color(theme::warn_color(ui)),
+            );
+            return None;
+        };
+
+        let (rec_code, rec_en, rec_es) = res.recist.code_and_label();
+        let vdt_str = match res.vdt_days {
+            Some(v) if v > 0.0 => format!("{v:.0} d"),
+            Some(v) => format!("−{:.0} d ({})", -v, l("halving", "reducción a la mitad")),
+            None => l("Stable", "Estable").to_string(),
+        };
+
+        ui.add_space(8.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "{} ({} → {}, {} d): {:.1} mm → {:.1} mm ({:+.1}% vs baseline, {:+.1}% / {:+.1} mm vs nadir {:.1} mm)",
+                res.lesion_label,
+                res.baseline_date,
+                res.current_date,
+                res.interval_days,
+                res.baseline_diam_mm,
+                res.current_diam_mm,
+                res.diam_change_vs_baseline_pct,
+                res.diam_change_vs_nadir_pct,
+                res.diam_change_vs_nadir_mm,
+                res.nadir_diam_mm,
+            ))
+            .strong(),
+        );
+        ui.label(format!(
+            "{}: {:.2} cm³ → {:.2} cm³ ({:+.1}%)  ·  VDT: {}  ·  RECIST 1.1: {} ({})",
+            l("Volume", "Volumen"),
+            res.baseline_vol_cm3,
+            res.current_vol_cm3,
+            res.vol_change_pct,
+            vdt_str,
+            rec_code,
+            if es { rec_es } else { rec_en },
+        ));
+        ui.label(
+            egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                .color(flag_color(ui, res.flag)),
+        );
+
+        Some(format!(
+            "{} ({} → {}, {} d): {:.1} mm → {:.1} mm ({:+.1}%); volume {:.2} → {:.2} cm³ ({:+.1}%, VDT {}); RECIST 1.1: {} ({}) — {}",
+            res.lesion_label,
+            res.baseline_date,
+            res.current_date,
+            res.interval_days,
+            res.baseline_diam_mm,
+            res.current_diam_mm,
+            res.diam_change_vs_baseline_pct,
+            res.baseline_vol_cm3,
+            res.current_vol_cm3,
+            res.vol_change_pct,
+            vdt_str,
+            rec_code,
+            if es { rec_es } else { rec_en },
+            if es { &res.interpretation_es } else { &res.interpretation_en },
+        ))
+    }
+
+    fn draw_guided_pet_burden(&mut self, ui: &mut egui::Ui, es: bool, run_pet: &mut bool) -> Option<String> {
+        ui.heading(l("PET Tumour Burden (MTV / TLG)", "Carga tumoral PET (MTV / TLG)"));
+        ui.label(
+            egui::RichText::new("PERCIST 1.0 (Wahl 2009); EANM FDG (Boellaard 2015); PSMA-TV (Seifert/Gafita 2020)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        egui::Grid::new("guided_pet_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Radiotracer:", "Radiotrazador:"));
+            ui.horizontal(|ui| {
+                for tracer in PetTracer::ALL {
+                    let selected = self.guided.pet_cfg.tracer == tracer;
+                    if ui.selectable_label(selected, tracer.code()).clicked() && !selected {
+                        self.guided.pet_cfg.tracer = tracer;
+                        self.guided.pet_cfg.fixed_suv = tracer.default_fixed_suv();
+                    }
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Threshold mode:", "Modo de umbral:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(
+                    &mut self.guided.pet_cfg.mode,
+                    PetThresholdMode::FixedSuv,
+                    l("Fixed SUV", "SUV fijo"),
+                );
+                ui.selectable_value(
+                    &mut self.guided.pet_cfg.mode,
+                    PetThresholdMode::LiverPercist,
+                    l("PERCIST Liver", "Hígado PERCIST"),
+                );
+                ui.selectable_value(
+                    &mut self.guided.pet_cfg.mode,
+                    PetThresholdMode::RelativeMaxPct,
+                    l("% SUVmax", "% SUVmáx"),
+                );
+            });
+            ui.end_row();
+
+            match self.guided.pet_cfg.mode {
+                PetThresholdMode::FixedSuv => {
+                    ui.label(l("Fixed SUV threshold:", "Umbral de SUV fijo:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.fixed_suv)
+                            .range(0.5..=50.0)
+                            .speed(0.1)
+                            .fixed_decimals(1),
+                    );
+                    ui.end_row();
+                }
+                PetThresholdMode::LiverPercist => {
+                    ui.label(l("Liver mean SUV:", "SUV medio hepático:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.liver_suv_mean)
+                            .range(0.5..=15.0)
+                            .speed(0.05)
+                            .fixed_decimals(2),
+                    );
+                    ui.end_row();
+
+                    ui.label(l("Liver SUV SD:", "DE de SUV hepático:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.liver_suv_sd)
+                            .range(0.0..=5.0)
+                            .speed(0.05)
+                            .fixed_decimals(2),
+                    );
+                    ui.end_row();
+                }
+                PetThresholdMode::RelativeMaxPct => {
+                    ui.label(l("Relative % of SUVmax:", "% relativo de SUVmáx:"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_cfg.relative_pct)
+                            .range(10.0..=90.0)
+                            .speed(1.0)
+                            .suffix("%")
+                            .fixed_decimals(0),
+                    );
+                    ui.end_row();
+                }
+            }
+
+            ui.label(l("Min lesion volume (mL):", "Volumen mínimo de lesión (mL):"));
+            ui.add(
+                egui::DragValue::new(&mut self.guided.pet_cfg.min_lesion_ml)
+                    .range(0.05..=20.0)
+                    .speed(0.05)
+                    .fixed_decimals(2),
+            );
+            ui.end_row();
+        });
+
+        ui.add_space(6.0);
+        if ui
+            .button(l("Analyze active PET 3D volume", "Analizar volumen PET 3D activo"))
+            .clicked()
+        {
+            *run_pet = true;
+        }
+        if let Some(ref status) = self.guided.pet_status {
+            ui.label(egui::RichText::new(status).small().color(theme::dim_text(ui)));
+        }
+
+        let res = self.guided.pet_result.as_ref()?;
+        let (vol_name, burden_name) = res.tracer.metric_names();
+        let unit = if res.suv_calibrated { "SUV" } else { "raw" };
+
+        ui.add_space(8.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "{}  ·  {}: {:.1} mL  ·  {}: {:.1}  ·  {} {}",
+                res.tracer.code(),
+                vol_name,
+                res.total_mtv_ml,
+                burden_name,
+                res.total_tlg,
+                l("Lesions:", "Lesiones:"),
+                res.lesion_count,
+            ))
+            .strong(),
+        );
+        ui.label(format!(
+            "SUVmax: {:.2}  ·  SUVpeak (1 cm³): {:.2}  ·  SUVmean: {:.2} ({})  ·  {} {:.2}",
+            res.suv_max,
+            res.suv_peak,
+            res.suv_mean,
+            unit,
+            l("Effective threshold:", "Umbral efectivo:"),
+            res.threshold_suv,
+        ));
+        if !res.suv_calibrated {
+            ui.label(
+                egui::RichText::new(l(
+                    "Unscaled activity (no DICOM SUV calibration)",
+                    "Actividad sin escalar (sin calibración DICOM SUV)",
+                ))
+                .small()
+                .color(theme::warn_color(ui)),
+            );
+        }
+        ui.label(
+            egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                .color(flag_color(ui, res.flag)),
+        );
+
+        if !res.lesions.is_empty() {
+            ui.add_space(6.0);
+            ui.label(egui::RichText::new(l("Top lesions (by burden)", "Principales lesiones (por carga)")).strong());
+            egui::Grid::new("guided_pet_lesions_grid")
+                .striped(true)
+                .spacing([10.0, 4.0])
+                .show(ui, |ui| {
+                    ui.strong(l("Lesion", "Lesión"));
+                    ui.strong(l("Vol (mL)", "Vol (mL)"));
+                    ui.strong("SUVmax");
+                    ui.strong("SUVmean");
+                    ui.strong(burden_name);
+                    ui.strong(l("Peak (x,y,z)", "Pico (x,y,z)"));
+                    ui.end_row();
+
+                    for les in res.lesions.iter().take(15) {
+                        ui.label(format!("#{}", les.index));
+                        ui.label(format!("{:.2}", les.volume_ml));
+                        ui.label(format!("{:.2}", les.suv_max));
+                        ui.label(format!("{:.2}", les.suv_mean));
+                        ui.label(format!("{:.1}", les.tlg));
+                        ui.label(format!("({}, {}, {})", les.max_ijk[0], les.max_ijk[1], les.max_ijk[2]));
+                        ui.end_row();
+                    }
+                });
+        }
+
+        Some(format!(
+            "{} PET tumour burden (threshold ≥ {:.2} {}): {} lesion(s), {} {:.1} mL, {} {:.1}, SUVmax {:.2}, SUVpeak(1cm³) {:.2}, SUVmean {:.2} — {}",
+            res.tracer.code(),
+            res.threshold_suv,
+            unit,
+            res.lesion_count,
+            vol_name,
+            res.total_mtv_ml,
+            burden_name,
+            res.total_tlg,
+            res.suv_max,
+            res.suv_peak,
+            res.suv_mean,
+            if es { &res.interpretation_es } else { &res.interpretation_en },
+        ))
+    }
+
+    fn draw_guided_breast_mr(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Breast MRI Kinetics & Landmarks", "Cinética y referencias en RM mamaria"));
+        ui.label(
+            egui::RichText::new("Kuhl et al., Radiology 1999; ACR BI-RADS 5th Ed. MRI Atlas; Esserman / Hylton SER")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        egui::Grid::new("guided_breast_mr_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(l("Side & clock face:", "Lado y radio horario:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.breast_side, BreastSide::Right, BreastSide::Right.label(es));
+                ui.selectable_value(&mut self.guided.breast_side, BreastSide::Left, BreastSide::Left.label(es));
+                ui.add(
+                    egui::DragValue::new(&mut self.guided.breast_clock)
+                        .range(1..=12)
+                        .speed(0.1),
+                );
+                ui.label(l("o'clock", "h"));
+            });
+            ui.end_row();
+
+            ui.label(l("ACR Breast Composition:", "Composición mamaria ACR:"));
+            egui::ComboBox::from_id_salt("guided_breast_density")
+                .selected_text(self.guided.breast_density.label(es))
+                .show_ui(ui, |ui| {
+                    for d in BreastDensity::ALL {
+                        ui.selectable_value(&mut self.guided.breast_density, d, d.label(es));
+                    }
+                });
+            ui.end_row();
+
+            ui.label(l("Background Enhancement (BPE):", "Realce parenquimatoso basal (BPE):"));
+            egui::ComboBox::from_id_salt("guided_breast_bpe")
+                .selected_text(self.guided.breast_bpe.label(es))
+                .show_ui(ui, |ui| {
+                    for b in BreastBpe::ALL {
+                        ui.selectable_value(&mut self.guided.breast_bpe, b, b.label(es));
+                    }
+                });
+            ui.end_row();
+
+            ui.label(l("Distance to nipple (mm):", "Distancia al pezón (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.breast_dist_nipple).range(0.0..=250.0).speed(0.5).fixed_decimals(1));
+            ui.end_row();
+
+            ui.label(l("Distance to skin (mm):", "Distancia a la piel (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.breast_dist_skin).range(0.0..=200.0).speed(0.5).fixed_decimals(1));
+            ui.end_row();
+
+            ui.label(l("Distance to pectoralis (mm):", "Distancia al pectoral (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.breast_dist_pec).range(0.0..=200.0).speed(0.5).fixed_decimals(1));
+            ui.end_row();
+        });
+
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.strong(l("DCE Time-Intensity Curve", "Curva tiempo-intensidad DCE"));
+            if ui.small_button(l("Add phase", "Añadir fase")).clicked() && self.guided.breast_samples.len() < 10 {
+                let next_t = self.guided.breast_samples.last().map(|s| s.time_min + 1.5).unwrap_or(0.0);
+                let next_s = self.guided.breast_samples.last().map(|s| s.signal).unwrap_or(100.0);
+                self.guided.breast_samples.push(KineticSample { time_min: next_t, signal: next_s });
+            }
+        });
+
+        let mut remove_idx: Option<usize> = None;
+        egui::Grid::new("guided_breast_samples").num_columns(3).spacing([8.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Time (min)", "Tiempo (min)"));
+            ui.label(l("Signal", "Señal"));
+            ui.label("");
+            ui.end_row();
+            let can_remove = self.guided.breast_samples.len() > 3;
+            for (i, sample) in self.guided.breast_samples.iter_mut().enumerate() {
+                ui.add(egui::DragValue::new(&mut sample.time_min).range(0.0..=30.0).speed(0.1).fixed_decimals(1));
+                ui.add(egui::DragValue::new(&mut sample.signal).range(1.0..=50000.0).speed(2.0).fixed_decimals(1));
+                if can_remove && i > 0 && ui.small_button("✕").clicked() {
+                    remove_idx = Some(i);
+                } else {
+                    ui.label("");
+                }
+                ui.end_row();
+            }
+        });
+        if let Some(idx) = remove_idx {
+            self.guided.breast_samples.remove(idx);
+        }
+
+        let input = BreastMrInput {
+            dist_skin_mm: self.guided.breast_dist_skin,
+            dist_pectoralis_mm: self.guided.breast_dist_pec,
+            samples: self.guided.breast_samples.clone(),
+        };
+        let res = compute_breast_mr_kinetics(&input)?;
+
+        // Compact kinetic enhancement curve preview
+        ui.add_space(6.0);
+        let (plot_rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().min(460.0), 84.0), egui::Sense::hover());
+        let painter = ui.painter_at(plot_rect);
+        painter.rect_filled(plot_rect, 4.0, ui.visuals().extreme_bg_color);
+        painter.rect_stroke(plot_rect, 4.0, ui.visuals().widgets.noninteractive.bg_stroke, egui::StrokeKind::Inside);
+
+        let pad = egui::vec2(10.0, 10.0);
+        let inner = plot_rect.shrink2(pad);
+        let t_min = res.enhancement_curve.first().map(|p| p.0).unwrap_or(0.0);
+        let t_max = res.enhancement_curve.last().map(|p| p.0).unwrap_or(6.0).max(t_min + 0.5);
+        let y_min = res.enhancement_curve.iter().map(|p| p.1).fold(0.0f64, f64::min).min(0.0);
+        let y_max = res.enhancement_curve.iter().map(|p| p.1).fold(50.0f64, f64::max).max(y_min + 20.0);
+        let to_pos = |t: f64, y: f64| -> egui::Pos2 {
+            let fx = ((t - t_min) / (t_max - t_min)).clamp(0.0, 1.0) as f32;
+            let fy = ((y - y_min) / (y_max - y_min)).clamp(0.0, 1.0) as f32;
+            egui::pos2(inner.left() + fx * inner.width(), inner.bottom() - fy * inner.height())
+        };
+        let curve_color = flag_color(ui, res.flag);
+        let screen_pts: Vec<egui::Pos2> = res.enhancement_curve.iter().map(|&(t, y)| to_pos(t, y)).collect();
+        for w in screen_pts.windows(2) {
+            painter.line_segment([w[0], w[1]], egui::Stroke::new(2.0, curve_color));
+        }
+        for p in screen_pts {
+            painter.circle_filled(p, 3.0, curve_color);
+        }
+        painter.text(
+            inner.right_top(),
+            egui::Align2::RIGHT_TOP,
+            format!("{} ({:+.0}%)", res.curve_type.code(), res.delayed_change_pct),
+            egui::FontId::proportional(11.0),
+            curve_color,
+        );
+
+        ui.add_space(6.0);
+        let ser_str = res.ser.map(|v| format!("{v:.2}")).unwrap_or_else(|| "—".into());
+        ui.label(
+            egui::RichText::new(format!(
+                "{} {}  ·  {} {}  ·  PEI: {:.0}%  ·  MSI: {:.0}%/min  ·  SER: {}",
+                l("Initial phase:", "Fase inicial:"),
+                res.initial_phase.label(es),
+                l("Curve:", "Curva:"),
+                res.curve_type.label(es),
+                res.pei_pct,
+                res.msi_pct_per_min,
+                ser_str,
+            ))
+            .strong(),
+        );
+        if res.skin_or_pec_abutment {
+            ui.label(
+                egui::RichText::new(l(
+                    "Abutment alert: ≤ 2 mm from skin or pectoralis",
+                    "Alerta de contacto: ≤ 2 mm de piel o pectoral",
+                ))
+                .small()
+                .color(theme::warn_color(ui)),
+            );
+        }
+        ui.label(
+            egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                .color(flag_color(ui, res.flag)),
+        );
+
+        Some(format!(
+            "{} breast ({}:00, ACR {}, BPE {}; nipple {:.1} mm, skin {:.1} mm, pectoralis {:.1} mm): initial {}, {} (PEI {:.0}%, MSI {:.0}%/min, SER {}, delayed {:+.1}%) — {}",
+            self.guided.breast_side.label(es),
+            self.guided.breast_clock,
+            self.guided.breast_density.code(),
+            self.guided.breast_bpe.label(es),
+            self.guided.breast_dist_nipple,
+            self.guided.breast_dist_skin,
+            self.guided.breast_dist_pec,
+            res.initial_phase.label(es),
+            res.curve_type.label(es),
+            res.pei_pct,
+            res.msi_pct_per_min,
+            ser_str,
+            res.delayed_change_pct,
+            if es { &res.interpretation_es } else { &res.interpretation_en },
+        ))
+    }
+
+    fn draw_guided_nuclear_med(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Nuclear Medicine Scintigraphy", "Gammagrafía de medicina nuclear"));
+        ui.label(
+            egui::RichText::new("SNMMI / EANM Guidelines (Renogram, Tougas Gastric Emptying, HIDA GBEF, DMSA, RAIU)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            for study in NucMedStudy::ALL {
+                ui.selectable_value(&mut self.guided.nm_study, study, study.label(es));
+            }
+        });
+        ui.separator();
+
+        match self.guided.nm_study {
+            NucMedStudy::Renogram => {
+                egui::Grid::new("guided_nm_reno_grid").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.label("");
+                    ui.strong(l("Left kidney", "Riñón izquierdo"));
+                    ui.strong(l("Right kidney", "Riñón derecho"));
+                    ui.end_row();
+
+                    ui.label(l("Uptake counts (2–3 min):", "Cuentas captación (2–3 min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_l_uptake).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_r_uptake).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+
+                    ui.label(l("Tmax (min):", "Tmáx (min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_l_tmax).range(0.0..=60.0).speed(0.2).fixed_decimals(1));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_r_tmax).range(0.0..=60.0).speed(0.2).fixed_decimals(1));
+                    ui.end_row();
+
+                    ui.label(l("Diuretic T1/2 (min):", "T1/2 diurético (min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_l_thalf).range(0.0..=120.0).speed(0.5).fixed_decimals(1));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_reno_r_thalf).range(0.0..=120.0).speed(0.5).fixed_decimals(1));
+                    ui.end_row();
+                });
+
+                let res = compute_renogram(
+                    self.guided.nm_reno_l_uptake,
+                    self.guided.nm_reno_r_uptake,
+                    self.guided.nm_reno_l_tmax,
+                    self.guided.nm_reno_r_tmax,
+                    self.guided.nm_reno_l_thalf,
+                    self.guided.nm_reno_r_thalf,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{}: L {:.1}% / R {:.1}%  ·  L: {}  ·  R: {}",
+                        l("Split function", "Función diferencial"),
+                        res.left_split_pct,
+                        res.right_split_pct,
+                        if es { res.left_grade_es } else { res.left_grade_en },
+                        if es { res.right_grade_es } else { res.right_grade_en },
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::GastricEmptying => {
+                ui.label(
+                    egui::RichText::new(l(
+                        "Tc-99m decay-corrected geometric mean √(Ant × Post)",
+                        "Media geométrica √(Ant × Post) corregida por decaimiento Tc-99m",
+                    ))
+                    .small()
+                    .color(theme::dim_text(ui)),
+                );
+                egui::Grid::new("guided_nm_ge_grid").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Timepoint", "Tiempo"));
+                    ui.strong(l("Anterior", "Anterior"));
+                    ui.strong(l("Posterior", "Posterior"));
+                    ui.end_row();
+
+                    for (i, lbl) in ["0 h", "1 h", "2 h", "4 h"].into_iter().enumerate() {
+                        ui.label(lbl);
+                        ui.add(egui::DragValue::new(&mut self.guided.nm_ge_ant[i]).range(0.0..=1e7).speed(10.0));
+                        ui.add(egui::DragValue::new(&mut self.guided.nm_ge_post[i]).range(0.0..=1e7).speed(10.0));
+                        ui.end_row();
+                    }
+                });
+
+                let res = compute_gastric_emptying(self.guided.nm_ge_ant, self.guided.nm_ge_post)?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{}: 1 h {:.1}%  ·  2 h {:.1}%  ·  4 h {:.1}%",
+                        l("Retention", "Retención"),
+                        res.ret_1h_pct,
+                        res.ret_2h_pct,
+                        res.ret_4h_pct,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::HidaGbef => {
+                egui::Grid::new("guided_nm_hida_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Gallbladder pre-CCK counts:", "Vesícula pre-CCK (cuentas):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_gb_pre).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Background pre-CCK:", "Fondo pre-CCK:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_bg_pre).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                    ui.label(l("Gallbladder post-CCK counts:", "Vesícula post-CCK (cuentas):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_gb_post).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Background post-CCK:", "Fondo post-CCK:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_hida_bg_post).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                });
+
+                let res = compute_hida_gbef(
+                    self.guided.nm_hida_gb_pre,
+                    self.guided.nm_hida_bg_pre,
+                    self.guided.nm_hida_gb_post,
+                    self.guided.nm_hida_bg_post,
+                )?;
+                ui.add_space(6.0);
+                ui.label(egui::RichText::new(format!("GBEF: {:.1}%", res.gbef_pct)).strong());
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::DmsaThyroid => {
+                egui::Grid::new("guided_nm_dt_grid").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
+                    ui.strong("DMSA");
+                    ui.strong(l("Anterior", "Anterior"));
+                    ui.strong(l("Posterior", "Posterior"));
+                    ui.end_row();
+
+                    ui.label(l("Left kidney", "Riñón izquierdo"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_l_ant).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_l_post).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+
+                    ui.label(l("Right kidney", "Riñón derecho"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_r_ant).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_dmsa_r_post).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                });
+                ui.add_space(6.0);
+                egui::Grid::new("guided_nm_raiu_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Neck counts:", "Cuentas cuello:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_neck).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Thigh background:", "Fondo muslo:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_thigh).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                    ui.label(l("Dose standard counts:", "Cuentas estándar de dosis:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_std).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Room background:", "Fondo ambiental:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_raiu_bg).range(0.0..=1e7).speed(5.0));
+                    ui.end_row();
+                });
+
+                let res = compute_dmsa_and_thyroid(
+                    [self.guided.nm_dmsa_l_ant, self.guided.nm_dmsa_l_post],
+                    [self.guided.nm_dmsa_r_ant, self.guided.nm_dmsa_r_post],
+                    [
+                        self.guided.nm_raiu_neck,
+                        self.guided.nm_raiu_thigh,
+                        self.guided.nm_raiu_std,
+                        self.guided.nm_raiu_bg,
+                    ],
+                )?;
+                ui.add_space(6.0);
+                let raiu_txt = res.raiu_pct.map(|r| format!("{r:.1}%")).unwrap_or_else(|| "—".into());
+                ui.label(
+                    egui::RichText::new(format!(
+                        "DMSA L {:.1}% / R {:.1}%  ·  RAIU: {}",
+                        res.dmsa_left_pct, res.dmsa_right_pct, raiu_txt,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+        }
+    }
+
+    fn draw_guided_mr_quant(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("MR Diffusion, DTI & Perfusion", "Difusión, DTI y perfusión RM"));
+        ui.label(
+            egui::RichText::new("Le Bihan 1988 (IVIM); Basser & Pierpaoli 1996 (DTI); Law 2008 / DEFUSE 3 (DSC)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            for mode in MrQuantMode::ALL {
+                ui.selectable_value(&mut self.guided.mrq_mode, mode, mode.label(es));
+            }
+        });
+        ui.separator();
+
+        match self.guided.mrq_mode {
+            MrQuantMode::DwiIvim => {
+                ui.horizontal(|ui| {
+                    ui.strong(l("Multi-b DWI signal decay", "Caída de señal DWI multi-b"));
+                    if ui.small_button(l("Add b-value", "Añadir valor b")).clicked() && self.guided.mrq_dwi.len() < 10 {
+                        let next_b = self.guided.mrq_dwi.last().map(|s| s.b_value + 200.0).unwrap_or(0.0);
+                        let next_s = self.guided.mrq_dwi.last().map(|s| (s.signal * 0.8).max(1.0)).unwrap_or(500.0);
+                        self.guided.mrq_dwi.push(DwiSample { b_value: next_b, signal: next_s });
+                    }
+                });
+                let mut remove_idx: Option<usize> = None;
+                egui::Grid::new("guided_mrq_dwi_grid").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
+                    ui.label("b (s/mm²)");
+                    ui.label(l("Signal", "Señal"));
+                    ui.label("");
+                    ui.end_row();
+                    let can_del = self.guided.mrq_dwi.len() > 2;
+                    for (i, pt) in self.guided.mrq_dwi.iter_mut().enumerate() {
+                        ui.add(egui::DragValue::new(&mut pt.b_value).range(0.0..=5000.0).speed(10.0).fixed_decimals(0));
+                        ui.add(egui::DragValue::new(&mut pt.signal).range(0.1..=1e6).speed(5.0).fixed_decimals(1));
+                        if can_del && i > 0 && ui.small_button("✕").clicked() {
+                            remove_idx = Some(i);
+                        } else {
+                            ui.label("");
+                        }
+                        ui.end_row();
+                    }
+                });
+                if let Some(i) = remove_idx {
+                    self.guided.mrq_dwi.remove(i);
+                }
+                let res = compute_dwi_ivim(&self.guided.mrq_dwi)?;
+                ui.add_space(6.0);
+                let ivim_line = match (res.ivim_d_e3, res.ivim_f_pct) {
+                    (Some(d), Some(f)) => format!("  ·  IVIM D: {d:.2}  ·  f: {f:.1}%"),
+                    _ => String::new(),
+                };
+                ui.label(
+                    egui::RichText::new(format!("ADC: {:.2} ×10⁻³ mm²/s{}", res.adc_e3, ivim_line)).strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            MrQuantMode::DtiTensor => {
+                egui::Grid::new("guided_mrq_dti_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label("λ₁ (×10⁻³ mm²/s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_l1).range(0.01..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label("λ₂ (×10⁻³ mm²/s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_l2).range(0.01..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label("λ₃ (×10⁻³ mm²/s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_l3).range(0.01..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                });
+                let res = compute_dti_metrics(self.guided.mrq_l1, self.guided.mrq_l2, self.guided.mrq_l3)?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "FA: {:.2}  ·  MD: {:.2}  ·  AD: {:.2}  ·  RD: {:.2} (×10⁻³ mm²/s)",
+                        res.fa, res.md_e3, res.ad_e3, res.rd_e3,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            MrQuantMode::DscPerfusion => {
+                egui::Grid::new("guided_mrq_dsc_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(l("Lesion CBV:", "CBV lesión:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_lesion_cbv).range(0.0..=50.0).speed(0.1).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label(l("Reference WM CBV:", "CBV sustancia blanca ref.:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_ref_cbv).range(0.05..=50.0).speed(0.1).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label(l("Lesion CBF:", "CBF lesión:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_lesion_cbf).range(0.0..=500.0).speed(1.0).fixed_decimals(1));
+                    ui.end_row();
+                    ui.label(l("Reference WM CBF:", "CBF sustancia blanca ref.:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_ref_cbf).range(0.1..=500.0).speed(1.0).fixed_decimals(1));
+                    ui.end_row();
+                    ui.label("MTT (s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_mtt_s).range(0.0..=30.0).speed(0.1).fixed_decimals(1));
+                    ui.end_row();
+                    ui.label("Tmax (s):");
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_tmax_s).range(0.0..=30.0).speed(0.1).fixed_decimals(1));
+                    ui.end_row();
+                });
+                let res = compute_dsc_perfusion(
+                    self.guided.mrq_lesion_cbv,
+                    self.guided.mrq_ref_cbv,
+                    self.guided.mrq_lesion_cbf,
+                    self.guided.mrq_ref_cbf,
+                    self.guided.mrq_mtt_s,
+                    self.guided.mrq_tmax_s,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "rCBV: {:.2}  ·  rCBF: {:.2}  ·  MTT: {:.1} s  ·  Tmax: {:.1} s",
+                        res.rcbv, res.rcbf, self.guided.mrq_mtt_s, self.guided.mrq_tmax_s,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+        }
+    }
+
     fn extract_l3_from_active_viewport(&mut self) {
         let Some(frame) = self.viewport_frame(self.active_viewport) else {
             self.message = Some(l("Open an axial CT slice first.", "Abra primero un corte axial de TC.").into());
@@ -751,6 +1789,51 @@ impl ViewerApp {
             }
             None => {
                 self.guided.emphysema_status = Some(l("No aerated lung parenchyma (−1024 to −250 HU) detected in this volume.", "No se detectó parénquima pulmonar aireado (−1024 a −250 UH) en este volumen.").into());
+            }
+        }
+    }
+
+    fn run_pet_burden_on_active_volume(&mut self) {
+        let Some(key) = self.viewports.get(self.active_viewport).and_then(|v| v.selected) else {
+            self.guided.pet_status = Some(l("Open a 3D PET series first.", "Abra primero una serie PET 3D.").into());
+            return;
+        };
+        let Some(vol) = self.volumes.get(&key) else {
+            self.guided.pet_status = Some(
+                l(
+                    "3D volume is not loaded yet — switch to MPR or wait for volume build.",
+                    "El volumen 3D aún no está cargado; abra MPR o espere a que se construya.",
+                )
+                .into(),
+            );
+            return;
+        };
+        match compute_pet_burden_from_volume(vol, &self.guided.pet_cfg) {
+            Some(res) => {
+                self.guided.pet_status = Some(if res.suv_calibrated {
+                    l(
+                        "PET burden computed using calibrated DICOM SUVbw.",
+                        "Carga PET calculada con SUVbw DICOM calibrado.",
+                    )
+                    .into()
+                } else {
+                    l(
+                        "PET burden computed on raw pixel activity (DICOM SUV tags missing).",
+                        "Carga PET calculada sobre actividad sin calibrar (faltan etiquetas DICOM de SUV).",
+                    )
+                    .into()
+                });
+                self.guided.pet_result = Some(res);
+            }
+            None => {
+                self.guided.pet_result = None;
+                self.guided.pet_status = Some(
+                    l(
+                        "No lesions above threshold and minimum volume were found in this volume.",
+                        "No se encontraron lesiones por encima del umbral y volumen mínimo en este volumen.",
+                    )
+                    .into(),
+                );
             }
         }
     }

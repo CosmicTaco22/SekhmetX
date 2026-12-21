@@ -1420,11 +1420,19 @@ impl ViewerApp {
         };
 
         let vp = &self.viewports[vp_idx];
+        let minimal = self.annotation_level == AnnotationLevel::Minimal;
+        let hide_phi = self.copy_anonymize_frame
+            || matches!(
+                self.annotation_level,
+                AnnotationLevel::Anonymized | AnnotationLevel::Minimal
+            );
 
         // Top-Left: Image dimensions, WL/WW (+ CLUT/Filter), and live cursor readout (OsiriX style)
         let mut tl = Vec::new();
         if let Some(f) = frame {
-            tl.push(format!("{}: {} × {}", crate::i18n::l("Image size", "Tamaño de imagen"), f.width, f.height));
+            if !minimal {
+                tl.push(format!("{}: {} × {}", crate::i18n::l("Image size", "Tamaño de imagen"), f.width, f.height));
+            }
             let w = self.effective_window(vp_idx, f);
             let digits = if w.width.abs() < 10.0 { 2 } else { 0 };
             let win_name = self.window_name(vp_idx, f);
@@ -1433,23 +1441,25 @@ impl ViewerApp {
                 "WL: {:.*}  WW: {:.*}  ({})",
                 digits, w.level, digits, w.width, preset_name
             ));
-            if let Some(clut_name) = vp.active_clut_name() {
-                tl.push(format!("CLUT: {clut_name}"));
-            }
-            if let Some(conv_name) = vp
-                .convolution_idx
-                .and_then(|i| FACTORY_CONVOLUTIONS.get(i))
-                .map(|k| k.name)
-            {
-                tl.push(format!("{}: {conv_name}", crate::i18n::l("Filter", "Filtro")));
-            }
-            if vp_idx == self.active_viewport
-                && let Some(hp) = self.hover_px
-            {
-                let px = hp.x.round().clamp(0.0, (f.width.saturating_sub(1)) as f32) as u32;
-                let py = hp.y.round().clamp(0.0, (f.height.saturating_sub(1)) as f32) as u32;
-                if let Some(val) = f.value_at(px, py) {
-                    tl.push(format!("X: {px} px  Y: {py} px  Val: {val}"));
+            if !minimal {
+                if let Some(clut_name) = vp.active_clut_name() {
+                    tl.push(format!("CLUT: {clut_name}"));
+                }
+                if let Some(conv_name) = vp
+                    .convolution_idx
+                    .and_then(|i| FACTORY_CONVOLUTIONS.get(i))
+                    .map(|k| k.name)
+                {
+                    tl.push(format!("{}: {conv_name}", crate::i18n::l("Filter", "Filtro")));
+                }
+                if vp_idx == self.active_viewport
+                    && let Some(hp) = self.hover_px
+                {
+                    let px = hp.x.round().clamp(0.0, (f.width.saturating_sub(1)) as f32) as u32;
+                    let py = hp.y.round().clamp(0.0, (f.height.saturating_sub(1)) as f32) as u32;
+                    if let Some(val) = f.value_at(px, py) {
+                        tl.push(format!("X: {px} px  Y: {py} px  Val: {val}"));
+                    }
                 }
             }
         }
@@ -1458,86 +1468,99 @@ impl ViewerApp {
         }
         text(view.left_top() + vec2(pad, pad), Align2::LEFT_TOP, tl.join("\n"));
 
-        // Top-Right: Patient & Study / Series identity (hidden during anonymized Ctrl+C capture)
-        if !self.copy_anonymize_frame
-            && let Some(study) = self.viewport_study(vp_idx)
-        {
-            let mut tr = vec![study.patient_name.clone()];
-            let mut id_line = Vec::new();
-            if !study.patient_id.is_empty() {
-                id_line.push(format!("ID: {}", study.patient_id));
+        // Top-Right: Patient & Study / Series identity (PHI hidden in Anonymized / Ctrl+C; skipped in Minimal)
+        if !minimal {
+            if !hide_phi
+                && let Some(study) = self.viewport_study(vp_idx)
+            {
+                let mut tr = vec![study.patient_name.clone()];
+                let mut id_line = Vec::new();
+                if !study.patient_id.is_empty() {
+                    id_line.push(format!("ID: {}", study.patient_id));
+                }
+                if !study.birth_date.is_empty() {
+                    id_line.push(format!(
+                        "DOB: {}",
+                        format_dob_with_age(&study.birth_date, &study.date)
+                    ));
+                }
+                if !id_line.is_empty() {
+                    tr.push(id_line.join("  "));
+                }
+                if !study.description.is_empty() {
+                    tr.push(study.description.clone());
+                }
+                if let Some(series) = self.viewport_series(vp_idx) {
+                    tr.push(format!(
+                        "{} · Se {} · {}",
+                        series.modality, series.number, series.description
+                    ));
+                }
+                text(view.right_top() + vec2(-pad, pad), Align2::RIGHT_TOP, tr.join("\n"));
+            } else if self.annotation_level == AnnotationLevel::Anonymized && !self.copy_anonymize_frame {
+                let mut tr = vec![format!("[{}]", crate::i18n::l("ANONYMIZED", "ANONIMIZADO"))];
+                if let Some(series) = self.viewport_series(vp_idx) {
+                    tr.push(format!(
+                        "{} · Se {} · {}",
+                        series.modality, series.number, series.description
+                    ));
+                }
+                text(view.right_top() + vec2(-pad, pad), Align2::RIGHT_TOP, tr.join("\n"));
             }
-            if !study.birth_date.is_empty() {
-                id_line.push(format!(
-                    "DOB: {}",
-                    format_dob_with_age(&study.birth_date, &study.date)
-                ));
-            }
-            if !id_line.is_empty() {
-                tr.push(id_line.join("  "));
-            }
-            if !study.description.is_empty() {
-                tr.push(study.description.clone());
-            }
-            if let Some(series) = self.viewport_series(vp_idx) {
-                tr.push(format!(
-                    "{} · Se {} · {}",
-                    series.modality, series.number, series.description
-                ));
-            }
-            text(view.right_top() + vec2(-pad, pad), Align2::RIGHT_TOP, tr.join("\n"));
         }
 
         // Bottom-Left: Slice index, MPR/Slab, Thickness/Location, Zoom & presentation flags
         let slice_count = self.viewport_slice_count(vp_idx);
         let mut bl = vec![format!("Im: {} / {}", vp.slice + 1, slice_count)];
-        if vp.mpr_enabled {
-            let slab_info = vp
-                .mpr_plane
-                .as_ref()
-                .filter(|p| p.slab_mode != SlabMode::Thin)
-                .map(|p| {
-                    format!(
-                        " · {} {:.1} mm",
-                        crate::ui::toolbar::slab_label(p.slab_mode, self.lang),
-                        p.slab_thickness_mm
-                    )
-                })
-                .unwrap_or_default();
-            // "Locked" only for a pair aligned by hand with the active viewport; the
-            // alignment state itself is shown at the top of the follower viewport.
-            let locked = self.tiling.cell_count() > 1
-                && vp.selected.is_some_and(|sel| {
-                    self.viewports
-                        .get(self.active_viewport)
-                        .and_then(|a| a.selected)
-                        .is_some_and(|lead| lead != sel && self.locked_pairs.contains(&(lead, sel)))
+        if !minimal {
+            if vp.mpr_enabled {
+                let slab_info = vp
+                    .mpr_plane
+                    .as_ref()
+                    .filter(|p| p.slab_mode != SlabMode::Thin)
+                    .map(|p| {
+                        format!(
+                            " · {} {:.1} mm",
+                            crate::ui::toolbar::slab_label(p.slab_mode, self.lang),
+                            p.slab_thickness_mm
+                        )
+                    })
+                    .unwrap_or_default();
+                // "Locked" only for a pair aligned by hand with the active viewport; the
+                // alignment state itself is shown at the top of the follower viewport.
+                let locked = self.tiling.cell_count() > 1
+                    && vp.selected.is_some_and(|sel| {
+                        self.viewports
+                            .get(self.active_viewport)
+                            .and_then(|a| a.selected)
+                            .is_some_and(|lead| lead != sel && self.locked_pairs.contains(&(lead, sel)))
+                    });
+                if locked {
+                    let lbl = crate::i18n::l("locked", "fijado");
+                    bl.push(format!("3D MPR{slab_info} · {lbl}"));
+                } else {
+                    bl.push(format!("3D MPR{slab_info}"));
+                }
+            }
+            if let Some(f) = frame {
+                let loc = f.slice_location.or_else(|| {
+                    self.viewport_series(vp_idx)
+                        .and_then(|s| s.slices.get(vp.slice))
+                        .and_then(|sr| sr.slice_location)
                 });
-            if locked {
-                let lbl = crate::i18n::l("locked", "fijado");
-                bl.push(format!("3D MPR{slab_info} · {lbl}"));
-            } else {
-                bl.push(format!("3D MPR{slab_info}"));
-            }
-        }
-        if let Some(f) = frame {
-            let loc = f.slice_location.or_else(|| {
-                self.viewport_series(vp_idx)
-                    .and_then(|s| s.slices.get(vp.slice))
-                    .and_then(|sr| sr.slice_location)
-            });
-            let mut geom_parts = Vec::new();
-            if let Some(t) = f.slice_thickness {
-                geom_parts.push(format!("Thk: {t:.1} mm"));
-            }
-            if let Some(loc) = loc {
-                geom_parts.push(format!("Loc: {loc:.2} mm"));
-            }
-            if !geom_parts.is_empty() {
-                bl.push(geom_parts.join("  "));
-            }
-            if let Some(scale) = self.effective_scale_basis(vp_idx, f).corner_text() {
-                bl.push(scale);
+                let mut geom_parts = Vec::new();
+                if let Some(t) = f.slice_thickness {
+                    geom_parts.push(format!("Thk: {t:.1} mm"));
+                }
+                if let Some(loc) = loc {
+                    geom_parts.push(format!("Loc: {loc:.2} mm"));
+                }
+                if !geom_parts.is_empty() {
+                    bl.push(geom_parts.join("  "));
+                }
+                if let Some(scale) = self.effective_scale_basis(vp_idx, f).corner_text() {
+                    bl.push(scale);
+                }
             }
         }
         let mut view_flags = vec![format!("{}: {:.0}%", crate::i18n::l("Zoom", "Zoom"), vp.zoom * 100.0)];
@@ -1546,11 +1569,13 @@ impl ViewerApp {
         if rot_deg != 0 {
             view_flags.push(format!("{}: {rot_deg}°", crate::i18n::l("Rot", "Rot")));
         }
-        if vp.effective_invert() {
-            view_flags.push(crate::i18n::l("Inverted", "Invertido").into());
-        }
-        if frame.is_some_and(|f| f.voi_lut_applied) {
-            view_flags.push("VOI LUT".into());
+        if !minimal {
+            if vp.effective_invert() {
+                view_flags.push(crate::i18n::l("Inverted", "Invertido").into());
+            }
+            if frame.is_some_and(|f| f.voi_lut_applied) {
+                view_flags.push("VOI LUT".into());
+            }
         }
         bl.push(view_flags.join("  "));
         text(
@@ -1559,20 +1584,22 @@ impl ViewerApp {
             bl.join("\n"),
         );
 
-        // Bottom-Right: Acquisition date & application stamp
-        let mut br = Vec::new();
-        if !self.copy_anonymize_frame
-            && let Some(study) = self.viewport_study(vp_idx)
-            && !study.date.is_empty()
-        {
-            br.push(study.date.clone());
+        // Bottom-Right: Acquisition date & application stamp (hidden in Minimal)
+        if !minimal {
+            let mut br = Vec::new();
+            if !hide_phi
+                && let Some(study) = self.viewport_study(vp_idx)
+                && !study.date.is_empty()
+            {
+                br.push(study.date.clone());
+            }
+            br.push("SekhmetX".into());
+            text(
+                view.right_bottom() + vec2(-pad, -pad),
+                Align2::RIGHT_BOTTOM,
+                br.join("\n"),
+            );
         }
-        br.push("SekhmetX".into());
-        text(
-            view.right_bottom() + vec2(-pad, -pad),
-            Align2::RIGHT_BOTTOM,
-            br.join("\n"),
-        );
     }
 }
 

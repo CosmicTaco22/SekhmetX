@@ -38,6 +38,10 @@ pub(crate) struct ReportEditor {
     all_radreport_langs: bool,
     save_name: String,
     status: Option<String>,
+    rads_sys: crate::report::rads::RadsSystem,
+    birads_idx: usize,
+    lirads_idx: usize,
+    tirads: crate::report::rads::TiRadsInput,
 }
 
 /// Largest side of a key image placed in the PDF, in pixels.
@@ -98,6 +102,7 @@ impl ViewerApp {
         let key_count = self.report_ed.study_idx.map_or(0, |si| self.study_key_image_count(si));
         let mut open = true;
         let mut export_pdf = false;
+        let mut export_dicom_pdf = false;
         let mut import = false;
         let mut save_template = false;
         let mut copy_text = false;
@@ -221,6 +226,16 @@ impl ViewerApp {
                         if ui.button(t("Export PDF…", "Exportar PDF…")).clicked() {
                             export_pdf = true;
                         }
+                        if ui
+                            .button(t("Export DICOM PDF…", "Exportar DICOM PDF…"))
+                            .on_hover_text(t(
+                                "Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS",
+                                "Guardar el informe como DICOM PDF encapsulado (.dcm) con el UID del estudio para PACS",
+                            ))
+                            .clicked()
+                        {
+                            export_dicom_pdf = true;
+                        }
                         if ui.button(t("Copy text", "Copiar texto")).clicked() {
                             copy_text = true;
                         }
@@ -271,6 +286,152 @@ impl ViewerApp {
                     ui.horizontal(|ui| {
                         field(ui, t("Study", "Estudio"), &mut ed.study);
                         field(ui, t("Accession", "Acceso"), &mut ed.accession);
+                    });
+                    ui.add_space(3.0);
+                    egui::CollapsingHeader::new(t(
+                        "Structured Scoring (BI-RADS · LI-RADS · TI-RADS)",
+                        "Clasificación estructurada (BI-RADS · LI-RADS · TI-RADS)",
+                    ))
+                    .default_open(false)
+                    .show(ui, |ui| {
+                        use crate::report::rads::{
+                            BIRADS_ENTRIES, LIRADS_ENTRIES, RadsSystem, compute_tirads,
+                        };
+                        ui.horizontal(|ui| {
+                            for sys in RadsSystem::ALL {
+                                ui.selectable_value(&mut ed.rads_sys, sys, sys.label());
+                            }
+                        });
+                        match ed.rads_sys {
+                            RadsSystem::BiRads | RadsSystem::LiRads => {
+                                let entries = if ed.rads_sys == RadsSystem::BiRads {
+                                    BIRADS_ENTRIES
+                                } else {
+                                    LIRADS_ENTRIES
+                                };
+                                let idx = if ed.rads_sys == RadsSystem::BiRads {
+                                    &mut ed.birads_idx
+                                } else {
+                                    &mut ed.lirads_idx
+                                };
+                                *idx = (*idx).min(entries.len() - 1);
+                                ui.horizontal_wrapped(|ui| {
+                                    for (i, e) in entries.iter().enumerate() {
+                                        ui.selectable_value(idx, i, e.code);
+                                    }
+                                });
+                                let chosen = entries[*idx];
+                                let preview = chosen.format_markdown(es);
+                                ui.label(
+                                    egui::RichText::new(&preview)
+                                        .small()
+                                        .color(crate::ui::theme::dim_text(ui)),
+                                );
+                                if ui.small_button(t("Insert into report", "Insertar en informe")).clicked() {
+                                    if !ed.text.is_empty() && !ed.text.ends_with('\n') {
+                                        ed.text.push('\n');
+                                    }
+                                    ed.text.push_str(&preview);
+                                    ed.text.push('\n');
+                                }
+                            }
+                            RadsSystem::TiRads => {
+                                egui::Grid::new("report_tirads_grid")
+                                    .num_columns(4)
+                                    .spacing([8.0, 4.0])
+                                    .show(ui, |ui| {
+                                        ui.label(t("Composition:", "Composición:"));
+                                        egui::ComboBox::from_id_salt("tr_comp")
+                                            .selected_text(match ed.tirads.composition_pts {
+                                                0 => t("Cystic/spongiform (0)", "Quístico/espongiforme (0)"),
+                                                1 => t("Mixed cystic/solid (1)", "Mixto (1)"),
+                                                _ => t("Solid (2)", "Sólido (2)"),
+                                            })
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(&mut ed.tirads.composition_pts, 0, t("Cystic/spongiform (0)", "Quístico/espongiforme (0)"));
+                                                ui.selectable_value(&mut ed.tirads.composition_pts, 1, t("Mixed cystic/solid (1)", "Mixto (1)"));
+                                                ui.selectable_value(&mut ed.tirads.composition_pts, 2, t("Solid (2)", "Sólido (2)"));
+                                            });
+                                        ui.label(t("Echogenicity:", "Ecogenicidad:"));
+                                        egui::ComboBox::from_id_salt("tr_echo")
+                                            .selected_text(match ed.tirads.echogenicity_pts {
+                                                0 => t("Anechoic (0)", "Anecoico (0)"),
+                                                1 => t("Hyper/isoechoic (1)", "Hiper/isoecoico (1)"),
+                                                2 => t("Hypoechoic (2)", "Hipoecoico (2)"),
+                                                _ => t("Very hypoechoic (3)", "Muy hipoecoico (3)"),
+                                            })
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(&mut ed.tirads.echogenicity_pts, 0, t("Anechoic (0)", "Anecoico (0)"));
+                                                ui.selectable_value(&mut ed.tirads.echogenicity_pts, 1, t("Hyper/isoechoic (1)", "Hiper/isoecoico (1)"));
+                                                ui.selectable_value(&mut ed.tirads.echogenicity_pts, 2, t("Hypoechoic (2)", "Hipoecoico (2)"));
+                                                ui.selectable_value(&mut ed.tirads.echogenicity_pts, 3, t("Very hypoechoic (3)", "Muy hipoecoico (3)"));
+                                            });
+                                        ui.end_row();
+
+                                        ui.label(t("Shape:", "Forma:"));
+                                        egui::ComboBox::from_id_salt("tr_shape")
+                                            .selected_text(if ed.tirads.shape_pts == 0 {
+                                                t("Wider-than-tall (0)", "Más ancho que alto (0)")
+                                            } else {
+                                                t("Taller-than-wide (3)", "Más alto que ancho (3)")
+                                            })
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(&mut ed.tirads.shape_pts, 0, t("Wider-than-tall (0)", "Más ancho que alto (0)"));
+                                                ui.selectable_value(&mut ed.tirads.shape_pts, 3, t("Taller-than-wide (3)", "Más alto que ancho (3)"));
+                                            });
+                                        ui.label(t("Margin:", "Márgenes:"));
+                                        egui::ComboBox::from_id_salt("tr_margin")
+                                            .selected_text(match ed.tirads.margin_pts {
+                                                0 => t("Smooth/ill-defined (0)", "Lisos/mal definidos (0)"),
+                                                2 => t("Lobulated/irregular (2)", "Lobulados/irregulares (2)"),
+                                                _ => t("Extrathyroidal ext. (3)", "Extensión extratiroidea (3)"),
+                                            })
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(&mut ed.tirads.margin_pts, 0, t("Smooth/ill-defined (0)", "Lisos/mal definidos (0)"));
+                                                ui.selectable_value(&mut ed.tirads.margin_pts, 2, t("Lobulated/irregular (2)", "Lobulados/irregulares (2)"));
+                                                ui.selectable_value(&mut ed.tirads.margin_pts, 3, t("Extrathyroidal ext. (3)", "Extensión extratiroidea (3)"));
+                                            });
+                                        ui.end_row();
+
+                                        ui.label(t("Echogenic foci:", "Focos ecogénicos:"));
+                                        egui::ComboBox::from_id_salt("tr_foci")
+                                            .selected_text(match ed.tirads.foci_pts {
+                                                0 => t("None/comet-tail (0)", "Ninguno/cola de cometa (0)"),
+                                                1 => t("Macrocalcifications (1)", "Macrocalcificaciones (1)"),
+                                                2 => t("Rim calcifications (2)", "Calcif. periféricas (2)"),
+                                                _ => t("Punctate foci (3)", "Focos puntiformes (3)"),
+                                            })
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(&mut ed.tirads.foci_pts, 0, t("None/comet-tail (0)", "Ninguno/cola de cometa (0)"));
+                                                ui.selectable_value(&mut ed.tirads.foci_pts, 1, t("Macrocalcifications (1)", "Macrocalcificaciones (1)"));
+                                                ui.selectable_value(&mut ed.tirads.foci_pts, 2, t("Rim calcifications (2)", "Calcif. periféricas (2)"));
+                                                ui.selectable_value(&mut ed.tirads.foci_pts, 3, t("Punctate foci (3)", "Focos puntiformes (3)"));
+                                            });
+                                        ui.label(t("Nodule size (cm):", "Tamaño (cm):"));
+                                        ui.add(
+                                            egui::DragValue::new(&mut ed.tirads.size_cm)
+                                                .range(0.1..=15.0)
+                                                .speed(0.1)
+                                                .fixed_decimals(1),
+                                        );
+                                        ui.end_row();
+                                    });
+                                let res = compute_tirads(ed.tirads);
+                                let preview = res.format_markdown(ed.tirads.size_cm, es);
+                                ui.label(
+                                    egui::RichText::new(&preview)
+                                        .small()
+                                        .color(crate::ui::theme::dim_text(ui)),
+                                );
+                                if ui.small_button(t("Insert into report", "Insertar en informe")).clicked() {
+                                    if !ed.text.is_empty() && !ed.text.ends_with('\n') {
+                                        ed.text.push('\n');
+                                    }
+                                    ed.text.push_str(&preview);
+                                    ed.text.push('\n');
+                                }
+                            }
+                        }
                     });
                     ui.add_space(2.0);
                     ui.label(
@@ -346,6 +507,9 @@ impl ViewerApp {
         }
         if export_pdf {
             self.export_report_pdf(es);
+        }
+        if export_dicom_pdf {
+            self.export_report_dicom_pdf(es);
         }
     }
 
@@ -469,6 +633,59 @@ impl ViewerApp {
             Err(e) => {
                 crate::i18n::lf("Could not create the PDF: {e}", "No se pudo crear el PDF: {e}", &[("e", &e)])
             }
+        });
+    }
+
+    fn export_report_dicom_pdf(&mut self, es: bool) {
+        let ed = &self.report_ed;
+        let base = if ed.study.trim().is_empty() { "report".to_string() } else { ed.study.trim().to_string() };
+        let file_name: String = base
+            .chars()
+            .map(|c| if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' { c } else { '_' })
+            .collect();
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM Encapsulated PDF", &["dcm"])
+            .set_file_name(format!("{}.dcm", file_name.trim()))
+            .save_file()
+        else {
+            return;
+        };
+        let blocks = self.report_blocks(es);
+        let (regular, bold) = report::pdf::report_faces();
+        let title = crate::i18n::l("Report", "Informe");
+        let study_uid = self
+            .report_ed
+            .study_idx
+            .and_then(|si| self.study_at(si))
+            .map(|st| st.uid.clone());
+        let ed = &self.report_ed;
+        let meta = report::encapsulated_pdf::EncapsulatedPdfMeta {
+            patient_name: ed.patient.clone(),
+            patient_id: ed.patient_id.clone(),
+            birth_date: ed.birth.clone(),
+            study_date: ed.date.clone(),
+            study_description: ed.study.clone(),
+            accession: ed.accession.clone(),
+            study_uid,
+            document_title: if ed.study.trim().is_empty() {
+                title.to_string()
+            } else {
+                ed.study.trim().to_string()
+            },
+        };
+        let result = report::pdf::render(title, &blocks, &regular, bold.as_ref())
+            .and_then(|bytes| report::encapsulated_pdf::write_encapsulated_pdf_dicom(&path, &bytes, &meta));
+        self.report_ed.status = Some(match result {
+            Ok(()) => crate::i18n::lf(
+                "DICOM Encapsulated PDF saved: {v0}",
+                "DICOM PDF encapsulado guardado: {v0}",
+                &[("v0", &path.display())],
+            ),
+            Err(e) => crate::i18n::lf(
+                "Could not create DICOM PDF: {e}",
+                "No se pudo crear el DICOM PDF: {e}",
+                &[("e", &e)],
+            ),
         });
     }
 }

@@ -1153,3 +1153,119 @@ Viewport {n} unlinked	Окно {n} отвязано
 🔗 Compare…	🔗 Сравнить…
 🔗 Link & Compare this viewport	🔗 Связать и сравнить это окно
 🔗 Pick compare	🔗 Выбрать окна
++ Add timepoint	+ Добавить дату
+Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
+Diameter (mm)	Диаметр (мм)
+Enter 3D volume (cm³)	Ввести 3D-объём (см³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	Введите минимум две корректные разные даты (ГГГГ-ММ-ДД).
+Lesion Follow-Up & VDT	Динамика очага и VDT
+Lesion label:	Метка очага:
+Longitudinal Lesion Follow-Up & Doubling Time	Продольное наблюдение очага и время удвоения
+Stable	Стабильно
+Use open study dates	Взять даты открытых исследований
+Volume	Объём
+Volume (cm³)	Объём (см³)
+halving	уменьшение вдвое
+PET Tumour Burden	Опухолевая нагрузка ПЭТ
+PET Tumour Burden (MTV / TLG)	Опухолевая нагрузка ПЭТ (MTV / TLG)
+Radiotracer:	Радиофармпрепарат:
+Threshold mode:	Режим порога:
+Fixed SUV	Фиксированный SUV
+PERCIST Liver	Печень PERCIST
+% SUVmax	% SUVmax
+Fixed SUV threshold:	Фиксированный порог SUV:
+Liver mean SUV:	Средний SUV печени:
+Liver SUV SD:	СО SUV печени:
+Relative % of SUVmax:	Относительный % SUVmax:
+Min lesion volume (mL):	Мин. объем очага (мл):
+Analyze active PET 3D volume	Анализировать активный 3D ПЭТ-объем
+Effective threshold:	Эффективный порог:
+Unscaled activity (no DICOM SUV calibration)	Некалиброванная активность (нет тегов DICOM SUV)
+Lesions:	Очаги:
+Top lesions (by burden)	Основные очаги (по нагрузке)
+Lesion	Очаг
+Peak (x,y,z)	Пик (x,y,z)
+Open a 3D PET series first.	Сначала откройте 3D ПЭТ-серию.
+PET burden computed using calibrated DICOM SUVbw.	Нагрузка ПЭТ рассчитана с калиброванным DICOM SUVbw.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Нагрузка ПЭТ рассчитана по сырой активности (нет тегов DICOM SUV).
+No lesions above threshold and minimum volume were found in this volume.	Очагов выше порога и минимального объема в этом объеме не найдено.
+Breast MRI & Kinetics	МРТ молочной железы и кинетика
+Breast MRI Kinetics & Landmarks	Кинетика и ориентиры МРТ молочной железы
+Side & clock face:	Сторона и часовой сектор:
+o'clock	ч
+ACR Breast Composition:	Плотность по ACR:
+Background Enhancement (BPE):	Фоновое контрастирование (BPE):
+Distance to nipple (mm):	Расстояние до соска (мм):
+Distance to skin (mm):	Расстояние до кожи (мм):
+Distance to pectoralis (mm):	Расстояние до грудной мышцы (мм):
+DCE Time-Intensity Curve	Кривая время-интенсивность DCE
+Time (min)	Время (мин)
+Signal	Сигнал
+Add phase	Добавить фазу
+Initial phase:	Начальная фаза:
+Curve:	Кривая:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Внимание: ≤ 2 мм до кожи или грудной мышцы
+Nuclear Medicine	Ядерная медицина
+Nuclear Medicine Scintigraphy	Сцинтиграфия (ядерная медицина)
+Left kidney	Левая почка
+Right kidney	Правая почка
+Uptake counts (2–3 min):	Счет захвата (2–3 мин):
+Tmax (min):	Tmax (мин):
+Diuretic T1/2 (min):	Диуретический T1/2 (мин):
+Split function	Раздельная функция
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Среднее геометрическое √(Ант × Пост) с поправкой на распад Tc-99m
+Timepoint	Точка времени
+Anterior	Передняя
+Posterior	Задняя
+Retention	Задержка
+Gallbladder pre-CCK counts:	Желчный пузырь до ХЦК:
+Background pre-CCK:	Фон до ХЦК:
+Gallbladder post-CCK counts:	Желчный пузырь после ХЦК:
+Background post-CCK:	Фон после ХЦК:
+Neck counts:	Счет шеи:
+Thigh background:	Фон бедра:
+Dose standard counts:	Счет стандарта дозы:
+Room background:	Фон помещения:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Структурированная оценка (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Вставить в заключение
+Composition:	Структура:
+Cystic/spongiform (0)	Кистозный/губчатый (0)
+Mixed cystic/solid (1)	Смешанный (1)
+Solid (2)	Солидный (2)
+Echogenicity:	Эхогенность:
+Anechoic (0)	Анэхогенный (0)
+Hyper/isoechoic (1)	Гипер-/изоэхогенный (1)
+Hypoechoic (2)	Гипоэхогенный (2)
+Very hypoechoic (3)	Выраженно гипоэхогенный (3)
+Shape:	Форма:
+Wider-than-tall (0)	Шире, чем выше (0)
+Taller-than-wide (3)	Выше, чем шире (3)
+Margin:	Контуры:
+Smooth/ill-defined (0)	Ровные/нечеткие (0)
+Lobulated/irregular (2)	Дольчатые/неровные (2)
+Extrathyroidal ext. (3)	Экстратиреоидное распространение (3)
+Echogenic foci:	Эхогенные включения:
+None/comet-tail (0)	Нет/хвост кометы (0)
+Macrocalcifications (1)	Макрокальцинаты (1)
+Rim calcifications (2)	Периферические кальцинаты (2)
+Punctate foci (3)	Точечные включения (3)
+Nodule size (cm):	Размер узла (см):
+MR Diffusion & Perfusion	Диффузия и перфузия МРТ
+MR Diffusion, DTI & Perfusion	Диффузия, DTI и перфузия МРТ
+Multi-b DWI signal decay	Затухание сигнала DWI по значениям b
+Add b-value	Добавить b-значение
+Lesion CBV:	CBV очага:
+Reference WM CBV:	CBV референсного БВ:
+Lesion CBF:	CBF очага:
+Reference WM CBF:	CBF референсного БВ:
+Export DICOM PDF…	Экспорт DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Сохранить заключение как DICOM Encapsulated PDF (.dcm) с UID исследования для PACS
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF сохранен: {v0}
+Could not create DICOM PDF: {e}	Не удалось создать DICOM PDF: {e}
+Full	Полный
+Minimal	Минимальный
+Anonymized (no PHI)	Анонимизировано (без ФИО)
+Off	Выкл
+ANONYMIZED	АНОНИМИЗИРОВАНО
+Cycle overlays	Переключить аннотации
+click to cycle	нажмите для смены

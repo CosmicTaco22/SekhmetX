@@ -1153,3 +1153,119 @@ Viewport {n} unlinked	视口 {n} 已取消关联
 🔗 Compare…	🔗 对比…
 🔗 Link & Compare this viewport	🔗 关联并对比此视口
 🔗 Pick compare	🔗 选择对比视口
++ Add timepoint	+ 添加时间点
+Date (YYYY-MM-DD)	日期 (YYYY-MM-DD)
+Diameter (mm)	直径 (mm)
+Enter 3D volume (cm³)	输入 3D 体积 (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	请至少输入两个有效且不同的日期 (YYYY-MM-DD)。
+Lesion Follow-Up & VDT	病灶随访与倍增时间
+Lesion label:	病灶名称：
+Longitudinal Lesion Follow-Up & Doubling Time	病灶纵向随访与体积倍增时间
+Stable	稳定
+Use open study dates	使用已打开检查的日期
+Volume	体积
+Volume (cm³)	体积 (cm³)
+halving	减半时间
+PET Tumour Burden	PET 肿瘤负荷
+PET Tumour Burden (MTV / TLG)	PET 肿瘤负荷 (MTV / TLG)
+Radiotracer:	放射性示踪剂：
+Threshold mode:	阈值模式：
+Fixed SUV	固定 SUV
+PERCIST Liver	PERCIST 肝脏
+% SUVmax	% SUVmax
+Fixed SUV threshold:	固定 SUV 阈值：
+Liver mean SUV:	肝脏平均 SUV：
+Liver SUV SD:	肝脏 SUV 标准差：
+Relative % of SUVmax:	相对 SUVmax 百分比：
+Min lesion volume (mL):	最小病灶体积 (mL)：
+Analyze active PET 3D volume	分析当前 PET 3D 容积
+Effective threshold:	有效阈值：
+Unscaled activity (no DICOM SUV calibration)	未校准活度（缺少 DICOM SUV 校准）
+Lesions:	病灶数：
+Top lesions (by burden)	主要病灶（按负荷排序）
+Lesion	病灶
+Peak (x,y,z)	峰值 (x,y,z)
+Open a 3D PET series first.	请先打开 3D PET 序列。
+PET burden computed using calibrated DICOM SUVbw.	已使用校准后的 DICOM SUVbw 计算 PET 负荷。
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	基于原始像素活度计算 PET 负荷（缺少 DICOM SUV 标签）。
+No lesions above threshold and minimum volume were found in this volume.	此容积中未发现高于阈值且大于最小体积的病灶。
+Breast MRI & Kinetics	乳腺 MRI 与动力学
+Breast MRI Kinetics & Landmarks	乳腺 MRI 动力学与解剖定位
+Side & clock face:	侧别与钟点位置：
+o'clock	点钟
+ACR Breast Composition:	ACR 乳腺构成：
+Background Enhancement (BPE):	背景实质强化 (BPE)：
+Distance to nipple (mm):	距乳头距离 (mm)：
+Distance to skin (mm):	距皮肤距离 (mm)：
+Distance to pectoralis (mm):	距胸肌距离 (mm)：
+DCE Time-Intensity Curve	DCE 时间-信号强度曲线
+Time (min)	时间 (min)
+Signal	信号
+Add phase	添加时相
+Initial phase:	早期强化：
+Curve:	曲线：
+Abutment alert: ≤ 2 mm from skin or pectoralis	邻近提示：距皮肤或胸肌 ≤ 2 mm
+Nuclear Medicine	核医学
+Nuclear Medicine Scintigraphy	核医学闪烁显像定量
+Left kidney	左肾
+Right kidney	右肾
+Uptake counts (2–3 min):	摄取计数 (2–3 分钟)：
+Tmax (min):	达峰时间 Tmax (分)：
+Diuretic T1/2 (min):	利尿半排时间 T1/2 (分)：
+Split function	分肾功能
+Tc-99m decay-corrected geometric mean √(Ant × Post)	经 Tc-99m 衰变校正的几何平均数 √(前位 × 后位)
+Timepoint	时间点
+Anterior	前位
+Posterior	后位
+Retention	滞留率
+Gallbladder pre-CCK counts:	胆囊 CCK 前计数：
+Background pre-CCK:	CCK 前本底：
+Gallbladder post-CCK counts:	胆囊 CCK 后计数：
+Background post-CCK:	CCK 后本底：
+Neck counts:	颈部计数：
+Thigh background:	大腿本底：
+Dose standard counts:	剂量标准源计数：
+Room background:	室内本底：
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	结构化评分（BI-RADS · LI-RADS · TI-RADS）
+Insert into report	插入报告
+Composition:	成分：
+Cystic/spongiform (0)	囊性/海绵状 (0)
+Mixed cystic/solid (1)	囊实性混合 (1)
+Solid (2)	实性 (2)
+Echogenicity:	回声：
+Anechoic (0)	无回声 (0)
+Hyper/isoechoic (1)	高/等回声 (1)
+Hypoechoic (2)	低回声 (2)
+Very hypoechoic (3)	极低回声 (3)
+Shape:	形态：
+Wider-than-tall (0)	横径大于纵径 (0)
+Taller-than-wide (3)	纵横比大于 1 (3)
+Margin:	边缘：
+Smooth/ill-defined (0)	光滑/模糊 (0)
+Lobulated/irregular (2)	分叶/不规则 (2)
+Extrathyroidal ext. (3)	甲状腺外侵犯 (3)
+Echogenic foci:	强回声灶：
+None/comet-tail (0)	无/彗星尾 (0)
+Macrocalcifications (1)	粗大钙化 (1)
+Rim calcifications (2)	周边钙化 (2)
+Punctate foci (3)	点状强回声 (3)
+Nodule size (cm):	结节大小 (cm)：
+MR Diffusion & Perfusion	MR 弥散与灌注
+MR Diffusion, DTI & Perfusion	MR 弥散、DTI 与灌注定量
+Multi-b DWI signal decay	多 b 值 DWI 信号衰减
+Add b-value	添加 b 值
+Lesion CBV:	病灶 CBV：
+Reference WM CBV:	对照白质 CBV：
+Lesion CBF:	病灶 CBF：
+Reference WM CBF:	对照白质 CBF：
+Export DICOM PDF…	导出 DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	将报告保存为携带本研究 UID 的 DICOM 封装 PDF（.dcm）以供 PACS 归档
+DICOM Encapsulated PDF saved: {v0}	已保存 DICOM 封装 PDF：{v0}
+Could not create DICOM PDF: {e}	无法创建 DICOM PDF：{e}
+Full	完整
+Minimal	精简
+Anonymized (no PHI)	匿名（隐藏患者信息）
+Off	关闭
+ANONYMIZED	已匿名
+Cycle overlays	切换角标模式
+click to cycle	点击切换

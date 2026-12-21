@@ -1153,3 +1153,119 @@ Viewport {n} unlinked	ভিউপোর্ট {n} আনলিঙ্ক কর�
 🔗 Compare…	🔗 তুলনা…
 🔗 Link & Compare this viewport	🔗 এই ভিউপোর্ট লিঙ্ক ও তুলনা করুন
 🔗 Pick compare	🔗 ভিউপোর্ট বাছাই
++ Add timepoint	+ সময়বিন্দু যোগ করুন
+Date (YYYY-MM-DD)	তারিখ (YYYY-MM-DD)
+Diameter (mm)	ব্যাস (mm)
+Enter 3D volume (cm³)	3D আয়তন লিখুন (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	অন্তত দুটি বৈধ, ভিন্ন তারিখ লিখুন (YYYY-MM-DD)।
+Lesion Follow-Up & VDT	লিশন ফলো-আপ ও VDT
+Lesion label:	লিশনের নাম:
+Longitudinal Lesion Follow-Up & Doubling Time	লিশন ফলো-আপ ও দ্বিগুণ সময়
+Stable	স্থিতিশীল
+Use open study dates	খোলা স্টাডির তারিখ ব্যবহার করুন
+Volume	আয়তন
+Volume (cm³)	আয়তন (cm³)
+halving	অর্ধেক সময়
+PET Tumour Burden	PET টিউমার ভার
+PET Tumour Burden (MTV / TLG)	PET টিউমার ভার (MTV / TLG)
+Radiotracer:	রেডিওট্রেসার:
+Threshold mode:	থ্রেশহোল্ড মোড:
+Fixed SUV	নির্দিষ্ট SUV
+PERCIST Liver	PERCIST যকৃত
+% SUVmax	% SUVmax
+Fixed SUV threshold:	নির্দিষ্ট SUV থ্রেশহোল্ড:
+Liver mean SUV:	যকৃত গড় SUV:
+Liver SUV SD:	যকৃত SUV আদর্শ বিচ্যুতি:
+Relative % of SUVmax:	SUVmax-এর আপেক্ষিক %:
+Min lesion volume (mL):	ন্যূনতম ক্ষতের আয়তন (mL):
+Analyze active PET 3D volume	সক্রিয় PET 3D ভলিউম বিশ্লেষণ করুন
+Effective threshold:	কার্যকর থ্রেশহোল্ড:
+Unscaled activity (no DICOM SUV calibration)	অপরিমাপিত সক্রিয়তা (DICOM SUV ক্যালিব্রেশন নেই)
+Lesions:	ক্ষত:
+Top lesions (by burden)	প্রধান ক্ষতসমূহ (ভার অনুযায়ী)
+Lesion	ক্ষত
+Peak (x,y,z)	শীর্ষ (x,y,z)
+Open a 3D PET series first.	প্রথমে একটি 3D PET সিরিজ খুলুন।
+PET burden computed using calibrated DICOM SUVbw.	ক্যালিব্রেটেড DICOM SUVbw ব্যবহার করে PET ভার গণনা করা হয়েছে।
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	অপরিশোধিত পিক্সেল সক্রিয়তায় PET ভার গণনা করা হয়েছে (DICOM SUV ট্যাগ অনুপস্থিত)।
+No lesions above threshold and minimum volume were found in this volume.	এই ভলিউমে থ্রেশহোল্ড ও ন্যূনতম আয়তনের উপরে কোনো ক্ষত পাওয়া যায়নি।
+Breast MRI & Kinetics	স্তন MRI ও কাইনেটিক্স
+Breast MRI Kinetics & Landmarks	স্তন MRI কাইনেটিক্স ও শারীরস্থানিক দূরত্ব
+Side & clock face:	পাশ ও ঘড়ির অবস্থান:
+o'clock	ঘড়ি
+ACR Breast Composition:	ACR স্তন গঠন:
+Background Enhancement (BPE):	ব্যাকগ্রাউন্ড এনহ্যান্সমেন্ট (BPE):
+Distance to nipple (mm):	নিপল থেকে দূরত্ব (mm):
+Distance to skin (mm):	ত্বক থেকে দূরত্ব (mm):
+Distance to pectoralis (mm):	পেক্টোরালিস থেকে দূরত্ব (mm):
+DCE Time-Intensity Curve	DCE সময়-তীব্রতা বক্ররেখা
+Time (min)	সময় (মিনিট)
+Signal	সিগন্যাল
+Add phase	ধাপ যোগ করুন
+Initial phase:	প্রাথমিক ধাপ:
+Curve:	বক্ররেখা:
+Abutment alert: ≤ 2 mm from skin or pectoralis	সংলগ্নতা সতর্কতা: ত্বক বা পেক্টোরালিস থেকে ≤ 2 mm
+Nuclear Medicine	নিউক্লিয়ার মেডিসিন
+Nuclear Medicine Scintigraphy	নিউক্লিয়ার মেডিসিন সিন্টিগ্রাফি
+Left kidney	বাম কিডনি
+Right kidney	ডান কিডনি
+Uptake counts (2–3 min):	আপটেক কাউন্ট (2–3 মিনিট):
+Tmax (min):	Tmax (মিনিট):
+Diuretic T1/2 (min):	ডাইইউরেটিক T1/2 (মিনিট):
+Split function	বিভক্ত কার্যকারিতা
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Tc-99m ক্ষয়-সংশোধিত জ্যামিতিক গড় √(অ্যান্ট × পোস্ট)
+Timepoint	সময়বিন্দু
+Anterior	সম্মুখ
+Posterior	পশ্চাৎ
+Retention	ধারণহার
+Gallbladder pre-CCK counts:	পিত্তথলি প্রাক-CCK কাউন্ট:
+Background pre-CCK:	পটভূমি প্রাক-CCK:
+Gallbladder post-CCK counts:	পিত্তথলি পরবর্তী-CCK কাউন্ট:
+Background post-CCK:	পটভূমি পরবর্তী-CCK:
+Neck counts:	ঘাড়ের কাউন্ট:
+Thigh background:	উরু পটভূমি:
+Dose standard counts:	ডোজ স্ট্যান্ডার্ড কাউন্ট:
+Room background:	কক্ষ পটভূমি:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	কাঠামোগত স্কোরিং (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	রিপোর্টে যোগ করুন
+Composition:	গঠন:
+Cystic/spongiform (0)	সিস্টিক/স্পঞ্জিফর্ম (0)
+Mixed cystic/solid (1)	মিশ্র সিস্টিক/কঠিন (1)
+Solid (2)	কঠিন (2)
+Echogenicity:	ইকোজেনিসিটি:
+Anechoic (0)	অ্যানেকোয়িক (0)
+Hyper/isoechoic (1)	হাইপার/আইসোইকোয়িক (1)
+Hypoechoic (2)	হাইপোইকোয়িক (2)
+Very hypoechoic (3)	অত্যন্ত হাইপোইকোয়িক (3)
+Shape:	আকৃতি:
+Wider-than-tall (0)	উচ্চতার চেয়ে প্রশস্ত (0)
+Taller-than-wide (3)	প্রস্থের চেয়ে উঁচু (3)
+Margin:	সীমানা:
+Smooth/ill-defined (0)	মসৃণ/অস্পষ্ট (0)
+Lobulated/irregular (2)	লোবুলেটেড/অনিয়মিত (2)
+Extrathyroidal ext. (3)	এক্সট্রাথাইরয়েডাল বিস্তার (3)
+Echogenic foci:	ইকোজেনিক ফোসি:
+None/comet-tail (0)	নেই/ধূমকেতু লেজ (0)
+Macrocalcifications (1)	ম্যাক্রোক্যালসিফিকেশন (1)
+Rim calcifications (2)	প্রান্তীয় ক্যালসিফিকেশন (2)
+Punctate foci (3)	পাংক্টেট ফোসি (3)
+Nodule size (cm):	নডিউলের আকার (cm):
+MR Diffusion & Perfusion	MR ডিফিউশন ও পারফিউশন
+MR Diffusion, DTI & Perfusion	MR ডিফিউশন, DTI ও পারফিউশন
+Multi-b DWI signal decay	মাল্টি-b DWI সিগন্যাল ক্ষয়
+Add b-value	b-মান যোগ করুন
+Lesion CBV:	ক্ষতের CBV:
+Reference WM CBV:	রেফারেন্স শ্বেত পদার্থ CBV:
+Lesion CBF:	ক্ষতের CBF:
+Reference WM CBF:	রেফারেন্স শ্বেত পদার্থ CBF:
+Export DICOM PDF…	DICOM PDF এক্সপোর্ট করুন…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	PACS-এর জন্য এই স্টাডির UID সহ রিপোর্টটি DICOM Encapsulated PDF (.dcm) হিসেবে সংরক্ষণ করুন
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF সংরক্ষিত হয়েছে: {v0}
+Could not create DICOM PDF: {e}	DICOM PDF তৈরি করা যায়নি: {e}
+Full	সম্পূর্ণ
+Minimal	ন্যূনতম
+Anonymized (no PHI)	বেনামী (PHI ছাড়া)
+Off	বন্ধ
+ANONYMIZED	বেনামী
+Cycle overlays	ওভারলে পরিবর্তন করুন
+click to cycle	পরিবর্তন করতে ক্লিক করুন

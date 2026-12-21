@@ -1153,3 +1153,119 @@ Viewport {n} unlinked	Visor {n} desvinculado
 🔗 Compare…	🔗 Comparar…
 🔗 Link & Compare this viewport	🔗 Vincular e comparar este visor
 🔗 Pick compare	🔗 Escolher visores
++ Add timepoint	+ Adicionar controle
+Date (YYYY-MM-DD)	Data (AAAA-MM-DD)
+Diameter (mm)	Diâmetro (mm)
+Enter 3D volume (cm³)	Informar volume 3D (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	Informe ao menos duas datas válidas e distintas (AAAA-MM-DD).
+Lesion Follow-Up & VDT	Seguimento lesional e TDV
+Lesion label:	Nome da lesão:
+Longitudinal Lesion Follow-Up & Doubling Time	Seguimento lesional longitudinal e tempo de duplicação
+Stable	Estável
+Use open study dates	Usar datas dos exames abertos
+Volume	Volume
+Volume (cm³)	Volume (cm³)
+halving	redução à metade
+PET Tumour Burden	Carga tumoral PET
+PET Tumour Burden (MTV / TLG)	Carga tumoral PET (MTV / TLG)
+Radiotracer:	Radiotraçador:
+Threshold mode:	Modo de limiar:
+Fixed SUV	SUV fixo
+PERCIST Liver	Fígado PERCIST
+% SUVmax	% SUVmáx
+Fixed SUV threshold:	Limiar de SUV fixo:
+Liver mean SUV:	SUV médio hepático:
+Liver SUV SD:	DP do SUV hepático:
+Relative % of SUVmax:	% relativo do SUVmáx:
+Min lesion volume (mL):	Volume mínimo da lesão (mL):
+Analyze active PET 3D volume	Analisar volume PET 3D ativo
+Effective threshold:	Limiar efetivo:
+Unscaled activity (no DICOM SUV calibration)	Atividade sem escala (sem calibração DICOM SUV)
+Lesions:	Lesões:
+Top lesions (by burden)	Principais lesões (por carga)
+Lesion	Lesão
+Peak (x,y,z)	Pico (x,y,z)
+Open a 3D PET series first.	Abra primeiro uma série PET 3D.
+PET burden computed using calibrated DICOM SUVbw.	Carga PET calculada com SUVbw DICOM calibrado.
+PET burden computed on raw pixel activity (DICOM SUV tags missing).	Carga PET calculada na atividade bruta (sem tags DICOM SUV).
+No lesions above threshold and minimum volume were found in this volume.	Nenhuma lesão acima do limiar e volume mínimo foi encontrada neste volume.
+Breast MRI & Kinetics	RM mamária e cinética
+Breast MRI Kinetics & Landmarks	Cinética e referências em RM mamária
+Side & clock face:	Lado e posição horária:
+o'clock	h
+ACR Breast Composition:	Composição mamária ACR:
+Background Enhancement (BPE):	Realce parenquimatoso basal (BPE):
+Distance to nipple (mm):	Distância ao mamilo (mm):
+Distance to skin (mm):	Distância à pele (mm):
+Distance to pectoralis (mm):	Distância ao peitoral (mm):
+DCE Time-Intensity Curve	Curva tempo-intensidade DCE
+Time (min)	Tempo (min)
+Signal	Sinal
+Add phase	Adicionar fase
+Initial phase:	Fase inicial:
+Curve:	Curva:
+Abutment alert: ≤ 2 mm from skin or pectoralis	Alerta de contato: ≤ 2 mm da pele ou peitoral
+Nuclear Medicine	Medicina nuclear
+Nuclear Medicine Scintigraphy	Cintilografia de medicina nuclear
+Left kidney	Rim esquerdo
+Right kidney	Rim direito
+Uptake counts (2–3 min):	Contagens de captação (2–3 min):
+Tmax (min):	Tmáx (min):
+Diuretic T1/2 (min):	T1/2 diurético (min):
+Split function	Função diferencial
+Tc-99m decay-corrected geometric mean √(Ant × Post)	Média geométrica √(Ant × Post) corrigida para decaimento de Tc-99m
+Timepoint	Tempo
+Anterior	Anterior
+Posterior	Posterior
+Retention	Retenção
+Gallbladder pre-CCK counts:	Vesícula pré-CCK (contagens):
+Background pre-CCK:	Fundo pré-CCK:
+Gallbladder post-CCK counts:	Vesícula pós-CCK (contagens):
+Background post-CCK:	Fundo pós-CCK:
+Neck counts:	Contagens pescoço:
+Thigh background:	Fundo coxa:
+Dose standard counts:	Contagens padrão de dose:
+Room background:	Fundo ambiental:
+Structured Scoring (BI-RADS · LI-RADS · TI-RADS)	Classificação estruturada (BI-RADS · LI-RADS · TI-RADS)
+Insert into report	Inserir no laudo
+Composition:	Composição:
+Cystic/spongiform (0)	Cístico/espongiforme (0)
+Mixed cystic/solid (1)	Misto cístico/sólido (1)
+Solid (2)	Sólido (2)
+Echogenicity:	Ecogenicidade:
+Anechoic (0)	Anecoico (0)
+Hyper/isoechoic (1)	Hiper/isoecoico (1)
+Hypoechoic (2)	Hipoecoico (2)
+Very hypoechoic (3)	Muito hipoecoico (3)
+Shape:	Forma:
+Wider-than-tall (0)	Mais largo que alto (0)
+Taller-than-wide (3)	Mais alto que largo (3)
+Margin:	Margens:
+Smooth/ill-defined (0)	Lisas/mal definidas (0)
+Lobulated/irregular (2)	Lobuladas/irregulares (2)
+Extrathyroidal ext. (3)	Extensão extratireoidiana (3)
+Echogenic foci:	Focos ecogênicos:
+None/comet-tail (0)	Nenhum/cauda de cometa (0)
+Macrocalcifications (1)	Macrocalcificações (1)
+Rim calcifications (2)	Calcificações periféricas (2)
+Punctate foci (3)	Focos puntiformes (3)
+Nodule size (cm):	Tamanho do nódulo (cm):
+MR Diffusion & Perfusion	Difusão e perfusão RM
+MR Diffusion, DTI & Perfusion	Difusão, DTI e perfusão RM
+Multi-b DWI signal decay	Decaimento de sinal DWI multi-b
+Add b-value	Adicionar valor b
+Lesion CBV:	CBV da lesão:
+Reference WM CBV:	CBV substância branca ref.:
+Lesion CBF:	CBF da lesão:
+Reference WM CBF:	CBF substância branca ref.:
+Export DICOM PDF…	Exportar DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Salvar o laudo como DICOM PDF encapsulado (.dcm) com o UID do estudo para PACS
+DICOM Encapsulated PDF saved: {v0}	DICOM PDF encapsulado salvo: {v0}
+Could not create DICOM PDF: {e}	Não foi possível criar o DICOM PDF: {e}
+Full	Completo
+Minimal	Mínimo
+Anonymized (no PHI)	Anonimizado (sem PHI)
+Off	Oculto
+ANONYMIZED	ANONIMIZADO
+Cycle overlays	Alternar anotações
+click to cycle	clique para alternar
