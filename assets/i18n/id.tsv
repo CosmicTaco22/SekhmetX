@@ -1153,3 +1153,16 @@ Viewport {n} unlinked	Viewport {n} dilepas
 🔗 Compare…	🔗 Bandingkan…
 🔗 Link & Compare this viewport	🔗 Tautkan & bandingkan viewport ini
 🔗 Pick compare	🔗 Pilih banding
++ Add timepoint	+ Tambah waktu kontrol
+Date (YYYY-MM-DD)	Tanggal (YYYY-MM-DD)
+Diameter (mm)	Diameter (mm)
+Enter 3D volume (cm³)	Masukkan volume 3D (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	Masukkan minimal dua tanggal valid yang berbeda (YYYY-MM-DD).
+Lesion Follow-Up & VDT	Tindak Lanjut Lesi & VDT
+Lesion label:	Label lesi:
+Longitudinal Lesion Follow-Up & Doubling Time	Tindak Lanjut Lesi Longitudinal & Waktu Penggandaan
+Stable	Stabil
+Use open study dates	Gunakan tanggal studi terbuka
+Volume	Volume
+Volume (cm³)	Volume (cm³)
+halving	waktu paruh

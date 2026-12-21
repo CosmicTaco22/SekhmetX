@@ -1153,3 +1153,16 @@ Viewport {n} unlinked	Visor {n} desvinculado
 🔗 Compare…	🔗 Comparar…
 🔗 Link & Compare this viewport	🔗 Vincular e comparar este visor
 🔗 Pick compare	🔗 Escolher visores
++ Add timepoint	+ Adicionar controle
+Date (YYYY-MM-DD)	Data (AAAA-MM-DD)
+Diameter (mm)	Diâmetro (mm)
+Enter 3D volume (cm³)	Informar volume 3D (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	Informe ao menos duas datas válidas e distintas (AAAA-MM-DD).
+Lesion Follow-Up & VDT	Seguimento lesional e TDV
+Lesion label:	Nome da lesão:
+Longitudinal Lesion Follow-Up & Doubling Time	Seguimento lesional longitudinal e tempo de duplicação
+Stable	Estável
+Use open study dates	Usar datas dos exames abertos
+Volume	Volume
+Volume (cm³)	Volume (cm³)
+halving	redução à metade

@@ -1153,3 +1153,16 @@ Viewport {n} unlinked	Окно {n} отвязано
 🔗 Compare…	🔗 Сравнить…
 🔗 Link & Compare this viewport	🔗 Связать и сравнить это окно
 🔗 Pick compare	🔗 Выбрать окна
++ Add timepoint	+ Добавить дату
+Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
+Diameter (mm)	Диаметр (мм)
+Enter 3D volume (cm³)	Ввести 3D-объём (см³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	Введите минимум две корректные разные даты (ГГГГ-ММ-ДД).
+Lesion Follow-Up & VDT	Динамика очага и VDT
+Lesion label:	Метка очага:
+Longitudinal Lesion Follow-Up & Doubling Time	Продольное наблюдение очага и время удвоения
+Stable	Стабильно
+Use open study dates	Взять даты открытых исследований
+Volume	Объём
+Volume (cm³)	Объём (см³)
+halving	уменьшение вдвое

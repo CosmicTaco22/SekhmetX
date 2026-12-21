@@ -16,6 +16,7 @@ use crate::imaging::guided_measurements::{
     compute_emphysema_from_volume, compute_evans_callosal, compute_genant_grade, compute_l3_body_composition,
     compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
 };
+use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
 use crate::ui::theme;
 
 use super::ViewerApp;
@@ -32,10 +33,11 @@ pub(crate) enum GuidedToolTab {
     AorticCpr,
     CervicalNodes,
     Nasopharynx,
+    LesionFollowUp,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -45,6 +47,7 @@ impl GuidedToolTab {
         Self::AorticCpr,
         Self::CervicalNodes,
         Self::Nasopharynx,
+        Self::LesionFollowUp,
     ];
 
     pub fn label(self) -> &'static str {
@@ -58,6 +61,7 @@ impl GuidedToolTab {
             Self::AorticCpr => l("Aortic Diameters", "Diámetros aórticos"),
             Self::CervicalNodes => l("Cervical Lymph Nodes", "Ganglios cervicales"),
             Self::Nasopharynx => l("Nasopharynx (A/N)", "Nasofaringe (A/N)"),
+            Self::LesionFollowUp => l("Lesion Follow-Up & VDT", "Seguimiento lesional y TDV"),
         }
     }
 }
@@ -117,6 +121,10 @@ pub(crate) struct GuidedMeasurementsState {
     // 9. Nasopharynx
     pub np_adenoid_mm: f64,
     pub np_space_mm: f64,
+    // 10. Lesion Follow-Up & VDT
+    pub lesion_label: String,
+    pub lesion_use_direct_vol: bool,
+    pub lesion_points: Vec<LesionTimepoint>,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -167,6 +175,12 @@ impl Default for GuidedMeasurementsState {
             node_long_mm: 15.0,
             np_adenoid_mm: 12.0,
             np_space_mm: 22.0,
+            lesion_label: "Target lesion 1".into(),
+            lesion_use_direct_vol: false,
+            lesion_points: vec![
+                LesionTimepoint { date: "2026-01-15".into(), diameter_mm: 10.0, volume_cm3: Some(0.52) },
+                LesionTimepoint { date: "2026-07-15".into(), diameter_mm: 13.0, volume_cm3: Some(1.15) },
+            ],
         }
     }
 }
@@ -236,6 +250,7 @@ impl ViewerApp {
                             GuidedToolTab::AorticCpr => self.draw_guided_aorta(ui, es, &mut pull_cpr_aorta),
                             GuidedToolTab::CervicalNodes => self.draw_guided_cervical(ui, es),
                             GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
+                            GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -691,6 +706,191 @@ impl ViewerApp {
             "Nasopharynx A/N Ratio: {:.2} (A = {:.1} mm, N = {:.1} mm) — {}",
             res.an_ratio, res.adenoid_mm, res.nasopharynx_mm,
             if es { &res.interpretation_es } else { &res.interpretation_en }
+        ))
+    }
+
+    fn draw_guided_lesion_followup(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Longitudinal Lesion Follow-Up & Doubling Time", "Seguimiento lesional longitudinal y tiempo de duplicación"));
+        ui.label(
+            egui::RichText::new("Schwartz 1961 (VDT) · Fleischner / BTS (< 400 d / 400–600 d / > 600 d) · RECIST 1.1")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal(|ui| {
+            ui.label(l("Lesion label:", "Etiqueta de lesión:"));
+            ui.add(egui::TextEdit::singleline(&mut self.guided.lesion_label).desired_width(180.0));
+            ui.checkbox(
+                &mut self.guided.lesion_use_direct_vol,
+                l("Enter 3D volume (cm³)", "Ingresar volumen 3D (cm³)"),
+            );
+        });
+
+        // 1-click button to pull study dates directly from open viewports (e.g. side-by-side comparison!)
+        let open_dates: Vec<String> = {
+            let mut ds = Vec::new();
+            let count = self.tiling.cell_count();
+            for vp_i in 0..count {
+                if let Some((si, _)) = self.viewports.get(vp_i).and_then(|v| v.selected)
+                    && let Some(st) = self.study_at(si)
+                {
+                    let d = crate::dicom_index::format_date(&st.date);
+                    if !d.is_empty() && !ds.contains(&d) {
+                        ds.push(d);
+                    }
+                }
+            }
+            ds.sort();
+            ds
+        };
+        if !open_dates.is_empty() {
+            ui.add_space(2.0);
+            if ui
+                .small_button(l("Use open study dates", "Usar fechas de estudios abiertos"))
+                .clicked()
+            {
+                if open_dates.len() >= 2 && self.guided.lesion_points.len() >= 2 {
+                    self.guided.lesion_points[0].date = open_dates[0].clone();
+                    if let Some(last) = self.guided.lesion_points.last_mut() {
+                        last.date = open_dates[open_dates.len() - 1].clone();
+                    }
+                } else if let Some(last) = self.guided.lesion_points.last_mut() {
+                    last.date = open_dates[0].clone();
+                }
+            }
+        }
+
+        ui.add_space(6.0);
+        let use_vol = self.guided.lesion_use_direct_vol;
+        let mut remove_idx: Option<usize> = None;
+        egui::Grid::new("guided_lesion_grid")
+            .num_columns(if use_vol { 5 } else { 4 })
+            .spacing([10.0, 4.0])
+            .show(ui, |ui| {
+                ui.label(egui::RichText::new("#").small().strong());
+                ui.label(egui::RichText::new(l("Date (YYYY-MM-DD)", "Fecha (AAAA-MM-DD)")).small().strong());
+                ui.label(egui::RichText::new(l("Diameter (mm)", "Diámetro (mm)")).small().strong());
+                if use_vol {
+                    ui.label(egui::RichText::new(l("Volume (cm³)", "Volumen (cm³)")).small().strong());
+                }
+                ui.label("");
+                ui.end_row();
+
+                let n_pts = self.guided.lesion_points.len();
+                for (i, tp) in self.guided.lesion_points.iter_mut().enumerate() {
+                    ui.label(format!("{}", i + 1));
+                    ui.add(egui::TextEdit::singleline(&mut tp.date).desired_width(105.0));
+                    ui.add(egui::DragValue::new(&mut tp.diameter_mm).range(0.0..=300.0).speed(0.2));
+                    if use_vol {
+                        let mut v = tp.volume_cm3.unwrap_or_else(|| tp.effective_volume_cm3());
+                        if ui
+                            .add(egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.05).max_decimals(2))
+                            .changed()
+                        {
+                            tp.volume_cm3 = Some(v);
+                        }
+                    }
+                    if n_pts > 2 && ui.small_button("×").clicked() {
+                        remove_idx = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some(i) = remove_idx {
+            self.guided.lesion_points.remove(i);
+        }
+        ui.add_space(4.0);
+        if self.guided.lesion_points.len() < 10
+            && ui.small_button(l("+ Add timepoint", "+ Agregar control")).clicked()
+        {
+            let next_d = self.guided.lesion_points.last().map_or(10.0, |p| p.diameter_mm);
+            self.guided.lesion_points.push(LesionTimepoint {
+                date: "2026-12-01".into(),
+                diameter_mm: next_d,
+                volume_cm3: None,
+            });
+        }
+
+        // Prepare effective inputs (clear direct volume if user unchecked direct-volume mode)
+        let effective_pts: Vec<LesionTimepoint> = self
+            .guided
+            .lesion_points
+            .iter()
+            .map(|p| LesionTimepoint {
+                date: p.date.clone(),
+                diameter_mm: p.diameter_mm,
+                volume_cm3: if use_vol { p.volume_cm3 } else { None },
+            })
+            .collect();
+
+        let Some(res) = compute_lesion_followup(&self.guided.lesion_label, &effective_pts) else {
+            ui.add_space(6.0);
+            ui.label(
+                egui::RichText::new(l(
+                    "Enter at least two valid, distinct dates (YYYY-MM-DD).",
+                    "Ingrese al menos dos fechas válidas y distintas (AAAA-MM-DD).",
+                ))
+                .color(theme::warn_color(ui)),
+            );
+            return None;
+        };
+
+        let (rec_code, rec_en, rec_es) = res.recist.code_and_label();
+        let vdt_str = match res.vdt_days {
+            Some(v) if v > 0.0 => format!("{v:.0} d"),
+            Some(v) => format!("−{:.0} d ({})", -v, l("halving", "reducción a la mitad")),
+            None => l("Stable", "Estable").to_string(),
+        };
+
+        ui.add_space(8.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "{} ({} → {}, {} d): {:.1} mm → {:.1} mm ({:+.1}% vs baseline, {:+.1}% / {:+.1} mm vs nadir {:.1} mm)",
+                res.lesion_label,
+                res.baseline_date,
+                res.current_date,
+                res.interval_days,
+                res.baseline_diam_mm,
+                res.current_diam_mm,
+                res.diam_change_vs_baseline_pct,
+                res.diam_change_vs_nadir_pct,
+                res.diam_change_vs_nadir_mm,
+                res.nadir_diam_mm,
+            ))
+            .strong(),
+        );
+        ui.label(format!(
+            "{}: {:.2} cm³ → {:.2} cm³ ({:+.1}%)  ·  VDT: {}  ·  RECIST 1.1: {} ({})",
+            l("Volume", "Volumen"),
+            res.baseline_vol_cm3,
+            res.current_vol_cm3,
+            res.vol_change_pct,
+            vdt_str,
+            rec_code,
+            if es { rec_es } else { rec_en },
+        ));
+        ui.label(
+            egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                .color(flag_color(ui, res.flag)),
+        );
+
+        Some(format!(
+            "{} ({} → {}, {} d): {:.1} mm → {:.1} mm ({:+.1}%); volume {:.2} → {:.2} cm³ ({:+.1}%, VDT {}); RECIST 1.1: {} ({}) — {}",
+            res.lesion_label,
+            res.baseline_date,
+            res.current_date,
+            res.interval_days,
+            res.baseline_diam_mm,
+            res.current_diam_mm,
+            res.diam_change_vs_baseline_pct,
+            res.baseline_vol_cm3,
+            res.current_vol_cm3,
+            res.vol_change_pct,
+            vdt_str,
+            rec_code,
+            if es { rec_es } else { rec_en },
+            if es { &res.interpretation_es } else { &res.interpretation_en },
         ))
     }
 

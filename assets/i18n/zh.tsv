@@ -1153,3 +1153,16 @@ Viewport {n} unlinked	视口 {n} 已取消关联
 🔗 Compare…	🔗 对比…
 🔗 Link & Compare this viewport	🔗 关联并对比此视口
 🔗 Pick compare	🔗 选择对比视口
++ Add timepoint	+ 添加时间点
+Date (YYYY-MM-DD)	日期 (YYYY-MM-DD)
+Diameter (mm)	直径 (mm)
+Enter 3D volume (cm³)	输入 3D 体积 (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	请至少输入两个有效且不同的日期 (YYYY-MM-DD)。
+Lesion Follow-Up & VDT	病灶随访与倍增时间
+Lesion label:	病灶名称：
+Longitudinal Lesion Follow-Up & Doubling Time	病灶纵向随访与体积倍增时间
+Stable	稳定
+Use open study dates	使用已打开检查的日期
+Volume	体积
+Volume (cm³)	体积 (cm³)
+halving	减半时间

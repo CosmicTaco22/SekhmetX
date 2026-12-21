@@ -1153,3 +1153,16 @@ Viewport {n} unlinked	ビューポート {n} のリンクを解除しました
 🔗 Compare…	🔗 比較…
 🔗 Link & Compare this viewport	🔗 このビューポートをリンク比較
 🔗 Pick compare	🔗 比較選択
++ Add timepoint	+ 時点を追加
+Date (YYYY-MM-DD)	日付 (YYYY-MM-DD)
+Diameter (mm)	径 (mm)
+Enter 3D volume (cm³)	3D 体積を入力 (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	有効で異なる日付を2つ以上入力してください (YYYY-MM-DD)。
+Lesion Follow-Up & VDT	病変経過・倍加時間
+Lesion label:	病変ラベル:
+Longitudinal Lesion Follow-Up & Doubling Time	病変の経時追跡と体積倍加時間
+Stable	安定
+Use open study dates	開いている検査の日付を使用
+Volume	体積
+Volume (cm³)	体積 (cm³)
+halving	半減期

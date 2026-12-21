@@ -1153,3 +1153,16 @@ Viewport {n} unlinked	व्यूपोर्ट {n} अनलिंक कि�
 🔗 Compare…	🔗 तुलना…
 🔗 Link & Compare this viewport	🔗 इस व्यूपोर्ट को लिंक व तुलना करें
 🔗 Pick compare	🔗 व्यूपोर्ट चुनें
++ Add timepoint	+ समय-बिंदु जोड़ें
+Date (YYYY-MM-DD)	तिथि (YYYY-MM-DD)
+Diameter (mm)	व्यास (mm)
+Enter 3D volume (cm³)	3D आयतन दर्ज करें (cm³)
+Enter at least two valid, distinct dates (YYYY-MM-DD).	कम से कम दो वैध, अलग तिथियाँ दर्ज करें (YYYY-MM-DD)।
+Lesion Follow-Up & VDT	लीज़न फ़ॉलो-अप व VDT
+Lesion label:	लीज़न नाम:
+Longitudinal Lesion Follow-Up & Doubling Time	अनुदैर्ध्य लीज़न फ़ॉलो-अप व द्विगुणन समय
+Stable	स्थिर
+Use open study dates	खुली स्टडी की तिथियाँ उपयोग करें
+Volume	आयतन
+Volume (cm³)	आयतन (cm³)
+halving	आधा होने का समय
