@@ -1262,3 +1262,10 @@ Export DICOM PDF…	DICOM PDF এক্সপোর্ট করুন…
 Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	PACS-এর জন্য এই স্টাডির UID সহ রিপোর্টটি DICOM Encapsulated PDF (.dcm) হিসেবে সংরক্ষণ করুন
 DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF সংরক্ষিত হয়েছে: {v0}
 Could not create DICOM PDF: {e}	DICOM PDF তৈরি করা যায়নি: {e}
+Full	সম্পূর্ণ
+Minimal	ন্যূনতম
+Anonymized (no PHI)	বেনামী (PHI ছাড়া)
+Off	বন্ধ
+ANONYMIZED	বেনামী
+Cycle overlays	ওভারলে পরিবর্তন করুন
+click to cycle	পরিবর্তন করতে ক্লিক করুন

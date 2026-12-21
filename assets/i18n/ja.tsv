@@ -1262,3 +1262,10 @@ Export DICOM PDF…	DICOM PDF を書き出し…
 Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	この検査の UID を含む DICOM Encapsulated PDF（.dcm）として PACS 向けに保存
 DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF を保存しました：{v0}
 Could not create DICOM PDF: {e}	DICOM PDF を作成できませんでした：{e}
+Full	完全
+Minimal	最小
+Anonymized (no PHI)	匿名化（個人情報非表示）
+Off	オフ
+ANONYMIZED	匿名化
+Cycle overlays	オーバーレイ切替
+click to cycle	クリックで切替

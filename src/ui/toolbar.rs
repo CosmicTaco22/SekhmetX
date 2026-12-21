@@ -800,11 +800,17 @@ impl ViewerApp {
                         {
                             self.show_reference_lines = !self.show_reference_lines;
                         }
+                        let overlay_tip = format!(
+                            "{}: {} ({})",
+                            tr.overlays,
+                            self.annotation_level.label(),
+                            crate::i18n::l("click to cycle", "clic para cambiar"),
+                        );
                         if icons::small_tool_button(ui, Icon::Overlay, self.show_annotations)
-                            .on_hover_text(tr.overlays)
+                            .on_hover_text(overlay_tip)
                             .clicked()
                         {
-                            self.show_annotations = !self.show_annotations;
+                            self.cycle_annotation_level();
                         }
                     });
                 });
@@ -1052,7 +1058,20 @@ impl ViewerApp {
                     }
                     ui.separator();
                     ui.checkbox(&mut self.show_reference_lines, tr.ref_lines);
-                    ui.checkbox(&mut self.show_annotations, tr.overlays);
+                    ui.menu_button(
+                        format!("{}: {}", tr.overlays, self.annotation_level.label()),
+                        |ui| {
+                            for lvl in crate::app::AnnotationLevel::ALL {
+                                if ui
+                                    .selectable_label(self.annotation_level == lvl, lvl.label())
+                                    .clicked()
+                                {
+                                    self.set_annotation_level(lvl);
+                                    ui.close();
+                                }
+                            }
+                        },
+                    );
                     if ui
                         .checkbox(&mut self.gpu_bilinear, tr.smooth_interp)
                         .changed()

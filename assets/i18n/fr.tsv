@@ -1262,3 +1262,10 @@ Export DICOM PDF…	Exporter DICOM PDF…
 Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Enregistrer le compte rendu en DICOM PDF encapsulé (.dcm) avec l'UID de l'étude pour le PACS
 DICOM Encapsulated PDF saved: {v0}	DICOM PDF encapsulé enregistré : {v0}
 Could not create DICOM PDF: {e}	Impossible de créer le DICOM PDF : {e}
+Full	Complet
+Minimal	Minimal
+Anonymized (no PHI)	Anonymisé (sans PHI)
+Off	Désactivé
+ANONYMIZED	ANONYMISÉ
+Cycle overlays	Changer les annotations
+click to cycle	cliquer pour changer

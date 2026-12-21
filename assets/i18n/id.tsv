@@ -1262,3 +1262,10 @@ Export DICOM PDF…	Ekspor DICOM PDF…
 Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Simpan laporan sebagai DICOM Encapsulated PDF (.dcm) dengan UID studi ini untuk PACS
 DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF tersimpan: {v0}
 Could not create DICOM PDF: {e}	Tidak dapat membuat DICOM PDF: {e}
+Full	Penuh
+Minimal	Minimal
+Anonymized (no PHI)	Anonim (tanpa PHI)
+Off	Mati
+ANONYMIZED	ANONIM
+Cycle overlays	Ganti mode overlay
+click to cycle	klik untuk mengganti

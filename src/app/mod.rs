@@ -695,6 +695,81 @@ type LeaderSyncInfo = (
     Option<String>,
 );
 
+/// Four-level viewport corner overlay detail cycle:
+/// Full → Minimal → Anonymized (no PHI) → Off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum AnnotationLevel {
+    #[default]
+    Full,
+    Minimal,
+    Anonymized,
+    Off,
+}
+
+impl AnnotationLevel {
+    pub const ALL: [Self; 4] = [Self::Full, Self::Minimal, Self::Anonymized, Self::Off];
+
+    pub fn next(self) -> Self {
+        match self {
+            Self::Full => Self::Minimal,
+            Self::Minimal => Self::Anonymized,
+            Self::Anonymized => Self::Off,
+            Self::Off => Self::Full,
+        }
+    }
+
+    pub fn shows_any(self) -> bool {
+        self != Self::Off
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Full => crate::i18n::l("Full", "Completo"),
+            Self::Minimal => crate::i18n::l("Minimal", "Mínimo"),
+            Self::Anonymized => crate::i18n::l("Anonymized (no PHI)", "Anonimizado (sin PHI)"),
+            Self::Off => crate::i18n::l("Off", "Oculto"),
+        }
+    }
+}
+
+impl ViewerApp {
+    pub(crate) fn set_annotation_level(&mut self, level: AnnotationLevel) {
+        self.annotation_level = level;
+        self.show_annotations = level.shows_any();
+    }
+
+    pub(crate) fn cycle_annotation_level(&mut self) {
+        let next = self.annotation_level.next();
+        self.set_annotation_level(next);
+        self.message = Some(format!(
+            "{}: {}",
+            crate::i18n::l("Overlays", "Anotaciones"),
+            next.label()
+        ));
+    }
+}
+
+#[cfg(test)]
+mod annotation_level_tests {
+    use super::AnnotationLevel;
+
+    #[test]
+    fn cycles_four_annotation_levels_and_reports_visibility() {
+        let l0 = AnnotationLevel::Full;
+        assert!(l0.shows_any());
+        let l1 = l0.next();
+        assert_eq!(l1, AnnotationLevel::Minimal);
+        assert!(l1.shows_any());
+        let l2 = l1.next();
+        assert_eq!(l2, AnnotationLevel::Anonymized);
+        assert!(l2.shows_any());
+        let l3 = l2.next();
+        assert_eq!(l3, AnnotationLevel::Off);
+        assert!(!l3.shows_any());
+        assert_eq!(l3.next(), AnnotationLevel::Full);
+    }
+}
+
 pub(crate) struct ViewerApp {
     index: Option<Index>,
     scan: Option<Scan>,
@@ -718,6 +793,7 @@ pub(crate) struct ViewerApp {
     pub(crate) compare_pick_mode: bool,
     pub(crate) show_reference_lines: bool,
     pub(crate) show_annotations: bool,
+    pub(crate) annotation_level: AnnotationLevel,
 
     loader: Loader,
     cache: HashMap<SliceKey, Arc<Frame>>,
@@ -1316,6 +1392,7 @@ impl ViewerApp {
             compare_pick_mode: false,
             show_reference_lines: true,
             show_annotations: true,
+            annotation_level: AnnotationLevel::Full,
             loader: Loader::new(move || ctx.request_repaint()),
             cache: HashMap::new(),
             failed: HashMap::new(),
