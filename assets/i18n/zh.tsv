@@ -1258,3 +1258,7 @@ Lesion CBV:	病灶 CBV：
 Reference WM CBV:	对照白质 CBV：
 Lesion CBF:	病灶 CBF：
 Reference WM CBF:	对照白质 CBF：
+Export DICOM PDF…	导出 DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	将报告保存为携带本研究 UID 的 DICOM 封装 PDF（.dcm）以供 PACS 归档
+DICOM Encapsulated PDF saved: {v0}	已保存 DICOM 封装 PDF：{v0}
+Could not create DICOM PDF: {e}	无法创建 DICOM PDF：{e}

@@ -1258,3 +1258,7 @@ Lesion CBV:	ক্ষতের CBV:
 Reference WM CBV:	রেফারেন্স শ্বেত পদার্থ CBV:
 Lesion CBF:	ক্ষতের CBF:
 Reference WM CBF:	রেফারেন্স শ্বেত পদার্থ CBF:
+Export DICOM PDF…	DICOM PDF এক্সপোর্ট করুন…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	PACS-এর জন্য এই স্টাডির UID সহ রিপোর্টটি DICOM Encapsulated PDF (.dcm) হিসেবে সংরক্ষণ করুন
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF সংরক্ষিত হয়েছে: {v0}
+Could not create DICOM PDF: {e}	DICOM PDF তৈরি করা যায়নি: {e}

@@ -1258,3 +1258,7 @@ Lesion CBV:	CBV очага:
 Reference WM CBV:	CBV референсного БВ:
 Lesion CBF:	CBF очага:
 Reference WM CBF:	CBF референсного БВ:
+Export DICOM PDF…	Экспорт DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Сохранить заключение как DICOM Encapsulated PDF (.dcm) с UID исследования для PACS
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF сохранен: {v0}
+Could not create DICOM PDF: {e}	Не удалось создать DICOM PDF: {e}

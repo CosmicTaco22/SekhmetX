@@ -1258,3 +1258,7 @@ Lesion CBV:	घाव CBV:
 Reference WM CBV:	संदर्भ श्वेत द्रव्य CBV:
 Lesion CBF:	घाव CBF:
 Reference WM CBF:	संदर्भ श्वेत द्रव्य CBF:
+Export DICOM PDF…	DICOM PDF निर्यात करें…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	PACS के लिए इस अध्ययन के UID के साथ रिपोर्ट को DICOM Encapsulated PDF (.dcm) के रूप में सहेजें
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF सहेजा गया: {v0}
+Could not create DICOM PDF: {e}	DICOM PDF नहीं बनाया जा सका: {e}

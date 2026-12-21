@@ -9,6 +9,7 @@
 //! Not from IsiX; the bundled templates are adapted from ThalesMMS/Radiology-Templates
 //! (MIT) and the format follows its Markdown files.
 
+pub mod encapsulated_pdf;
 pub mod import;
 pub mod pdf;
 pub mod rads;

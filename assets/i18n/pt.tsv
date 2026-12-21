@@ -1258,3 +1258,7 @@ Lesion CBV:	CBV da lesão:
 Reference WM CBV:	CBV substância branca ref.:
 Lesion CBF:	CBF da lesão:
 Reference WM CBF:	CBF substância branca ref.:
+Export DICOM PDF…	Exportar DICOM PDF…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Salvar o laudo como DICOM PDF encapsulado (.dcm) com o UID do estudo para PACS
+DICOM Encapsulated PDF saved: {v0}	DICOM PDF encapsulado salvo: {v0}
+Could not create DICOM PDF: {e}	Não foi possível criar o DICOM PDF: {e}

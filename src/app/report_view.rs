@@ -102,6 +102,7 @@ impl ViewerApp {
         let key_count = self.report_ed.study_idx.map_or(0, |si| self.study_key_image_count(si));
         let mut open = true;
         let mut export_pdf = false;
+        let mut export_dicom_pdf = false;
         let mut import = false;
         let mut save_template = false;
         let mut copy_text = false;
@@ -224,6 +225,16 @@ impl ViewerApp {
                     ui.horizontal_wrapped(|ui| {
                         if ui.button(t("Export PDF…", "Exportar PDF…")).clicked() {
                             export_pdf = true;
+                        }
+                        if ui
+                            .button(t("Export DICOM PDF…", "Exportar DICOM PDF…"))
+                            .on_hover_text(t(
+                                "Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS",
+                                "Guardar el informe como DICOM PDF encapsulado (.dcm) con el UID del estudio para PACS",
+                            ))
+                            .clicked()
+                        {
+                            export_dicom_pdf = true;
                         }
                         if ui.button(t("Copy text", "Copiar texto")).clicked() {
                             copy_text = true;
@@ -497,6 +508,9 @@ impl ViewerApp {
         if export_pdf {
             self.export_report_pdf(es);
         }
+        if export_dicom_pdf {
+            self.export_report_dicom_pdf(es);
+        }
     }
 
     fn import_report_template(&mut self, lang_code: &str) {
@@ -619,6 +633,59 @@ impl ViewerApp {
             Err(e) => {
                 crate::i18n::lf("Could not create the PDF: {e}", "No se pudo crear el PDF: {e}", &[("e", &e)])
             }
+        });
+    }
+
+    fn export_report_dicom_pdf(&mut self, es: bool) {
+        let ed = &self.report_ed;
+        let base = if ed.study.trim().is_empty() { "report".to_string() } else { ed.study.trim().to_string() };
+        let file_name: String = base
+            .chars()
+            .map(|c| if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' { c } else { '_' })
+            .collect();
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM Encapsulated PDF", &["dcm"])
+            .set_file_name(format!("{}.dcm", file_name.trim()))
+            .save_file()
+        else {
+            return;
+        };
+        let blocks = self.report_blocks(es);
+        let (regular, bold) = report::pdf::report_faces();
+        let title = crate::i18n::l("Report", "Informe");
+        let study_uid = self
+            .report_ed
+            .study_idx
+            .and_then(|si| self.study_at(si))
+            .map(|st| st.uid.clone());
+        let ed = &self.report_ed;
+        let meta = report::encapsulated_pdf::EncapsulatedPdfMeta {
+            patient_name: ed.patient.clone(),
+            patient_id: ed.patient_id.clone(),
+            birth_date: ed.birth.clone(),
+            study_date: ed.date.clone(),
+            study_description: ed.study.clone(),
+            accession: ed.accession.clone(),
+            study_uid,
+            document_title: if ed.study.trim().is_empty() {
+                title.to_string()
+            } else {
+                ed.study.trim().to_string()
+            },
+        };
+        let result = report::pdf::render(title, &blocks, &regular, bold.as_ref())
+            .and_then(|bytes| report::encapsulated_pdf::write_encapsulated_pdf_dicom(&path, &bytes, &meta));
+        self.report_ed.status = Some(match result {
+            Ok(()) => crate::i18n::lf(
+                "DICOM Encapsulated PDF saved: {v0}",
+                "DICOM PDF encapsulado guardado: {v0}",
+                &[("v0", &path.display())],
+            ),
+            Err(e) => crate::i18n::lf(
+                "Could not create DICOM PDF: {e}",
+                "No se pudo crear el DICOM PDF: {e}",
+                &[("e", &e)],
+            ),
         });
     }
 }

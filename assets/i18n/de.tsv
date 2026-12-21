@@ -1258,3 +1258,7 @@ Lesion CBV:	Läsions-CBV:
 Reference WM CBV:	Referenz-WM-CBV:
 Lesion CBF:	Läsions-CBF:
 Reference WM CBF:	Referenz-WM-CBF:
+Export DICOM PDF…	DICOM-PDF exportieren…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	Befund als DICOM Encapsulated PDF (.dcm) mit Studien-UID für PACS speichern
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF gespeichert: {v0}
+Could not create DICOM PDF: {e}	DICOM-PDF konnte nicht erstellt werden: {e}

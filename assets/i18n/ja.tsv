@@ -1258,3 +1258,7 @@ Lesion CBV:	病変 CBV：
 Reference WM CBV:	対照白質 CBV：
 Lesion CBF:	病変 CBF：
 Reference WM CBF:	対照白質 CBF：
+Export DICOM PDF…	DICOM PDF を書き出し…
+Save report as a DICOM Encapsulated PDF (.dcm) carrying this study's UID for PACS	この検査の UID を含む DICOM Encapsulated PDF（.dcm）として PACS 向けに保存
+DICOM Encapsulated PDF saved: {v0}	DICOM Encapsulated PDF を保存しました：{v0}
+Could not create DICOM PDF: {e}	DICOM PDF を作成できませんでした：{e}
