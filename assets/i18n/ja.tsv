@@ -1282,3 +1282,10 @@ Hide series	シリーズを非表示
 Unhide series	シリーズを表示
 Hidden series ({v0})	非表示のシリーズ ({v0})
 Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n}件の保護された検査をスキップしました。先に右クリックで保護を解除してください。
+Mirror ROI (L↔R)	ROIを左右反転 (L↔R)
+Clone ROI to Linked Viewports	リンク中のビューポートにROIを複製
+Clone ROI to Other Viewports	他のビューポートにROIを複製
+Only 2D ROIs can be mirrored horizontally.	水平反転できるのは2D ROIのみです。
+Mirrored ROI added across image midline (L↔R).	画像の中心線に対して左右反転したROIを追加しました (L↔R)。
+No compatible linked viewport found to clone ROI(s).	ROIを複製できる互換性のあるリンクビューポートが見つかりません。
+Cloned {count} ROI(s) to {vps} viewport(s).	{count}個のROIを{vps}個のビューポートに複製しました。

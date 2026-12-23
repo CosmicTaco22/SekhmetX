@@ -1282,3 +1282,10 @@ Hide series	Скрыть серию
 Unhide series	Показать серию
 Hidden series ({v0})	Скрытые серии ({v0})
 Skipped {n} protected study(ies). Right-click to remove delete protection first.	Пропущено защищенных исследований: {n}. Сначала снимите защиту правой кнопкой мыши.
+Mirror ROI (L↔R)	Отразить ROI (Л↔П)
+Clone ROI to Linked Viewports	Клонировать ROI в связанные окна
+Clone ROI to Other Viewports	Клонировать ROI в другие окна
+Only 2D ROIs can be mirrored horizontally.	Горизонтально можно отразить только 2D ROI.
+Mirrored ROI added across image midline (L↔R).	Отражённая ROI добавлена относительно средней линии (Л↔П).
+No compatible linked viewport found to clone ROI(s).	Не найдено совместимого связанного окна для клонирования ROI.
+Cloned {count} ROI(s) to {vps} viewport(s).	Клонировано ROI ({count}) в окна ({vps}).

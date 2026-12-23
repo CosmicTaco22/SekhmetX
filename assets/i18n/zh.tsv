@@ -1282,3 +1282,10 @@ Hide series	隐藏序列
 Unhide series	显示序列
 Hidden series ({v0})	已隐藏序列 ({v0})
 Skipped {n} protected study(ies). Right-click to remove delete protection first.	已跳过 {n} 项受保护的检查。请先右键取消删除保护。
+Mirror ROI (L↔R)	左右镜像 ROI (L↔R)
+Clone ROI to Linked Viewports	将 ROI 克隆到联动视口
+Clone ROI to Other Viewports	将 ROI 克隆到其他视口
+Only 2D ROIs can be mirrored horizontally.	仅支持对 2D ROI 进行水平镜像。
+Mirrored ROI added across image midline (L↔R).	已沿图像中线添加左右镜像 ROI (L↔R)。
+No compatible linked viewport found to clone ROI(s).	未找到可克隆 ROI 的兼容联动视口。
+Cloned {count} ROI(s) to {vps} viewport(s).	已将 {count} 个 ROI 克隆到 {vps} 个视口。

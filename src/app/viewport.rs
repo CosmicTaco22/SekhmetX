@@ -2224,6 +2224,35 @@ impl ViewerApp {
                     .and_then(|mk| self.measures.get(mk))
                     .is_some_and(|v| !v.is_empty())
                 {
+                    let mirror_lbl = crate::i18n::l("Mirror ROI (L↔R)", "Espejar ROI (I↔D)");
+                    if ui.button(mirror_lbl).clicked() {
+                        self.mirror_selected_roi_horizontal(vp_idx);
+                        ui.close();
+                    }
+                    let cell_count = self.tiling.cell_count();
+                    let my_group = self.viewports[vp_idx].link_group;
+                    let has_other_vp = (0..cell_count).any(|i| {
+                        i != vp_idx
+                            && self.viewports[i].selected.is_some()
+                            && (my_group == 0 || self.viewports[i].link_group == my_group)
+                    });
+                    if has_other_vp {
+                        let clone_lbl = if my_group > 0 {
+                            crate::i18n::l(
+                                "Clone ROI to Linked Viewports",
+                                "Clonar ROI a visores enlazados",
+                            )
+                        } else {
+                            crate::i18n::l(
+                                "Clone ROI to Other Viewports",
+                                "Clonar ROI a otros visores",
+                            )
+                        };
+                        if ui.button(clone_lbl).clicked() {
+                            self.clone_roi_to_linked_viewports(vp_idx);
+                            ui.close();
+                        }
+                    }
                     let hist_lbl = if self.show_roi_histogram { crate::i18n::l("Hide ROI Histogram / Profile", "Ocultar histograma / perfil ROI") } else { crate::i18n::l("Show ROI Histogram / Profile", "Mostrar histograma / perfil ROI") };
                     if ui.button(hist_lbl).clicked() {
                         self.show_roi_histogram = !self.show_roi_histogram;

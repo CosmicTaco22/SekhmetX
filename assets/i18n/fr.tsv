@@ -1282,3 +1282,10 @@ Hide series	Masquer la série
 Unhide series	Afficher la série
 Hidden series ({v0})	Séries masquées ({v0})
 Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} étude(s) protégée(s) ignorée(s). Faites un clic droit pour retirer la protection.
+Mirror ROI (L↔R)	Miroir ROI (G↔D)
+Clone ROI to Linked Viewports	Cloner la ROI vers les fenêtres liées
+Clone ROI to Other Viewports	Cloner la ROI vers les autres fenêtres
+Only 2D ROIs can be mirrored horizontally.	Seules les ROI 2D peuvent être mises en miroir horizontalement.
+Mirrored ROI added across image midline (L↔R).	ROI en miroir ajoutée par rapport à la ligne médiane (G↔D).
+No compatible linked viewport found to clone ROI(s).	Aucune fenêtre liée compatible trouvée pour cloner la ROI.
+Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI clonée(s) vers {vps} fenêtre(s).

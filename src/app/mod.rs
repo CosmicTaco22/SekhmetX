@@ -114,7 +114,7 @@ pub(crate) enum AlbumAction {
     EditSmart(Option<i64>),
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Measure {
     /// End points in unrotated image pixel coordinates.
     Length(Pos2, Pos2),
@@ -302,6 +302,52 @@ impl Measure {
             }
         };
         Some((mapped, kept_pixels))
+    }
+
+    /// Mirrors a 2D ROI left-to-right across the vertical midline of an image of width `image_width`
+    /// (`x -> (image_width - 1) - x`). Returns `None` for cross-slice 3D patient-space measures.
+    pub(crate) fn mirror_horizontal(&self, image_width: u32) -> Option<Self> {
+        if image_width < 2 {
+            return None;
+        }
+        let max_x = (image_width - 1) as f32;
+        let flip = |p: Pos2| pos2(max_x - p.x, p.y);
+        let mirrored = match self {
+            Self::Length(a, b) => Self::Length(flip(*a), flip(*b)),
+            Self::Angle(a, v, b) => Self::Angle(flip(*a), flip(*v), flip(*b)),
+            Self::Cobb(a1, b1, a2, b2) => {
+                Self::Cobb(flip(*a1), flip(*b1), flip(*a2), flip(*b2))
+            }
+            Self::Arrow { tip, tail, text } => Self::Arrow {
+                tip: flip(*tip),
+                tail: flip(*tail),
+                text: text.clone(),
+            },
+            Self::Oval(a, b) => Self::Oval(flip(*a), flip(*b)),
+            Self::Rect(a, b) => Self::Rect(flip(*a), flip(*b)),
+            Self::Polygon(pts) => Self::Polygon(pts.iter().copied().map(flip).collect()),
+            Self::Pencil(pts) => Self::Pencil(pts.iter().copied().map(flip).collect()),
+            Self::OpenPolygon(pts) => Self::OpenPolygon(pts.iter().copied().map(flip).collect()),
+            Self::Point(p) => Self::Point(flip(*p)),
+            Self::Brush { name, mask, color } => {
+                if mask.is_empty() || mask.width <= 0 || mask.height <= 0 {
+                    return None;
+                }
+                let mut m = mask.clone();
+                m.up_left_x = (image_width as i32) - (mask.up_left_x + mask.width);
+                let w = mask.width as usize;
+                for row in m.buffer.chunks_exact_mut(w) {
+                    row.reverse();
+                }
+                Self::Brush {
+                    name: name.clone(),
+                    mask: m,
+                    color: *color,
+                }
+            }
+            Self::VolumeLength { .. } | Self::VolumePath { .. } => return None,
+        };
+        Some(mirrored)
     }
 
     pub(crate) fn to_persisted(&self) -> crate::db::PersistedMeasure {
@@ -2983,6 +3029,152 @@ impl ViewerApp {
                 &[("count", &pasted)],
             ));
         }
+    }
+
+    /// Mirrors the selected ROI (or the most recent ROI on the active slice) left-to-right across
+    /// the image vertical midline, appending it as a single undoable step.
+    pub(crate) fn mirror_selected_roi_horizontal(&mut self, vp_idx: usize) {
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let Some(k) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let Some(list) = self.measures.get(&k) else {
+            return;
+        };
+        let src_measure = if let Some((ref sp, sfr, idx)) = self.selected_roi
+            && *sp == k.0
+            && sfr == k.1
+            && let Some(m) = list.get(idx)
+        {
+            Some(m.clone())
+        } else {
+            list.last().cloned()
+        };
+        let Some(src_measure) = src_measure else {
+            return;
+        };
+        let Some(mirrored) = src_measure.mirror_horizontal(frame.width) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "Only 2D ROIs can be mirrored horizontally.",
+                    "Solo los ROI 2D pueden espejarse horizontalmente.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let mut after = list.clone();
+        let new_idx = after.len();
+        after.push(mirrored);
+        self.apply_roi_batch(vec![(k.clone(), after)]);
+        self.selected_roi = Some((k.0, k.1, new_idx));
+        self.message = Some(
+            crate::i18n::l(
+                "Mirrored ROI added across image midline (L↔R).",
+                "ROI espejado añadido respecto a la línea media (I↔D).",
+            )
+            .to_string(),
+        );
+    }
+
+    /// Clones the selected ROI (or all ROIs on the active slice) to all other linked viewports
+    /// (or all other loaded viewports in the grid when unlinked), preserving physical mm geometry
+    /// across differing pixel spacings in a single atomic undo step.
+    pub(crate) fn clone_roi_to_linked_viewports(&mut self, vp_idx: usize) {
+        let Some(src_frame_raw) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let Some(src_key) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let src_series_uid = self
+            .viewport_series(vp_idx)
+            .map(|s| s.uid.clone())
+            .unwrap_or_default();
+        let src_frame =
+            crate::roi::association::RoiCopyFrame::from_frame(&src_frame_raw, src_series_uid);
+
+        let to_clone: Vec<Measure> = if let Some((ref sp, sfr, idx)) = self.selected_roi
+            && *sp == src_key.0
+            && sfr == src_key.1
+            && let Some(m) = self.measures.get(&src_key).and_then(|v| v.get(idx))
+        {
+            vec![m.clone()]
+        } else {
+            self.measures.get(&src_key).cloned().unwrap_or_default()
+        };
+        if to_clone.is_empty() {
+            return;
+        }
+
+        let cell_count = self.tiling.cell_count();
+        let my_group = self.viewports[vp_idx].link_group;
+        let targets: Vec<usize> = (0..cell_count)
+            .filter(|&i| {
+                i != vp_idx
+                    && self.viewports[i].selected.is_some()
+                    && (my_group == 0 || self.viewports[i].link_group == my_group)
+            })
+            .collect();
+
+        let mut pending: HashMap<(PathBuf, u32), Vec<Measure>> = HashMap::new();
+        let mut target_vp_count = 0usize;
+        let mut cloned_total = 0usize;
+
+        for other in targets {
+            let Some(dst_frame_raw) = self.viewport_frame(other).cloned() else {
+                continue;
+            };
+            let Some(dst_key) = self.viewport_measure_key(other) else {
+                continue;
+            };
+            if dst_key == src_key {
+                continue;
+            }
+            let dst_series_uid = self
+                .viewport_series(other)
+                .map(|s| s.uid.clone())
+                .unwrap_or_default();
+            let dst_frame =
+                crate::roi::association::RoiCopyFrame::from_frame(&dst_frame_raw, dst_series_uid);
+
+            let entry = pending
+                .entry(dst_key.clone())
+                .or_insert_with(|| self.measures.get(&dst_key).cloned().unwrap_or_default());
+            let mut added_here = 0usize;
+            for m in &to_clone {
+                if let Some((mapped, _)) = m.remap_for_paste(&src_frame, &dst_frame)
+                    && !mapped.is_degenerate()
+                {
+                    entry.push(mapped);
+                    added_here += 1;
+                }
+            }
+            if added_here > 0 {
+                target_vp_count += 1;
+                cloned_total += added_here;
+            }
+        }
+
+        if cloned_total == 0 {
+            self.message = Some(
+                crate::i18n::l(
+                    "No compatible linked viewport found to clone ROI(s).",
+                    "No se encontró un visor enlazado compatible para clonar los ROI.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let batch: Vec<((PathBuf, u32), Vec<Measure>)> = pending.into_iter().collect();
+        self.apply_roi_batch(batch);
+        self.message = Some(crate::i18n::lf(
+            "Cloned {count} ROI(s) to {vps} viewport(s).",
+            "Se clonaron {count} ROI(s) a {vps} visor(es).",
+            &[("count", &cloned_total), ("vps", &target_vp_count)],
+        ));
     }
 
     /// Returns `(storage_key, index_in_vec, Measure)` for all cross-slice patient-space ROIs
@@ -7164,5 +7356,55 @@ mod cache_retention_tests {
             true,
             256,
         ));
+    }
+
+    #[test]
+    fn measure_mirror_horizontal_flips_2d_shapes_and_brush() {
+        let len = Measure::Length(pos2(10.0, 20.0), pos2(30.0, 40.0));
+        let mirrored_len = len.mirror_horizontal(512).unwrap();
+        assert_eq!(
+            mirrored_len,
+            Measure::Length(pos2(501.0, 20.0), pos2(481.0, 40.0))
+        );
+        // Mirroring twice returns the exact original coordinates.
+        assert_eq!(mirrored_len.mirror_horizontal(512).unwrap(), len);
+
+        let oval = Measure::Oval(pos2(50.0, 100.0), pos2(90.0, 140.0));
+        let mirrored_oval = oval.mirror_horizontal(256).unwrap();
+        assert_eq!(
+            mirrored_oval,
+            Measure::Oval(pos2(205.0, 100.0), pos2(165.0, 140.0))
+        );
+
+        let mask = crate::roi::brush::RoiBrushMask::from_region(
+            2,
+            4,
+            3,
+            2,
+            vec![0xFF, 0, 0, 0, 0xFF, 0xFF],
+        );
+        let brush = Measure::Brush {
+            name: "Lesion".into(),
+            mask,
+            color: [255, 0, 0],
+        };
+        let mirrored_brush = brush.mirror_horizontal(10).unwrap();
+        match mirrored_brush {
+            Measure::Brush { mask, .. } => {
+                assert_eq!(mask.up_left_x, 5);
+                assert_eq!(mask.up_left_y, 4);
+                assert_eq!(mask.buffer, vec![0, 0, 0xFF, 0xFF, 0xFF, 0]);
+            }
+            _ => panic!("expected mirrored Brush"),
+        }
+
+        let vol = Measure::VolumeLength {
+            a_lps: [0.0, 0.0, 0.0],
+            b_lps: [10.0, 0.0, 0.0],
+            series_uid: "1.2".into(),
+            frame_of_reference_uid: "1.3".into(),
+            position_revision: 1,
+        };
+        assert!(vol.mirror_horizontal(512).is_none());
     }
 }

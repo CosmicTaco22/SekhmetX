@@ -1282,3 +1282,10 @@ Hide series	श्रृंखला छिपाएं
 Unhide series	श्रृंखला दिखाएं
 Hidden series ({v0})	छिपी श्रृंखलाएं ({v0})
 Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} सुरक्षित अध्ययन छोड़ दिए गए। सुरक्षा हटाने के लिए पहले राइट-क्लिक करें।
+Mirror ROI (L↔R)	ROI मिरर करें (L↔R)
+Clone ROI to Linked Viewports	लिंक किए गए व्यूपोर्ट में ROI क्लोन करें
+Clone ROI to Other Viewports	अन्य व्यूपोर्ट में ROI क्लोन करें
+Only 2D ROIs can be mirrored horizontally.	केवल 2D ROI को क्षैतिज रूप से मिरर किया जा सकता है।
+Mirrored ROI added across image midline (L↔R).	छवि की मध्य रेखा के पार मिरर ROI जोड़ा गया (L↔R)।
+No compatible linked viewport found to clone ROI(s).	ROI क्लोन करने के लिए कोई संगत लिंक किया गया व्यूपोर्ट नहीं मिला।
+Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI को {vps} व्यूपोर्ट में क्लोन किया गया।

@@ -1282,3 +1282,10 @@ Hide series	সিরিজ লুকান
 Unhide series	সিরিজ দেখান
 Hidden series ({v0})	লুকানো সিরিজ ({v0})
 Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n}টি সুরক্ষিত অধ্যয়ন বাদ দেওয়া হয়েছে। প্রথমে সুরক্ষা সরাতে রাইট-ক্লিক করুন।
+Mirror ROI (L↔R)	ROI মিরর করুন (L↔R)
+Clone ROI to Linked Viewports	লিঙ্কড ভিউপোর্টে ROI ক্লোন করুন
+Clone ROI to Other Viewports	অন্যান্য ভিউপোর্টে ROI ক্লোন করুন
+Only 2D ROIs can be mirrored horizontally.	শুধুমাত্র 2D ROI অনুভূমিকভাবে মিরর করা যাবে।
+Mirrored ROI added across image midline (L↔R).	ছবির মধ্যরেখা জুড়ে মিরর ROI যোগ করা হয়েছে (L↔R)।
+No compatible linked viewport found to clone ROI(s).	ROI ক্লোন করার জন্য কোনো সামঞ্জস্যপূর্ণ লিঙ্কড ভিউপোর্ট পাওয়া যায়নি।
+Cloned {count} ROI(s) to {vps} viewport(s).	{count}টি ROI {vps}টি ভিউপোর্টে ক্লোন করা হয়েছে।
