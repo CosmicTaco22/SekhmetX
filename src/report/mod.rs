@@ -10,6 +10,7 @@
 //! (MIT) and the format follows its Markdown files.
 
 pub mod encapsulated_pdf;
+pub mod film_composer;
 pub mod import;
 pub mod pdf;
 pub mod rads;

@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	Apenas ROIs 2D podem ser espelhadas h
 Mirrored ROI added across image midline (L↔R).	ROI espelhada adicionada na linha média da imagem (E↔D).
 No compatible linked viewport found to clone ROI(s).	Nenhum visor vinculado compatível encontrado para clonar a ROI.
 Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI(s) clonada(s) para {vps} visor(es).
+Film Sheet Composer (PDF)…	Compositor de Placa / Filme (PDF)…
+Film Sheet Composer (PDF)	Compositor de Placa / Filme (PDF)
++ Active Viewport	+ Visor ativo
++ All Visible Viewports	+ Todos os visores visíveis
++ Key Images	+ Imagens-chave
+Grid:	Grade:
+Page:	Página:
+Landscape	Paisagem
+Dark film background	Fundo escuro de filme
+Tile captions	Legendas das imagens
+Header banner	Cabeçalho
+Header:	Cabeçalho:
+Export Film PDF…	Exportar PDF da Placa…
+{n} image(s) · {p} page(s) at {grid}	{n} imagem(ns) · {p} página(s) em {grid}
+Add at least one image before exporting.	Adicione pelo menos uma imagem antes de exportar.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	PDF da placa salvo ({n} imagens, {p} página(s)): {path}
+Film PDF export failed: {e}	Falha ao exportar PDF da placa: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Clique em "+ Visor ativo" ou "+ Imagens-chave" para preencher esta placa.
+No image loaded in the active viewport.	Nenhuma imagem carregada no visor ativo.
+Added {n} viewport image(s) to film sheet.	{n} imagem(ns) de visor adicionada(s) à placa.
+No Key Images marked in the active study.	Nenhuma imagem-chave marcada no estudo ativo.
+Added {n} Key Image(s) to film sheet.	{n} imagem(ns)-chave adicionada(s) à placa.

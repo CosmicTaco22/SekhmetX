@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	Горизонтально можно
 Mirrored ROI added across image midline (L↔R).	Отражённая ROI добавлена относительно средней линии (Л↔П).
 No compatible linked viewport found to clone ROI(s).	Не найдено совместимого связанного окна для клонирования ROI.
 Cloned {count} ROI(s) to {vps} viewport(s).	Клонировано ROI ({count}) в окна ({vps}).
+Film Sheet Composer (PDF)…	Компоновщик снимков на лист (PDF)…
+Film Sheet Composer (PDF)	Компоновщик снимков на лист (PDF)
++ Active Viewport	+ Активное окно
++ All Visible Viewports	+ Все видимые окна
++ Key Images	+ Ключевые снимки
+Grid:	Сетка:
+Page:	Страница:
+Landscape	Альбомная
+Dark film background	Тёмный фон плёнки
+Tile captions	Подписи снимков
+Header banner	Заголовок
+Header:	Заголовок:
+Export Film PDF…	Экспорт листа в PDF…
+{n} image(s) · {p} page(s) at {grid}	Изображений: {n} · стр.: {p} ({grid})
+Add at least one image before exporting.	Добавьте хотя бы одно изображение перед экспортом.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	PDF листа сохранён ({n} снимков, {p} стр.): {path}
+Film PDF export failed: {e}	Ошибка экспорта PDF листа: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Нажмите «+ Активное окно» или «+ Ключевые снимки», чтобы добавить изображения.
+No image loaded in the active viewport.	В активном окне нет загруженного изображения.
+Added {n} viewport image(s) to film sheet.	Добавлено изображений из окон: {n}.
+No Key Images marked in the active study.	В активном исследовании нет отмеченных ключевых снимков.
+Added {n} Key Image(s) to film sheet.	Добавлено ключевых снимков: {n}.

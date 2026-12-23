@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	Nur 2D-ROIs können horizontal gespie
 Mirrored ROI added across image midline (L↔R).	Gespiegelte ROI über die Bildmitte hinzugefügt (L↔R).
 No compatible linked viewport found to clone ROI(s).	Kein kompatibles verknüpftes Ansichtsfenster zum Klonen gefunden.
 Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI(s) auf {vps} Ansichtsfenster geklont.
+Film Sheet Composer (PDF)…	Filmbogen-Composer (PDF)…
+Film Sheet Composer (PDF)	Filmbogen-Composer (PDF)
++ Active Viewport	+ Aktives Ansichtsfenster
++ All Visible Viewports	+ Alle sichtbaren Fenster
++ Key Images	+ Schlüsselbilder
+Grid:	Raster:
+Page:	Seite:
+Landscape	Querformat
+Dark film background	Dunkler Filmhintergrund
+Tile captions	Bildunterschriften
+Header banner	Kopfzeile
+Header:	Kopfzeile:
+Export Film PDF…	Film-PDF exportieren…
+{n} image(s) · {p} page(s) at {grid}	{n} Bild(er) · {p} Seite(n) im {grid}-Raster
+Add at least one image before exporting.	Bitte zuerst mindestens ein Bild hinzufügen.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	Filmbogen-PDF gespeichert ({n} Bilder, {p} Seite(n)): {path}
+Film PDF export failed: {e}	Film-PDF-Export fehlgeschlagen: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Klicken Sie auf „+ Aktives Ansichtsfenster“ oder „+ Schlüsselbilder“, um diesen Bogen zu füllen.
+No image loaded in the active viewport.	Im aktiven Ansichtsfenster ist kein Bild geladen.
+Added {n} viewport image(s) to film sheet.	{n} Ansichtsfenster-Bild(er) zum Filmbogen hinzugefügt.
+No Key Images marked in the active study.	Keine Schlüsselbilder in der aktiven Studie markiert.
+Added {n} Key Image(s) to film sheet.	{n} Schlüsselbild(er) zum Filmbogen hinzugefügt.

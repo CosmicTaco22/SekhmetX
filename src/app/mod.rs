@@ -13,6 +13,7 @@ mod modals;
 mod mpr_sync;
 mod overlays;
 mod photo_view;
+mod film_view;
 mod report_view;
 mod share;
 mod routing_view;
@@ -1134,6 +1135,7 @@ pub(crate) struct ViewerApp {
     pub(crate) scp_stop: Option<Arc<std::sync::atomic::AtomicBool>>,
     pub(crate) report_template: String,
     pub(crate) report_ed: report_view::ReportEditor,
+    pub(crate) film_composer: film_view::FilmComposerState,
     pub(crate) custom_shortcuts: HashMap<String, String>,
     pub(crate) show_detached_library: bool,
     pub(crate) meta_edit_field: usize,
@@ -1671,6 +1673,7 @@ impl ViewerApp {
             scp_stop: None,
             report_template: saved_report_template,
             report_ed: Default::default(),
+            film_composer: Default::default(),
             custom_shortcuts: saved_custom_shortcuts,
             show_detached_library: false,
             meta_edit_field: 0,
@@ -7026,6 +7029,7 @@ impl eframe::App for ViewerApp {
         self.draw_pacs_modal(&ctx);
         self.draw_slides_export_modal(&ctx);
         self.draw_report_editor(&ctx);
+        self.draw_film_composer(&ctx);
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
         self.draw_guided_modal(&ctx);

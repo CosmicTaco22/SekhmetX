@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	仅支持对 2D ROI 进行水平镜�
 Mirrored ROI added across image midline (L↔R).	已沿图像中线添加左右镜像 ROI (L↔R)。
 No compatible linked viewport found to clone ROI(s).	未找到可克隆 ROI 的兼容联动视口。
 Cloned {count} ROI(s) to {vps} viewport(s).	已将 {count} 个 ROI 克隆到 {vps} 个视口。
+Film Sheet Composer (PDF)…	胶片排版器 (PDF)…
+Film Sheet Composer (PDF)	胶片排版器 (PDF)
++ Active Viewport	+ 当前视口
++ All Visible Viewports	+ 所有可见视口
++ Key Images	+ 关键图像
+Grid:	网格：
+Page:	纸张：
+Landscape	横向
+Dark film background	深色胶片背景
+Tile captions	图像标注
+Header banner	页眉横幅
+Header:	页眉：
+Export Film PDF…	导出胶片 PDF…
+{n} image(s) · {p} page(s) at {grid}	{n} 张图像 · {p} 页 ({grid})
+Add at least one image before exporting.	导出前请至少添加一张图像。
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	已保存胶片 PDF（{n} 张图像，{p} 页）：{path}
+Film PDF export failed: {e}	胶片 PDF 导出失败：{e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	点击“+ 当前视口”或“+ 关键图像”向此胶片添加图像。
+No image loaded in the active viewport.	当前视口中未加载图像。
+Added {n} viewport image(s) to film sheet.	已向胶片添加 {n} 张视口图像。
+No Key Images marked in the active study.	当前检查中没有标记的关键图像。
+Added {n} Key Image(s) to film sheet.	已向胶片添加 {n} 张关键图像。

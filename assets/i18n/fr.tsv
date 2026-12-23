@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	Seules les ROI 2D peuvent être mises
 Mirrored ROI added across image midline (L↔R).	ROI en miroir ajoutée par rapport à la ligne médiane (G↔D).
 No compatible linked viewport found to clone ROI(s).	Aucune fenêtre liée compatible trouvée pour cloner la ROI.
 Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI clonée(s) vers {vps} fenêtre(s).
+Film Sheet Composer (PDF)…	Compositeur de planche film (PDF)…
+Film Sheet Composer (PDF)	Compositeur de planche film (PDF)
++ Active Viewport	+ Fenêtre active
++ All Visible Viewports	+ Toutes les fenêtres visibles
++ Key Images	+ Images clés
+Grid:	Grille :
+Page:	Page :
+Landscape	Paysage
+Dark film background	Fond film sombre
+Tile captions	Légendes des vignettes
+Header banner	Bandeau d'en-tête
+Header:	En-tête :
+Export Film PDF…	Exporter le film PDF…
+{n} image(s) · {p} page(s) at {grid}	{n} image(s) · {p} page(s) en {grid}
+Add at least one image before exporting.	Ajoutez au moins une image avant d'exporter.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	Planche film PDF enregistrée ({n} images, {p} page(s)) : {path}
+Film PDF export failed: {e}	Échec de l'export PDF de la planche : {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Cliquez sur « + Fenêtre active » ou « + Images clés » pour remplir cette planche.
+No image loaded in the active viewport.	Aucune image chargée dans la fenêtre active.
+Added {n} viewport image(s) to film sheet.	{n} image(s) de fenêtre ajoutée(s) à la planche.
+No Key Images marked in the active study.	Aucune image clé marquée dans l'étude active.
+Added {n} Key Image(s) to film sheet.	{n} image(s) clé(s) ajoutée(s) à la planche.

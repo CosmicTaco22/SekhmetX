@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	শুধুমাত্র 2D ROI �
 Mirrored ROI added across image midline (L↔R).	ছবির মধ্যরেখা জুড়ে মিরর ROI যোগ করা হয়েছে (L↔R)।
 No compatible linked viewport found to clone ROI(s).	ROI ক্লোন করার জন্য কোনো সামঞ্জস্যপূর্ণ লিঙ্কড ভিউপোর্ট পাওয়া যায়নি।
 Cloned {count} ROI(s) to {vps} viewport(s).	{count}টি ROI {vps}টি ভিউপোর্টে ক্লোন করা হয়েছে।
+Film Sheet Composer (PDF)…	ফিল্ম শিট কম্পোজার (PDF)…
+Film Sheet Composer (PDF)	ফিল্ম শিট কম্পোজার (PDF)
++ Active Viewport	+ সক্রিয় ভিউপোর্ট
++ All Visible Viewports	+ সব দৃশ্যমান ভিউপোর্ট
++ Key Images	+ মূল ছবিসমূহ
+Grid:	গ্রিড:
+Page:	পৃষ্ঠা:
+Landscape	আড়াআড়ি
+Dark film background	অন্ধকার ফিল্ম ব্যাকগ্রাউন্ড
+Tile captions	ছবির ক্যাপশন
+Header banner	হেডার ব্যানার
+Header:	হেডার:
+Export Film PDF…	ফিল্ম PDF রপ্তানি…
+{n} image(s) · {p} page(s) at {grid}	{n}টি ছবি · {p}টি পৃষ্ঠা ({grid})
+Add at least one image before exporting.	রপ্তানি করার আগে অন্তত একটি ছবি যোগ করুন।
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	ফিল্ম শিট PDF সংরক্ষিত ({n}টি ছবি, {p}টি পৃষ্ঠা): {path}
+Film PDF export failed: {e}	ফিল্ম PDF রপ্তানি ব্যর্থ: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	এই ফিল্ম শিটটি পূরণ করতে "+ সক্রিয় ভিউপোর্ট" বা "+ মূল ছবিসমূহ" ক্লিক করুন।
+No image loaded in the active viewport.	সক্রিয় ভিউপোর্টে কোনো ছবি লোড করা নেই।
+Added {n} viewport image(s) to film sheet.	ফিল্ম শিটে {n}টি ভিউপোর্ট ছবি যোগ করা হয়েছে।
+No Key Images marked in the active study.	সক্রিয় অধ্যয়নে কোনো মূল ছবি চিহ্নিত নেই।
+Added {n} Key Image(s) to film sheet.	ফিল্ম শিটে {n}টি মূল ছবি যোগ করা হয়েছে।

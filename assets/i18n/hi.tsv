@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	केवल 2D ROI को क्ष�
 Mirrored ROI added across image midline (L↔R).	छवि की मध्य रेखा के पार मिरर ROI जोड़ा गया (L↔R)।
 No compatible linked viewport found to clone ROI(s).	ROI क्लोन करने के लिए कोई संगत लिंक किया गया व्यूपोर्ट नहीं मिला।
 Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI को {vps} व्यूपोर्ट में क्लोन किया गया।
+Film Sheet Composer (PDF)…	फिल्म शीट कंपोजर (PDF)…
+Film Sheet Composer (PDF)	फिल्म शीट कंपोजर (PDF)
++ Active Viewport	+ सक्रिय व्यूपोर्ट
++ All Visible Viewports	+ सभी दृश्य व्यूपोर्ट
++ Key Images	+ मुख्य छवियाँ
+Grid:	ग्रिड:
+Page:	पृष्ठ:
+Landscape	लैंडस्केप
+Dark film background	डार्क फिल्म बैकग्राउंड
+Tile captions	छवि कैप्शन
+Header banner	हेडर बैनर
+Header:	हेडर:
+Export Film PDF…	फिल्म PDF निर्यात करें…
+{n} image(s) · {p} page(s) at {grid}	{n} छवि(याँ) · {p} पृष्ठ ({grid})
+Add at least one image before exporting.	निर्यात करने से पहले कम से कम एक छवि जोड़ें।
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	फिल्म शीट PDF सहेजा गया ({n} छवियाँ, {p} पृष्ठ): {path}
+Film PDF export failed: {e}	फिल्म PDF निर्यात विफल: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	इस फिल्म शीट को भरने के लिए "+ सक्रिय व्यूपोर्ट" या "+ मुख्य छवियाँ" पर क्लिक करें।
+No image loaded in the active viewport.	सक्रिय व्यूपोर्ट में कोई छवि लोड नहीं है।
+Added {n} viewport image(s) to film sheet.	फिल्म शीट में {n} व्यूपोर्ट छवि(याँ) जोड़ी गईं।
+No Key Images marked in the active study.	सक्रिय अध्ययन में कोई मुख्य छवि चिह्नित नहीं है।
+Added {n} Key Image(s) to film sheet.	फिल्म शीट में {n} मुख्य छवि(याँ) जोड़ी गईं।

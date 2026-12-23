@@ -1289,3 +1289,25 @@ Only 2D ROIs can be mirrored horizontally.	水平反転できるのは2D ROIの�
 Mirrored ROI added across image midline (L↔R).	画像の中心線に対して左右反転したROIを追加しました (L↔R)。
 No compatible linked viewport found to clone ROI(s).	ROIを複製できる互換性のあるリンクビューポートが見つかりません。
 Cloned {count} ROI(s) to {vps} viewport(s).	{count}個のROIを{vps}個のビューポートに複製しました。
+Film Sheet Composer (PDF)…	フィルムシート作成 (PDF)…
+Film Sheet Composer (PDF)	フィルムシート作成 (PDF)
++ Active Viewport	+ アクティブビューポート
++ All Visible Viewports	+ 表示中の全ビューポート
++ Key Images	+ キー画像
+Grid:	グリッド:
+Page:	用紙:
+Landscape	横向き
+Dark film background	暗色フィルム背景
+Tile captions	画像キャプション
+Header banner	ヘッダーバナー
+Header:	ヘッダー:
+Export Film PDF…	フィルムPDFを書き出し…
+{n} image(s) · {p} page(s) at {grid}	{n}枚の画像 · {p}ページ ({grid})
+Add at least one image before exporting.	書き出す前に画像を1枚以上追加してください。
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	フィルムシートPDFを保存しました ({n}枚・{p}ページ): {path}
+Film PDF export failed: {e}	フィルムPDFの書き出しに失敗しました: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	「+ アクティブビューポート」または「+ キー画像」をクリックして画像を追加してください。
+No image loaded in the active viewport.	アクティブなビューポートに画像が読み込まれていません。
+Added {n} viewport image(s) to film sheet.	ビューポート画像を{n}枚フィルムシートに追加しました。
+No Key Images marked in the active study.	アクティブな検査にマークされたキー画像がありません。
+Added {n} Key Image(s) to film sheet.	キー画像を{n}枚フィルムシートに追加しました。
