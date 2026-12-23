@@ -1311,3 +1311,4 @@ No image loaded in the active viewport.	Tidak ada gambar yang dimuat di viewport
 Added {n} viewport image(s) to film sheet.	Menambahkan {n} gambar viewport ke lembar film.
 No Key Images marked in the active study.	Tidak ada Gambar Kunci yang ditandai dalam studi aktif.
 Added {n} Key Image(s) to film sheet.	Menambahkan {n} Gambar Kunci ke lembar film.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Ekspor Permukaan 3D (.stl, .3mf, .glb, .obj, .ply)

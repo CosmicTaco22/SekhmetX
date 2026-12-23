@@ -1311,3 +1311,4 @@ No image loaded in the active viewport.	В активном окне нет за
 Added {n} viewport image(s) to film sheet.	Добавлено изображений из окон: {n}.
 No Key Images marked in the active study.	В активном исследовании нет отмеченных ключевых снимков.
 Added {n} Key Image(s) to film sheet.	Добавлено ключевых снимков: {n}.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Экспорт 3D-поверхности (.stl, .3mf, .glb, .obj, .ply)

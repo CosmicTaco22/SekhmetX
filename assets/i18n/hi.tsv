@@ -1311,3 +1311,4 @@ No image loaded in the active viewport.	सक्रिय व्यूपोर
 Added {n} viewport image(s) to film sheet.	फिल्म शीट में {n} व्यूपोर्ट छवि(याँ) जोड़ी गईं।
 No Key Images marked in the active study.	सक्रिय अध्ययन में कोई मुख्य छवि चिह्नित नहीं है।
 Added {n} Key Image(s) to film sheet.	फिल्म शीट में {n} मुख्य छवि(याँ) जोड़ी गईं।
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D सतह निर्यात करें (.stl, .3mf, .glb, .obj, .ply)

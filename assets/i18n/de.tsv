@@ -1311,3 +1311,4 @@ No image loaded in the active viewport.	Im aktiven Ansichtsfenster ist kein Bild
 Added {n} viewport image(s) to film sheet.	{n} Ansichtsfenster-Bild(er) zum Filmbogen hinzugefügt.
 No Key Images marked in the active study.	Keine Schlüsselbilder in der aktiven Studie markiert.
 Added {n} Key Image(s) to film sheet.	{n} Schlüsselbild(er) zum Filmbogen hinzugefügt.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D-Oberfläche exportieren (.stl, .3mf, .glb, .obj, .ply)

@@ -3850,6 +3850,7 @@ impl ViewerApp {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("STL", &["stl"])
             .add_filter("3MF", &["3mf"])
+            .add_filter("glTF Binary (GLB)", &["glb"])
             .add_filter("OBJ", &["obj"])
             .add_filter("PLY", &["ply"])
             .set_file_name("surface.stl")

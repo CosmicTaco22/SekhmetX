@@ -1149,7 +1149,7 @@ impl ViewerApp {
                                     ui.close();
                                 }
                             });
-                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)");
+                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .glb, .obj, .ply)");
                         ui.menu_button(stl_lbl, |ui| {
                             // Fewer triangles make smaller files for printing and sharing (from Ruthos).
                             for detail in crate::imaging::decimate::Detail::ALL {

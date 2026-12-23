@@ -1311,3 +1311,4 @@ No image loaded in the active viewport.	সক্রিয় ভিউপোর
 Added {n} viewport image(s) to film sheet.	ফিল্ম শিটে {n}টি ভিউপোর্ট ছবি যোগ করা হয়েছে।
 No Key Images marked in the active study.	সক্রিয় অধ্যয়নে কোনো মূল ছবি চিহ্নিত নেই।
 Added {n} Key Image(s) to film sheet.	ফিল্ম শিটে {n}টি মূল ছবি যোগ করা হয়েছে।
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D সারফেস রপ্তানি (.stl, .3mf, .glb, .obj, .ply)

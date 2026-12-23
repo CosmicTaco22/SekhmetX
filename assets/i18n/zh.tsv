@@ -1311,3 +1311,4 @@ No image loaded in the active viewport.	当前视口中未加载图像。
 Added {n} viewport image(s) to film sheet.	已向胶片添加 {n} 张视口图像。
 No Key Images marked in the active study.	当前检查中没有标记的关键图像。
 Added {n} Key Image(s) to film sheet.	已向胶片添加 {n} 张关键图像。
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	导出 3D 表面 (.stl, .3mf, .glb, .obj, .ply)
