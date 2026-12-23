@@ -1270,3 +1270,15 @@ ANONYMIZED	АНОНИМИЗИРОВАНО
 Cycle overlays	Переключить аннотации
 click to cycle	нажмите для смены
 Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Нет автовыравнивания: Cmd/Ctrl+поворот или Alt+колесо на этом снимке, затем Закрепить 3D
+Unread / None	Не прочитано / Нет
+In Progress	В работе
+Dictated	Надиктовано
+Finalized	Завершено
+Teaching	Обучение
+Study status	Статус исследования
+Protect from deletion	Защитить от удаления
+Remove delete protection	Снять защиту от удаления
+Hide series	Скрыть серию
+Unhide series	Показать серию
+Hidden series ({v0})	Скрытые серии ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	Пропущено защищенных исследований: {n}. Сначала снимите защиту правой кнопкой мыши.

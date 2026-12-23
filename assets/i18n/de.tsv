@@ -1270,3 +1270,15 @@ ANONYMIZED	ANONYMISIERT
 Cycle overlays	Einblendungen durchschalten
 click to cycle	zum Wechseln klicken
 Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Nicht automatisch ausgerichtet: Cmd/Strg+Drehen oder Alt+Scrollen in diesem Bild, dann 3D-Sync sperren
+Unread / None	Ungelesen / Keine
+In Progress	In Bearbeitung
+Dictated	Diktiert
+Finalized	Abgeschlossen
+Teaching	Lehre
+Study status	Studienstatus
+Protect from deletion	Vor Löschen schützen
+Remove delete protection	Löschschutz entfernen
+Hide series	Serie ausblenden
+Unhide series	Serie einblenden
+Hidden series ({v0})	Ausgeblendete Serien ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} geschützte Studie(n) übersprungen. Zum Entsperren zuerst rechtsklicken.

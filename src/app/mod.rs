@@ -847,6 +847,9 @@ pub(crate) struct ViewerApp {
     pub(crate) teaching_form: Option<teaching_view::TeachingForm>,
     /// Study comments by study UID.
     pub(crate) study_comments: HashMap<String, String>,
+    pub(crate) study_statuses: HashMap<String, crate::db::StudyStatus>,
+    pub(crate) protected_studies: std::collections::HashSet<String>,
+    pub(crate) hidden_series: std::collections::HashSet<String>,
     /// The name being typed for a new album.
     pub(crate) new_album_name: Option<String>,
     /// The study the album being named will start with.
@@ -1434,6 +1437,9 @@ impl ViewerApp {
             anon_review: None,
             teaching_form: None,
             study_comments: HashMap::new(),
+            study_statuses: HashMap::new(),
+            protected_studies: std::collections::HashSet::new(),
+            hidden_series: std::collections::HashSet::new(),
             new_album_name: None,
             new_album_for: None,
             comment_edit: None,
@@ -6062,11 +6068,14 @@ impl ViewerApp {
         }
     }
 
-    /// Re-read albums and study comments from the library.
+    /// Re-read albums, study comments, workflow statuses, protected studies, and hidden series from the library.
     pub(crate) fn reload_albums_and_comments(&mut self) {
         if let Some(db) = &self.db {
             self.albums = db.load_albums().unwrap_or_default();
             self.study_comments = db.load_comments().unwrap_or_default();
+            self.study_statuses = db.load_study_statuses().unwrap_or_default();
+            self.protected_studies = db.load_protected_studies().unwrap_or_default();
+            self.hidden_series = db.load_hidden_series().unwrap_or_default();
         }
     }
 

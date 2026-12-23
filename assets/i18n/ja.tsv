@@ -1270,3 +1270,15 @@ ANONYMIZED	匿名化
 Cycle overlays	オーバーレイ切替
 click to cycle	クリックで切替
 Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	自動位置合わせなし：この画像で Cmd/Ctrl+回転 または Alt+スクロール で調整し、3D同期を固定
+Unread / None	未読 / なし
+In Progress	作業中
+Dictated	読影済み
+Finalized	確定済み
+Teaching	教育用
+Study status	検査ステータス
+Protect from deletion	削除から保護
+Remove delete protection	削除保護を解除
+Hide series	シリーズを非表示
+Unhide series	シリーズを表示
+Hidden series ({v0})	非表示のシリーズ ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n}件の保護された検査をスキップしました。先に右クリックで保護を解除してください。

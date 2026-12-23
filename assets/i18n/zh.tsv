@@ -1270,3 +1270,15 @@ ANONYMIZED	已匿名
 Cycle overlays	切换角标模式
 click to cycle	点击切换
 Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	未自动对齐：在此图像上按住 Cmd/Ctrl 旋转或 Alt 滚轮微调，然后点击锁定 3D 同步
+Unread / None	未读 / 无
+In Progress	进行中
+Dictated	已口述
+Finalized	已定稿
+Teaching	教学
+Study status	检查状态
+Protect from deletion	防止删除
+Remove delete protection	取消删除保护
+Hide series	隐藏序列
+Unhide series	显示序列
+Hidden series ({v0})	已隐藏序列 ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	已跳过 {n} 项受保护的检查。请先右键取消删除保护。

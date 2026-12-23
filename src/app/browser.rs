@@ -180,6 +180,7 @@ impl ViewerApp {
         let mut clicked: Option<(usize, (usize, usize), bool)> = None;
         let mut tile_study: Option<(usize, ViewportTiling)> = None;
         let mut remove_study_uid: Option<String> = None;
+        let mut toggle_hide_series: Option<(String, bool)> = None;
         let mut clear_library = false;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let active_sel = self.active_cell().selected;
@@ -420,7 +421,8 @@ impl ViewerApp {
                                                    highlight_3d: bool,
                                                    compact: bool,
                                                    clicked: &mut Option<(usize, (usize, usize), bool)>,
-                                                   thumb_jobs: &mut Vec<Job>| {
+                                                   thumb_jobs: &mut Vec<Job>,
+                                                   toggle_hide_series: &mut Option<(String, bool)>| {
                                 let series = &study.series[ri];
                                 let desc = if series.description.is_empty() {
                                     "(no description)"
@@ -734,6 +736,17 @@ impl ViewerApp {
                                             ui.close();
                                         }
                                     }
+                                    ui.separator();
+                                    let is_hidden = self.hidden_series.contains(&series.uid);
+                                    let hide_lbl = if is_hidden {
+                                        crate::i18n::l("Unhide series", "Mostrar serie")
+                                    } else {
+                                        crate::i18n::l("Hide series", "Ocultar serie")
+                                    };
+                                    if ui.button(hide_lbl).clicked() {
+                                        *toggle_hide_series = Some((series.uid.clone(), !is_hidden));
+                                        ui.close();
+                                    }
                                 });
                             };
 
@@ -745,23 +758,34 @@ impl ViewerApp {
                                 .filter(|(parent, _)| matching_series.contains(parent))
                                 .flat_map(|(_, kids)| kids.iter().copied())
                                 .collect();
+                            let mut hidden_list: Vec<usize> = Vec::new();
                             let visible_series: Vec<usize> = matching_series
                                 .iter()
                                 .copied()
-                                .filter(|ri| !folded.contains(ri))
+                                .filter(|ri| {
+                                    if self.hidden_series.contains(&study.series[*ri].uid) {
+                                        hidden_list.push(*ri);
+                                        false
+                                    } else {
+                                        !folded.contains(ri)
+                                    }
+                                })
                                 .collect();
                             let matching_series = &visible_series;
                             let draw_reformats = |ui: &mut egui::Ui,
                                                   ri: usize,
                                                   clicked: &mut Option<(usize, (usize, usize), bool)>,
-                                                  thumb_jobs: &mut Vec<Job>| {
+                                                  thumb_jobs: &mut Vec<Job>,
+                                                  toggle_hide_series: &mut Option<(String, bool)>| {
                                 let Some((_, kids)) = study.reformats.iter().find(|(p, _)| *p == ri) else {
                                     return;
                                 };
                                 let open_id = egui::Id::unique(("reformats_open", &study.uid, ri));
                                 if ui.data(|d| d.get_temp::<bool>(open_id)).unwrap_or(false) {
                                     for &k in kids {
-                                        draw_series_row(ui, k, false, true, clicked, thumb_jobs);
+                                        if !self.hidden_series.contains(&study.series[k].uid) {
+                                            draw_series_row(ui, k, false, true, clicked, thumb_jobs, toggle_hide_series);
+                                        }
                                     }
                                 }
                             };
@@ -868,8 +892,15 @@ impl ViewerApp {
                                                         false,
                                                         &mut clicked,
                                                         &mut thumb_jobs,
+                                                        &mut toggle_hide_series,
                                                     );
-                                                    draw_reformats(ui, pri, &mut clicked, &mut thumb_jobs);
+                                                    draw_reformats(
+                                                        ui,
+                                                        pri,
+                                                        &mut clicked,
+                                                        &mut thumb_jobs,
+                                                        &mut toggle_hide_series,
+                                                    );
                                                 }
                                             });
                                     });
@@ -883,8 +914,15 @@ impl ViewerApp {
                                         false,
                                         &mut clicked,
                                         &mut thumb_jobs,
+                                        &mut toggle_hide_series,
                                     );
-                                    draw_reformats(ui, ri, &mut clicked, &mut thumb_jobs);
+                                    draw_reformats(
+                                        ui,
+                                        ri,
+                                        &mut clicked,
+                                        &mut thumb_jobs,
+                                        &mut toggle_hide_series,
+                                    );
                                 }
                             }
                             if !single_image_series.is_empty() {
@@ -905,6 +943,34 @@ impl ViewerApp {
                                             false,
                                             &mut clicked,
                                             &mut thumb_jobs,
+                                            &mut toggle_hide_series,
+                                        );
+                                    }
+                                });
+                            }
+                            if !hidden_list.is_empty() {
+                                let hidden_lbl = crate::i18n::lf(
+                                    "Hidden series ({v0})",
+                                    "Series ocultas ({v0})",
+                                    &[("v0", &hidden_list.len())],
+                                );
+                                egui::CollapsingHeader::new(
+                                    egui::RichText::new(hidden_lbl)
+                                        .size(11.5)
+                                        .color(theme::dim_text(ui)),
+                                )
+                                .id_salt(format!("hidden_series_{}", study.uid))
+                                .default_open(false)
+                                .show(ui, |ui| {
+                                    for h_ri in hidden_list {
+                                        draw_series_row(
+                                            ui,
+                                            h_ri,
+                                            false,
+                                            false,
+                                            &mut clicked,
+                                            &mut thumb_jobs,
+                                            &mut toggle_hide_series,
                                         );
                                     }
                                 });
@@ -990,6 +1056,16 @@ impl ViewerApp {
         }
         if let Some((uid, mark)) = mark_study_open {
             self.set_study_opened_mark(&uid, mark);
+        }
+        if let Some((series_uid, hide)) = toggle_hide_series {
+            if hide {
+                self.hidden_series.insert(series_uid.clone());
+            } else {
+                self.hidden_series.remove(&series_uid);
+            }
+            if let Some(ref db) = self.db {
+                let _ = db.set_series_hidden(&series_uid, hide);
+            }
         }
 
         if self.pending_copy_prompt {
@@ -1581,6 +1657,8 @@ impl ViewerApp {
         let mut remove_uids: Option<Vec<String>> = None;
         let mut album_action: Option<crate::app::AlbumAction> = None;
         let mut db_mark_open: Option<(Vec<String>, crate::db_rules::StudyOpenMark)> = None;
+        let mut set_status: Option<(Vec<String>, crate::db::StudyStatus)> = None;
+        let mut set_protected: Option<(Vec<String>, bool)> = None;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let avail_h = ui.available_height();
         let bottom_strip_h = 204.0f32.min((avail_h * 0.38).max(150.0));
@@ -1960,10 +2038,26 @@ impl ViewerApp {
                                     v
                                 };
                                 let mod_str = mods.join(" / ");
-                                let pname = if st.patient_name.trim().is_empty() {
+                                let is_protected = self.protected_studies.contains(&st.uid);
+                                let pname_base = if st.patient_name.trim().is_empty() {
                                     crate::i18n::l("(Unnamed)", "(Sin nombre)").to_string()
                                 } else {
                                     st.patient_name.replace('^', " ")
+                                };
+                                let pname = if is_protected {
+                                    format!("🔒 {pname_base}")
+                                } else {
+                                    pname_base
+                                };
+                                let desc_cell = match self.study_statuses.get(&st.uid).copied() {
+                                    Some(status) if status != crate::db::StudyStatus::Unread => {
+                                        if st.description.trim().is_empty() {
+                                            format!("[{}]", status.label())
+                                        } else {
+                                            format!("[{}] {}", status.label(), st.description)
+                                        }
+                                    }
+                                    _ => st.description.clone(),
                                 };
                                 let age_raw = crate::app::overlays::format_patient_age(&st.birth_date, &st.date);
                                 let age_str = if age_raw.is_empty() { "—".to_string() } else { age_raw };
@@ -2010,7 +2104,7 @@ impl ViewerApp {
                                     (age_str, false),
                                     (st.series.len().to_string(), false),
                                     (im_total.to_string(), false),
-                                    (st.description.clone(), false),
+                                    (desc_cell, false),
                                     (mod_str, false),
                                     (st.date.clone(), false),
                                     (st.patient_id.clone(), false),
@@ -2210,6 +2304,37 @@ impl ViewerApp {
                                         }
                                         ui.separator();
                                     }
+                                    ui.menu_button(crate::i18n::l("Study status", "Estado del estudio"), |ui| {
+                                        let cur = self
+                                            .study_statuses
+                                            .get(&st.uid)
+                                            .copied()
+                                            .unwrap_or(crate::db::StudyStatus::Unread);
+                                        for status in crate::db::StudyStatus::ALL {
+                                            let lbl = if status == cur {
+                                                format!("✓ {}", status.label())
+                                            } else {
+                                                status.label().to_string()
+                                            };
+                                            if ui.button(lbl).clicked() {
+                                                set_status = Some((target_uids.clone(), status));
+                                                ui.close();
+                                            }
+                                        }
+                                    });
+                                    let all_protected = target_uids
+                                        .iter()
+                                        .all(|u| self.protected_studies.contains(u));
+                                    let prot_lbl = if all_protected {
+                                        crate::i18n::l("Remove delete protection", "Quitar protección contra borrado")
+                                    } else {
+                                        crate::i18n::l("Protect from deletion", "Proteger contra borrado")
+                                    };
+                                    if ui.button(prot_lbl).clicked() {
+                                        set_protected = Some((target_uids.clone(), !all_protected));
+                                        ui.close();
+                                    }
+                                    ui.separator();
                                     ui.menu_button(crate::i18n::l("Add to album", "Añadir al álbum"), |ui| {
                                         for a in self.albums.iter().filter(|a| a.rule.is_none()) {
                                             if !a.studies.contains(&st.uid) && ui.button(&a.name).clicked() {
@@ -2453,6 +2578,30 @@ impl ViewerApp {
                 self.set_study_opened_mark(&uid, mark);
             }
         }
+        if let Some((uids, status)) = set_status {
+            for uid in uids {
+                if status == crate::db::StudyStatus::Unread {
+                    self.study_statuses.remove(&uid);
+                } else {
+                    self.study_statuses.insert(uid.clone(), status);
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_status(&uid, status);
+                }
+            }
+        }
+        if let Some((uids, protected)) = set_protected {
+            for uid in uids {
+                if protected {
+                    self.protected_studies.insert(uid.clone());
+                } else {
+                    self.protected_studies.remove(&uid);
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_protected(&uid, protected);
+                }
+            }
+        }
 
         if let Some(uids) = remove_uids {
             self.queue_remove_studies(&uids);
@@ -2536,7 +2685,12 @@ impl ViewerApp {
 
     pub(crate) fn queue_remove_studies(&mut self, uids: &[String]) {
         let mut list = Vec::new();
+        let mut skipped_protected = 0usize;
         for uid in uids {
+            if self.protected_studies.contains(uid) {
+                skipped_protected += 1;
+                continue;
+            }
             let label = self
                 .index
                 .as_ref()
@@ -2555,6 +2709,13 @@ impl ViewerApp {
                 })
                 .unwrap_or_else(|| uid.clone());
             list.push((uid.clone(), label));
+        }
+        if skipped_protected > 0 {
+            self.message = Some(crate::i18n::lf(
+                "Skipped {n} protected study(ies). Right-click to remove delete protection first.",
+                "Se omitieron {n} estudio(s) protegido(s). Haz clic derecho para quitar la protección primero.",
+                &[("n", &skipped_protected)],
+            ));
         }
         self.pending_remove_studies = list;
     }
