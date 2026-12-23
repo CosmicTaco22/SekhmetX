@@ -641,7 +641,10 @@ impl ViewerApp {
                             ))
                         } else {
                             Some((
-                                crate::i18n::l("Not aligned automatically: Ctrl+rotate this image to match, then Lock 3D Sync", "Sin alineación automática: Ctrl+rotar esta imagen hasta que coincida y pulsar Fijar Sincr. 3D")
+                                crate::i18n::l(
+                                    "Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync",
+                                    "Sin alineación automática: Cmd/Ctrl+rotar o Alt+rueda en esta imagen y pulsar Fijar Sincr. 3D",
+                                )
                                 .to_string(),
                                 Color32::from_rgb(255, 200, 80),
                             ))
@@ -2527,6 +2530,7 @@ impl ViewerApp {
         if !response.hovered() {
             return;
         }
+        let mut wheel_solo = false;
         let events = ui.input(|i| i.events.clone());
         for event in events {
             if let egui::Event::MouseWheel {
@@ -2545,6 +2549,9 @@ impl ViewerApp {
                     let z = &mut self.viewports[vp_idx].zoom;
                     *z = (*z * (1.0 + 0.1 * lines)).clamp(0.05, 50.0);
                 } else {
+                    if modifiers.alt {
+                        wheel_solo = true;
+                    }
                     self.viewports[vp_idx].wheel_accum += lines;
                 }
             }
@@ -2553,7 +2560,17 @@ impl ViewerApp {
         if steps != 0.0 {
             self.viewports[vp_idx].wheel_accum -= steps;
             self.active_viewport = vp_idx;
+            let prev_solo = self.solo_adjust;
+            if wheel_solo {
+                self.solo_adjust = true;
+            }
             self.step_viewport_slice(vp_idx, -steps as isize);
+            if wheel_solo {
+                self.solo_adjust = prev_solo;
+                if self.link_cut {
+                    self.pending_relock = Some(vp_idx);
+                }
+            }
         }
     }
 
@@ -2644,7 +2661,12 @@ impl ViewerApp {
             }
             return;
         }
-        if response.dragged_by(egui::PointerButton::Secondary) {
+        // On macOS, Ctrl+Left-Drag is translated by AppKit to Secondary button;
+        // let Ctrl+Rotate / Ctrl+Orbit3D route to the rotation tool instead of Zoom.
+        let ctrl_rotate_secondary = matches!(self.tool, Tool::Rotate | Tool::Orbit3D)
+            && response.ctx.input(|i| i.modifiers.ctrl)
+            && response.dragged_by(egui::PointerButton::Secondary);
+        if response.dragged_by(egui::PointerButton::Secondary) && !ctrl_rotate_secondary {
             let zoom_scale = if self.precise_mouse_for_zoom {
                 self.precise_mouse_factor
             } else {
@@ -2657,8 +2679,9 @@ impl ViewerApp {
             return;
         }
 
-        let is_drag =
-            response.dragged_by(egui::PointerButton::Primary) || response.drag_stopped();
+        let is_drag = response.dragged_by(egui::PointerButton::Primary)
+            || ctrl_rotate_secondary
+            || response.drag_stopped();
         let is_click = response.clicked();
         if !is_drag && !is_click {
             return;
@@ -3073,21 +3096,39 @@ impl ViewerApp {
                         self.rot_drag = Some((vp_idx, a0, self.viewports[vp_idx].rotation));
                     }
                 }
-                if let (Some((id, a0, init_rot)), Some(now)) =
+                if let (Some((id, last_a, init_rot)), Some(now)) =
                     (self.rot_drag, response.interact_pointer_pos())
-                    && id == vp_idx {
-                        let a1 = (now.y - center.y).atan2(now.x - center.x).to_degrees();
-                        let next_rot = (init_rot + (a1 - a0)).rem_euclid(360.0);
+                    && id == vp_idx
+                {
+                    let a1 = (now.y - center.y).atan2(now.x - center.x).to_degrees();
+                    // Ctrl, Cmd (Mac), or Alt turns this image alone to correct for a patient
+                    // lying rolled on one date; otherwise linked images turn by the same amount.
+                    let alone = response
+                        .ctx
+                        .input(|i| i.modifiers.command || i.modifiers.ctrl || i.modifiers.alt);
+                    if alone
+                        && self.viewports[vp_idx].mpr_enabled
+                        && let Some(mut plane) = self.effective_mpr_plane(vp_idx)
+                    {
+                        let step_deg = (a1 - last_a + 540.0).rem_euclid(360.0) - 180.0;
+                        if step_deg.abs() > 1e-4 {
+                            plane.orbit_3d(0.0, 0.0, -(step_deg as f64));
+                            self.set_viewport_mpr_plane(vp_idx, plane, true);
+                            if self.link_cut {
+                                self.pending_relock = Some(vp_idx);
+                            }
+                        }
+                        self.rot_drag = Some((vp_idx, a1, init_rot));
+                    } else {
+                        let next_rot = (init_rot + (a1 - last_a)).rem_euclid(360.0);
                         let prev_rot = self.viewports[vp_idx].rotation;
                         self.viewports[vp_idx].rotation = next_rot;
-                        // Ctrl (Cmd on Mac) turns this image alone, to correct for a patient
-                        // lying rolled on one date; otherwise linked images turn by the same amount.
-                        let alone = response.ctx.input(|i| i.modifiers.command);
                         if !alone {
                             let delta = (next_rot - prev_rot + 540.0).rem_euclid(360.0) - 180.0;
                             self.sync_rotation_from(vp_idx, delta);
                         }
                     }
+                }
                 if response.drag_stopped() {
                     self.rot_drag = None;
                 }
@@ -3120,9 +3161,13 @@ impl ViewerApp {
                 if delta.length_sq() > 0.0
                     && let Some(mut plane) = self.effective_mpr_plane(vp_idx) {
                         let before = plane.clone();
-                        let (shift, alt) = response
-                            .ctx
-                            .input(|i| (i.modifiers.shift, i.modifiers.alt));
+                        let (shift, alt, alone) = response.ctx.input(|i| {
+                            (
+                                i.modifiers.shift,
+                                i.modifiers.alt,
+                                i.modifiers.command || i.modifiers.ctrl,
+                            )
+                        });
                         let speed = if alt { 0.08 } else { 0.18 };
                         if shift {
                             plane.orbit_3d(0.0, 0.0, delta.x as f64 * speed);
@@ -3136,8 +3181,12 @@ impl ViewerApp {
                             }
                         let turned = plane.rotation_since(&before);
                         self.set_viewport_mpr_plane(vp_idx, plane, true);
-                        // Ctrl (Cmd on Mac) turns this image alone (see the Rotate tool).
-                        if !response.ctx.input(|i| i.modifiers.command) {
+                        // Ctrl or Cmd turns this image alone (see the Rotate tool).
+                        if alone {
+                            if self.link_cut {
+                                self.pending_relock = Some(vp_idx);
+                            }
+                        } else {
                             self.sync_mpr_orientation_from(vp_idx, turned);
                         }
                     }

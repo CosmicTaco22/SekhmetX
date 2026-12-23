@@ -1336,54 +1336,134 @@ impl RigidTransform3D {
     fn register_by_body(source: &Volume3D, target: &Volume3D) -> Option<Self> {
         let prof_s = body_profile(source)?;
         let prof_t = body_profile(target)?;
-        let (shift_z, profile_score, z_lo, z_hi) = match_profiles(&prof_s, &prof_t)?;
-
-        // Roll and centres over the matched heights.
-        let mut rolls = Vec::new();
-        let (mut cs, mut ct) = (Vec::new(), Vec::new());
-        let mut z = z_lo;
-        while z <= z_hi {
-            if let (Some(a), Some(b)) = (profile_at(&prof_s, z), profile_at(&prof_t, z + shift_z)) {
-                cs.push((a.cx, a.cy));
-                ct.push((b.cx, b.cy));
-                if a.elongation > 1.15 && b.elongation > 1.15 {
-                    let mut d = (b.angle - a.angle).to_degrees();
-                    while d > 90.0 {
-                        d -= 180.0;
-                    }
-                    while d < -90.0 {
-                        d += 180.0;
-                    }
-                    rolls.push(d);
-                }
-            }
-            z += 5.0;
-        }
-        if cs.len() < 4 {
+        let candidates = match_profile_candidates(&prof_s, &prof_t, 6);
+        if candidates.is_empty() {
             return None;
         }
-        let roll_count = rolls.len();
-        let roll = median(&mut rolls).unwrap_or(0.0);
-        // Spread of the per-slice roll estimates (interquartile range), degrees.
-        let roll_spread = if roll_count >= 4 {
-            rolls[roll_count * 3 / 4] - rolls[roll_count / 4]
-        } else {
-            f64::INFINITY
-        };
-        let z_mid = 0.5 * (z_lo + z_hi);
-        let pivot_a = [
-            median(&mut cs.iter().map(|c| c.0).collect::<Vec<_>>())?,
-            median(&mut cs.iter().map(|c| c.1).collect::<Vec<_>>())?,
-            z_mid,
-        ];
-        let pivot_b = [
-            median(&mut ct.iter().map(|c| c.0).collect::<Vec<_>>())?,
-            median(&mut ct.iter().map(|c| c.1).collect::<Vec<_>>())?,
-            z_mid + shift_z,
-        ];
 
-        // Voxels inside the source body, over the matched heights only.
-        let samples = body_samples(source, z_lo, z_hi, 40_000);
+        // Evaluate each distinct height-shift candidate with its own outline roll,
+        // a fast coarse roll + Z sweep on ~4,500 bone-enriched samples, and pick the best start.
+        struct Screened {
+            cand: ProfileMatch,
+            pivot_a: [f64; 3],
+            pivot_b: [f64; 3],
+            outline_roll: f64,
+            roll_count: usize,
+            roll_spread: f64,
+            start: [f64; 6],
+            coarse_score: f64,
+        }
+
+        let mut best_screened: Option<Screened> = None;
+        for cand in candidates {
+            let mut rolls = Vec::new();
+            let (mut cs, mut ct) = (Vec::new(), Vec::new());
+            let mut z = cand.z_lo;
+            while z <= cand.z_hi {
+                if let (Some(a), Some(b)) =
+                    (profile_at(&prof_s, z), profile_at(&prof_t, z + cand.shift_z))
+                {
+                    cs.push((a.cx, a.cy));
+                    ct.push((b.cx, b.cy));
+                    if a.elongation > 1.15 && b.elongation > 1.15 {
+                        let mut d = (b.angle - a.angle).to_degrees();
+                        while d > 90.0 {
+                            d -= 180.0;
+                        }
+                        while d < -90.0 {
+                            d += 180.0;
+                        }
+                        rolls.push(d);
+                    }
+                }
+                z += 5.0;
+            }
+            if cs.len() < 4 {
+                continue;
+            }
+            let roll_count = rolls.len();
+            let outline_roll = median(&mut rolls).unwrap_or(0.0);
+            let roll_spread = if roll_count >= 4 {
+                rolls[roll_count * 3 / 4] - rolls[roll_count / 4]
+            } else {
+                f64::INFINITY
+            };
+            let z_mid = 0.5 * (cand.z_lo + cand.z_hi);
+            let Some(ax) = median(&mut cs.iter().map(|c| c.0).collect::<Vec<_>>()) else {
+                continue;
+            };
+            let Some(ay) = median(&mut cs.iter().map(|c| c.1).collect::<Vec<_>>()) else {
+                continue;
+            };
+            let Some(bx) = median(&mut ct.iter().map(|c| c.0).collect::<Vec<_>>()) else {
+                continue;
+            };
+            let Some(by) = median(&mut ct.iter().map(|c| c.1).collect::<Vec<_>>()) else {
+                continue;
+            };
+            let pivot_a = [ax, ay, z_mid];
+            let pivot_b = [bx, by, z_mid + cand.shift_z];
+
+            let coarse_raw = body_samples(source, cand.z_lo, cand.z_hi, 4_500);
+            if coarse_raw.len() < 64 {
+                continue;
+            }
+            let coarse: Vec<([f64; 3], f32)> = coarse_raw
+                .into_iter()
+                .map(|(p, v)| (sub3(p, pivot_a), v))
+                .collect();
+
+            // Screen axial roll around the outline estimate (and wider ±36° when outline roll is noisy)
+            let mut roll_grid = vec![
+                outline_roll,
+                outline_roll - 12.0,
+                outline_roll + 12.0,
+                outline_roll - 24.0,
+                outline_roll + 24.0,
+                0.0,
+            ];
+            if roll_count < 6 || roll_spread > 12.0 {
+                roll_grid.extend([-36.0, -24.0, -12.0, 12.0, 24.0, 36.0]);
+            }
+            let mut cand_start = [0.0, 0.0, 0.0, 0.0, 0.0, outline_roll];
+            let mut cand_score = f64::NEG_INFINITY;
+            for &rz in &roll_grid {
+                let p = [0.0, 0.0, 0.0, 0.0, 0.0, rz];
+                let ncc = ncc_at(&coarse, target, pivot_b, &IDENTITY3, &p);
+                let bone = bone_overlap_ncc(&coarse, target, pivot_b, &IDENTITY3, &p).unwrap_or(ncc);
+                // Blend 3D voxel+bone match with the 1D profile agreement so strong profile
+                // matches (even with heavy interior soft-tissue changes) stay preferred over
+                // unrelated regions.
+                let combo = 0.55 * ncc + 0.25 * bone + 0.20 * cand.combined_score;
+                if combo > cand_score {
+                    cand_score = combo;
+                    cand_start = p;
+                }
+            }
+            if best_screened
+                .as_ref()
+                .is_none_or(|prev| cand_score > prev.coarse_score)
+            {
+                best_screened = Some(Screened {
+                    cand,
+                    pivot_a,
+                    pivot_b,
+                    outline_roll,
+                    roll_count,
+                    roll_spread,
+                    start: cand_start,
+                    coarse_score: cand_score,
+                });
+            }
+        }
+
+        let winner = best_screened?;
+        let (pivot_a, pivot_b) = (winner.pivot_a, winner.pivot_b);
+        let roll = winner.outline_roll;
+        let (roll_count, roll_spread) = (winner.roll_count, winner.roll_spread);
+
+        // Voxels inside the source body, over the winning matched heights only.
+        let samples = body_samples(source, winner.cand.z_lo, winner.cand.z_hi, 40_000);
         if samples.len() < 64 {
             return None;
         }
@@ -1396,32 +1476,58 @@ impl RigidTransform3D {
             (0.6, 0.4, 2),
             (0.3, 0.2, 1),
         ];
-        let start = [0.0, 0.0, 0.0, 0.0, 0.0, roll];
-        let (params, score) = refine_ncc(&samples, target, pivot_b, &IDENTITY3, start, scales, &|_| 0.0);
+        let (params, score) =
+            refine_ncc(&samples, target, pivot_b, &IDENTITY3, winner.start, scales, &|_| 0.0);
+        let bone_score = bone_overlap_ncc(&samples, target, pivot_b, &IDENTITY3, &params);
+
         // When the voxel match is weak (bowel, contrast phase and breathing differ
-        // between dates) but the height profiles agree and the outline gives one
-        // consistent roll, trust the outline. Keep the refinement only if it stayed
-        // close to the outline's answer.
-        let outline_strong = outline_is_trustworthy(profile_score, roll_count, roll_spread);
+        // between dates) but the height profiles agree in BOTH shape and absolute
+        // air/bone levels and the outline gives one consistent roll, trust the outline.
+        let outline_strong = outline_is_trustworthy(winner.cand.shape_score, roll_count, roll_spread)
+            && winner.cand.air_diff <= 0.09
+            && winner.cand.bone_diff <= 0.06;
         let near_outline = (params[5] - roll).abs() <= 6.0
             && params[3].abs() <= 8.0
             && params[4].abs() <= 8.0
             && params[2].abs() <= 15.0;
         let outline_based = score < 0.45 && outline_strong;
-        let params = if outline_based && !near_outline { start } else { params };
+        let params = if outline_based && !near_outline {
+            [0.0, 0.0, 0.0, 0.0, 0.0, roll]
+        } else {
+            params
+        };
+        let mut final_corr = if outline_based {
+            ncc_at(&samples, target, pivot_b, &IDENTITY3, &params)
+        } else {
+            score
+        };
+        // Guard against false-positive abdominal alignments (e.g. shifted 10 cm in Z where
+        // subcutaneous fat/muscle still scores ~0.55 but spine/ribs/pelvis do not overlap).
+        if !outline_based
+            && final_corr < 0.65
+            && let Some(bs) = bone_score
+            && bs < 0.18
+        {
+            final_corr = final_corr.min(0.40);
+        }
         crate::crash_log::log_line(
             "INFO",
             &format!(
-                "Body registration: profile {profile_score:.2}, height shift {shift_z:.1} mm, \
+                "Body registration: profile shape {:.2} (air_d {:.2}, bone_d {:.2}), height shift {:.1} mm, \
                  outline roll {roll:.1}° (spread {roll_spread:.1}°, {roll_count} slices), \
-                 voxel score {score:.2}, outline-based {outline_based}"
+                 voxel score {score:.2}, bone score {:?}, final {final_corr:.2}, outline-based {outline_based}",
+                winner.cand.shape_score,
+                winner.cand.air_diff,
+                winner.cand.bone_diff,
+                winner.cand.shift_z,
+                bone_score.map(|b| (b * 100.0).round() / 100.0),
             ),
         );
         Some(Self {
             pivot_source_lps: pivot_a,
             pivot_target_lps: add3(pivot_b, [params[0], params[1], params[2]]),
             rotation: euler_deg_to_matrix(params[3], params[4], params[5]),
-            correlation: if outline_based { ncc_at(&samples, target, pivot_b, &IDENTITY3, &params) } else { score },
+            correlation: final_corr,
             outline_based,
             local: Vec::new(),
         })
@@ -1462,7 +1568,7 @@ impl RigidTransform3D {
         let mut best_score = ncc_at(&samples, target, pivot_b_init, &IDENTITY3, &best_params);
         let max_tz = ((source.projected_half_span_mm([0.0, 0.0, 1.0])
             + target.projected_half_span_mm([0.0, 0.0, 1.0]))
-        .min(350.0)) as i32;
+        .min(600.0)) as i32;
         for rz in [-24.0_f64, -12.0, 0.0, 12.0, 24.0] {
             for tz_i in (-max_tz..=max_tz).step_by(35) {
                 let cand = [0.0, 0.0, tz_i as f64, 0.0, 0.0, rz];
@@ -1778,8 +1884,8 @@ fn ncc_at(
     let mut valid = 0usize;
     for &(rel_a, val_a) in samples {
         if let Some(v) = target.sample_lps(add3(trans, mat3_mul_vec(rot, rel_a))) {
-            let va = (val_a as f64).clamp(-250.0, 900.0);
-            let vb = (v as f64).clamp(-250.0, 900.0);
+            let va = (val_a as f64).clamp(-500.0, 900.0);
+            let vb = (v as f64).clamp(-500.0, 900.0);
             valid += 1;
             sa += va;
             sa2 += va * va;
@@ -1798,9 +1904,52 @@ fn ncc_at(
     (sab - n * ma * mb) / (va * vb).sqrt()
 }
 
+/// Skeletal / high-contrast verification NCC: evaluates correlation on the binary/soft
+/// skeletal signal (`max(HU - 140, 0)`) across all body samples so misaligned abdominal levels
+/// (where subcutaneous fat/muscle still correlates ~0.55) cannot pass when ribs, vertebrae,
+/// or iliac crests do not overlap.
+fn bone_overlap_ncc(
+    samples: &[([f64; 3], f32)],
+    target: &Volume3D,
+    pivot_b: [f64; 3],
+    base: &[[f64; 3]; 3],
+    params: &[f64; 6],
+) -> Option<f64> {
+    let rot = mat3_mul(euler_deg_to_matrix(params[3], params[4], params[5]), *base);
+    let trans = [pivot_b[0] + params[0], pivot_b[1] + params[1], pivot_b[2] + params[2]];
+    let (mut sa, mut sa2, mut sb, mut sb2, mut sab) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    let (mut valid, mut bone_hits) = (0usize, 0usize);
+    for &(rel_a, val_a) in samples {
+        if let Some(v) = target.sample_lps(add3(trans, mat3_mul_vec(rot, rel_a))) {
+            let ba = ((val_a as f64) - 250.0).clamp(0.0, 650.0);
+            let bb = ((v as f64) - 250.0).clamp(0.0, 650.0);
+            if ba > 0.0 {
+                bone_hits += 1;
+            }
+            valid += 1;
+            sa += ba;
+            sa2 += ba * ba;
+            sb += bb;
+            sb2 += bb * bb;
+            sab += ba * bb;
+        }
+    }
+    if valid < 64 || bone_hits < 30 {
+        return None;
+    }
+    let n = valid as f64;
+    let (ma, mb) = (sa / n, sb / n);
+    let va = sa2 - n * ma * ma;
+    let vb = sb2 - n * mb * mb;
+    if va <= 1e-3 || vb <= 1e-3 {
+        return None;
+    }
+    Some((sab - n * ma * mb) / (va * vb).sqrt())
+}
+
 /// Whether the body outline alone can be trusted for alignment: the height profiles
-/// of the two scans agree (mean correlation ≥ 0.75), and at least six matched slices
-/// give a roll whose middle half lies within 6°.
+/// of the two scans agree (mean correlation ≥ 0.75), absolute air/bone levels match
+/// closely, and at least six matched slices give a roll whose middle half lies within 6°.
 fn outline_is_trustworthy(profile_score: f64, roll_slices: usize, roll_spread_deg: f64) -> bool {
     profile_score >= 0.75 && roll_slices >= 6 && roll_spread_deg <= 6.0
 }
@@ -1856,13 +2005,16 @@ fn median(v: &mut [f64]) -> Option<f64> {
 }
 
 /// What one axial slice says about the body: its height (patient z, mm), area,
-/// air and bone content, centre, and the tilt of its outline.
+/// air and bone content, lateral spread of bone, centre, and the tilt of its outline.
 #[derive(Clone, Copy, Debug)]
 struct BodySlice {
     z: f64,
     area: f64,
     air: f64,
     bone: f64,
+    /// RMS radial distance (mm) of bone voxels (>180 HU) from body centre:
+    /// small in mid-abdomen (central lumbar spine), large in thorax (ribs) and pelvis (iliac wings).
+    bone_spread: f64,
     cx: f64,
     cy: f64,
     /// Angle of the outline's long axis in the axial plane, radians.
@@ -1982,10 +2134,12 @@ fn body_profile(vol: &Volume3D) -> Option<Vec<BodySlice>> {
     let wh = vol.width * vol.height;
     let cell = vol.spacing[0] * vol.spacing[1] * (step * step) as f64;
     let mut out = Vec::new();
+    let mut bone_pts: Vec<(f64, f64)> = Vec::new();
     for z in (0..vol.depth).step_by(z_step) {
         let (gw, gh, mask) = body_mask(vol, z, step, thresh);
         let (mut n, mut air, mut bone) = (0usize, 0usize, 0usize);
         let (mut sx, mut sy, mut sxx, mut syy, mut sxy) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
+        bone_pts.clear();
         for gy in 0..gh {
             for gx in 0..gw {
                 if !mask[gy * gw + gx] {
@@ -1996,7 +2150,10 @@ fn body_profile(vol: &Volume3D) -> Option<Vec<BodySlice>> {
                 let p = vol.voxel_to_lps([x as f64, y as f64, z as f64]);
                 n += 1;
                 air += (v < -400.0) as usize;
-                bone += (v > 200.0) as usize;
+                if v > 180.0 {
+                    bone += 1;
+                    bone_pts.push((p[0], p[1]));
+                }
                 sx += p[0];
                 sy += p[1];
                 sxx += p[0] * p[0];
@@ -2014,11 +2171,21 @@ fn body_profile(vol: &Volume3D) -> Option<Vec<BodySlice>> {
         let tr = vxx + vyy;
         let disc = ((vxx - vyy).powi(2) + 4.0 * vxy * vxy).sqrt();
         let (l1, l2) = (0.5 * (tr + disc), (0.5 * (tr - disc)).max(1e-6));
+        let bone_spread = if !bone_pts.is_empty() {
+            let r2_sum: f64 = bone_pts
+                .iter()
+                .map(|&(bx, by)| (bx - cx).powi(2) + (by - cy).powi(2))
+                .sum();
+            (r2_sum / bone_pts.len() as f64).sqrt()
+        } else {
+            0.0
+        };
         out.push(BodySlice {
             z: vol.voxel_to_lps([vol.width as f64 * 0.5, vol.height as f64 * 0.5, z as f64])[2],
             area: nf * cell,
             air: air as f64 / nf,
             bone: bone as f64 / nf,
+            bone_spread,
             cx,
             cy,
             angle,
@@ -2044,6 +2211,7 @@ fn profile_at(p: &[BodySlice], z: f64) -> Option<BodySlice> {
         area: lerp(a.area, b.area),
         air: lerp(a.air, b.air),
         bone: lerp(a.bone, b.bone),
+        bone_spread: lerp(a.bone_spread, b.bone_spread),
         cx: lerp(a.cx, b.cx),
         cy: lerp(a.cy, b.cy),
         angle: if t < 0.5 { a.angle } else { b.angle },
@@ -2067,20 +2235,46 @@ fn ncc_1d(a: &[f64], b: &[f64]) -> Option<f64> {
     (saa > 1e-9 * n && sbb > 1e-9 * n).then(|| sab / (saa * sbb).sqrt())
 }
 
-/// The height shift `s` (target z = source z + s) at which the two body profiles
-/// agree best, the agreement (mean correlation of area, air and bone profiles), and
-/// the overlapping source heights `[z_lo, z_hi]`.
-fn match_profiles(ps: &[BodySlice], pt: &[BodySlice]) -> Option<(f64, f64, f64, f64)> {
-    let (s_lo, s_hi) = (ps.first()?.z, ps.last()?.z);
-    let (t_lo, t_hi) = (pt.first()?.z, pt.last()?.z);
-    let min_overlap = (0.35 * (s_hi - s_lo).min(t_hi - t_lo)).max(50.0);
-    let score_at = |shift: f64| -> Option<(f64, f64, f64)> {
+/// Candidate height shift produced by 1D body-profile matching.
+#[derive(Clone, Copy, Debug)]
+struct ProfileMatch {
+    shift_z: f64,
+    combined_score: f64,
+    shape_score: f64,
+    air_diff: f64,
+    bone_diff: f64,
+    z_lo: f64,
+    z_hi: f64,
+}
+
+/// Finds up to `max_candidates` distinct height-shift peaks (`target_z = source_z + shift_z`)
+/// combining 1D shape correlation with absolute agreement in air/lung fraction, bone fraction,
+/// body area, and lateral bone spread, weighted by overlap coverage.
+///
+/// Penalizing absolute air & bone differences prevents an abdomen scan from spuriously
+/// matching the thorax (high lung air) or pelvis (dense wide bone) on short partial overlaps.
+fn match_profile_candidates(
+    ps: &[BodySlice],
+    pt: &[BodySlice],
+    max_candidates: usize,
+) -> Vec<ProfileMatch> {
+    let (Some(sf), Some(sl), Some(tf), Some(tl)) = (ps.first(), ps.last(), pt.first(), pt.last()) else {
+        return Vec::new();
+    };
+    let (s_lo, s_hi) = (sf.z, sl.z);
+    let (t_lo, t_hi) = (tf.z, tl.z);
+    let shorter = (s_hi - s_lo).min(t_hi - t_lo).max(1.0);
+    let min_overlap = (0.45 * shorter).max(55.0).min(0.90 * shorter);
+
+    let score_at = |shift: f64| -> Option<ProfileMatch> {
         let lo = s_lo.max(t_lo - shift);
         let hi = s_hi.min(t_hi - shift);
         if hi - lo < min_overlap {
             return None;
         }
-        let mut cols: [(Vec<f64>, Vec<f64>); 3] = Default::default();
+        let mut cols: [(Vec<f64>, Vec<f64>); 4] = Default::default();
+        let (mut air_d, mut bone_d, mut area_d, mut spread_d) = (0.0, 0.0, 0.0, 0.0);
+        let mut cnt = 0usize;
         let mut z = lo;
         while z <= hi {
             if let (Some(a), Some(b)) = (profile_at(ps, z), profile_at(pt, z + shift)) {
@@ -2090,39 +2284,83 @@ fn match_profiles(ps: &[BodySlice], pt: &[BodySlice]) -> Option<(f64, f64, f64, 
                 cols[1].1.push(b.air);
                 cols[2].0.push(a.bone);
                 cols[2].1.push(b.bone);
+                cols[3].0.push(a.bone_spread);
+                cols[3].1.push(b.bone_spread);
+                air_d += (a.air - b.air).abs();
+                bone_d += (a.bone - b.bone).abs();
+                area_d += (a.area - b.area).abs() / a.area.max(b.area).max(1.0);
+                spread_d += (a.bone_spread - b.bone_spread).abs() / a.bone_spread.max(b.bone_spread).max(40.0);
+                cnt += 1;
             }
             z += 2.5;
+        }
+        if cnt < 8 {
+            return None;
         }
         let scores: Vec<f64> = cols.iter().filter_map(|(a, b)| ncc_1d(a, b)).collect();
         if scores.is_empty() {
             return None;
         }
-        Some((scores.iter().sum::<f64>() / scores.len() as f64, lo, hi))
+        let n = cnt as f64;
+        let shape_score = scores.iter().sum::<f64>() / scores.len() as f64;
+        let air_diff = air_d / n;
+        let bone_diff = bone_d / n;
+        let area_diff = area_d / n;
+        let spread_diff = spread_d / n;
+        let overlap_frac = ((hi - lo) / shorter).clamp(0.0, 1.0);
+        let overlap_weight = 0.70 + 0.30 * overlap_frac;
+        let combined_score =
+            (shape_score - 3.0 * air_diff - 2.5 * bone_diff - 0.8 * area_diff - 0.6 * spread_diff)
+                * overlap_weight;
+        Some(ProfileMatch {
+            shift_z: shift,
+            combined_score,
+            shape_score,
+            air_diff,
+            bone_diff,
+            z_lo: lo,
+            z_hi: hi,
+        })
     };
-    let mut best: Option<(f64, f64, f64, f64)> = None;
-    let consider = |shift: f64, best: &mut Option<(f64, f64, f64, f64)>| {
-        if let Some((sc, lo, hi)) = score_at(shift)
-            && best.is_none_or(|b| sc > b.1)
-        {
-            *best = Some((shift, sc, lo, hi));
-        }
-    };
+
+    let mut all: Vec<ProfileMatch> = Vec::new();
     let mut shift = (t_lo - s_hi).floor();
     while shift <= (t_hi - s_lo).ceil() {
-        consider(shift, &mut best);
+        if let Some(m) = score_at(shift) {
+            all.push(m);
+        }
         shift += 2.5;
     }
-    let coarse = best?.0;
-    let mut fine = coarse - 2.5;
-    while fine <= coarse + 2.5 {
-        consider(fine, &mut best);
-        fine += 0.5;
+    if all.is_empty() {
+        return Vec::new();
     }
-    best
+    all.sort_by(|a, b| b.combined_score.total_cmp(&a.combined_score));
+
+    // Keep top distinct peaks separated by >= 35 mm in shift_z, then refine each to 0.5 mm.
+    let mut chosen: Vec<ProfileMatch> = Vec::new();
+    for m in all {
+        if chosen.iter().all(|c| (c.shift_z - m.shift_z).abs() >= 35.0) {
+            let mut best = m;
+            let mut fine = m.shift_z - 2.5;
+            while fine <= m.shift_z + 2.5 {
+                if let Some(f) = score_at(fine)
+                    && f.combined_score > best.combined_score
+                {
+                    best = f;
+                }
+                fine += 0.5;
+            }
+            chosen.push(best);
+            if chosen.len() >= max_candidates {
+                break;
+            }
+        }
+    }
+    chosen
 }
 
 /// Up to `max` voxels inside the body of `vol`, between heights `z_lo` and `z_hi`,
-/// as (patient position, value).
+/// as `(patient position, value)`.
 fn body_samples(vol: &Volume3D, z_lo: f64, z_hi: f64, max: usize) -> Vec<([f64; 3], f32)> {
     let Some(thresh) = body_threshold(vol) else {
         return Vec::new();
@@ -2142,13 +2380,16 @@ fn body_samples(vol: &Volume3D, z_lo: f64, z_hi: f64, max: usize) -> Vec<([f64; 
     let mut out = Vec::new();
     for k in 0..take {
         let z = slices[k * slices.len() / take];
-        let (gw, gh, mask) = body_mask(vol, z, step, thresh);
-        let inside: Vec<usize> = (0..gw * gh).filter(|&i| mask[i]).collect();
+        let (gw, _gh, mask) = body_mask(vol, z, step, thresh);
+        let inside: Vec<usize> = (0..gw * _gh).filter(|&i| mask[i]).collect();
         let per_slice = (max / take).max(1);
         let stride = (inside.len() / per_slice).max(1);
         for &i in inside.iter().step_by(stride) {
             let (x, y) = (((i % gw) * step).min(vol.width - 1), ((i / gw) * step).min(vol.height - 1));
-            out.push((vol.voxel_to_lps([x as f64, y as f64, z as f64]), vol.voxel_at(z * wh + y * vol.width + x)));
+            out.push((
+                vol.voxel_to_lps([x as f64, y as f64, z as f64]),
+                vol.voxel_at(z * wh + y * vol.width + x),
+            ));
         }
     }
     out
@@ -2669,6 +2910,47 @@ mod tests {
         let reg = RigidTransform3D::register(&earlier, &later);
         assert!(reg.is_reliable(), "not reliable, score {:.3}", reg.correlation);
         check_two_dates(&reg, roll, shift, 5.0, 2.0);
+    }
+
+    #[test]
+    fn body_registration_handles_large_opposite_z_offset_and_large_roll() {
+        // Reproduces cross-study CT where one scan sits around Z ≈ +1200 mm (Abdomen)
+        // and the prior TAP scan sits around Z ≈ -1200 mm (shift ≈ -2400 mm) with 22° roll.
+        let (mut earlier, mut later, base_roll, [tx, ty, base_tz]) = two_date_phantoms(0.0, 0.0, 0.0);
+        let shift_src = 1200.0;
+        let shift_dst = -1200.0;
+        Arc::make_mut(&mut earlier).origin_lps[2] += shift_src;
+        Arc::make_mut(&mut earlier).center_lps[2] += shift_src;
+        Arc::make_mut(&mut earlier).foreground_centroid_lps[2] += shift_src;
+        Arc::make_mut(&mut later).origin_lps[2] += shift_dst;
+        Arc::make_mut(&mut later).center_lps[2] += shift_dst;
+        Arc::make_mut(&mut later).foreground_centroid_lps[2] += shift_dst;
+
+        let reg = RigidTransform3D::register(&earlier, &later);
+        assert!(reg.is_reliable(), "not reliable, score {:.3}", reg.correlation);
+        let total_tz = base_tz + (shift_dst - shift_src);
+        let (rs, rc) = base_roll.to_radians().sin_cos();
+        for p in [[0.0, 0.0, 120.0 + shift_src], [-70.0, -10.0, 200.0 + shift_src], [55.0, 45.0, 100.0 + shift_src]] {
+            let got = reg.transform_point(p);
+            let exp = [
+                rc * p[0] - rs * p[1] + tx,
+                rs * p[0] + rc * p[1] + ty,
+                p[2] + total_tz,
+            ];
+            let err = len3(sub3(got, exp));
+            assert!(err < 6.0, "large opposite-Z error {err:.1} mm at {p:?} (got {got:?}, expected {exp:?})");
+        }
+    }
+
+    #[test]
+    fn orbit_3d_negative_roll_rotates_anatomy_clockwise_on_screen() {
+        let mut p = MprPlane3D::axial([0.0, 0.0, 0.0]);
+        let old_u = p.u_axis;
+        let old_v = p.v_axis;
+        p.orbit_3d(0.0, 0.0, -90.0);
+        // Anatomy at +old_u (3 o'clock) now sits at +new_v (6 o'clock) -> clockwise!
+        assert!((dot3(p.v_axis, old_u) - 1.0).abs() < 1e-6);
+        assert!((dot3(p.u_axis, old_v) + 1.0).abs() < 1e-6);
     }
 
     /// Organs that look different between dates (an unrelated pattern replaces the

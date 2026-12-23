@@ -6750,7 +6750,8 @@ impl eframe::App for ViewerApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         crate::gpu_start::first_frame_drawn();
         let ctx = ui.ctx().clone();
-        let (cmd_held, pointer_down) = ctx.input(|i| (i.modifiers.command, i.pointer.any_down()));
+        let (cmd_held, pointer_down) =
+            ctx.input(|i| (i.modifiers.command || i.modifiers.ctrl, i.pointer.any_down()));
         self.solo_adjust = cmd_held;
         // A viewport moved alone with Ctrl/Cmd: keep it linked at its new offset.
         if !cmd_held
