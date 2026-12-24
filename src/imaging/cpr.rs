@@ -318,7 +318,8 @@ pub fn straighten_slab(
 
     let use_slab = slab_mode != SlabMode::Thin && slab_thickness_mm > spacing;
     let slab_offsets: Vec<f64> = if use_slab {
-        let steps = ((slab_thickness_mm / spacing).ceil() as usize + 1).clamp(3, 41);
+        let step_mm = (spacing * 0.45).clamp(0.20, 0.75);
+        let steps = ((slab_thickness_mm / step_mm).ceil() as usize + 1).clamp(3, 256);
         let half_slab = 0.5 * slab_thickness_mm;
         (0..steps)
             .map(|k| -half_slab + (k as f64 / (steps - 1) as f64) * slab_thickness_mm)

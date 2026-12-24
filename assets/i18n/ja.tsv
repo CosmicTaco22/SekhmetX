@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	追加のライブラリ保存場所
 + Add Storage Folder…	+ フォルダを追加…
 Rescan Extra Locations	追加フォルダを再スキャン
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	スラブ厚 — 50 mmをメイン停止位置とし、さらにドラッグするとボリューム全体までの追加ステップに設定
+Main	メイン
+Extra (>50 mm)	追加 (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	スラブ厚ステップ（50 mmメイン＋追加厚スラブ）

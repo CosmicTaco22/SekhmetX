@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	Lokasi Penyimpanan Perpustakaan Tambahan
 + Add Storage Folder…	+ Tambah Folder Penyimpanan…
 Rescan Extra Locations	Pindai Ulang Lokasi Tambahan
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Ketebalan slab — hentian utama 50 mm, geser lebih jauh untuk hentian ekstra hingga volume penuh
+Main	Utama
+Extra (>50 mm)	Ekstra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Hentian ketebalan slab (utama 50 mm + hentian ekstra)

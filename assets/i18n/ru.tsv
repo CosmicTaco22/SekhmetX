@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	Дополнительные папки библиотеки
 + Add Storage Folder…	+ Добавить папку…
 Rescan Extra Locations	Пересканировать папки
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Толщина слэба — основная отметка 50 мм, потяните дальше для дополнительных ступеней до всего объёма
+Main	Основн.
+Extra (>50 mm)	Доп. (>50 мм)
+Slab thickness stops (50 mm main + extra thick stops)	Ступени толщины (основная 50 мм + дополнительные)

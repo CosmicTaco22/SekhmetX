@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	Locais Adicionais de Armazenamento
 + Add Storage Folder…	+ Adicionar pasta…
 Rescan Extra Locations	Reescanear locais adicionais
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Espessura do slab — parada principal em 50 mm, arraste além para paradas extras até o volume completo
+Main	Principal
+Extra (>50 mm)	Extra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Paradas de espessura (50 mm principal + paradas extras)

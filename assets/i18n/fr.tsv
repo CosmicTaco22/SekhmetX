@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	Emplacements de stockage supplémentaires
 + Add Storage Folder…	+ Ajouter un dossier…
 Rescan Extra Locations	Réanalyser les emplacements
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Épaisseur de coupe — palier principal à 50 mm, glissez au-delà pour des paliers supplémentaires jusqu'au volume complet
+Main	Principal
+Extra (>50 mm)	Extra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Paliers d'épaisseur (palier principal 50 mm + paliers supplémentaires)

@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	附加病例库存储位置
 + Add Storage Folder…	+ 添加存储文件夹…
 Rescan Extra Locations	重新扫描附加位置
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	层厚 — 主停靠点为 50 mm，继续拖动可选择更厚档位直至整个容积
+Main	主档
+Extra (>50 mm)	扩展 (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	层厚档位（50 mm 主档 + 扩展厚层档位）

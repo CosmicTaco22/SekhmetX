@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	অতিরিক্ত লাইব্রেরি স্টোরেজ অবস্থান
 + Add Storage Folder…	+ স্টোরেজ ফোল্ডার যোগ করুন…
 Rescan Extra Locations	অতিরিক্ত অবস্থান পুনরায় স্ক্যান করুন
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	স্ল্যাব পুরুত্ব — ৫০ মিমি মূল স্টপ, সম্পূর্ণ ভলিউম পর্যন্ত অতিরিক্ত স্টপের জন্য আরও টানুন
+Main	মূল
+Extra (>50 mm)	অতিরিক্ত (>৫০ মিমি)
+Slab thickness stops (50 mm main + extra thick stops)	স্ল্যাব পুরুত্বের স্টপ (৫০ মিমি মূল + অতিরিক্ত পুরু স্টপ)

@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	Zusätzliche Bibliotheks-Speicherorte
 + Add Storage Folder…	+ Speicherordner hinzufügen…
 Rescan Extra Locations	Zusätzliche Orte neu scannen
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Schichtdicke — Hauptstopp bei 50 mm, weiterziehen für Extrastufen bis zum Gesamtvolumen
+Main	Haupt
+Extra (>50 mm)	Extra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Schichtdickenstufen (50 mm Hauptstopp + Extrastufen)

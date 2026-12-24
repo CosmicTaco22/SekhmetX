@@ -1364,3 +1364,7 @@ Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max r
 Additional Library Storage Locations	अतिरिक्त लाइब्रेरी संग्रहण स्थान
 + Add Storage Folder…	+ संग्रहण फ़ोल्डर जोड़ें…
 Rescan Extra Locations	अतिरिक्त स्थान पुनः स्कैन करें
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	स्लैब मोटाई — 50 मिमी मुख्य स्टॉप, पूर्ण वॉल्यूम तक अतिरिक्त स्टॉप के लिए आगे खींचें
+Main	मुख्य
+Extra (>50 mm)	अतिरिक्त (>50 मिमी)
+Slab thickness stops (50 mm main + extra thick stops)	स्लैब मोटाई स्टॉप (50 मिमी मुख्य + अतिरिक्त स्टॉप)
