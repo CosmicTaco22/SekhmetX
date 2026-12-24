@@ -1195,10 +1195,39 @@ impl ViewerApp {
                             self.load_measurements_from_reports();
                             ui.close();
                         }
+                        ui.separator();
+                        if ui
+                            .button(crate::i18n::l(
+                                "Export ROIs as DICOM RTSTRUCT (.dcm)…",
+                                "Exportar ROIs como DICOM RTSTRUCT (.dcm)…",
+                            ))
+                            .clicked()
+                        {
+                            self.export_active_rtstruct();
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Import DICOM RTSTRUCT (.dcm)…",
+                                "Importar DICOM RTSTRUCT (.dcm)…",
+                            ))
+                            .clicked()
+                        {
+                            self.import_rtstruct_to_active_series();
+                            ui.close();
+                        }
                     });
                     let sub_lbl = crate::i18n::l("Subtract Series (Mask)", "Sustraer Serie (Máscara)");
                     if ui.button(sub_lbl).clicked() {
                         self.subtract_active_series();
+                        ui.close();
+                    }
+                    let mc_lbl = crate::i18n::l(
+                        "Motion Correction (Align Stack)",
+                        "Corrección de Movimiento (Alinear Serie)",
+                    );
+                    if ui.button(mc_lbl).clicked() {
+                        self.motion_correct_active_series();
                         ui.close();
                     }
                     if let Some((num_phases, cur_phase, _)) = self.active_series_4d_phases() {

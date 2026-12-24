@@ -1353,3 +1353,11 @@ Off (1×1)	Aus (1×1)
 3×3 (9 slices)	3×3 (9 Schichten)
 4×4 (16 slices)	4×4 (16 Schichten)
 Mosaic {g}×{g} · Double-click a slice to zoom	Mosaik {g}×{g} · Doppelklick auf Schicht zum Vergrößern
+Export ROIs as DICOM RTSTRUCT (.dcm)…	ROIs als DICOM RTSTRUCT (.dcm) exportieren…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm) importieren…
+Motion Correction (Align Stack)	Bewegungskorrektur (Stapel ausrichten)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Bitte zuerst mindestens eine geschlossene ROI zeichnen.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT exportiert ({n} Struktur(en)): {path}
+No RTSTRUCT contours matched the active series geometry.	Keine RTSTRUCT-Konturen passten zur Geometrie der aktiven Serie.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{n} RTSTRUCT-Kontur(en) aus {r} Struktur(en) importiert.
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Bewegungskorrektur hat {n} Bild(er) an Schicht {ref_s} ausgerichtet (max. {s} px, {a}°).

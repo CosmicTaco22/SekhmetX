@@ -1353,3 +1353,11 @@ Off (1×1)	बंद (1×1)
 3×3 (9 slices)	3×3 (9 स्लाइस)
 4×4 (16 slices)	4×4 (16 स्लाइस)
 Mosaic {g}×{g} · Double-click a slice to zoom	मोज़ेक {g}×{g} · ज़ूम करने के लिए स्लाइस पर डबल-क्लिक करें
+Export ROIs as DICOM RTSTRUCT (.dcm)…	ROI को DICOM RTSTRUCT (.dcm) के रूप में निर्यात करें…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm) आयात करें…
+Motion Correction (Align Stack)	मोशन करेक्शन (स्टैक संरेखित करें)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	RTSTRUCT निर्यात करने से पहले कम से कम एक बंद ROI बनाएं।
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT निर्यात किया गया ({n} संरचना): {path}
+No RTSTRUCT contours matched the active series geometry.	कोई भी RTSTRUCT कंटूर सक्रिय श्रृंखला की ज्यामिति से मेल नहीं खाया।
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r} संरचनाओं से {n} RTSTRUCT कंटूर आयात किए गए।
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	मोशन करेक्शन ने {n} फ्रेम को स्लाइस {ref_s} पर संरेखित किया (अधिकतम शिफ्ट {s} px, {a}°)।

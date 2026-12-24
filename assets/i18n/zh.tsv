@@ -1353,3 +1353,11 @@ Off (1×1)	关闭 (1×1)
 3×3 (9 slices)	3×3（9 层）
 4×4 (16 slices)	4×4（16 层）
 Mosaic {g}×{g} · Double-click a slice to zoom	拼图 {g}×{g} · 双击单层放大
+Export ROIs as DICOM RTSTRUCT (.dcm)…	将 ROI 导出为 DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	导入 DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	运动校正（对齐序列帧）
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	导出 RTSTRUCT 前请至少绘制一个闭合 ROI。
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	已导出 DICOM RTSTRUCT（{n} 个结构）：{path}
+No RTSTRUCT contours matched the active series geometry.	没有 RTSTRUCT 轮廓与当前序列的几何位置匹配。
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	已从 {r} 个结构中导入 {n} 条 RTSTRUCT 轮廓。
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	运动校正已将 {n} 帧对齐到第 {ref_s} 层（最大平移 {s} px，最大旋转 {a}°）。

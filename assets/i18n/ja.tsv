@@ -1353,3 +1353,11 @@ Off (1×1)	オフ (1×1)
 3×3 (9 slices)	3×3 (9スライス)
 4×4 (16 slices)	4×4 (16スライス)
 Mosaic {g}×{g} · Double-click a slice to zoom	モザイク {g}×{g} · ダブルクリックで単一表示
+Export ROIs as DICOM RTSTRUCT (.dcm)…	ROIをDICOM RTSTRUCT (.dcm)として書き出し…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm)を読み込み…
+Motion Correction (Align Stack)	体動補正（スタック位置合わせ）
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	RTSTRUCTを書き出す前に閉じたROIを1つ以上描画してください。
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCTを書き出しました ({n}構造): {path}
+No RTSTRUCT contours matched the active series geometry.	アクティブなシリーズのジオメトリに一致するRTSTRUCT輪郭がありませんでした。
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r}構造から{n}個のRTSTRUCT輪郭を読み込みました。
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	体動補正: {n}フレームをスライス{ref_s}に位置合わせしました（最大移動 {s} px、回転 {a}°）。

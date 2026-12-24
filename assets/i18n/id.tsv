@@ -1353,3 +1353,11 @@ Off (1×1)	Mati (1×1)
 3×3 (9 slices)	3×3 (9 irisan)
 4×4 (16 slices)	4×4 (16 irisan)
 Mosaic {g}×{g} · Double-click a slice to zoom	Mosaik {g}×{g} · Klik ganda irisan untuk memperbesar
+Export ROIs as DICOM RTSTRUCT (.dcm)…	Ekspor ROI sebagai DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	Impor DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	Koreksi Gerakan (Selaraskan Tumpukan)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Gambar setidaknya satu ROI tertutup sebelum mengekspor RTSTRUCT.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT diekspor ({n} struktur): {path}
+No RTSTRUCT contours matched the active series geometry.	Tidak ada kontur RTSTRUCT yang cocok dengan geometri seri aktif.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	Mengimpor {n} kontur RTSTRUCT dari {r} struktur.
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Koreksi gerakan menyelaraskan {n} bingkai ke irisan {ref_s} (geser maks {s} px, rotasi {a}°).

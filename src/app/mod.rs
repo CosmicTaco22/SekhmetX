@@ -3886,6 +3886,372 @@ impl ViewerApp {
         }
     }
 
+    /// Exports all closed planar ROIs in the active series as a DICOM RT Structure Set (`RTSTRUCT`).
+    pub(crate) fn export_active_rtstruct(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some((study, series)) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri).map(|se| (st.clone(), se.clone())))
+        else {
+            return;
+        };
+
+        let mut rt_rois: Vec<crate::imaging::rtstruct::RtRoi> = Vec::new();
+        let mut next_num = 1i32;
+
+        for (sl_i, sl) in series.slices.iter().enumerate() {
+            let key = (sl.path.clone(), sl.frame);
+            let Some(measures) = self.measures.get(&key) else {
+                continue;
+            };
+            let origin = sl.position.unwrap_or([0.0, 0.0, sl.slice_location.unwrap_or(sl_i as f64)]);
+            let ori = sl.orientation;
+            let (sp_y, sp_x) = sl.spacing.unwrap_or((1.0, 1.0));
+            let px_to_lps = |p: Pos2| -> [f64; 3] {
+                let x = p.x as f64 * sp_x;
+                let y = p.y as f64 * sp_y;
+                [
+                    origin[0] + ori[0] * x + ori[3] * y,
+                    origin[1] + ori[1] * x + ori[4] * y,
+                    origin[2] + ori[2] * x + ori[5] * y,
+                ]
+            };
+
+            for m in measures {
+                let (name, color, pts_px): (String, [u8; 3], Vec<Pos2>) = match m {
+                    Measure::Polygon(pts) | Measure::Pencil(pts) if pts.len() >= 3 => {
+                        (format!("ROI_{next_num}"), [255, 200, 60], pts.clone())
+                    }
+                    Measure::Rect(a, b) => (
+                        format!("Rect_{next_num}"),
+                        [80, 200, 255],
+                        vec![*a, pos2(b.x, a.y), *b, pos2(a.x, b.y)],
+                    ),
+                    Measure::Oval(a, b) => {
+                        let cx = (a.x + b.x) * 0.5;
+                        let cy = (a.y + b.y) * 0.5;
+                        let rx = (b.x - a.x).abs() * 0.5;
+                        let ry = (b.y - a.y).abs() * 0.5;
+                        let pts = (0..32)
+                            .map(|k| {
+                                let t = (k as f32 / 32.0) * std::f32::consts::TAU;
+                                pos2(cx + rx * t.cos(), cy + ry * t.sin())
+                            })
+                            .collect();
+                        (format!("Oval_{next_num}"), [120, 230, 140], pts)
+                    }
+                    Measure::Brush { name, mask, color } if !mask.is_empty() => {
+                        let x0 = mask.up_left_x as f32;
+                        let y0 = mask.up_left_y as f32;
+                        let x1 = (mask.up_left_x + mask.width) as f32;
+                        let y1 = (mask.up_left_y + mask.height) as f32;
+                        let lbl = if name.trim().is_empty() {
+                            format!("Brush_{next_num}")
+                        } else {
+                            name.clone()
+                        };
+                        (
+                            lbl,
+                            *color,
+                            vec![pos2(x0, y0), pos2(x1, y0), pos2(x1, y1), pos2(x0, y1)],
+                        )
+                    }
+                    _ => continue,
+                };
+                let points_lps: Vec<[f64; 3]> = pts_px.into_iter().map(px_to_lps).collect();
+                let contour = crate::imaging::rtstruct::RtContourSlice {
+                    sop_class_uid: String::new(),
+                    sop_instance_uid: String::new(),
+                    points_lps,
+                };
+                if let Some(existing) = rt_rois.iter_mut().find(|r| r.name == name) {
+                    existing.contours.push(contour);
+                } else {
+                    rt_rois.push(crate::imaging::rtstruct::RtRoi {
+                        number: next_num,
+                        name,
+                        color,
+                        contours: vec![contour],
+                    });
+                    next_num += 1;
+                }
+            }
+        }
+
+        if rt_rois.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.",
+                    "Dibuje al menos una ROI cerrada (Polígono, Óvalo, Rect, Lápiz o Pincel) antes de exportar RTSTRUCT.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM RTSTRUCT", &["dcm"])
+            .set_file_name("rtstruct.dcm")
+            .save_file()
+        else {
+            return;
+        };
+        let meta = crate::imaging::rtstruct::RtStructMeta {
+            patient_name: study.patient_name.clone(),
+            patient_id: study.patient_id.clone(),
+            birth_date: study.birth_date.clone(),
+            study_uid: study.uid.clone(),
+            study_date: study.date.clone(),
+            study_description: study.description.clone(),
+            frame_of_reference_uid: series.frame_of_reference_uid.clone().unwrap_or_default(),
+            label: if series.description.trim().is_empty() {
+                "SekhmetX".into()
+            } else {
+                series.description.clone()
+            },
+        };
+        match crate::imaging::rtstruct::write_rtstruct(&path, &meta, &rt_rois) {
+            Ok(()) => {
+                let n = rt_rois.len();
+                self.message = Some(crate::i18n::lf(
+                    "Exported DICOM RTSTRUCT ({n} structure(s)): {path}",
+                    "DICOM RTSTRUCT exportado ({n} estructura(s)): {path}",
+                    &[("n", &n), ("path", &path.display())],
+                ));
+            }
+            Err(e) => {
+                self.message = Some(format!("RTSTRUCT export failed: {e}"));
+            }
+        }
+    }
+
+    /// Imports contours from a DICOM `RTSTRUCT` `.dcm` file and projects them onto the active series.
+    pub(crate) fn import_rtstruct_to_active_series(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(series) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri))
+            .cloned()
+        else {
+            return;
+        };
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM RTSTRUCT", &["dcm"])
+            .pick_file()
+        else {
+            return;
+        };
+        let rois = match crate::imaging::rtstruct::read_rtstruct(&path) {
+            Ok(v) => v,
+            Err(e) => {
+                self.message = Some(format!("RTSTRUCT import failed: {e}"));
+                return;
+            }
+        };
+
+        let mut pending: HashMap<(PathBuf, u32), Vec<Measure>> = HashMap::new();
+        let mut contour_count = 0usize;
+
+        for roi in &rois {
+            for contour in &roi.contours {
+                let Some(p0) = contour.points_lps.first() else {
+                    continue;
+                };
+                // Pick the slice whose plane is closest to p0 along its normal.
+                let best_sl = series
+                    .slices
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(idx, sl)| {
+                        let org = sl.position?;
+                        let ori = sl.orientation;
+                        let n = [ori[6], ori[7], ori[8]];
+                        let d = ((p0[0] - org[0]) * n[0]
+                            + (p0[1] - org[1]) * n[1]
+                            + (p0[2] - org[2]) * n[2])
+                            .abs();
+                        Some((idx, d))
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1));
+                let Some((sl_idx, dist_mm)) = best_sl else {
+                    continue;
+                };
+                if dist_mm > 5.0 {
+                    continue;
+                }
+                let sl = &series.slices[sl_idx];
+                let Some(org) = sl.position else {
+                    continue;
+                };
+                let (sp_y, sp_x) = sl.spacing.unwrap_or((1.0, 1.0));
+                if sp_x <= 0.0 || sp_y <= 0.0 {
+                    continue;
+                }
+                let ori = sl.orientation;
+                let pts: Vec<Pos2> = contour
+                    .points_lps
+                    .iter()
+                    .map(|p| {
+                        let d = [p[0] - org[0], p[1] - org[1], p[2] - org[2]];
+                        let col_mm = d[0] * ori[0] + d[1] * ori[1] + d[2] * ori[2];
+                        let row_mm = d[0] * ori[3] + d[1] * ori[4] + d[2] * ori[5];
+                        pos2((col_mm / sp_x) as f32, (row_mm / sp_y) as f32)
+                    })
+                    .collect();
+                if pts.len() >= 3 {
+                    let k = (sl.path.clone(), sl.frame);
+                    let entry = pending
+                        .entry(k.clone())
+                        .or_insert_with(|| self.measures.get(&k).cloned().unwrap_or_default());
+                    entry.push(Measure::Polygon(pts));
+                    contour_count += 1;
+                }
+            }
+        }
+
+        if contour_count == 0 {
+            self.message = Some(
+                crate::i18n::l(
+                    "No RTSTRUCT contours matched the active series geometry.",
+                    "Ningún contorno RTSTRUCT coincidió con la geometría de la serie activa.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let batch: Vec<((PathBuf, u32), Vec<Measure>)> = pending.into_iter().collect();
+        self.apply_roi_batch(batch);
+        self.message = Some(crate::i18n::lf(
+            "Imported {n} RTSTRUCT contour(s) from {r} structure(s).",
+            "Se importaron {n} contorno(s) RTSTRUCT de {r} estructura(s).",
+            &[("n", &contour_count), ("r", &rois.len())],
+        ));
+    }
+
+    /// Rigidly aligns all frames of the active series to the active reference slice to reduce
+    /// in-plane patient motion (useful for dynamic / 4D / cine acquisitions).
+    pub(crate) fn motion_correct_active_series(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(series) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri))
+            .cloned()
+        else {
+            return;
+        };
+        let n_slices = series.slices.len();
+        if n_slices < 2 {
+            return;
+        }
+        let ref_slice = self.viewports[vp_idx].slice.min(n_slices - 1);
+        let ref_key = SliceKey {
+            scan_gen: self.scan_gen,
+            study: si,
+            series: ri,
+            slice: ref_slice,
+        };
+        let ref_frame = match self.cache.get(&ref_key).cloned() {
+            Some(f) => f,
+            None => match crate::frame::load_frame(
+                &series.slices[ref_slice].path,
+                series.slices[ref_slice].frame,
+            ) {
+                Ok(f) => Arc::new(f),
+                Err(_) => return,
+            },
+        };
+        let (w, h) = (ref_frame.width as usize, ref_frame.height as usize);
+        let to_gray = |f: &Frame| -> Vec<f32> {
+            match &f.pixels {
+                crate::frame::Pixels::Gray(g) => g.clone(),
+                crate::frame::Pixels::Rgba(rgba) => rgba
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|c| 0.299 * c[0] as f32 + 0.587 * c[1] as f32 + 0.114 * c[2] as f32)
+                    .collect(),
+            }
+        };
+        let ref_gray = to_gray(&ref_frame);
+        let mut aligned_count = 0usize;
+        let mut max_shift = 0.0f32;
+        let mut max_angle = 0.0f32;
+
+        // Limit to 120 frames per invocation so UI stays responsive on huge 3D CTs.
+        let limit = n_slices.min(120);
+        for (sl_idx, sl) in series.slices.iter().enumerate().take(limit) {
+            if sl_idx == ref_slice {
+                continue;
+            }
+            let key = SliceKey {
+                scan_gen: self.scan_gen,
+                study: si,
+                series: ri,
+                slice: sl_idx,
+            };
+            let frame = match self.cache.get(&key).cloned() {
+                Some(f) => f,
+                None => match crate::frame::load_frame(&sl.path, sl.frame) {
+                    Ok(f) => Arc::new(f),
+                    Err(_) => continue,
+                },
+            };
+            if frame.width as usize != w || frame.height as usize != h {
+                continue;
+            }
+            let mov_gray = to_gray(&frame);
+            let tf = crate::imaging::motion_correction::register_frame_2d(
+                &ref_gray, &mov_gray, w, h, 12, 6.0,
+            );
+            let shift = (tf.dx * tf.dx + tf.dy * tf.dy).sqrt();
+            if shift > max_shift {
+                max_shift = shift;
+            }
+            if tf.angle_deg.abs() > max_angle {
+                max_angle = tf.angle_deg.abs();
+            }
+            let mut updated = (*frame).clone();
+            updated.pixels = match &frame.pixels {
+                crate::frame::Pixels::Gray(g) => crate::frame::Pixels::Gray(
+                    crate::imaging::motion_correction::resample_gray_rigid_2d(g, w, h, tf),
+                ),
+                crate::frame::Pixels::Rgba(rgba) => crate::frame::Pixels::Rgba(
+                    crate::imaging::motion_correction::resample_rgba_rigid_2d(rgba, w, h, tf),
+                ),
+            };
+            self.cache.insert(key, Arc::new(updated));
+            aligned_count += 1;
+        }
+        self.viewports[vp_idx].rendered = None;
+        self.viewports[vp_idx].last_gpu = None;
+        let s_str = format!("{max_shift:.1}");
+        let a_str = format!("{max_angle:.1}");
+        self.message = Some(crate::i18n::lf(
+            "Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).",
+            "Corrección de movimiento: {n} cuadro(s) alineados al corte {ref_s} (despl. máx {s} px, rot. máx {a}°).",
+            &[
+                ("n", &aligned_count),
+                ("ref_s", &(ref_slice + 1)),
+                ("s", &s_str),
+                ("a", &a_str),
+            ],
+        ));
+    }
+
     /// Runs 2D Region Growing seeded at the last Point/Probe ROI on the active slice
     /// (or image center if none), creating a closed `Measure::Polygon` ROI.
     pub(crate) fn grow_region_at_active_point(&mut self) {

@@ -1353,3 +1353,11 @@ Off (1×1)	Выкл (1×1)
 3×3 (9 slices)	3×3 (9 срезов)
 4×4 (16 slices)	4×4 (16 срезов)
 Mosaic {g}×{g} · Double-click a slice to zoom	Мозаика {g}×{g} · Двойной клик для увеличения среза
+Export ROIs as DICOM RTSTRUCT (.dcm)…	Экспорт ROI как DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	Импорт DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	Коррекция движения (выровнять серию)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Нарисуйте хотя бы одну замкнутую ROI перед экспортом RTSTRUCT.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	Экспортирован DICOM RTSTRUCT ({n} структур): {path}
+No RTSTRUCT contours matched the active series geometry.	Ни один контур RTSTRUCT не совпал с геометрией активной серии.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	Импортировано контуров RTSTRUCT: {n} (структур: {r}).
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Коррекция движения: выровнено кадров {n} по срезу {ref_s} (сдвиг до {s} пикс., поворот до {a}°).
