@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	往復（ピンポン）シネ再生
 Runs	ラン一覧
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	ラン一覧グリッド：複数の動画シリーズを並べて同時再生
+Restore saved reading session	保存済みの読影セッションを復元
+Save current reading session	現在の読影セッションを保存
+Lossless compress & verify (RLE)…	可逆圧縮と検証 (RLE)…
+Saved current reading session for this study.	この検査の現在の読影セッションを保存しました。
+No saved reading session found for this study.	この検査の保存済み読影セッションはありません。
+Breast MRI & Mammo	乳腺 MRI・マンモグラフィ
+Couinaud Liver Segments	Couinaud 肝区域
+Dental CBCT & Panoramic	歯科 CBCT・パノラマ
+Breast MRI Kinetics & Mammogram Density	乳腺 MRI キネティクス・マンモグラフィ濃度
+Mammogram Density Mask (Active Image)	マンモグラフィ濃度マスク（現在の画像）
+Fibroglandular area	乳腺実質面積
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	マゼンタ = 乳腺実質 · ティール = 脂肪組織
+Synthesize ANT/POST Geometric Mean Image	ANT/POST 幾何平均画像を合成
+Mirror POST horizontally	POST を左右反転
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	ピクセル別 rCBV マップを計算（現在の動的 MR）
+Couinaud Liver Segments (I–VIII)	Couinaud 肝区域分類 (I–VIII)
+Landmark helper (auto-selects segment):	解剖指標アシスタント（区域を自動選択）：
+Caudate lobe (I)	尾状葉 (I)
+Above portal bifurcation	門脈分岐部より頭側
+Left of MHV (Cantlie)	中肝静脈の左側 (Cantlie線)
+Lateral to LHV	左肝静脈の外側
+Posterior to RHV	右肝静脈の後方
+Lesion diameter (mm):	病変径 (mm)：
+From last Length ROI	直近の長さROIから取得
+LI-RADS (optional):	LI-RADS（任意）：
+Enhancement / notes:	造影パターン / メモ：
++ Add liver lesion	+ 肝病変を追加
+Dental CBCT — Panoramic (OPG) & Implant Site	歯科 CBCT — パノラマ (OPG)・インプラント評価
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	曲面パノラマ＋断面像を生成（現在の 3D CBCT）
+Metal Artifact Reduction (MAR)	金属アーチファクト低減 (MAR)
+Arch radius:	歯列弓半径：
+Cross-section pos:	断面位置：
+FDI tooth site:	FDI 歯式位置：
+Ridge to IAN canal / sinus (mm):	歯槽頂〜下歯槽神経管/上顎洞 (mm)：
+Buccolingual bone width (mm):	頬舌側骨幅 (mm)：
+Planned implant Ø × length (mm):	予定インプラント 径 × 長さ (mm)：
+Open a mammogram image first.	先にマンモグラフィ画像を開いてください。
+Active image must be grayscale.	現在の画像はグレースケールである必要があります。
+Could not segment breast parenchyma on active image.	現在の画像で乳腺実質を抽出できませんでした。
+Segmented mammogram density mask: ACR {cat} ({pct}%).	マンモグラフィ濃度マスク：ACR {cat} ({pct}%)。
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	少なくとも2つの対向画像（シリーズ内またはビューポート1・2の ANT/POST）が必要です。
+ANT and POST image dimensions do not match.	ANT と POST の画像サイズが一致しません。
+Synthesized Geometric Mean image ({w}×{h}).	幾何平均画像を合成しました ({w}×{h})。
+Open a dynamic perfusion MR series first.	先に動的灌流 MR シリーズを開いてください。
+Need at least 4 dynamic timepoints.	動的タイムポイントが4つ以上必要です。
+Could not compute rCBV map.	rCBV マップを計算できませんでした。
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	{n} フレームから rCBV マップを計算しました（平均 MTT {mtt} 秒）。
+Open a 3D Dental CBCT volume first.	先に 3D 歯科 CBCT ボリュームを開いてください。
+3D volume is still building — try again in a moment.	3D ボリュームを構築中です。少し待ってから再試行してください。
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	曲面パノラマ OPG ({w}×{h}) と垂直断面を生成しました。
+Restored previous reading session for this study.	この検査の前回の読影セッションを復元しました。
+A lossless compression job is already running.	可逆圧縮ジョブはすでに実行中です。
+Compressing & verifying study pixels bit-for-bit…	検査のピクセルを可逆圧縮・ビット単位で検証中…
+Reviewable AI Findings (Confirm / Correct / Discard)	確認可能な AI 所見（承認 / 修正 / 破棄）
+Sync from Overlay / 3D Lesion	マスク / 3D 病変から同期
+Insert Confirmed into Report	承認済み所見をレポートに挿入
+Discard	破棄
+Correct / Edit	修正 / 編集
+Confirm	承認
+Inserted confirmed AI findings into Report Editor.	承認済み AI 所見をレポートエディタに挿入しました。
+Lossless Archive Compression Report	可逆アーカイブ圧縮レポート
+Errors (original files preserved):	エラー（元ファイルは保持されました）：
+Copy Report	レポートをコピー
+Compression audit report copied to clipboard.	圧縮検証レポートをクリップボードにコピーしました。

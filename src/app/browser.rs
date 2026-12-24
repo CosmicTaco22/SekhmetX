@@ -1664,6 +1664,9 @@ impl ViewerApp {
         let mut attach_pdf_uid: Option<String> = None;
         let mut open_pdf_path: Option<std::path::PathBuf> = None;
         let mut remove_pdf: Option<(String, i64)> = None;
+        let mut compress_study_idx: Option<usize> = None;
+        let mut restore_session_idx: Option<usize> = None;
+        let mut save_session_now = false;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let avail_h = ui.available_height();
         let bottom_strip_h = 204.0f32.min((avail_h * 0.38).max(150.0));
@@ -2074,6 +2077,15 @@ impl ViewerApp {
                                     {
                                         badges.push(format!("📄{}", pdfs.len()));
                                     }
+                                    let ai_running = self.totalseg_busy
+                                        && self.viewports[self.active_viewport]
+                                            .selected
+                                            .and_then(|(s, _)| index.studies.get(s))
+                                            .is_some_and(|s| s.uid == st.uid);
+                                    let ai_badge = self.ai_review.badge_for(&st.uid, ai_running);
+                                    if !ai_badge.glyph().is_empty() {
+                                        badges.push(ai_badge.glyph().to_string());
+                                    }
                                     if badges.is_empty() {
                                         st.description.clone()
                                     } else if st.description.trim().is_empty() {
@@ -2381,6 +2393,36 @@ impl ViewerApp {
                                     };
                                     if ui.button(prot_lbl).clicked() {
                                         set_protected = Some((target_uids.clone(), !all_protected));
+                                        ui.close();
+                                    }
+                                    if ui
+                                        .button(crate::i18n::l(
+                                            "Restore saved reading session",
+                                            "Restaurar sesión de lectura guardada",
+                                        ))
+                                        .clicked()
+                                    {
+                                        restore_session_idx = Some(si);
+                                        ui.close();
+                                    }
+                                    if ui
+                                        .button(crate::i18n::l(
+                                            "Save current reading session",
+                                            "Guardar sesión de lectura actual",
+                                        ))
+                                        .clicked()
+                                    {
+                                        save_session_now = true;
+                                        ui.close();
+                                    }
+                                    if ui
+                                        .button(crate::i18n::l(
+                                            "Lossless compress & verify (RLE)…",
+                                            "Compresión sin pérdida y verificar (RLE)…",
+                                        ))
+                                        .clicked()
+                                    {
+                                        compress_study_idx = Some(si);
                                         ui.close();
                                     }
                                     ui.separator();
@@ -2779,6 +2821,34 @@ impl ViewerApp {
         if let Some((uid, pdf_id)) = remove_pdf {
             self.remove_attached_pdf(&uid, pdf_id);
         }
+        if save_session_now {
+            self.save_active_study_session();
+            self.message = Some(
+                crate::i18n::l(
+                    "Saved current reading session for this study.",
+                    "Sesión de lectura actual guardada para este estudio.",
+                )
+                .to_string(),
+            );
+        }
+        if let Some(si) = restore_session_idx {
+            self.save_active_study_session();
+            self.close_all_viewports_and_unload();
+            if self.restore_study_session(si) {
+                self.show_database_view = false;
+            } else {
+                self.message = Some(
+                    crate::i18n::l(
+                        "No saved reading session found for this study.",
+                        "No se encontró ninguna sesión de lectura guardada para este estudio.",
+                    )
+                    .to_string(),
+                );
+            }
+        }
+        if let Some(si) = compress_study_idx {
+            self.start_lossless_compress_study(si);
+        }
 
         if let Some(target_uid) = self.deadline_edit_target.clone() {
             let mut open = true;
@@ -2841,14 +2911,19 @@ impl ViewerApp {
         } else if let Some(uid) = remove_uid {
             self.queue_remove_study(&uid);
         } else if let Some(sis) = compare_studies {
+            self.save_active_study_session();
             self.open_studies_for_compare(&sis);
         } else if let Some(si) = tile_study {
+            self.save_active_study_session();
             self.close_all_viewports_and_unload();
-            if !self.apply_hanging_protocol_for_study(si, None) {
+            if !self.restore_study_session(si)
+                && !self.apply_hanging_protocol_for_study(si, None)
+            {
                 self.tile_study_series(si);
             }
             self.show_database_view = false;
         } else if let Some((si, ri)) = open_series {
+            self.save_active_study_session();
             self.close_all_viewports_and_unload();
             if !self.apply_hanging_protocol_for_study(si, Some(ri)) {
                 self.active_viewport = 0;

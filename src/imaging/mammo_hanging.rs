@@ -382,6 +382,105 @@ pub fn estimate_breast_density(pixels: &[f32], monochrome1: bool) -> Option<Brea
     })
 }
 
+/// Mammogram ACR breast density estimate paired with a pixel-wise fibroglandular mask overlay.
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct BreastDensityMask {
+    pub width: usize,
+    pub height: usize,
+    pub estimate: BreastDensityEstimate,
+    /// Mammogram grayscale blended with translucent emerald/cyan fibroglandular parenchyma highlight (`width * height * 4`).
+    pub blended_rgba: Vec<u8>,
+}
+
+/// Segments the breast silhouette and fibroglandular parenchyma from a mammogram (`width × height`)
+/// and returns both the ACR BI-RADS density estimate and a visual RGBA overlay showing the
+/// fibroglandular mask (`dense_threshold_01` defaults to `0.55` when `None`).
+pub fn compute_breast_density_mask(
+    pixels: &[f32],
+    width: usize,
+    height: usize,
+    monochrome1: bool,
+    dense_threshold_01: Option<f32>,
+) -> Option<BreastDensityMask> {
+    let n = width.checked_mul(height)?;
+    if n < 64 || pixels.len() != n {
+        return None;
+    }
+    let mut min_v = f32::INFINITY;
+    let mut max_v = f32::NEG_INFINITY;
+    for &p in pixels {
+        if p.is_finite() {
+            min_v = min_v.min(p);
+            max_v = max_v.max(p);
+        }
+    }
+    let span = max_v - min_v;
+    if !span.is_finite() || span <= 1e-6 {
+        return None;
+    }
+    let air_cut = 20.0 / 255.0;
+    let dense_cut = dense_threshold_01.unwrap_or(140.0 / 255.0).clamp(0.15, 0.90);
+
+    let mut breast_pixels = 0usize;
+    let mut dense_pixels = 0usize;
+    let mut blended_rgba = vec![0u8; n * 4];
+
+    for (i, &p) in pixels.iter().enumerate() {
+        let u = if p.is_finite() {
+            let raw = ((p - min_v) / span).clamp(0.0, 1.0);
+            if monochrome1 { 1.0 - raw } else { raw }
+        } else {
+            0.0
+        };
+        let g = (u * 255.0).round().clamp(0.0, 255.0) as u8;
+        let rgba = if u >= dense_cut {
+            breast_pixels += 1;
+            dense_pixels += 1;
+            // Highlight fibroglandular dense parenchyma in translucent magenta/rose over grayscale
+            let r = (g as f32 * 0.55 + 235.0 * 0.45).round() as u8;
+            let gg = (g as f32 * 0.55 + 55.0 * 0.45).round() as u8;
+            let b = (g as f32 * 0.55 + 165.0 * 0.45).round() as u8;
+            [r, gg, b, 255]
+        } else if u >= air_cut {
+            breast_pixels += 1;
+            // Subtle teal tint on adipose breast tissue to distinguish from background air
+            let r = (g as f32 * 0.90).round() as u8;
+            let gg = (g as f32 * 0.95 + 12.0).min(255.0).round() as u8;
+            let b = (g as f32 * 0.95 + 18.0).min(255.0).round() as u8;
+            [r, gg, b, 255]
+        } else {
+            [g, g, g, 255]
+        };
+        blended_rgba[i * 4..i * 4 + 4].copy_from_slice(&rgba);
+    }
+    if breast_pixels < 32 {
+        return None;
+    }
+    let dense_percent = (dense_pixels as f64 / breast_pixels as f64) * 100.0;
+    let birads_category = if dense_percent < 25.0 {
+        'A'
+    } else if dense_percent < 50.0 {
+        'B'
+    } else if dense_percent < 75.0 {
+        'C'
+    } else {
+        'D'
+    };
+
+    Some(BreastDensityMask {
+        width,
+        height,
+        estimate: BreastDensityEstimate {
+            dense_percent,
+            birads_category,
+            breast_pixels,
+            dense_pixels,
+        },
+        blended_rgba,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

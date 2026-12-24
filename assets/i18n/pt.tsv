@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	Reprodução cine vai-e-volta (rebote)
 Runs	Corridas
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Grade de séries: organiza angiogramas / ultrassons dinâmicos lado a lado e reproduz juntos
+Restore saved reading session	Restaurar sessão de leitura salva
+Save current reading session	Salvar sessão de leitura atual
+Lossless compress & verify (RLE)…	Compressão sem perda e verificar (RLE)…
+Saved current reading session for this study.	Sessão de leitura atual salva para este estudo.
+No saved reading session found for this study.	Nenhuma sessão de leitura salva encontrada para este estudo.
+Breast MRI & Mammo	RM mamária e Mamografia
+Couinaud Liver Segments	Segmentos hepáticos de Couinaud
+Dental CBCT & Panoramic	CBCT Dental e Panorâmica
+Breast MRI Kinetics & Mammogram Density	Cinética RM mamária e densidade mamográfica
+Mammogram Density Mask (Active Image)	Máscara de densidade mamográfica (Imagem ativa)
+Fibroglandular area	Área fibroglandular
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	Magenta = tecido fibroglandular · Verde-azulado = tecido adiposo
+Synthesize ANT/POST Geometric Mean Image	Sintetizar imagem de média geométrica ANT/POST
+Mirror POST horizontally	Espelhar POST horizontalmente
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	Calcular mapa rCBV pixel a pixel (RM dinâmica ativa)
+Couinaud Liver Segments (I–VIII)	Segmentação hepática de Couinaud (I–VIII)
+Landmark helper (auto-selects segment):	Assistente anatômico (seleciona o segmento):
+Caudate lobe (I)	Lobo caudado (I)
+Above portal bifurcation	Acima da bifurcação portal
+Left of MHV (Cantlie)	À esquerda da VHM (Cantlie)
+Lateral to LHV	Lateral à VHE
+Posterior to RHV	Posterior à VHD
+Lesion diameter (mm):	Diâmetro da lesão (mm):
+From last Length ROI	Da última medida de comprimento
+LI-RADS (optional):	LI-RADS (opcional):
+Enhancement / notes:	Realce / notas:
++ Add liver lesion	+ Adicionar lesão hepática
+Dental CBCT — Panoramic (OPG) & Implant Site	CBCT Dental — Panorâmica (OPG) e Implante
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	Gerar panorâmica curva + corte transversal (CBCT 3D ativo)
+Metal Artifact Reduction (MAR)	Redução de artefato metálico (MAR)
+Arch radius:	Raio do arco:
+Cross-section pos:	Pos. transversal:
+FDI tooth site:	Sítio dental FDI:
+Ridge to IAN canal / sinus (mm):	Rebordo ao canal mandibular / seio (mm):
+Buccolingual bone width (mm):	Largura óssea vestibulolingual (mm):
+Planned implant Ø × length (mm):	Implante planejado Ø × comp. (mm):
+Open a mammogram image first.	Abra primeiro uma imagem de mamografia.
+Active image must be grayscale.	A imagem ativa deve estar em escala de cinza.
+Could not segment breast parenchyma on active image.	Não foi possível segmentar o parênquima mamário.
+Segmented mammogram density mask: ACR {cat} ({pct}%).	Máscara de densidade mamográfica: ACR {cat} ({pct}%).
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	São necessárias pelo menos 2 projeções conjugadas (ANT + POST na série ou nos visores 1 e 2).
+ANT and POST image dimensions do not match.	As dimensões das imagens ANT e POST não coincidem.
+Synthesized Geometric Mean image ({w}×{h}).	Imagem de média geométrica sintetizada ({w}×{h}).
+Open a dynamic perfusion MR series first.	Abra primeiro uma série dinâmica de perfusão por RM.
+Need at least 4 dynamic timepoints.	São necessários pelo menos 4 pontos temporais dinâmicos.
+Could not compute rCBV map.	Não foi possível calcular o mapa rCBV.
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	Mapa rCBV calculado em {n} quadros (MTT médio {mtt} s).
+Open a 3D Dental CBCT volume first.	Abra primeiro um volume CBCT dental 3D.
+3D volume is still building — try again in a moment.	O volume 3D ainda está sendo construído — tente novamente em breve.
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	Panorâmica curva OPG ({w}×{h}) + corte transversal gerados.
+Restored previous reading session for this study.	Sessão de leitura anterior restaurada para este estudo.
+A lossless compression job is already running.	Já existe uma compressão sem perda em andamento.
+Compressing & verifying study pixels bit-for-bit…	Comprimindo e verificando os pixels do estudo bit a bit…
+Reviewable AI Findings (Confirm / Correct / Discard)	Achados de IA revisáveis (Confirmar / Corrigir / Descartar)
+Sync from Overlay / 3D Lesion	Sincronizar da máscara / lesão 3D
+Insert Confirmed into Report	Inserir confirmados no laudo
+Discard	Descartar
+Correct / Edit	Corrigir / Editar
+Confirm	Confirmar
+Inserted confirmed AI findings into Report Editor.	Achados de IA confirmados inseridos no Editor de Laudos.
+Lossless Archive Compression Report	Relatório de compressão sem perda
+Errors (original files preserved):	Erros (arquivos originais preservados):
+Copy Report	Copiar relatório
+Compression audit report copied to clipboard.	Relatório de auditoria de compressão copiado.

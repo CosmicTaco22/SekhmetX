@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	Маятниковое (туда-обратно) воспроизведение кино
 Runs	Серии
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Сетка серий: разместить все многокадровые ангиограммы / УЗИ рядом и воспроизводить вместе
+Restore saved reading session	Восстановить сохранённую сессию просмотра
+Save current reading session	Сохранить текущую сессию просмотра
+Lossless compress & verify (RLE)…	Сжатие без потерь с проверкой (RLE)…
+Saved current reading session for this study.	Текущая сессия просмотра сохранена для этого исследования.
+No saved reading session found for this study.	Для этого исследования не найдено сохранённой сессии.
+Breast MRI & Mammo	МРТ молочных желез и маммография
+Couinaud Liver Segments	Сегменты печени по Куино
+Dental CBCT & Panoramic	Дентальная КЛКТ и панорама
+Breast MRI Kinetics & Mammogram Density	Кинетика МРТ молочных желез и маммографическая плотность
+Mammogram Density Mask (Active Image)	Маска плотности маммограммы (Активное изображение)
+Fibroglandular area	Фиброгландулярная область
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	Пурпурный = фиброгландулярная ткань · Бирюзовый = жировая ткань
+Synthesize ANT/POST Geometric Mean Image	Синтезировать изображение геометрического среднего ANT/POST
+Mirror POST horizontally	Зеркально отразить POST по горизонтали
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	Построить попиксельную карту rCBV (Активная динамич. МРТ)
+Couinaud Liver Segments (I–VIII)	Сегментация печени по Куино (I–VIII)
+Landmark helper (auto-selects segment):	Анатомический помощник (выбирает сегмент):
+Caudate lobe (I)	Хвостатая доля (I)
+Above portal bifurcation	Выше бифуркации воротной вены
+Left of MHV (Cantlie)	Слева от СГВ (Кантли)
+Lateral to LHV	Латеральнее ЛГВ
+Posterior to RHV	Кзади от ПГВ
+Lesion diameter (mm):	Диаметр очага (мм):
+From last Length ROI	Из последнего отрезка
+LI-RADS (optional):	LI-RADS (необязательно):
+Enhancement / notes:	Усиление / примечания:
++ Add liver lesion	+ Добавить очаг печени
+Dental CBCT — Panoramic (OPG) & Implant Site	Дентальная КЛКТ — Панорама (ОПТГ) и имплантат
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	Построить панораму + поперечный срез (Активная 3D КЛКТ)
+Metal Artifact Reduction (MAR)	Подавление артефактов от металла (MAR)
+Arch radius:	Радиус дуги:
+Cross-section pos:	Позиция среза:
+FDI tooth site:	Зуб по FDI:
+Ridge to IAN canal / sinus (mm):	Гребень до нижнечелюстного канала / синуса (мм):
+Buccolingual bone width (mm):	Вестибуло-оральная ширина кости (мм):
+Planned implant Ø × length (mm):	Планируемый имплантат Ø × длина (мм):
+Open a mammogram image first.	Сначала откройте маммограмму.
+Active image must be grayscale.	Активное изображение должно быть в оттенках серого.
+Could not segment breast parenchyma on active image.	Не удалось сегментировать паренхиму молочной железы.
+Segmented mammogram density mask: ACR {cat} ({pct}%).	Маска плотности маммограммы: ACR {cat} ({pct}%).
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	Требуется минимум 2 сопряжённые проекции (ANT + POST в серии или в окнах 1 и 2).
+ANT and POST image dimensions do not match.	Размеры изображений ANT и POST не совпадают.
+Synthesized Geometric Mean image ({w}×{h}).	Изображение геометрического среднего синтезировано ({w}×{h}).
+Open a dynamic perfusion MR series first.	Сначала откройте динамическую перфузионную МР-серию.
+Need at least 4 dynamic timepoints.	Требуется минимум 4 динамических временных точки.
+Could not compute rCBV map.	Не удалось построить карту rCBV.
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	Карта rCBV построена по {n} кадрам (среднее MTT {mtt} с).
+Open a 3D Dental CBCT volume first.	Сначала откройте 3D-объём дентальной КЛКТ.
+3D volume is still building — try again in a moment.	3D-объём ещё строится — повторите через мгновение.
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	Построена панорама ОПТГ ({w}×{h}) + поперечный срез.
+Restored previous reading session for this study.	Предыдущая сессия просмотра восстановлена.
+A lossless compression job is already running.	Сжатие без потерь уже выполняется.
+Compressing & verifying study pixels bit-for-bit…	Сжатие и побитовая проверка пикселей исследования…
+Reviewable AI Findings (Confirm / Correct / Discard)	Проверяемые находки ИИ (Подтвердить / Исправить / Отклонить)
+Sync from Overlay / 3D Lesion	Синхронизировать из маски / 3D-очага
+Insert Confirmed into Report	Вставить подтверждённые в протокол
+Discard	Отклонить
+Correct / Edit	Исправить / Редактировать
+Confirm	Подтвердить
+Inserted confirmed AI findings into Report Editor.	Подтверждённые находки ИИ вставлены в редактор протокола.
+Lossless Archive Compression Report	Отчёт о сжатии архива без потерь
+Errors (original files preserved):	Ошибки (исходные файлы сохранены):
+Copy Report	Копировать отчёт
+Compression audit report copied to clipboard.	Отчёт о сжатии скопирован в буфер обмена.

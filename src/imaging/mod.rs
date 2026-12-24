@@ -5,6 +5,8 @@
 //! Ported from IsiX as of 13 Nov 2026 and reviewed against IsiX 6.0.4
 //! (commit 80e6680199, 1 Dec 2026).
 
+pub mod ai_review;
+pub mod archive_compress;
 pub mod bone_removal;
 pub mod breast_mr;
 pub mod cinematic;
@@ -12,9 +14,11 @@ pub mod clut;
 pub mod clut_tables;
 pub mod colour_flow;
 pub mod convolution;
+pub mod couinaud;
 pub mod cpr;
 pub mod decimate;
 pub mod defaults;
+pub mod dental_cbct;
 pub mod dicom_seg;
 pub mod drag;
 pub mod endoscopy;

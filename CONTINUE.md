@@ -37,10 +37,15 @@
     - **Prostate PI-RADS v2.1 & Pulmonary Nodule Workup (Fleischner 2017 / ACR Lung-RADS v2022)** (`src/imaging/pirads_lungrads.rs`, bringing Guided Clinical Measurements to **20** tools).
     - **DICOM Basic Grayscale & Color Print Management SCU + Print SCP Receiver** (`src/net/dicom_print.rs`, wired into Film Sheet Composer `src/app/film_view.rs` with end-to-end loopback test).
     - **Nuclear Medicine ANT/POST Geometric Mean Image Synthesis & Multi-Frame NM Grouping** (`src/imaging/nuclear_medicine.rs`).
-    - **100% i18n Coverage** across all 11 interface languages (`1460/1460` strings).
+  - **Section A Clinical Workstation Extras (all 7 complete, 100% i18n across 1,522 strings):**
+    1. **Direct Visual Previews / Overlays** for Mammography ACR Fibroglandular Density Mask (`src/imaging/mammo_hanging.rs`), Nuclear Medicine ANT/POST Geometric Mean image, and Pixel-Wise MR DSC Perfusion `rCBV` map (`src/app/guided_view.rs`).
+    2. **Reviewable AI Findings Panel & Library AI Badges (`✦`/`⚙`)** (`src/imaging/ai_review.rs`, `src/app/modals.rs`, `src/app/browser.rs`): Confirm / Correct / Discard each AI finding before inserting confirmed findings into the report; study rows show `⚙` while running and `✦` when ready/reviewed.
+    3. **Couinaud Liver Segment Labelling (I–VIII)** (`src/imaging/couinaud.rs`, tab #21 in `src/app/guided_view.rs`): venous/portal landmark auto-classifier, 9-segment picker, focal lesion list with optional LI-RADS category, and 1-click report insertion.
+    4. **Saved Study Reading Sessions ("Reopen where you left off")** (`study_session` table in `src/db.rs`, auto-save/auto-restore & manual Save/Restore in `src/app/mod.rs` & `src/app/browser.rs`).
+    5. **Pixel-Verified Lossless Archive Recompression (DICOM RLE) + Audit Report** (`src/imaging/archive_compress.rs`, `src/app/browser.rs`, `src/app/modals.rs`): compresses uncompressed studies to RLE Lossless (`1.2.840.10008.1.2.5`) and verifies every single pixel bit-for-bit before replacing any file.
+    6. **Dental CBCT / Panoramic (OPG) Suite** (`src/imaging/dental_cbct.rs`, tab #22 in `src/app/guided_view.rs`): Curved Dental Arch OPG projection, perpendicular transaxial cross-sections, Metal Artifact Reduction (MAR), ISO 3950 / FDI tooth numbering (`11–48`), and IAN canal safety clearance calculator.
 
 ## Next / Optional future items
 
-- Optional package manager push secrets (if owner wants automated external publishing): `CHOCOLATEY_API_KEY` (Chocolatey Community) and `WINGET_TOKEN` (GitHub PAT for `microsoft/winget-pkgs` PRs). Homebrew tap (`HOMEBREW_TAP_TOKEN`) is already live and automated.
-- Future IsiX sync when new commits land (last review point `c8f06a8d`), and dictation integration once its licence is ready.
-- Wait for owner testing feedback on `v0.9.50` / `v0.9.51` and priority call on optional larger items (Dental CBCT/Panoramic suite, Couinaud liver segments, Reviewable AI Findings panel, local ONNX models like SynthSeg/MedSAM2, or browser web viewer).
+- **Section B (owner architectural choices):** Extra local AI models (ONNX vs Python: SynthSeg, MedSAM2, autoPET, BraTS) and/or Central Multi-User Server + Browser Web Viewer.
+- **Section C (parked/waiting):** Dictation integration (waiting on licence), web-portal login plugin (waiting on owner design), optional `CHOCOLATEY_API_KEY` / `WINGET_TOKEN` secrets, and future IsiX syncs (last review point `c8f06a8d`).

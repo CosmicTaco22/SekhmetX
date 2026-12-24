@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	बाउंस (पिंग-पोंग) सिने प्लेबैक
 Runs	रन्स
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	रन्स ग्रिड ओवरव्यू: मल्टी-फ्रेम एंजियोग्राम / अल्ट्रासाउंड रन को साथ-साथ रखकर एक साथ चलाएं
+Restore saved reading session	सहेजा गया रीडिंग सत्र पुनर्स्थापित करें
+Save current reading session	वर्तमान रीडिंग सत्र सहेजें
+Lossless compress & verify (RLE)…	लॉसलेस संपीड़न और सत्यापन (RLE)…
+Saved current reading session for this study.	इस अध्ययन के लिए वर्तमान रीडिंग सत्र सहेजा गया।
+No saved reading session found for this study.	इस अध्ययन के लिए कोई सहेजा गया रीडिंग सत्र नहीं मिला।
+Breast MRI & Mammo	ब्रेस्ट MRI और मैमोग्राफी
+Couinaud Liver Segments	Couinaud यकृत खंड
+Dental CBCT & Panoramic	डेंटल CBCT और पैनोरमिक
+Breast MRI Kinetics & Mammogram Density	ब्रेस्ट MRI काइनेटिक्स और मैमोग्राम घनत्व
+Mammogram Density Mask (Active Image)	मैमोग्राम घनत्व मास्क (सक्रिय छवि)
+Fibroglandular area	फाइब्रोग्लैंडुलर क्षेत्र
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	मैजेंटा = फाइब्रोग्लैंडुलर ऊतक · टील = वसायुक्त स्तन ऊतक
+Synthesize ANT/POST Geometric Mean Image	ANT/POST ज्यामितीय माध्य छवि संश्लेषित करें
+Mirror POST horizontally	POST को क्षैतिज रूप से मिरर करें
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	पिक्सेल-वार rCBV मैप की गणना करें (सक्रिय डायनामिक MR)
+Couinaud Liver Segments (I–VIII)	Couinaud यकृत खंड (I–VIII)
+Landmark helper (auto-selects segment):	लैंडमार्क सहायक (स्वतः खंड चुनता है):
+Caudate lobe (I)	कॉडेट लोब (I)
+Above portal bifurcation	पोर्टल द्विभाजन के ऊपर
+Left of MHV (Cantlie)	MHV (कैंटली) के बाईं ओर
+Lateral to LHV	LHV के पार्श्व में
+Posterior to RHV	RHV के पीछे
+Lesion diameter (mm):	घाव का व्यास (मिमी):
+From last Length ROI	अंतिम लंबाई ROI से
+LI-RADS (optional):	LI-RADS (वैकल्पिक):
+Enhancement / notes:	वृद्धि / टिप्पणियाँ:
++ Add liver lesion	+ यकृत घाव जोड़ें
+Dental CBCT — Panoramic (OPG) & Implant Site	डेंटल CBCT — पैनोरमिक (OPG) और इम्प्लांट साइट
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	घुमावदार पैनोरमिक + क्रॉस-सेक्शन रेंडर करें (सक्रिय 3D CBCT)
+Metal Artifact Reduction (MAR)	धातु आर्टिफैक्ट न्यूनीकरण (MAR)
+Arch radius:	आर्क त्रिज्या:
+Cross-section pos:	क्रॉस-सेक्शन स्थिति:
+FDI tooth site:	FDI दांत स्थान:
+Ridge to IAN canal / sinus (mm):	रिज से IAN कैनाल / साइनस (मिमी):
+Buccolingual bone width (mm):	बकोलिंगुअल हड्डी की चौड़ाई (मिमी):
+Planned implant Ø × length (mm):	नियोजित इम्प्लांट Ø × लंबाई (मिमी):
+Open a mammogram image first.	पहले एक मैमोग्राम छवि खोलें।
+Active image must be grayscale.	सक्रिय छवि ग्रेस्केल होनी चाहिए।
+Could not segment breast parenchyma on active image.	सक्रिय छवि पर स्तन पैरेन्काइमा को विभाजित नहीं किया जा सका।
+Segmented mammogram density mask: ACR {cat} ({pct}%).	विभाजित मैमोग्राम घनत्व मास्क: ACR {cat} ({pct}%)।
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	कम से कम 2 संयुग्मित दृश्य आवश्यक हैं (सीरीज़ में या व्यूपोर्ट 1 और 2 में ANT + POST)।
+ANT and POST image dimensions do not match.	ANT और POST छवि आयाम मेल नहीं खाते।
+Synthesized Geometric Mean image ({w}×{h}).	ज्यामितीय माध्य छवि संश्लेषित की गई ({w}×{h})।
+Open a dynamic perfusion MR series first.	पहले एक डायनामिक परफ्यूजन MR सीरीज़ खोलें।
+Need at least 4 dynamic timepoints.	कम से कम 4 डायनामिक टाइमपॉइंट आवश्यक हैं।
+Could not compute rCBV map.	rCBV मैप की गणना नहीं की जा सकी।
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	{n} फ़्रेमों में rCBV मैप की गणना की गई (औसत MTT {mtt} s)।
+Open a 3D Dental CBCT volume first.	पहले एक 3D डेंटल CBCT वॉल्यूम खोलें।
+3D volume is still building — try again in a moment.	3D वॉल्यूम अभी बन रहा है — कृपया एक क्षण बाद पुनः प्रयास करें।
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	घुमावदार पैनोरमिक OPG ({w}×{h}) + लंबवत क्रॉस-सेक्शन रेंडर किया गया।
+Restored previous reading session for this study.	इस अध्ययन के लिए पिछला रीडिंग सत्र पुनर्स्थापित किया गया।
+A lossless compression job is already running.	एक लॉसलेस संपीड़न कार्य पहले से चल रहा है।
+Compressing & verifying study pixels bit-for-bit…	अध्ययन के पिक्सेल को बिट-दर-बिट संपीड़ित और सत्यापित किया जा रहा है…
+Reviewable AI Findings (Confirm / Correct / Discard)	समीक्षा योग्य AI निष्कर्ष (पुष्टि / सुधार / अस्वीकार)
+Sync from Overlay / 3D Lesion	ओवरले / 3D घाव से सिंक करें
+Insert Confirmed into Report	पुष्टि किए गए को रिपोर्ट में डालें
+Discard	अस्वीकार करें
+Correct / Edit	सुधारें / संपादित करें
+Confirm	पुष्टि करें
+Inserted confirmed AI findings into Report Editor.	पुष्टि किए गए AI निष्कर्ष रिपोर्ट संपादक में डाले गए।
+Lossless Archive Compression Report	लॉसलेस आर्काइव संपीड़न रिपोर्ट
+Errors (original files preserved):	त्रुटियाँ (मूल फ़ाइलें सुरक्षित हैं):
+Copy Report	रिपोर्ट कॉपी करें
+Compression audit report copied to clipboard.	संपीड़न ऑडिट रिपोर्ट क्लिपबोर्ड पर कॉपी की गई।

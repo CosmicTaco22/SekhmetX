@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	往返（乒乓）电影播放
 Runs	动态序列
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	动态网格总览：将多帧造影 / 超声序列并排平铺并同步播放
+Restore saved reading session	恢复已保存的阅片会话
+Save current reading session	保存当前阅片会话
+Lossless compress & verify (RLE)…	无损压缩并逐像素校验 (RLE)…
+Saved current reading session for this study.	已保存此研究的当前阅片会话。
+No saved reading session found for this study.	未找到此研究已保存的阅片会话。
+Breast MRI & Mammo	乳腺 MRI 与钼靶
+Couinaud Liver Segments	Couinaud 肝段定位
+Dental CBCT & Panoramic	口腔 CBCT 与曲面断层
+Breast MRI Kinetics & Mammogram Density	乳腺 MRI 动力学与钼靶致密度
+Mammogram Density Mask (Active Image)	钼靶致密度掩膜（当前图像）
+Fibroglandular area	纤维腺体面积
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	洋红 = 纤维腺体组织 · 青绿 = 脂肪组织
+Synthesize ANT/POST Geometric Mean Image	合成 ANT/POST 几何平均图像
+Mirror POST horizontally	水平镜像 POST 视图
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	计算逐像素 rCBV 图（当前动态 MRI）
+Couinaud Liver Segments (I–VIII)	Couinaud 肝段划分（I–VIII）
+Landmark helper (auto-selects segment):	解剖标志助手（自动选择肝段）：
+Caudate lobe (I)	尾状叶 (I)
+Above portal bifurcation	门静脉分叉上方
+Left of MHV (Cantlie)	肝中静脉左侧 (Cantlie 线)
+Lateral to LHV	肝左静脉外侧
+Posterior to RHV	肝右静脉后方
+Lesion diameter (mm):	病灶直径 (mm)：
+From last Length ROI	取自最近长度 ROI
+LI-RADS (optional):	LI-RADS（可选）：
+Enhancement / notes:	强化特征 / 备注：
++ Add liver lesion	+ 添加肝脏病灶
+Dental CBCT — Panoramic (OPG) & Implant Site	口腔 CBCT — 曲面断层 (OPG) 与种植位点
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	生成曲面全景 + 垂直横断面（当前 3D CBCT）
+Metal Artifact Reduction (MAR)	金属伪影校正 (MAR)
+Arch radius:	牙弓半径：
+Cross-section pos:	横断面位置：
+FDI tooth site:	FDI 牙位：
+Ridge to IAN canal / sinus (mm):	牙槽嵴至下牙槽神经管/窦底 (mm)：
+Buccolingual bone width (mm):	颊舌向骨宽度 (mm)：
+Planned implant Ø × length (mm):	计划种植体 直径 × 长度 (mm)：
+Open a mammogram image first.	请先打开一张乳腺钼靶图像。
+Active image must be grayscale.	当前图像必须为灰度图像。
+Could not segment breast parenchyma on active image.	无法在当前图像上分割乳腺实质。
+Segmented mammogram density mask: ACR {cat} ({pct}%).	已分割钼靶致密度掩膜：ACR {cat}（{pct}%）。
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	需要至少 2 幅共轭视图（序列中或视口 1 与 2 中的 ANT + POST）。
+ANT and POST image dimensions do not match.	ANT 与 POST 图像尺寸不一致。
+Synthesized Geometric Mean image ({w}×{h}).	已合成几何平均图像（{w}×{h}）。
+Open a dynamic perfusion MR series first.	请先打开动态灌注 MRI 序列。
+Need at least 4 dynamic timepoints.	需要至少 4 个动态时间点。
+Could not compute rCBV map.	无法计算 rCBV 图。
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	已在 {n} 帧上计算逐像素 rCBV 图（平均 MTT {mtt} s）。
+Open a 3D Dental CBCT volume first.	请先打开 3D 口腔 CBCT 容积。
+3D volume is still building — try again in a moment.	3D 容积仍在重建中，请稍候重试。
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	已生成曲面全景 OPG（{w}×{h}）与垂直横断面。
+Restored previous reading session for this study.	已恢复此研究的先前阅片会话。
+A lossless compression job is already running.	已有无损压缩任务正在运行。
+Compressing & verifying study pixels bit-for-bit…	正在无损压缩并逐比特校验研究像素…
+Reviewable AI Findings (Confirm / Correct / Discard)	可审核 AI 发现（确认 / 修正 / 丢弃）
+Sync from Overlay / 3D Lesion	从掩膜 / 3D 病灶同步
+Insert Confirmed into Report	将已确认项插入报告
+Discard	丢弃
+Correct / Edit	修正 / 编辑
+Confirm	确认
+Inserted confirmed AI findings into Report Editor.	已将已确认的 AI 发现插入报告编辑器。
+Lossless Archive Compression Report	无损归档压缩校验报告
+Errors (original files preserved):	错误（已保留原始文件）：
+Copy Report	复制报告
+Compression audit report copied to clipboard.	压缩校验报告已复制到剪贴板。

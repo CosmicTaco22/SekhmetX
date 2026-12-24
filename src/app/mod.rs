@@ -1200,6 +1200,15 @@ pub(crate) struct ViewerApp {
     pub(crate) cine_bounce: bool,
     pub(crate) cine_forward: bool,
     pub(crate) guided: guided_view::GuidedMeasurementsState,
+    /// Reviewable AI findings store (`✦`/`⚙` study badges & confirm/correct/discard workflow).
+    pub(crate) ai_review: crate::imaging::ai_review::AiReviewStore,
+    /// Background pixel-verified lossless archive recompression channel & report modal.
+    pub(crate) compress_rx: Option<
+        std::sync::mpsc::Receiver<(String, crate::imaging::archive_compress::CompressionReport)>,
+    >,
+    pub(crate) compress_busy: bool,
+    pub(crate) compress_report_modal:
+        Option<(String, crate::imaging::archive_compress::CompressionReport)>,
     /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
     pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
 }
@@ -1762,6 +1771,12 @@ impl ViewerApp {
             cine_bounce: false,
             cine_forward: true,
             guided: Default::default(),
+            ai_review: crate::imaging::ai_review::AiReviewStore::load(
+                &crate::crash_log::app_data_dir().join("ai_findings.json"),
+            ),
+            compress_rx: None,
+            compress_busy: false,
+            compress_report_modal: None,
             study_generated_files: HashMap::new(),
         };
         if let Some(db) = &app.db
@@ -3377,6 +3392,177 @@ impl ViewerApp {
             let s = crate::settings::AppSettings::new(db);
             s.set_study_opened_at(&self.study_opened_at);
             s.set_recent_studies(&self.recent_studies);
+        }
+    }
+
+    /// Saves the currently open study's layout & per-viewport reading state ("reopen where you left off").
+    pub(crate) fn save_active_study_session(&self) {
+        let Some((active_si, _)) = self.viewports[self.active_viewport].selected else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(active_si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let Some(ref db) = self.db else { return };
+        let cell_count = self.tiling.cell_count();
+        let mut vps = Vec::with_capacity(cell_count);
+        for vp in self.viewports.iter().take(cell_count) {
+            let state = vp.selected.and_then(|(si, ri)| {
+                if si != active_si {
+                    return None;
+                }
+                let series_uid = self.study_at(si)?.series.get(ri)?.uid.clone();
+                Some(crate::db::ViewportSessionState {
+                    series_uid,
+                    slice: vp.slice,
+                    window_level: vp.window.map(|w| w.level),
+                    window_width: vp.window.map(|w| w.width),
+                    invert: vp.invert,
+                    clut_name: vp.clut_name.clone(),
+                    zoom: vp.zoom,
+                })
+            });
+            vps.push(state);
+        }
+        let session = crate::db::StudySessionState {
+            rows: self.tiling.rows,
+            columns: self.tiling.columns,
+            active_viewport: self.active_viewport.min(cell_count.saturating_sub(1)),
+            viewports: vps,
+        };
+        let _ = db.save_study_session(&study_uid, &session);
+    }
+
+    /// Restores a previously saved reading session for study `si`, returning `true` if restored.
+    pub(crate) fn restore_study_session(&mut self, si: usize) -> bool {
+        let Some(study) = self.study_at(si).cloned() else {
+            return false;
+        };
+        let Some(session) = self
+            .db
+            .as_ref()
+            .and_then(|db| db.load_study_session(&study.uid).ok().flatten())
+        else {
+            return false;
+        };
+        let rows = session.rows.clamp(1, 4);
+        let cols = session.columns.clamp(1, 4);
+        self.tiling = ViewportTiling { rows, columns: cols };
+        let cell_count = self.tiling.cell_count();
+        let mut restored_any = false;
+        for (vp_idx, slot) in session.viewports.iter().take(cell_count).enumerate() {
+            if let Some(vs) = slot
+                && let Some(ri) = study.series.iter().position(|s| s.uid == vs.series_uid)
+            {
+                self.assign_series_to_viewport(vp_idx, Some((si, ri)));
+                let max_sl = study.series[ri].slices.len().saturating_sub(1);
+                let vp = &mut self.viewports[vp_idx];
+                vp.slice = vs.slice.min(max_sl);
+                if let (Some(wl), Some(ww)) = (vs.window_level, vs.window_width)
+                    && wl.is_finite()
+                    && ww.is_finite()
+                    && ww > 0.0
+                {
+                    vp.window = Some(Window::new(wl, ww));
+                }
+                vp.invert = vs.invert;
+                if !vs.clut_name.is_empty() {
+                    vp.clut_name = vs.clut_name.clone();
+                }
+                if vs.zoom.is_finite() && vs.zoom > 0.05 {
+                    vp.zoom = vs.zoom;
+                }
+                restored_any = true;
+            }
+        }
+        if restored_any {
+            self.active_viewport = session.active_viewport.min(cell_count.saturating_sub(1));
+            self.message = Some(
+                crate::i18n::l(
+                    "Restored previous reading session for this study.",
+                    "Sesión de lectura previa restaurada para este estudio.",
+                )
+                .to_string(),
+            );
+        }
+        restored_any
+    }
+
+    /// Starts pixel-verified lossless RLE archive compression for study `si` on a background thread.
+    pub(crate) fn start_lossless_compress_study(&mut self, si: usize) {
+        if self.compress_busy {
+            self.message = Some(
+                crate::i18n::l(
+                    "A lossless compression job is already running.",
+                    "Ya hay una compresión sin pérdida en curso.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let Some(study) = self.study_at(si).cloned() else {
+            return;
+        };
+        let label = if study.description.trim().is_empty() {
+            study.patient_name.replace('^', " ")
+        } else {
+            study.description.clone()
+        };
+        let paths: Vec<PathBuf> = study
+            .series
+            .iter()
+            .flat_map(|se| se.slices.iter().map(|sl| sl.path.clone()))
+            .collect();
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.compress_rx = Some(rx);
+        self.compress_busy = true;
+        self.message = Some(
+            crate::i18n::l(
+                "Compressing & verifying study pixels bit-for-bit…",
+                "Comprimiendo y verificando píxeles del estudio bit a bit…",
+            )
+            .to_string(),
+        );
+        std::thread::spawn(move || {
+            let report = crate::imaging::archive_compress::compress_study_files_verified(&paths);
+            let _ = tx.send((label, report));
+        });
+    }
+
+    /// Syncs current AI anatomy overlay structures & 3D lesion volumetry into `self.ai_review`
+    /// and saves `ai_findings.json`.
+    pub(crate) fn sync_ai_review_from_overlay(&mut self) {
+        let Some((si, _)) = self.viewports[self.active_viewport].selected else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let mut incoming: Vec<crate::imaging::ai_review::AiFinding> = Vec::new();
+        if let Some(ref ov) = self.anatomy_overlay
+            && ov.series_key.0 == si
+        {
+            for s in &ov.structures {
+                if s.volume_cm3 > 0.0 {
+                    incoming.push(crate::imaging::ai_review::AiFinding::new(
+                        format!("seg_{}", s.id),
+                        s.name.clone(),
+                        format!("{:.1} cm³", s.volume_cm3),
+                    ));
+                }
+            }
+        }
+        if let Some(ref sum) = self.grow3d_last_summary {
+            incoming.push(crate::imaging::ai_review::AiFinding::new(
+                "grow3d_lesion",
+                self.grow3d_name.clone(),
+                sum.clone(),
+            ));
+        }
+        if !incoming.is_empty() {
+            self.ai_review.merge_findings(&study_uid, incoming);
+            self.ai_review
+                .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
         }
     }
 
@@ -7803,6 +7989,16 @@ impl eframe::App for ViewerApp {
                 ctx.request_repaint_after(std::time::Duration::from_millis(120));
             }
         }
+        if let Some(ref rx) = self.compress_rx {
+            if let Ok((label, report)) = rx.try_recv() {
+                self.compress_rx = None;
+                self.compress_busy = false;
+                self.compress_report_modal = Some((label, report));
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(150));
+            }
+        }
+        self.draw_compress_report_modal(&ctx);
         self.draw_open_url_modal(&ctx);
         self.draw_guided_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
@@ -7847,6 +8043,7 @@ impl eframe::App for ViewerApp {
 
 impl Drop for ViewerApp {
     fn drop(&mut self) {
+        self.save_active_study_session();
         dicom_index::cleanup_zip_cache();
         crate::crash_log::cleanup_on_clean_exit(self.previous_crash_pending);
     }

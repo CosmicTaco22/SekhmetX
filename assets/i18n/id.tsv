@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	Pemutaran cine bolak-balik (pantul)
 Runs	Seri
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Ikhtisar Grid Seri: susun seri angiogram / USG multi-frame berdampingan dan putar bersamaan
+Restore saved reading session	Pulihkan sesi pembacaan tersimpan
+Save current reading session	Simpan sesi pembacaan saat ini
+Lossless compress & verify (RLE)…	Kompresi lossless & verifikasi (RLE)…
+Saved current reading session for this study.	Sesi pembacaan saat ini disimpan untuk studi ini.
+No saved reading session found for this study.	Tidak ditemukan sesi pembacaan tersimpan untuk studi ini.
+Breast MRI & Mammo	MRI Payudara & Mamografi
+Couinaud Liver Segments	Segmen Hati Couinaud
+Dental CBCT & Panoramic	CBCT Gigi & Panoramik
+Breast MRI Kinetics & Mammogram Density	Kinetika MRI Payudara & Kepadatan Mamogram
+Mammogram Density Mask (Active Image)	Masker Kepadatan Mamogram (Gambar Aktif)
+Fibroglandular area	Area fibroglandular
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	Magenta = jaringan fibroglandular · Teal = jaringan lemak payudara
+Synthesize ANT/POST Geometric Mean Image	Sintesis Gambar Rata-Rata Geometris ANT/POST
+Mirror POST horizontally	Cerminkan POST secara horizontal
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	Hitung Peta rCBV per Piksel (MR Dinamis Aktif)
+Couinaud Liver Segments (I–VIII)	Segmen Hati Couinaud (I–VIII)
+Landmark helper (auto-selects segment):	Bantuan penanda anatomi (pilih segmen otomatis):
+Caudate lobe (I)	Lobus kaudatus (I)
+Above portal bifurcation	Di atas bifurkasi portal
+Left of MHV (Cantlie)	Kiri MHV (Cantlie)
+Lateral to LHV	Lateral terhadap LHV
+Posterior to RHV	Posterior terhadap RHV
+Lesion diameter (mm):	Diameter lesi (mm):
+From last Length ROI	Dari ROI Panjang terakhir
+LI-RADS (optional):	LI-RADS (opsional):
+Enhancement / notes:	Peningkatan / catatan:
++ Add liver lesion	+ Tambah lesi hati
+Dental CBCT — Panoramic (OPG) & Implant Site	CBCT Gigi — Panoramik (OPG) & Lokasi Implan
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	Render Panoramik Melengkung + Potongan Melintang (CBCT 3D Aktif)
+Metal Artifact Reduction (MAR)	Reduksi Artefak Logam (MAR)
+Arch radius:	Radius lengkung:
+Cross-section pos:	Posisi potongan:
+FDI tooth site:	Lokasi gigi FDI:
+Ridge to IAN canal / sinus (mm):	Puncak tulang ke kanal IAN / sinus (mm):
+Buccolingual bone width (mm):	Lebar tulang bukolingual (mm):
+Planned implant Ø × length (mm):	Rencana implan Ø × panjang (mm):
+Open a mammogram image first.	Buka gambar mamogram terlebih dahulu.
+Active image must be grayscale.	Gambar aktif harus berskala abu-abu.
+Could not segment breast parenchyma on active image.	Tidak dapat mensegmentasi parenkim payudara pada gambar aktif.
+Segmented mammogram density mask: ACR {cat} ({pct}%).	Masker kepadatan mamogram: ACR {cat} ({pct}%).
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	Diperlukan minimal 2 tampilan konjugat (ANT + POST dalam seri atau viewport 1 & 2).
+ANT and POST image dimensions do not match.	Dimensi gambar ANT dan POST tidak cocok.
+Synthesized Geometric Mean image ({w}×{h}).	Gambar Rata-Rata Geometris disintesis ({w}×{h}).
+Open a dynamic perfusion MR series first.	Buka seri MR perfusi dinamis terlebih dahulu.
+Need at least 4 dynamic timepoints.	Diperlukan minimal 4 titik waktu dinamis.
+Could not compute rCBV map.	Tidak dapat menghitung peta rCBV.
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	Peta rCBV dihitung pada {n} frame (MTT rata-rata {mtt} dtk).
+Open a 3D Dental CBCT volume first.	Buka volume CBCT Gigi 3D terlebih dahulu.
+3D volume is still building — try again in a moment.	Volume 3D masih dibangun — coba lagi sebentar lagi.
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	Panoramik Melengkung OPG ({w}×{h}) + potongan melintang dirender.
+Restored previous reading session for this study.	Sesi pembacaan sebelumnya dipulihkan untuk studi ini.
+A lossless compression job is already running.	Tugas kompresi lossless sudah berjalan.
+Compressing & verifying study pixels bit-for-bit…	Mengompresi & memverifikasi piksel studi bit demi bit…
+Reviewable AI Findings (Confirm / Correct / Discard)	Temuan AI Dapat Ditinjau (Konfirmasi / Koreksi / Abaikan)
+Sync from Overlay / 3D Lesion	Sinkronkan dari Overlay / Lesi 3D
+Insert Confirmed into Report	Masukkan yang Dikonfirmasi ke Laporan
+Discard	Abaikan
+Correct / Edit	Koreksi / Edit
+Confirm	Konfirmasi
+Inserted confirmed AI findings into Report Editor.	Temuan AI yang dikonfirmasi dimasukkan ke Editor Laporan.
+Lossless Archive Compression Report	Laporan Kompresi Arsip Lossless
+Errors (original files preserved):	Kesalahan (file asli dipertahankan):
+Copy Report	Salin Laporan
+Compression audit report copied to clipboard.	Laporan audit kompresi disalin ke papan klip.

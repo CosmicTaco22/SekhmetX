@@ -3330,6 +3330,107 @@ impl ViewerApp {
                         .into(),
                 );
             }
+
+            // Reviewable AI Findings (Confirm / Correct / Discard before sending to report)
+            if let Some((active_si, _)) = self.viewports[vp_idx].selected
+                && let Some(study_uid) = self.study_at(active_si).map(|s| s.uid.clone())
+            {
+                ui.add_space(6.0);
+                ui.separator();
+                let mut sync_now = false;
+                let mut insert_reviewed = false;
+                let mut ai_changed = false;
+                ui.horizontal_wrapped(|ui| {
+                    ui.strong(t(
+                        "Reviewable AI Findings (Confirm / Correct / Discard)",
+                        "Hallazgos IA revisables (Confirmar / Corregir / Descartar)",
+                    ));
+                    if ui
+                        .small_button(t("Sync from Overlay / 3D Lesion", "Sincronizar desde máscara / lesión 3D"))
+                        .clicked()
+                    {
+                        sync_now = true;
+                    }
+                    if ui
+                        .small_button(t("Insert Confirmed into Report", "Insertar confirmados en informe"))
+                        .clicked()
+                    {
+                        insert_reviewed = true;
+                    }
+                });
+                if sync_now {
+                    self.sync_ai_review_from_overlay();
+                }
+                if let Some(list) = self.ai_review.by_study.get_mut(&study_uid) {
+                    let es_lang = self.lang == crate::i18n::Lang::Es;
+                    egui::ScrollArea::vertical()
+                        .id_salt("ai_review_findings_scroll")
+                        .max_height(140.0)
+                        .show(ui, |ui| {
+                            for f in list.iter_mut() {
+                                ui.horizontal(|ui| {
+                                    ui.label(
+                                        egui::RichText::new(f.status.badge())
+                                            .strong()
+                                            .color(match f.status {
+                                                crate::imaging::ai_review::AiReviewStatus::Confirmed => crate::ui::theme::ok_color(ui),
+                                                crate::imaging::ai_review::AiReviewStatus::Corrected => crate::ui::theme::warn_color(ui),
+                                                crate::imaging::ai_review::AiReviewStatus::Discarded => crate::ui::theme::error_color(ui),
+                                                crate::imaging::ai_review::AiReviewStatus::Pending => crate::ui::theme::dim_text(ui),
+                                            }),
+                                    );
+                                    if f.status == crate::imaging::ai_review::AiReviewStatus::Corrected {
+                                        if ui.add(egui::TextEdit::singleline(&mut f.corrected_text).desired_width(220.0)).changed() {
+                                            ai_changed = true;
+                                        }
+                                    } else {
+                                        ui.label(format!("{}: {}", f.label, f.measurement));
+                                    }
+                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                        if ui.small_button("✕").on_hover_text(t("Discard", "Descartar")).clicked() {
+                                            f.status = crate::imaging::ai_review::AiReviewStatus::Discarded;
+                                            ai_changed = true;
+                                        }
+                                        if ui.small_button("✎").on_hover_text(t("Correct / Edit", "Corregir / Editar")).clicked() {
+                                            f.status = crate::imaging::ai_review::AiReviewStatus::Corrected;
+                                            ai_changed = true;
+                                        }
+                                        if ui.small_button("✓").on_hover_text(t("Confirm", "Confirmar")).clicked() {
+                                            f.status = crate::imaging::ai_review::AiReviewStatus::Confirmed;
+                                            ai_changed = true;
+                                        }
+                                        ui.label(
+                                            egui::RichText::new(f.status.label(es_lang))
+                                                .small()
+                                                .color(crate::ui::theme::dim_text(ui)),
+                                        );
+                                    });
+                                });
+                            }
+                        });
+                    if ai_changed {
+                        self.ai_review
+                            .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
+                    }
+                    if insert_reviewed
+                        && let Some(block) = crate::imaging::ai_review::format_reviewed_ai_report(
+                            self.ai_review.by_study.get(&study_uid).map(Vec::as_slice).unwrap_or(&[]),
+                            self.lang == crate::i18n::Lang::Es,
+                        )
+                    {
+                        if !self.report_ed.text.is_empty() && !self.report_ed.text.ends_with('\n') {
+                            self.report_ed.text.push('\n');
+                        }
+                        self.report_ed.text.push_str(&block);
+                        self.report_ed.text.push('\n');
+                        self.report_ed.open = true;
+                        self.message = Some(
+                            t("Inserted confirmed AI findings into Report Editor.", "Hallazgos IA confirmados insertados en el informe.")
+                                .into(),
+                        );
+                    }
+                }
+            }
         });
 
         self.show_totalseg_modal = open;
@@ -3981,6 +4082,58 @@ impl ViewerApp {
                     });
                 }
             }
+        }
+    }
+
+    pub(crate) fn draw_compress_report_modal(&mut self, ctx: &egui::Context) {
+        let Some((label, report)) = self.compress_report_modal.clone() else {
+            return;
+        };
+        let t = crate::i18n::l;
+        let es = self.lang == crate::i18n::Lang::Es;
+        let summary = report.format_summary(es);
+        let mut open = true;
+        let mut close_clicked = false;
+        egui::Window::new(t(
+            "Lossless Archive Compression Report",
+            "Informe de compresión sin pérdida",
+        ))
+        .open(&mut open)
+        .collapsible(false)
+        .resizable(true)
+        .default_width(480.0)
+        .show(ctx, |ui| {
+            ui.strong(&label);
+            ui.separator();
+            ui.label(egui::RichText::new(&summary).monospace().size(12.0));
+            if !report.errors.is_empty() {
+                ui.add_space(6.0);
+                ui.colored_label(
+                    crate::ui::theme::error_color(ui),
+                    t("Errors (original files preserved):", "Errores (archivos originales preservados):"),
+                );
+                egui::ScrollArea::vertical().max_height(100.0).show(ui, |ui| {
+                    for e in &report.errors {
+                        ui.label(egui::RichText::new(e).small());
+                    }
+                });
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(t("Copy Report", "Copiar informe")).clicked() {
+                    ctx.copy_text(summary.clone());
+                    self.message = Some(
+                        t("Compression audit report copied to clipboard.", "Informe de compresión copiado al portapapeles.")
+                            .into(),
+                    );
+                }
+                if ui.button(t("Close", "Cerrar")).clicked() {
+                    close_clicked = true;
+                }
+            });
+        });
+        if !open || close_clicked {
+            self.compress_report_modal = None;
         }
     }
 }

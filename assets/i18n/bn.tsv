@@ -1487,3 +1487,67 @@ Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, o
 Bounce (ping-pong) cine playback	বাউন্স (পিং-পং) সিনে প্লেব্যাক
 Runs	রানস
 Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	রানস গ্রিড ওভারভিউ: মাল্টি-ফ্রেম অ্যাঞ্জিওগ্রাম / আল্ট্রাসাউন্ড রানগুলো পাশাপাশি সাজিয়ে একসাথে চালান
+Restore saved reading session	সংরক্ষিত রিডিং সেশন পুনরুদ্ধার করুন
+Save current reading session	বর্তমান রিডিং সেশন সংরক্ষণ করুন
+Lossless compress & verify (RLE)…	লসলেস কমপ্রেশন ও যাচাইকরণ (RLE)…
+Saved current reading session for this study.	এই স্টাডির বর্তমান রিডিং সেশন সংরক্ষণ করা হয়েছে।
+No saved reading session found for this study.	এই স্টাডির কোনো সংরক্ষিত রিডিং সেশন পাওয়া যায়নি।
+Breast MRI & Mammo	ব্রেস্ট MRI ও ম্যামোগ্রাফি
+Couinaud Liver Segments	Couinaud লিভার সেগমেন্ট
+Dental CBCT & Panoramic	ডেন্টাল CBCT ও প্যানোরামিক
+Breast MRI Kinetics & Mammogram Density	ব্রেস্ট MRI কাইনেটিক্স ও ম্যামোগ্রাম ঘনত্ব
+Mammogram Density Mask (Active Image)	ম্যামোগ্রাম ঘনত্ব মাস্ক (সক্রিয় ছবি)
+Fibroglandular area	ফাইব্রোগ্ল্যান্ডুলার এলাকা
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	ম্যাজেন্টা = ফাইব্রোগ্ল্যান্ডুলার টিস্যু · টিল = অ্যাডিপোজ টিস্যু
+Synthesize ANT/POST Geometric Mean Image	ANT/POST জ্যামিতিক গড় ছবি তৈরি করুন
+Mirror POST horizontally	POST অনুভূমিকভাবে মিরর করুন
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	পিক্সেল-ভিত্তিক rCBV ম্যাপ গণনা করুন (সক্রিয় ডাইনামিক MR)
+Couinaud Liver Segments (I–VIII)	Couinaud লিভার সেগমেন্ট (I–VIII)
+Landmark helper (auto-selects segment):	ল্যান্ডমার্ক সহায়ক (স্বয়ংক্রিয়ভাবে সেগমেন্ট নির্বাচন করে):
+Caudate lobe (I)	কডেট লোব (I)
+Above portal bifurcation	পোর্টাল বাইফারকেশনের উপরে
+Left of MHV (Cantlie)	MHV (ক্যান্টলি)-এর বামে
+Lateral to LHV	LHV-এর পার্শ্ববর্তী
+Posterior to RHV	RHV-এর পেছনে
+Lesion diameter (mm):	লেশনের ব্যাস (মিমি):
+From last Length ROI	শেষ দৈর্ঘ্য ROI থেকে
+LI-RADS (optional):	LI-RADS (ঐচ্ছিক):
+Enhancement / notes:	এনহ্যান্সমেন্ট / নোট:
++ Add liver lesion	+ লিভার লেশন যোগ করুন
+Dental CBCT — Panoramic (OPG) & Implant Site	ডেন্টাল CBCT — প্যানোরামিক (OPG) ও ইমপ্ল্যান্ট সাইট
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	কার্ভড প্যানোরামিক + ক্রস-সেকশন রেন্ডার করুন (সক্রিয় 3D CBCT)
+Metal Artifact Reduction (MAR)	মেটাল আর্টিফ্যাক্ট রিডাকশন (MAR)
+Arch radius:	আর্ক ব্যাসার্ধ:
+Cross-section pos:	ক্রস-সেকশন অবস্থান:
+FDI tooth site:	FDI দাঁতের অবস্থান:
+Ridge to IAN canal / sinus (mm):	রিজ থেকে IAN ক্যানাল / সাইনাস (মিমি):
+Buccolingual bone width (mm):	বাকোলিঙ্গুয়াল হাড়ের প্রস্থ (মিমি):
+Planned implant Ø × length (mm):	পরিকল্পিত ইমপ্ল্যান্ট Ø × দৈর্ঘ্য (মিমি):
+Open a mammogram image first.	প্রথমে একটি ম্যামোগ্রাম ছবি খুলুন।
+Active image must be grayscale.	সক্রিয় ছবিটি অবশ্যই গ্রেস্কেল হতে হবে।
+Could not segment breast parenchyma on active image.	সক্রিয় ছবিতে স্তনের প্যারেনকাইমা বিভাজন করা যায়নি।
+Segmented mammogram density mask: ACR {cat} ({pct}%).	ম্যামোগ্রাম ঘনত্ব মাস্ক: ACR {cat} ({pct}%)।
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	কমপক্ষে ২টি কনজুগেট ভিউ প্রয়োজন (সিরিজে অথবা ভিউপোর্ট ১ ও ২-এ ANT + POST)।
+ANT and POST image dimensions do not match.	ANT এবং POST ছবির মাপ মেলেনি।
+Synthesized Geometric Mean image ({w}×{h}).	জ্যামিতিক গড় ছবি তৈরি করা হয়েছে ({w}×{h})।
+Open a dynamic perfusion MR series first.	প্রথমে একটি ডাইনামিক পারফিউশন MR সিরিজ খুলুন।
+Need at least 4 dynamic timepoints.	কমপক্ষে ৪টি ডাইনামিক টাইমপয়েন্ট প্রয়োজন।
+Could not compute rCBV map.	rCBV ম্যাপ গণনা করা যায়নি।
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	{n}টি ফ্রেমে rCBV ম্যাপ গণনা করা হয়েছে (গড় MTT {mtt} সে.)।
+Open a 3D Dental CBCT volume first.	প্রথমে একটি 3D ডেন্টাল CBCT ভলিউম খুলুন।
+3D volume is still building — try again in a moment.	3D ভলিউম এখনো তৈরি হচ্ছে — কিছুক্ষণ পর আবার চেষ্টা করুন।
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	কার্ভড প্যানোরামিক OPG ({w}×{h}) + লম্ব ক্রস-সেকশন রেন্ডার করা হয়েছে।
+Restored previous reading session for this study.	এই স্টাডির পূর্ববর্তী রিডিং সেশন পুনরুদ্ধার করা হয়েছে।
+A lossless compression job is already running.	একটি লসলেস কমপ্রেশন কাজ ইতিমধ্যেই চলছে।
+Compressing & verifying study pixels bit-for-bit…	স্টাডির পিক্সেল বিট-বাই-বিট কমপ্রেস ও যাচাই করা হচ্ছে…
+Reviewable AI Findings (Confirm / Correct / Discard)	পর্যালোচনাযোগ্য AI ফলাফল (নিশ্চিত / সংশোধন / বাতিল)
+Sync from Overlay / 3D Lesion	ওভারলে / 3D লেশন থেকে সিঙ্ক করুন
+Insert Confirmed into Report	নিশ্চিতকৃত ফলাফল রিপোর্টে যোগ করুন
+Discard	বাতিল করুন
+Correct / Edit	সংশোধন / সম্পাদনা
+Confirm	নিশ্চিত করুন
+Inserted confirmed AI findings into Report Editor.	নিশ্চিতকৃত AI ফলাফল রিপোর্ট এডিটরে যোগ করা হয়েছে।
+Lossless Archive Compression Report	লসলেস আর্কাইভ কমপ্রেশন রিপোর্ট
+Errors (original files preserved):	ত্রুটি (মূল ফাইল সংরক্ষিত আছে):
+Copy Report	রিপোর্ট কপি করুন
+Compression audit report copied to clipboard.	কমপ্রেশন অডিট রিপোর্ট ক্লিপবোর্ডে কপি করা হয়েছে।
