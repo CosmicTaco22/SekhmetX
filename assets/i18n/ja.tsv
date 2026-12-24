@@ -1318,3 +1318,19 @@ Estimate Breast Density (ACR A–D)	乳腺密度を推定 (ACR A–D)
 Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} マンモグラフィハンギングを適用しました (RCC/LCC/RMLO/LMLO)。
 Breast Density: {pct}% fibroglandular · {desc}	乳腺密度: {pct}% 乳腺組織 · {desc}
 Could not estimate breast density on this image.	この画像では乳腺密度を推定できませんでした。
+Early (15 min)	早期相 (15分)
+Delayed (2 h)	遅延相 (2時間)
+Lesion counts:	病変カウント:
+Thyroid counts:	甲状腺カウント:
+Background counts:	バックグラウンド:
+Delay interval (h):	遅延間隔 (時間):
+Pre-stimulus	刺激前
+Post-stimulus	刺激後
+Left Parotid:	左耳下腺:
+Right Parotid:	右耳下腺:
+Left Submandibular:	左顎下腺:
+Right Submandibular:	右顎下腺:
+Bolus arrival (min):	ボーラス到達時間 (分):
+Hematocrit:	ヘマトクリット:
+Tissue Gd concentration curve (Parker AIF)	組織Gd濃度曲線 (Parker AIF)
+Add timepoint	時点を追加

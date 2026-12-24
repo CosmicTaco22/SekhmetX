@@ -1318,3 +1318,19 @@ Estimate Breast Density (ACR A–D)	स्तन घनत्व अनुमा
 Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} मैमोग्राफी हैंगिंग लागू (RCC/LCC/RMLO/LMLO)।
 Breast Density: {pct}% fibroglandular · {desc}	स्तन घनत्व: {pct}% फाइब्रोग्लैंडुलर · {desc}
 Could not estimate breast density on this image.	इस छवि पर स्तन घनत्व का अनुमान नहीं लगाया जा सका।
+Early (15 min)	प्रारंभिक (15 मिनट)
+Delayed (2 h)	विलंबित (2 घंटे)
+Lesion counts:	घाव काउंट्स:
+Thyroid counts:	थायरॉइड काउंट्स:
+Background counts:	पृष्ठभूमि काउंट्स:
+Delay interval (h):	विलंब अंतराल (घं):
+Pre-stimulus	पूर्व-उत्तेजना
+Post-stimulus	पश्च-उत्तेजना
+Left Parotid:	बायां पैरोटिड:
+Right Parotid:	दायां पैरोटिड:
+Left Submandibular:	बायां सबमैंडिबुलर:
+Right Submandibular:	दायां सबमैंडिबुलर:
+Bolus arrival (min):	बोलस आगमन (मिनट):
+Hematocrit:	हेमेटोक्रिट:
+Tissue Gd concentration curve (Parker AIF)	ऊतक Gd सांद्रता वक्र (Parker AIF)
+Add timepoint	समय-बिंदु जोड़ें

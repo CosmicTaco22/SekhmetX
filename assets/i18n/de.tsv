@@ -1318,3 +1318,19 @@ Estimate Breast Density (ACR A–D)	Brustdichte schätzen (ACR A–D)
 Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} Mammografie-Hanging angewendet (RCC/LCC/RMLO/LMLO).
 Breast Density: {pct}% fibroglandular · {desc}	Brustdichte: {pct}% fibroglandulär · {desc}
 Could not estimate breast density on this image.	Brustdichte konnte auf diesem Bild nicht geschätzt werden.
+Early (15 min)	Früh (15 Min.)
+Delayed (2 h)	Spät (2 Std.)
+Lesion counts:	Läsions-Counts:
+Thyroid counts:	Schilddrüsen-Counts:
+Background counts:	Hintergrund-Counts:
+Delay interval (h):	Verzögerungsintervall (Std.):
+Pre-stimulus	Vor Stimulation
+Post-stimulus	Nach Stimulation
+Left Parotid:	Linke Parotis:
+Right Parotid:	Rechte Parotis:
+Left Submandibular:	Linke Submandibularis:
+Right Submandibular:	Rechte Submandibularis:
+Bolus arrival (min):	Bolusankunft (Min.):
+Hematocrit:	Hämatokrit:
+Tissue Gd concentration curve (Parker AIF)	Gewebe-Gd-Konzentrationskurve (Parker-AIF)
+Add timepoint	Zeitpunkt hinzufügen

@@ -1318,3 +1318,19 @@ Estimate Breast Density (ACR A–D)	Оценка плотности молочн
 Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Применена маммографическая развеска {kind} {r}×{c} (RCC/LCC/RMLO/LMLO).
 Breast Density: {pct}% fibroglandular · {desc}	Плотность молочной железы: {pct}% фиброгландулярной ткани · {desc}
 Could not estimate breast density on this image.	Не удалось оценить плотность молочной железы на этом снимке.
+Early (15 min)	Ранняя (15 мин)
+Delayed (2 h)	Отсроченная (2 ч)
+Lesion counts:	Счёт очага:
+Thyroid counts:	Счёт щитовидной:
+Background counts:	Фоновый счёт:
+Delay interval (h):	Интервал задержки (ч):
+Pre-stimulus	До стимуляции
+Post-stimulus	После стимуляции
+Left Parotid:	Левая околоушная:
+Right Parotid:	Правая околоушная:
+Left Submandibular:	Левая подчелюстная:
+Right Submandibular:	Правая подчелюстная:
+Bolus arrival (min):	Приход болюса (мин):
+Hematocrit:	Гематокрит:
+Tissue Gd concentration curve (Parker AIF)	Кривая концентрации Gd в ткани (AIF Паркера)
+Add timepoint	Добавить точку

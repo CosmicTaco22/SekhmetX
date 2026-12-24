@@ -20,10 +20,16 @@ pub enum MrQuantMode {
     DwiIvim,
     DtiTensor,
     DscPerfusion,
+    ExtendedTofts,
 }
 
 impl MrQuantMode {
-    pub const ALL: [Self; 3] = [Self::DwiIvim, Self::DtiTensor, Self::DscPerfusion];
+    pub const ALL: [Self; 4] = [
+        Self::DwiIvim,
+        Self::DtiTensor,
+        Self::DscPerfusion,
+        Self::ExtendedTofts,
+    ];
 
     pub fn label(self, es: bool) -> &'static str {
         match (self, es) {
@@ -33,6 +39,8 @@ impl MrQuantMode {
             (Self::DtiTensor, true) => "DTI (FA, MD, AD, RD)",
             (Self::DscPerfusion, false) => "DSC Perfusion (rCBV, Tmax)",
             (Self::DscPerfusion, true) => "Perfusión DSC (rCBV, Tmáx)",
+            (Self::ExtendedTofts, false) => "DCE Tofts (Ktrans, ve, vp)",
+            (Self::ExtendedTofts, true) => "DCE Tofts (Ktrans, ve, vp)",
         }
     }
 }
@@ -276,6 +284,199 @@ pub fn compute_dsc_perfusion(
     })
 }
 
+/// One `(time_min, tissue_gd_conc_mM)` dynamic contrast-enhanced MRI measurement.
+#[derive(Debug, Clone, Copy)]
+pub struct ToftsSample {
+    pub time_min: f64,
+    pub conc_mm: f64,
+}
+
+/// Extended Tofts pharmacokinetic model output (Tofts 1999; Murase 2004; Parker 2006 AIF).
+#[derive(Debug, Clone)]
+pub struct ExtendedToftsResult {
+    /// Volume transfer constant $K^{trans}$ in $\text{min}^{-1}$.
+    pub ktrans: f64,
+    /// Extravascular extracellular space volume fraction $v_e$ (`0..1`).
+    pub ve: f64,
+    /// Blood plasma volume fraction $v_p$ (`0..1`).
+    pub vp: f64,
+    /// Rate constant $k_{ep} = K^{trans} / v_e$ in $\text{min}^{-1}$.
+    pub kep: f64,
+    /// Goodness of fit $R^2$ (`0..1`).
+    pub r_squared: f64,
+    pub flag: ClinicalFlag,
+    pub interpretation_en: String,
+    pub interpretation_es: String,
+}
+
+/// Population-averaged arterial input function (Parker GJM et al., *MRM* 2006; 56:993–1000)
+/// converted from whole-blood to plasma concentration via `1 / (1 - hematocrit)`.
+pub fn parker_aif_plasma(time_min: f64, bolus_arrival_min: f64, hematocrit: f64) -> f64 {
+    let t = time_min - bolus_arrival_min;
+    if t <= 0.0 {
+        return 0.0;
+    }
+    const A1: f64 = 0.809;
+    const A2: f64 = 0.330;
+    const T1: f64 = 0.17046;
+    const T2: f64 = 0.365;
+    const S1: f64 = 0.0563;
+    const S2: f64 = 0.132;
+    const ALPHA: f64 = 1.050;
+    const BETA: f64 = 0.1685;
+    const S_MOD: f64 = 38.078;
+    const TAU: f64 = 0.483;
+    let inv_sqrt_2pi = 1.0 / (2.0 * std::f64::consts::PI).sqrt();
+    let g1 = (A1 / (S1 * (2.0 * std::f64::consts::PI).sqrt()))
+        * (-0.5 * ((t - T1) / S1).powi(2)).exp();
+    let g2 = (A2 / (S2 * (2.0 * std::f64::consts::PI).sqrt()))
+        * (-0.5 * ((t - T2) / S2).powi(2)).exp();
+    let _ = inv_sqrt_2pi;
+    let sigmoid = 1.0 / (1.0 + (-S_MOD * (t - TAU)).exp());
+    let cb = g1 + g2 + ALPHA * (-BETA * t).exp() * sigmoid;
+    let hct = hematocrit.clamp(0.15, 0.70);
+    (cb / (1.0 - hct)).max(0.0)
+}
+
+fn solve_3x3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<[f64; 3]> {
+    for col in 0..3 {
+        let mut piv = col;
+        for row in (col + 1)..3 {
+            if a[row][col].abs() > a[piv][col].abs() {
+                piv = row;
+            }
+        }
+        if a[piv][col].abs() < 1e-12 {
+            return None;
+        }
+        a.swap(col, piv);
+        b.swap(col, piv);
+        let diag = a[col][col];
+        for row in (col + 1)..3 {
+            let factor = a[row][col] / diag;
+            for k in col..3 {
+                a[row][k] -= factor * a[col][k];
+            }
+            b[row] -= factor * b[col];
+        }
+    }
+    let mut x = [0.0; 3];
+    for i in (0..3).rev() {
+        let mut rhs = b[i];
+        for k in (i + 1)..3 {
+            rhs -= a[i][k] * x[k];
+        }
+        x[i] = rhs / a[i][i];
+    }
+    Some(x)
+}
+
+/// Fits the Extended Tofts model via Murase's linear least-squares integral formulation:
+/// $C_t(t) = v_p C_p(t) + (K^{trans} + k_{ep} v_p)\int_0^t C_p - k_{ep}\int_0^t C_t$.
+pub fn compute_extended_tofts(
+    samples: &[ToftsSample],
+    bolus_arrival_min: f64,
+    hematocrit: f64,
+) -> Option<ExtendedToftsResult> {
+    let mut pts: Vec<ToftsSample> = samples
+        .iter()
+        .copied()
+        .filter(|s| s.time_min.is_finite() && s.conc_mm.is_finite() && s.time_min >= 0.0)
+        .collect();
+    if pts.len() < 4 {
+        return None;
+    }
+    pts.sort_by(|a, b| a.time_min.total_cmp(&b.time_min));
+
+    let n = pts.len();
+    let cp: Vec<f64> = pts
+        .iter()
+        .map(|p| parker_aif_plasma(p.time_min, bolus_arrival_min, hematocrit))
+        .collect();
+    let mut int_cp = vec![0.0; n];
+    let mut int_ct = vec![0.0; n];
+    for i in 1..n {
+        let dt = (pts[i].time_min - pts[i - 1].time_min).max(0.0);
+        int_cp[i] = int_cp[i - 1] + 0.5 * (cp[i - 1] + cp[i]) * dt;
+        int_ct[i] = int_ct[i - 1] + 0.5 * (pts[i - 1].conc_mm + pts[i].conc_mm) * dt;
+    }
+
+    // Build 3×3 normal equations X^T X θ = X^T y where X_i = [Cp_i, int_Cp_i, -int_Ct_i].
+    let mut ata = [[0.0f64; 3]; 3];
+    let mut aty = [0.0f64; 3];
+    for i in 0..n {
+        let row = [cp[i], int_cp[i], -int_ct[i]];
+        let y = pts[i].conc_mm;
+        for r in 0..3 {
+            aty[r] += row[r] * y;
+            for c in 0..3 {
+                ata[r][c] += row[r] * row[c];
+            }
+        }
+    }
+    let theta = solve_3x3(ata, aty)?;
+    let vp = theta[0].clamp(0.0, 1.0);
+    let kep = theta[2].max(0.0);
+    let ktrans = (theta[1] - kep * vp).max(0.0);
+    let ve = if kep > 1e-4 {
+        (ktrans / kep).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+
+    // R² goodness of fit.
+    let y_mean = pts.iter().map(|p| p.conc_mm).sum::<f64>() / n as f64;
+    let mut ss_res = 0.0;
+    let mut ss_tot = 0.0;
+    for i in 0..n {
+        let y_hat = theta[0] * cp[i] + theta[1] * int_cp[i] - theta[2] * int_ct[i];
+        ss_res += (pts[i].conc_mm - y_hat).powi(2);
+        ss_tot += (pts[i].conc_mm - y_mean).powi(2);
+    }
+    let r_squared = if ss_tot > 1e-12 {
+        (1.0 - ss_res / ss_tot).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+
+    let (flag, desc_en, desc_es) = if ktrans > 0.25 {
+        (
+            ClinicalFlag::Abnormal,
+            "Markedly elevated Ktrans (>0.25 min⁻¹): high capillary permeability / active neoangiogenesis",
+            "Ktrans marcadamente elevado (>0.25 min⁻¹): alta permeabilidad capilar / neoangiogénesis activa",
+        )
+    } else if ktrans >= 0.10 {
+        (
+            ClinicalFlag::Borderline,
+            "Moderately elevated Ktrans (0.10–0.25 min⁻¹): intermediate microvascular permeability",
+            "Ktrans moderadamente elevado (0.10–0.25 min⁻¹): permeabilidad microvascular intermedia",
+        )
+    } else {
+        (
+            ClinicalFlag::Normal,
+            "Low Ktrans (<0.10 min⁻¹): low permeability / preserved endothelial barrier",
+            "Ktrans bajo (<0.10 min⁻¹): baja permeabilidad / barrera endotelial preservada",
+        )
+    };
+
+    Some(ExtendedToftsResult {
+        ktrans,
+        ve,
+        vp,
+        kep,
+        r_squared,
+        flag,
+        interpretation_en: format!(
+            "DCE Extended Tofts: Ktrans = {:.3} min⁻¹, ve = {:.2}, vp = {:.3}, kep = {:.2} min⁻¹ (R² = {:.3}) — {}.",
+            ktrans, ve, vp, kep, r_squared, desc_en
+        ),
+        interpretation_es: format!(
+            "DCE Tofts extendido: Ktrans = {:.3} min⁻¹, ve = {:.2}, vp = {:.3}, kep = {:.2} min⁻¹ (R² = {:.3}) — {}.",
+            ktrans, ve, vp, kep, r_squared, desc_es
+        ),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -318,5 +519,39 @@ mod tests {
         let dsc = compute_dsc_perfusion(7.2, 3.0, 90.0, 50.0, 4.5, 3.0).unwrap();
         assert!((dsc.rcbv - 2.4).abs() < 1e-6);
         assert_eq!(dsc.flag, ClinicalFlag::Abnormal);
+    }
+
+    #[test]
+    fn extended_tofts_recovers_ktrans_ve_and_vp_from_synthetic_curve() {
+        let true_ktrans = 0.35;
+        let true_ve = 0.40;
+        let true_vp = 0.05;
+        let true_kep = true_ktrans / true_ve;
+        let t0 = 0.2;
+        let hct = 0.42;
+        let dt = 0.05; // 3 s temporal resolution over 4 minutes
+        let n = 81;
+        let mut samples = Vec::with_capacity(n);
+        for i in 0..n {
+            let t = i as f64 * dt;
+            let cp = parker_aif_plasma(t, t0, hct);
+            // Trapezoidal convolution integral_0^t Cp(tau) exp(-kep * (t - tau)) dtau
+            let mut conv = 0.0;
+            for j in 1..=i {
+                let tau0 = (j - 1) as f64 * dt;
+                let tau1 = j as f64 * dt;
+                let f0 = parker_aif_plasma(tau0, t0, hct) * (-true_kep * (t - tau0)).exp();
+                let f1 = parker_aif_plasma(tau1, t0, hct) * (-true_kep * (t - tau1)).exp();
+                conv += 0.5 * (f0 + f1) * dt;
+            }
+            let ct = true_vp * cp + true_ktrans * conv;
+            samples.push(ToftsSample { time_min: t, conc_mm: ct });
+        }
+        let fit = compute_extended_tofts(&samples, t0, hct).unwrap();
+        assert!((fit.ktrans - true_ktrans).abs() < 0.02, "ktrans={}", fit.ktrans);
+        assert!((fit.ve - true_ve).abs() < 0.02, "ve={}", fit.ve);
+        assert!((fit.vp - true_vp).abs() < 0.01, "vp={}", fit.vp);
+        assert!(fit.r_squared > 0.995, "r2={}", fit.r_squared);
+        assert_eq!(fit.flag, ClinicalFlag::Abnormal);
     }
 }

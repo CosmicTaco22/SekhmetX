@@ -1318,3 +1318,19 @@ Estimate Breast Density (ACR A–D)	Estimasi Densitas Payudara (ACR A–D)
 Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Menerapkan hanging mamografi {kind} {r}×{c} (RCC/LCC/RMLO/LMLO).
 Breast Density: {pct}% fibroglandular · {desc}	Densitas Payudara: {pct}% fibroglandular · {desc}
 Could not estimate breast density on this image.	Tidak dapat memperkirakan densitas payudara pada gambar ini.
+Early (15 min)	Awal (15 mnt)
+Delayed (2 h)	Tertunda (2 jam)
+Lesion counts:	Hitungan lesi:
+Thyroid counts:	Hitungan tiroid:
+Background counts:	Hitungan latar:
+Delay interval (h):	Interval tunda (jam):
+Pre-stimulus	Pra-stimulus
+Post-stimulus	Pasca-stimulus
+Left Parotid:	Parotis kiri:
+Right Parotid:	Parotis kanan:
+Left Submandibular:	Submandibular kiri:
+Right Submandibular:	Submandibular kanan:
+Bolus arrival (min):	Kedatangan bolus (mnt):
+Hematocrit:	Hematokrit:
+Tissue Gd concentration curve (Parker AIF)	Kurva konsentrasi Gd jaringan (AIF Parker)
+Add timepoint	Tambah titik waktu

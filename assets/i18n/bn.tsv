@@ -1318,3 +1318,19 @@ Estimate Breast Density (ACR A–D)	স্তনের ঘনত্ব অনু
 Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} ম্যামোগ্রাফি হ্যাঙ্গিং প্রয়োগ করা হয়েছে (RCC/LCC/RMLO/LMLO)।
 Breast Density: {pct}% fibroglandular · {desc}	স্তনের ঘনত্ব: {pct}% ফাইব্রোগ্ল্যান্ডুলার · {desc}
 Could not estimate breast density on this image.	এই ছবিতে স্তনের ঘনত্ব অনুমান করা যায়নি।
+Early (15 min)	প্রাথমিক (১৫ মিনিট)
+Delayed (2 h)	বিলম্বিত (২ ঘণ্টা)
+Lesion counts:	লেশন কাউন্ট:
+Thyroid counts:	থাইরয়েড কাউন্ট:
+Background counts:	ব্যাকগ্রাউন্ড কাউন্ট:
+Delay interval (h):	বিলম্ব ব্যবধান (ঘণ্টা):
+Pre-stimulus	উদ্দীপনার আগে
+Post-stimulus	উদ্দীপনার পরে
+Left Parotid:	বাম প্যারোটিড:
+Right Parotid:	ডান প্যারোটিড:
+Left Submandibular:	বাম সাবম্যান্ডিবুলার:
+Right Submandibular:	ডান সাবম্যান্ডিবুলার:
+Bolus arrival (min):	বোলাস আগমন (মিনিট):
+Hematocrit:	হেমাটোক্রিট:
+Tissue Gd concentration curve (Parker AIF)	টিস্যু Gd ঘনত্ব কার্ভ (Parker AIF)
+Add timepoint	টাইমপয়েন্ট যোগ করুন
