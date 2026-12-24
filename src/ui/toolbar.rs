@@ -269,6 +269,20 @@ impl ViewerApp {
                         ui.close();
                     }
                     if ui
+                        .button(crate::i18n::l(
+                            "Open Study from URL (Ctrl+Shift+U)…",
+                            "Abrir estudio desde URL (Ctrl+Mayús+U)…",
+                        ))
+                        .on_hover_text(crate::i18n::l(
+                            "Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox",
+                            "Descargar y abrir un .zip o .dcm DICOM directamente desde un enlace web, Google Drive o Dropbox",
+                        ))
+                        .clicked()
+                    {
+                        self.show_open_url_modal = true;
+                        ui.close();
+                    }
+                    if ui
                         .button(crate::i18n::l("Import Photos as DICOM…", "Importar fotos como DICOM…"))
                         .on_hover_text(crate::i18n::l(
                             "JPEG or PNG pictures (clinical photos, scanned films) become a DICOM series of a patient",
@@ -1418,6 +1432,30 @@ impl ViewerApp {
                                 .clicked()
                         {
                             self.set_loop_trim_here(None);
+                        }
+                        let bounce_btn = egui::Button::new(egui::RichText::new("⇄").size(10.5))
+                            .small()
+                            .selected(self.cine_bounce);
+                        if ui
+                            .add(bounce_btn)
+                            .on_hover_text(crate::i18n::l(
+                                "Bounce (ping-pong) cine playback",
+                                "Reproducción cine ida y vuelta (rebote)",
+                            ))
+                            .clicked()
+                        {
+                            self.cine_bounce = !self.cine_bounce;
+                            self.cine_forward = true;
+                        }
+                        if ui
+                            .add(small(crate::i18n::l("Runs", "Corridas")))
+                            .on_hover_text(crate::i18n::l(
+                                "Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together",
+                                "Vista en cuadrícula de corridas: coloca las series dinámicas juntas y las reproduce a la vez",
+                            ))
+                            .clicked()
+                        {
+                            self.open_cine_runs_grid();
                         }
                     });
                     if let Some(t) = trim {

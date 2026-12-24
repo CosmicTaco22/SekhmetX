@@ -31,6 +31,10 @@ use crate::imaging::nuclear_medicine::{
 use crate::imaging::pet_burden::{
     PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
 };
+use crate::imaging::specialty_measurements::{
+    compute_bohler, compute_coronary_calcium, compute_ctr, compute_ellipsoid_volume, compute_hka,
+    compute_lld, compute_qca,
+};
 use crate::ui::theme;
 
 use super::ViewerApp;
@@ -52,10 +56,14 @@ pub(crate) enum GuidedToolTab {
     BreastMr,
     NuclearMed,
     MrQuant,
+    EllipsoidCtr,
+    OrthoSuite,
+    CoronaryCalcium,
+    CathLabQca,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 18] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -70,6 +78,10 @@ impl GuidedToolTab {
         Self::BreastMr,
         Self::NuclearMed,
         Self::MrQuant,
+        Self::EllipsoidCtr,
+        Self::OrthoSuite,
+        Self::CoronaryCalcium,
+        Self::CathLabQca,
     ];
 
     pub fn label(self) -> &'static str {
@@ -88,6 +100,10 @@ impl GuidedToolTab {
             Self::BreastMr => l("Breast MRI & Kinetics", "RM mamaria y cinética"),
             Self::NuclearMed => l("Nuclear Medicine", "Medicina nuclear"),
             Self::MrQuant => l("MR Diffusion & Perfusion", "Difusión y perfusión RM"),
+            Self::EllipsoidCtr => l("Ellipsoid Volume & CTR", "Volumen elipsoide y ICT"),
+            Self::OrthoSuite => l("Ortho (LLD · HKA · Böhler)", "Ortopedia (LLD · HKA · Böhler)"),
+            Self::CoronaryCalcium => l("Coronary Calcium (CAC-DRS)", "Calcio coronario (CAC-DRS)"),
+            Self::CathLabQca => l("Cath-Lab QCA", "QCA hemodinamia"),
         }
     }
 }
@@ -209,6 +225,37 @@ pub(crate) struct GuidedMeasurementsState {
     pub mrq_tofts_t0: f64,
     pub mrq_tofts_hct: f64,
     pub mrq_tofts: Vec<ToftsSample>,
+    // 15. Ellipsoid Volume & CTR
+    pub ell_label: String,
+    pub ell_d1: f64,
+    pub ell_d2: f64,
+    pub ell_d3: f64,
+    pub ell_use_psa: bool,
+    pub ell_psa: f64,
+    pub ctr_cardiac: f64,
+    pub ctr_thoracic: f64,
+    // 16. Orthopaedics (LLD, HKA, Böhler)
+    pub ortho_r_femur: f64,
+    pub ortho_r_tibia: f64,
+    pub ortho_l_femur: f64,
+    pub ortho_l_tibia: f64,
+    pub ortho_hka_side: String,
+    pub ortho_hka_deg: f64,
+    pub ortho_bohler_side: String,
+    pub ortho_bohler_deg: f64,
+    // 17. Per-Vessel Coronary Calcium (CAC-DRS)
+    pub cac_lm: f64,
+    pub cac_lad: f64,
+    pub cac_lcx: f64,
+    pub cac_rca: f64,
+    // 18. Cath-Lab QCA
+    pub qca_vessel: String,
+    pub qca_prox_rvd: f64,
+    pub qca_dist_rvd: f64,
+    pub qca_mld: f64,
+    pub qca_len: f64,
+    pub qca_use_bif: bool,
+    pub qca_bif_deg: f64,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -341,6 +388,33 @@ impl Default for GuidedMeasurementsState {
                 ToftsSample { time_min: 2.00, conc_mm: 0.57 },
                 ToftsSample { time_min: 3.00, conc_mm: 0.48 },
             ],
+            ell_label: "Prostate".into(),
+            ell_d1: 42.0,
+            ell_d2: 36.0,
+            ell_d3: 38.0,
+            ell_use_psa: false,
+            ell_psa: 4.5,
+            ctr_cardiac: 132.0,
+            ctr_thoracic: 288.0,
+            ortho_r_femur: 430.0,
+            ortho_r_tibia: 360.0,
+            ortho_l_femur: 432.0,
+            ortho_l_tibia: 360.0,
+            ortho_hka_side: "Right".into(),
+            ortho_hka_deg: 179.0,
+            ortho_bohler_side: "Right".into(),
+            ortho_bohler_deg: 30.0,
+            cac_lm: 0.0,
+            cac_lad: 0.0,
+            cac_lcx: 0.0,
+            cac_rca: 0.0,
+            qca_vessel: "Proximal LAD".into(),
+            qca_prox_rvd: 3.2,
+            qca_dist_rvd: 2.8,
+            qca_mld: 1.1,
+            qca_len: 14.0,
+            qca_use_bif: false,
+            qca_bif_deg: 55.0,
         }
     }
 }
@@ -371,8 +445,8 @@ impl ViewerApp {
         egui::Window::new(l("Guided Clinical Measurements", "Mediciones clínicas guiadas"))
             .open(&mut open)
             .resizable(true)
-            .default_width(760.0)
-            .default_height(520.0)
+            .default_width(780.0)
+            .default_height(540.0)
             .show(ctx, |ui| {
                 ui.label(
                     egui::RichText::new(l(
@@ -385,16 +459,21 @@ impl ViewerApp {
                 ui.separator();
 
                 ui.horizontal_top(|ui| {
-                    // Left selector column
-                    ui.vertical(|ui| {
-                        ui.set_min_width(178.0);
-                        for tab in GuidedToolTab::ALL {
-                            let selected = self.guided.tab == tab;
-                            if ui.selectable_label(selected, tab.label()).clicked() {
-                                self.guided.tab = tab;
-                            }
-                        }
-                    });
+                    // Left selector column (scrollable across all 18 calculators)
+                    egui::ScrollArea::vertical()
+                        .id_salt("guided_tabs_scroll")
+                        .max_height(460.0)
+                        .show(ui, |ui| {
+                            ui.vertical(|ui| {
+                                ui.set_min_width(186.0);
+                                for tab in GuidedToolTab::ALL {
+                                    let selected = self.guided.tab == tab;
+                                    if ui.selectable_label(selected, tab.label()).clicked() {
+                                        self.guided.tab = tab;
+                                    }
+                                }
+                            });
+                        });
 
                     ui.separator();
 
@@ -416,6 +495,10 @@ impl ViewerApp {
                             GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
                             GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es),
                             GuidedToolTab::MrQuant => self.draw_guided_mr_quant(ui, es),
+                            GuidedToolTab::EllipsoidCtr => self.draw_guided_ellipsoid_ctr(ui, es),
+                            GuidedToolTab::OrthoSuite => self.draw_guided_ortho(ui, es),
+                            GuidedToolTab::CoronaryCalcium => self.draw_guided_coronary_calcium(ui, es),
+                            GuidedToolTab::CathLabQca => self.draw_guided_qca(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -2047,5 +2130,394 @@ impl ViewerApp {
             return;
         }
         self.message = Some(l("Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.", "Abra MPR curvo y ejecute Estenosis vascular para importar diámetros perpendiculares en vivo.").into());
+    }
+
+    /// Collects calibrated mm lengths of `Measure::Length` ROIs on the active viewport's current slice.
+    fn active_slice_length_mms(&self) -> Vec<f64> {
+        let vp_idx = self.active_viewport;
+        let Some(key) = self.viewport_measure_key(vp_idx) else {
+            return Vec::new();
+        };
+        let Some(frame) = self.viewport_frame(vp_idx) else {
+            return Vec::new();
+        };
+        let Some((sp_r, sp_c)) = self.effective_spacing_for_viewport(vp_idx, frame) else {
+            return Vec::new();
+        };
+        let Some(list) = self.measures.get(&key) else {
+            return Vec::new();
+        };
+        list.iter()
+            .filter_map(|m| match m {
+                super::Measure::Length(a, b) => {
+                    let dx = (b.x - a.x) as f64 * sp_c;
+                    let dy = (b.y - a.y) as f64 * sp_r;
+                    let mm = (dx * dx + dy * dy).sqrt();
+                    (mm > 0.0).then_some(mm)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Computes total Agatston score (`≥ 130 HU`) across closed ROIs on the active slice.
+    fn active_slice_agatston_score(&self) -> Option<f64> {
+        let vp_idx = self.active_viewport;
+        let key = self.viewport_measure_key(vp_idx)?;
+        let frame = self.viewport_frame(vp_idx)?;
+        let (sp_r, sp_c) = self.effective_spacing_for_viewport(vp_idx, frame)?;
+        let list = self.measures.get(&key)?;
+        let px_area = (sp_r * sp_c) as f32;
+        let thickness = frame.slice_thickness.unwrap_or(3.0).max(0.1) as f32;
+        let mut total = crate::roi::statistics::CalciumScoreSums::ZERO;
+        let mut any = false;
+        for m in list {
+            let outline: Vec<crate::roi::RoiPoint> = match m {
+                super::Measure::Oval(a, b) => {
+                    let cx = (a.x + b.x) * 0.5;
+                    let cy = (a.y + b.y) * 0.5;
+                    let rx = (b.x - a.x).abs() * 0.5;
+                    let ry = (b.y - a.y).abs() * 0.5;
+                    (0..48)
+                        .map(|k| {
+                            let t = (k as f32 / 48.0) * std::f32::consts::TAU;
+                            crate::roi::RoiPoint::new(
+                                (cx + rx * t.cos()) as f64,
+                                (cy + ry * t.sin()) as f64,
+                            )
+                        })
+                        .collect()
+                }
+                super::Measure::Rect(a, b) => vec![
+                    crate::roi::RoiPoint::new(a.x as f64, a.y as f64),
+                    crate::roi::RoiPoint::new(b.x as f64, a.y as f64),
+                    crate::roi::RoiPoint::new(b.x as f64, b.y as f64),
+                    crate::roi::RoiPoint::new(a.x as f64, b.y as f64),
+                ],
+                super::Measure::Polygon(pts) | super::Measure::Pencil(pts) if pts.len() >= 3 => {
+                    pts.iter()
+                        .map(|p| crate::roi::RoiPoint::new(p.x as f64, p.y as f64))
+                        .collect()
+                }
+                _ => continue,
+            };
+            let samples = crate::roi::sample_region_values(frame, &outline);
+            let cs = crate::roi::statistics::CalciumScoreSums::from_hu_samples(
+                &samples, px_area, thickness, 130.0,
+            );
+            if cs.score > 0.0 {
+                total.add(cs);
+                any = true;
+            }
+        }
+        any.then_some(total.score as f64)
+    }
+
+    fn draw_guided_ellipsoid_ctr(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)", "Volumen elipsoide (3 ejes) e índice cardiotorácico (ICT)"));
+        ui.add_space(4.0);
+
+        let mut parts = Vec::new();
+
+        // --- 3-Axis Ellipsoid Volume ---
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(l("3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)", "Volumen elipsoide (V = π/6 · d1 · d2 · d3)")).strong());
+                if ui
+                    .small_button(l("Fill from last 3 Length ROIs", "Tomar de últimas 3 longitudes"))
+                    .clicked()
+                {
+                    let lens = self.active_slice_length_mms();
+                    if lens.len() >= 3 {
+                        let n = lens.len();
+                        self.guided.ell_d1 = (lens[n - 3] * 10.0).round() / 10.0;
+                        self.guided.ell_d2 = (lens[n - 2] * 10.0).round() / 10.0;
+                        self.guided.ell_d3 = (lens[n - 1] * 10.0).round() / 10.0;
+                    }
+                }
+            });
+            egui::Grid::new("guided_ell_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+                ui.label(if es { "Estructura:" } else { "Structure:" });
+                ui.add(egui::TextEdit::singleline(&mut self.guided.ell_label).desired_width(180.0));
+                ui.end_row();
+                ui.label(if es { "Diámetro 1 (AP / L, mm):" } else { "Diameter 1 (AP / L, mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ell_d1).range(0.1..=500.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Diámetro 2 (Transv., mm):" } else { "Diameter 2 (Transv., mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ell_d2).range(0.1..=500.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Diámetro 3 (CC / H, mm):" } else { "Diameter 3 (CC / H, mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ell_d3).range(0.1..=500.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.checkbox(&mut self.guided.ell_use_psa, if es { "Calcular densidad de PSA:" } else { "Compute Prostate PSA Density:" });
+                ui.add_enabled(
+                    self.guided.ell_use_psa,
+                    egui::DragValue::new(&mut self.guided.ell_psa).range(0.01..=500.0).speed(0.1).suffix(" ng/mL"),
+                );
+                ui.end_row();
+            });
+            if let Some(res) = compute_ellipsoid_volume(
+                &self.guided.ell_label,
+                self.guided.ell_d1,
+                self.guided.ell_d2,
+                self.guided.ell_d3,
+                self.guided.ell_use_psa.then_some(self.guided.ell_psa),
+            ) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        ui.add_space(6.0);
+
+        // --- Cardiothoracic Ratio (CTR) ---
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(l("Cardiothoracic Ratio (CTR)", "Índice cardiotorácico (ICT)")).strong());
+                if ui
+                    .small_button(l("Fill from last 2 Length ROIs", "Tomar de últimas 2 longitudes"))
+                    .clicked()
+                {
+                    let lens = self.active_slice_length_mms();
+                    if lens.len() >= 2 {
+                        let n = lens.len();
+                        let a = lens[n - 2];
+                        let b = lens[n - 1];
+                        self.guided.ctr_cardiac = (a.min(b) * 10.0).round() / 10.0;
+                        self.guided.ctr_thoracic = (a.max(b) * 10.0).round() / 10.0;
+                    }
+                }
+            });
+            egui::Grid::new("guided_ctr_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+                ui.label(if es { "Diámetro cardíaco transverso (mm):" } else { "Cardiac transverse diameter (mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ctr_cardiac).range(1.0..=400.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Diámetro torácico interno (mm):" } else { "Internal thoracic diameter (mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ctr_thoracic).range(1.0..=600.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+            });
+            if let Some(res) = compute_ctr(self.guided.ctr_cardiac, self.guided.ctr_thoracic) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        (!parts.is_empty()).then(|| parts.join("\n"))
+    }
+
+    fn draw_guided_ortho(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle", "Ortopedia: Dismetría (LLD), eje mecánico HKA y ángulo de Böhler"));
+        ui.add_space(4.0);
+        let mut parts = Vec::new();
+
+        // 1. Leg-Length Discrepancy
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(egui::RichText::new(l("Leg-Length Discrepancy (LLD)", "Dismetría de miembros inferiores (LLD)")).strong());
+            egui::Grid::new("guided_lld_grid").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+                ui.label(if es { "Fémur D:" } else { "Right Femur:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_r_femur).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.label(if es { "Fémur I:" } else { "Left Femur:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_l_femur).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Tibia D:" } else { "Right Tibia:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_r_tibia).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.label(if es { "Tibia I:" } else { "Left Tibia:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_l_tibia).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+            });
+            if let Some(res) = compute_lld(
+                self.guided.ortho_r_femur,
+                self.guided.ortho_r_tibia,
+                self.guided.ortho_l_femur,
+                self.guided.ortho_l_tibia,
+            ) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        ui.add_space(6.0);
+
+        // 2. HKA Mechanical Axis
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(egui::RichText::new(l("Hip-Knee-Ankle (HKA) Mechanical Axis", "Eje mecánico cadera-rodilla-tobillo (HKA)")).strong());
+            ui.horizontal(|ui| {
+                ui.label(if es { "Lado:" } else { "Side:" });
+                ui.add(egui::TextEdit::singleline(&mut self.guided.ortho_hka_side).desired_width(70.0));
+                ui.label(if es { "Ángulo HKA (180° = neutro):" } else { "HKA Angle (180° = neutral):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_hka_deg).range(120.0..=240.0).speed(0.2).suffix("°"));
+            });
+            if let Some(res) = compute_hka(&self.guided.ortho_hka_side, self.guided.ortho_hka_deg) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        ui.add_space(6.0);
+
+        // 3. Böhler's Calcaneal Angle
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(egui::RichText::new(l("Böhler's Calcaneal Angle (Normal 20°–40°)", "Ángulo calcáneo de Böhler (Normal 20°–40°)")).strong());
+            ui.horizontal(|ui| {
+                ui.label(if es { "Lado:" } else { "Side:" });
+                ui.add(egui::TextEdit::singleline(&mut self.guided.ortho_bohler_side).desired_width(70.0));
+                ui.label(if es { "Ángulo:" } else { "Angle:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_bohler_deg).range(-30.0..=70.0).speed(0.2).suffix("°"));
+            });
+            if let Some(res) = compute_bohler(&self.guided.ortho_bohler_side, self.guided.ortho_bohler_deg) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        (!parts.is_empty()).then(|| parts.join("\n"))
+    }
+
+    fn draw_guided_coronary_calcium(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)", "Calcio coronario por vaso (Agatston · CAC-DRS)"));
+        ui.label(
+            egui::RichText::new(l(
+                "Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.",
+                "Dibuje ROIs cerrados sobre placas calcificadas (≥ 130 HU) en TC cardíaco sin contraste de 3 mm y sume el Agatston a TCI, DA, CX o CD, o introdúzcalo manualmente.",
+            ))
+            .small()
+            .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        let active_ca = self.active_slice_agatston_score();
+        ui.horizontal_wrapped(|ui| {
+            let cur_txt = match active_ca {
+                Some(v) => format!("{} {:.1}", l("Active slice ROI Agatston:", "Agatston ROI corte activo:"), v),
+                None => l("No calcified ROI (≥ 130 HU) on active slice.", "Sin ROI calcificado (≥ 130 HU) en el corte activo.").to_string(),
+            };
+            ui.label(egui::RichText::new(cur_txt).small().monospace());
+            if let Some(v) = active_ca {
+                if ui.small_button("+ LM").clicked() { self.guided.cac_lm += v; }
+                if ui.small_button("+ LAD").clicked() { self.guided.cac_lad += v; }
+                if ui.small_button("+ LCx").clicked() { self.guided.cac_lcx += v; }
+                if ui.small_button("+ RCA").clicked() { self.guided.cac_rca += v; }
+            }
+            if ui.small_button(l("Reset All", "Reiniciar")).clicked() {
+                self.guided.cac_lm = 0.0;
+                self.guided.cac_lad = 0.0;
+                self.guided.cac_lcx = 0.0;
+                self.guided.cac_rca = 0.0;
+            }
+        });
+        ui.add_space(6.0);
+
+        egui::Grid::new("guided_cac_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(if es { "Tronco coronario izquierdo (LM):" } else { "Left Main (LM):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_lm).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+            ui.label(if es { "Descendente anterior (LAD):" } else { "Left Anterior Descending (LAD):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_lad).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+            ui.label(if es { "Circunfleja (LCx):" } else { "Left Circumflex (LCx):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_lcx).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+            ui.label(if es { "Coronaria derecha (RCA):" } else { "Right Coronary Artery (RCA):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_rca).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_coronary_calcium(
+            self.guided.cac_lm,
+            self.guided.cac_lad,
+            self.guided.cac_lcx,
+            self.guided.cac_rca,
+        );
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "{} {:.0}  ·  {}  ({} {})",
+                l("Total Agatston:", "Agatston total:"),
+                res.total_agatston,
+                res.cac_drs,
+                res.vessels_involved,
+                l("vessel(s)", "vaso(s)")
+            ))
+            .strong()
+            .size(14.0),
+        );
+        ui.label(res.risk_category);
+        Some(res.summary)
+    }
+
+    fn draw_guided_qca(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Cath-Lab QCA (Quantitative Coronary Angiography)", "QCA Hemodinamia (Angiografía coronaria cuantitativa)"));
+        ui.label(
+            egui::RichText::new(l(
+                "Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.",
+                "Consejo: calibre primero el angiograma con Clic derecho → Calibrar desde última longitud (preajustes de catéter 5F–8F) y mida RVD proximal/distal, MLD y longitud.",
+            ))
+            .small()
+            .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        if ui
+            .small_button(l("Fill RVD/MLD from last 3 Length ROIs", "Tomar RVD/MLD de últimas 3 longitudes"))
+            .clicked()
+        {
+            let lens = self.active_slice_length_mms();
+            if lens.len() >= 3 {
+                let n = lens.len();
+                self.guided.qca_prox_rvd = (lens[n - 3] * 100.0).round() / 100.0;
+                self.guided.qca_mld = (lens[n - 2] * 100.0).round() / 100.0;
+                self.guided.qca_dist_rvd = (lens[n - 1] * 100.0).round() / 100.0;
+            }
+        }
+        ui.add_space(4.0);
+
+        egui::Grid::new("guided_qca_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(if es { "Vaso / Segmento:" } else { "Vessel / Segment:" });
+            ui.add(egui::TextEdit::singleline(&mut self.guided.qca_vessel).desired_width(180.0));
+            ui.end_row();
+            ui.label(if es { "RVD proximal (mm):" } else { "Proximal RVD (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_prox_rvd).range(0.5..=25.0).speed(0.05).fixed_decimals(2).suffix(" mm"));
+            ui.end_row();
+            ui.label(if es { "RVD distal (mm):" } else { "Distal RVD (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_dist_rvd).range(0.5..=25.0).speed(0.05).fixed_decimals(2).suffix(" mm"));
+            ui.end_row();
+            ui.label(if es { "Diámetro luminal mínimo — MLD (mm):" } else { "Minimal Lumen Diameter — MLD (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_mld).range(0.0..=25.0).speed(0.05).fixed_decimals(2).suffix(" mm"));
+            ui.end_row();
+            ui.label(if es { "Longitud de lesión (mm):" } else { "Lesion length (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_len).range(0.5..=150.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+            ui.end_row();
+            ui.checkbox(&mut self.guided.qca_use_bif, if es { "Ángulo de bifurcación:" } else { "Bifurcation angle:" });
+            ui.add_enabled(
+                self.guided.qca_use_bif,
+                egui::DragValue::new(&mut self.guided.qca_bif_deg).range(5.0..=175.0).speed(0.5).suffix("°"),
+            );
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_qca(
+            &self.guided.qca_vessel,
+            self.guided.qca_prox_rvd,
+            self.guided.qca_dist_rvd,
+            self.guided.qca_mld,
+            self.guided.qca_len,
+            self.guided.qca_use_bif.then_some(self.guided.qca_bif_deg),
+        )?;
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "RVD: {:.2} mm  |  MLD: {:.2} mm  |  %DS: {:.1}%  |  %AS: {:.1}%",
+                res.rvd_mm, res.mld_mm, res.pct_ds, res.pct_as
+            ))
+            .strong()
+            .size(14.0),
+        );
+        ui.label(format!("{}: {}", l("ACC/AHA length class", "Clase longitud ACC/AHA"), res.acc_aha_length_class));
+        if let Some(note) = res.bifurcation_note {
+            ui.label(note);
+        }
+        Some(res.summary)
     }
 }

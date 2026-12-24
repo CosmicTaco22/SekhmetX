@@ -1192,6 +1192,13 @@ pub(crate) struct ViewerApp {
     pub(crate) new_markup_label: String,
     pub(crate) spine_stamp: crate::imaging::spine_stamp::SpineStampState,
     pub(crate) show_quickstart_modal: bool,
+    pub(crate) show_open_url_modal: bool,
+    pub(crate) open_url_input: String,
+    pub(crate) open_url_busy: bool,
+    pub(crate) open_url_status: Option<String>,
+    pub(crate) open_url_rx: Option<std::sync::mpsc::Receiver<Result<PathBuf, String>>>,
+    pub(crate) cine_bounce: bool,
+    pub(crate) cine_forward: bool,
     pub(crate) guided: guided_view::GuidedMeasurementsState,
     /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
     pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
@@ -1747,6 +1754,13 @@ impl ViewerApp {
             new_markup_label: String::new(),
             spine_stamp: crate::imaging::spine_stamp::SpineStampState::default(),
             show_quickstart_modal: false,
+            show_open_url_modal: false,
+            open_url_input: String::new(),
+            open_url_busy: false,
+            open_url_status: None,
+            open_url_rx: None,
+            cine_bounce: false,
+            cine_forward: true,
             guided: Default::default(),
             study_generated_files: HashMap::new(),
         };
@@ -5938,9 +5952,31 @@ impl ViewerApp {
             let now = ctx.input(|i| i.time);
             if now - self.last_tick >= 1.0 / self.fps as f64 {
                 let cur = self.active_cell().slice;
-                let next = match self.viewport_loop_trim(self.active_viewport) {
-                    Some(t) if !self.active_cell().mpr_enabled => t.after(cur as u32, 1) as usize,
-                    _ => (cur + 1) % active_count,
+                let (lo, hi) = match self.viewport_loop_trim(self.active_viewport) {
+                    Some(t) if !self.active_cell().mpr_enabled => {
+                        (t.first as usize, (t.last as usize).min(active_count.saturating_sub(1)))
+                    }
+                    _ => (0, active_count.saturating_sub(1)),
+                };
+                let next = if self.cine_bounce && hi > lo {
+                    if self.cine_forward {
+                        if cur >= hi {
+                            self.cine_forward = false;
+                            hi.saturating_sub(1)
+                        } else {
+                            (cur + 1).max(lo)
+                        }
+                    } else if cur <= lo {
+                        self.cine_forward = true;
+                        (lo + 1).min(hi)
+                    } else {
+                        cur.saturating_sub(1).min(hi)
+                    }
+                } else {
+                    match self.viewport_loop_trim(self.active_viewport) {
+                        Some(t) if !self.active_cell().mpr_enabled => t.after(cur as u32, 1) as usize,
+                        _ => (cur + 1) % active_count,
+                    }
                 };
                 let mpr_ready = self.active_cell().mpr_enabled
                     && self.active_cell().convolution_idx.is_none()
@@ -5993,6 +6029,10 @@ impl ViewerApp {
 
     fn handle_keys(&mut self, ctx: &egui::Context) {
         if ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        if ctx.input(|i| i.modifiers.command && i.modifiers.shift && i.key_pressed(Key::U)) {
+            self.show_open_url_modal = true;
             return;
         }
         if !self.show_database_view && self.handle_dial_keys(ctx) {
@@ -7395,6 +7435,60 @@ impl ViewerApp {
         self.message = Some(crate::i18n::lf("Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm", "Marcador 3D '{label}' añadido en ({v0}, {v1}, {v2}) mm", &[("label", &label), ("v0", &format!("{:.1}", lps[0])), ("v1", &format!("{:.1}", lps[1])), ("v2", &format!("{:.1}", lps[2]))]));
     }
 
+    /// Tiles all multi-frame / dynamic runs in the active study into a grid (2×2 / 3×3 / 4×4)
+    /// and starts simultaneous playback (Cath-Lab Runs Grid Overview / Echo multi-loop view).
+    pub(crate) fn open_cine_runs_grid(&mut self) {
+        let Some((si, _)) = self.active_cell().selected else {
+            return;
+        };
+        let Some(study) = self.study_at(si) else {
+            return;
+        };
+        let runs: Vec<usize> = study
+            .series
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.slices.len() > 1)
+            .map(|(ri, _)| ri)
+            .collect();
+        if runs.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "No multi-frame runs found in this study.",
+                    "No se encontraron series dinámicas en este estudio.",
+                )
+                .into(),
+            );
+            return;
+        }
+        let n = runs.len().min(16);
+        let (rows, cols) = if n <= 1 {
+            (1, 1)
+        } else if n <= 2 {
+            (1, 2)
+        } else if n <= 4 {
+            (2, 2)
+        } else if n <= 6 {
+            (2, 3)
+        } else if n <= 9 {
+            (3, 3)
+        } else {
+            (4, 4)
+        };
+        self.set_tiling(ViewportTiling { rows, columns: cols });
+        for (vp_idx, &ri) in runs.iter().take(rows * cols).enumerate() {
+            if vp_idx < self.viewports.len() {
+                self.assign_series_to_viewport(vp_idx, Some((si, ri)));
+            }
+        }
+        self.playing = true;
+        self.message = Some(crate::i18n::lf(
+            "Runs Grid Overview: playing {n} series in {r}×{c} layout.",
+            "Vista de corridas: reproduciendo {n} series en cuadrícula {r}×{c}.",
+            &[("n", &n), ("r", &rows), ("c", &cols)],
+        ));
+    }
+
     /// Drops the next sequential Spine / Rib Auto-Stamp 3D landmark at pixel `px` on `frame`.
     pub(crate) fn stamp_spine_landmark_at(&mut self, vp_idx: usize, frame: &Frame, px: Pos2) {
         let Some((si, _)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
@@ -7691,6 +7785,25 @@ impl eframe::App for ViewerApp {
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
         self.draw_quickstart_modal(&ctx);
+        if let Some(ref rx) = self.open_url_rx {
+            if let Ok(res) = rx.try_recv() {
+                self.open_url_busy = false;
+                self.open_url_rx = None;
+                match res {
+                    Ok(path) => {
+                        self.open_url_status = None;
+                        self.show_open_url_modal = false;
+                        self.start_scan(vec![path]);
+                    }
+                    Err(e) => {
+                        self.open_url_status = Some(e);
+                    }
+                }
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(120));
+            }
+        }
+        self.draw_open_url_modal(&ctx);
         self.draw_guided_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);

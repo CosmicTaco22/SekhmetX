@@ -35,6 +35,7 @@ pub mod presets;
 pub mod radiograph_spacing;
 pub mod rtstruct;
 pub mod slab_scale;
+pub mod specialty_measurements;
 pub mod spine_stamp;
 pub mod sr;
 pub mod stenosis;

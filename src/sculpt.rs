@@ -345,6 +345,137 @@ impl SculptMask {
     }
 }
 
+/// Parameters for CPU 3D ray picking matching the GPU `VR_SHADER` ray-caster.
+pub struct VrPickParams<'a> {
+    pub window: crate::imaging::Window,
+    pub invert: bool,
+    pub vr_mip: bool,
+    pub tf_lut: &'a [u8; 256 * 4],
+    pub clip_min: [f32; 3],
+    pub clip_max: [f32; 3],
+    pub sculpt: Option<&'a SculptMask>,
+}
+
+/// Casts an orthographic ray from normalized viewport coordinates `ndc = [0..1, 0..1]`
+/// through `vol` matching `VR_SHADER`, returning `(patient_lps_mm, sample_hu)` for the
+/// clicked visible surface (3D VR) or peak intensity point (3D MIP).
+pub fn pick_3d_surface(
+    vol: &Volume3D,
+    cam: &VrCamera,
+    ndc: [f32; 2],
+    aspect: f32,
+    zoom: f32,
+    params: &VrPickParams<'_>,
+) -> Option<([f64; 3], f32)> {
+    let sx = (ndc[0] * 2.0 - 1.0) * aspect / zoom.max(0.1);
+    let sy = -(ndc[1] * 2.0 - 1.0) / zoom.max(0.1);
+    let ro: [f32; 3] = std::array::from_fn(|k| {
+        cam.right[k] * (sx * 0.65) + cam.up[k] * (sy * 0.65) - cam.fwd[k] * 1.5
+    });
+    let rd = norm3(cam.fwd);
+
+    let ext = cam.half_ext;
+    let mut tmin = f32::NEG_INFINITY;
+    let mut tmax = f32::INFINITY;
+    for k in 0..3 {
+        let cmin = params.clip_min[k].clamp(0.0, 0.99);
+        let cmax = params.clip_max[k].clamp(cmin + 0.01, 1.0);
+        let bmin = -ext[k] + (2.0 * ext[k]) * cmin;
+        let bmax = -ext[k] + (2.0 * ext[k]) * cmax;
+        let d = if rd[k].abs() < 1e-6 { 1e-6 } else { rd[k] };
+        let t0 = (bmin - ro[k]) / d;
+        let t1 = (bmax - ro[k]) / d;
+        tmin = tmin.max(t0.min(t1));
+        tmax = tmax.min(t0.max(t1));
+    }
+    let t_start = tmin.max(0.0);
+    let t_end = tmax;
+    if t_end <= t_start {
+        return None;
+    }
+
+    let steps = 512usize;
+    let dt = (t_end - t_start) / steps as f32;
+    let low = params.window.low();
+    let span = params.window.high() - low;
+    let inv_span = if span > 0.0 { 1.0 / span } else { 0.0 };
+    let dims = [vol.width as f64, vol.height as f64, vol.depth as f64];
+
+    let kept = |uvw: [f32; 3]| -> bool {
+        let Some(mask) = params.sculpt.filter(|m| m.volume_id == vol.gpu_id) else {
+            return true;
+        };
+        let [mw, mh, md] = mask.dims;
+        let mx = ((uvw[0] * mw as f32).floor() as isize).clamp(0, mw.saturating_sub(1) as isize) as usize;
+        let my = ((uvw[1] * mh as f32).floor() as isize).clamp(0, mh.saturating_sub(1) as isize) as usize;
+        let mz = ((uvw[2] * md as f32).floor() as isize).clamp(0, md.saturating_sub(1) as isize) as usize;
+        mask.data.get((mz * mh + my) * mw + mx).copied().unwrap_or(255) > 127
+    };
+
+    if params.vr_mip {
+        let mut best_v = f32::NEG_INFINITY;
+        let mut best_lps = None;
+        for i in 0..steps {
+            let t = t_start + (i as f32 + 0.5) * dt;
+            let uvw = std::array::from_fn(|k| ((ro[k] + rd[k] * t) + ext[k]) / (2.0 * ext[k]).max(1e-5));
+            if !kept(uvw) {
+                continue;
+            }
+            let vox = [
+                uvw[0] as f64 * dims[0] - 0.5,
+                uvw[1] as f64 * dims[1] - 0.5,
+                uvw[2] as f64 * dims[2] - 0.5,
+            ];
+            let lps = vol.voxel_to_lps(vox);
+            if let Some(val) = vol.sample_lps(lps)
+                && val > best_v
+            {
+                best_v = val;
+                best_lps = Some((lps, val));
+            }
+        }
+        return best_lps;
+    }
+
+    let density = dt * 48.0;
+    let mut accum_a = 0.0f32;
+    let mut fallback: Option<([f64; 3], f32, f32)> = None;
+    for i in 0..steps {
+        let t = t_start + (i as f32 + 0.5) * dt;
+        let uvw = std::array::from_fn(|k| ((ro[k] + rd[k] * t) + ext[k]) / (2.0 * ext[k]).max(1e-5));
+        if !kept(uvw) {
+            continue;
+        }
+        let vox = [
+            uvw[0] as f64 * dims[0] - 0.5,
+            uvw[1] as f64 * dims[1] - 0.5,
+            uvw[2] as f64 * dims[2] - 0.5,
+        ];
+        let lps = vol.voxel_to_lps(vox);
+        let Some(val) = vol.sample_lps(lps) else {
+            continue;
+        };
+        let mut norm = ((val - low) * inv_span).clamp(0.0, 1.0);
+        if params.invert {
+            norm = 1.0 - norm;
+        }
+        let idx = (norm * 255.0).round().clamp(0.0, 255.0) as usize;
+        let tf_a = params.tf_lut[idx * 4 + 3] as f32 / 255.0;
+        if tf_a <= 0.005 {
+            continue;
+        }
+        let a = 1.0 - (1.0 - tf_a).max(0.0).powf(density);
+        accum_a += (1.0 - accum_a) * a;
+        if fallback.is_none_or(|(_, _, prev_a)| tf_a > prev_a) {
+            fallback = Some((lps, val, tf_a));
+        }
+        if accum_a >= 0.25 {
+            return Some((lps, val));
+        }
+    }
+    fallback.map(|(lps, val, _)| (lps, val))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -404,5 +535,73 @@ mod tests {
         assert_eq!(mask.data[(5 * h + 5) * w + 5], 255);
         // Far floating headrest slab cut away
         assert_eq!(mask.data[(13 * h + 14) * w + 13], 0);
+    }
+
+    #[test]
+    fn pick_3d_surface_hits_dense_object_in_center() {
+        let (w, h, d) = (16usize, 16usize, 16usize);
+        let mut voxels = vec![-1000i16; w * h * d];
+        // Dense bone sphere at center (8, 8, 8) radius 3
+        for z in 5..=11 {
+            for y in 5..=11 {
+                for x in 5..=11 {
+                    voxels[(z * h + y) * w + x] = 800;
+                }
+            }
+        }
+        let vol = Volume3D {
+            gpu_id: 2,
+            width: w,
+            height: h,
+            depth: d,
+            voxels,
+            voxel_scale: 1.0,
+            voxel_offset: 0.0,
+            bits_window: None,
+            origin_lps: [0.0, 0.0, 0.0],
+            row_dir: [1.0, 0.0, 0.0],
+            col_dir: [0.0, 1.0, 0.0],
+            slice_dir: [0.0, 0.0, 1.0],
+            spacing: [1.0, 1.0, 1.0],
+            center_lps: [7.5, 7.5, 7.5],
+            foreground_centroid_lps: [7.5, 7.5, 7.5],
+            native_orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            stored_window: None,
+            full_window: crate::imaging::Window::new(0.0, 1500.0),
+            inverts: false,
+            slope: 1.0,
+            frame_of_reference_uid: None,
+            value_unit: "HU",
+            suv_factor: None,
+            foreground_threshold: -200.0,
+            foreground_points: Vec::new(),
+            foreground_cell_mm: 4.0,
+            geometry_verified: true,
+            uncalibrated: false,
+        };
+        let cam = vr_camera(&vol, 0.0, 0.0, 0.0, false, false);
+        let tf = crate::imaging::vr_presets::build_lut_from_stops(
+            &crate::imaging::vr_presets::VrPreset::Bone.default_stops(),
+            None,
+        );
+        let hit = pick_3d_surface(
+            &vol,
+            &cam,
+            [0.5, 0.5],
+            1.0,
+            1.0,
+            &VrPickParams {
+                window: crate::imaging::vr_presets::VrPreset::Bone.default_window(),
+                invert: false,
+                vr_mip: false,
+                tf_lut: &tf,
+                clip_min: [0.0; 3],
+                clip_max: [1.0; 3],
+                sculpt: None,
+            },
+        );
+        let (lps, val) = hit.expect("center ray must hit central bone block");
+        assert!(val > 300.0, "expected bone HU, got {val}");
+        assert!((lps[0] - 8.0).abs() < 4.0 && (lps[2] - 8.0).abs() < 4.0, "unexpected hit {lps:?}");
     }
 }

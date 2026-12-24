@@ -3181,17 +3181,35 @@ impl ViewerApp {
                         );
                     });
                     if let Some(ref sum) = self.grow3d_last_summary {
-                        ui.label(
-                            egui::RichText::new(sum)
-                                .small()
-                                .monospace()
-                                .color(crate::ui::theme::ok_color(ui)),
-                        );
+                        let sum_clone = sum.clone();
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(
+                                egui::RichText::new(&sum_clone)
+                                    .small()
+                                    .monospace()
+                                    .color(crate::ui::theme::ok_color(ui)),
+                            );
+                            if ui
+                                .small_button(t("Insert into Report", "Insertar en informe"))
+                                .clicked()
+                            {
+                                if !self.report_ed.text.is_empty() && !self.report_ed.text.ends_with('\n') {
+                                    self.report_ed.text.push('\n');
+                                }
+                                self.report_ed.text.push_str(&format!("3D Lesion Volumetry: {sum_clone}\n"));
+                                self.report_ed.open = true;
+                                self.message = Some(
+                                    t("Inserted 3D lesion volume into Report Editor.", "Volumen 3D insertado en el informe.")
+                                        .into(),
+                                );
+                            }
+                        });
                     }
                 },
             );
 
             ui.separator();
+            let mut insert_ai_volumes: Option<String> = None;
             if let Some(ref mut ov) = self.anatomy_overlay {
                 let mut changed = false;
                 ui.horizontal(|ui| {
@@ -3207,7 +3225,7 @@ impl ViewerApp {
                         changed = true;
                     }
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.small_button(t("All", "Todas")).clicked() {
                         for s in &mut ov.structures {
                             s.visible = true;
@@ -3231,6 +3249,27 @@ impl ViewerApp {
                     }
                     if ui.small_button(t("Export DICOM SEG", "Exportar DICOM SEG")).clicked() {
                         export_dicom_seg = true;
+                    }
+                    if ui
+                        .small_button(t("Insert Volumes into Report", "Insertar volúmenes en informe"))
+                        .on_hover_text(t(
+                            "Insert all currently visible AI-segmented structure volumes into the Report Editor",
+                            "Insertar todos los volúmenes de estructuras visibles en el editor de informes",
+                        ))
+                        .clicked()
+                    {
+                        let lines: Vec<String> = ov
+                            .structures
+                            .iter()
+                            .filter(|s| s.visible && s.volume_cm3 > 0.0)
+                            .map(|s| format!("- {}: {:.1} cm³", s.name, s.volume_cm3))
+                            .collect();
+                        if !lines.is_empty() {
+                            insert_ai_volumes = Some(format!(
+                                "AI Volumetric Segmentation:\n{}\n",
+                                lines.join("\n")
+                            ));
+                        }
                     }
                     ui.label(
                         egui::RichText::new(format!(
@@ -3278,6 +3317,17 @@ impl ViewerApp {
                     ))
                     .small()
                     .color(crate::ui::theme::dim_text(ui)),
+                );
+            }
+            if let Some(txt) = insert_ai_volumes {
+                if !self.report_ed.text.is_empty() && !self.report_ed.text.ends_with('\n') {
+                    self.report_ed.text.push('\n');
+                }
+                self.report_ed.text.push_str(&txt);
+                self.report_ed.open = true;
+                self.message = Some(
+                    t("Inserted AI organ volumes into Report Editor.", "Volúmenes IA insertados en el informe.")
+                        .into(),
                 );
             }
         });
@@ -3851,5 +3901,86 @@ impl ViewerApp {
                 });
             });
         self.show_quickstart_modal = open;
+    }
+
+    /// Modal for downloading and opening a DICOM `.zip` or `.dcm` directly from a URL (`Ctrl+Shift+U`).
+    pub(super) fn draw_open_url_modal(&mut self, ctx: &egui::Context) {
+        if !self.show_open_url_modal {
+            return;
+        }
+        let t = crate::i18n::l;
+        let mut open = self.show_open_url_modal;
+        let mut close_clicked = false;
+        let mut start_download = false;
+        egui::Window::new(t("Open Study from URL (Ctrl+Shift+U)", "Abrir estudio desde URL (Ctrl+Mayús+U)"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .default_width(480.0)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .show(ctx, |ui| {
+                ui.label(
+                    egui::RichText::new(t(
+                        "Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').",
+                        "Pegue un enlace directo .zip / .dcm, o un enlace compartido de Google Drive o Dropbox.",
+                    ))
+                    .small()
+                    .color(crate::ui::theme::dim_text(ui)),
+                );
+                ui.add_space(6.0);
+                let resp = ui.add_enabled(
+                    !self.open_url_busy,
+                    egui::TextEdit::singleline(&mut self.open_url_input)
+                        .desired_width(450.0)
+                        .hint_text("https://drive.google.com/file/d/…  or  https://…/study.zip"),
+                );
+                if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !self.open_url_busy {
+                    start_download = true;
+                }
+                ui.add_space(6.0);
+                if let Some(ref st) = self.open_url_status {
+                    ui.colored_label(crate::ui::theme::warn_color(ui), st);
+                    ui.add_space(4.0);
+                }
+                ui.horizontal(|ui| {
+                    if self.open_url_busy {
+                        ui.spinner();
+                        ui.label(t("Downloading study…", "Descargando estudio…"));
+                    } else if ui
+                        .add_enabled(
+                            !self.open_url_input.trim().is_empty(),
+                            egui::Button::new(t("Download & Open", "Descargar y abrir")),
+                        )
+                        .clicked()
+                    {
+                        start_download = true;
+                    }
+                    if ui.button(t("Close", "Cerrar")).clicked() {
+                        close_clicked = true;
+                    }
+                });
+            });
+        self.show_open_url_modal = open && !close_clicked;
+        if start_download && !self.open_url_busy {
+            let raw = self.open_url_input.trim().to_string();
+            match crate::net::url_fetch::normalize_study_url(&raw) {
+                Err(e) => {
+                    self.open_url_status = Some(e);
+                }
+                Ok(_) => {
+                    self.open_url_busy = true;
+                    self.open_url_status = None;
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    self.open_url_rx = Some(rx);
+                    let staging = crate::db::managed_studies_dir().join("url_downloads");
+                    let ctx_c = ctx.clone();
+                    std::thread::spawn(move || {
+                        let res = crate::net::url_fetch::download_study_url(&raw, &staging);
+                        let _ = tx.send(res);
+                        ctx_c.request_repaint();
+                    });
+                }
+            }
+        }
     }
 }

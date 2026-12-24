@@ -20,6 +20,7 @@ pub mod routing_app;
 pub mod rnet;
 pub mod send_queue;
 pub mod tls;
+pub mod url_fetch;
 pub mod wado_rules;
 
 /// How a DICOM DIMSE PACS node delivers requested studies.
