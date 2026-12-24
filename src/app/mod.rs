@@ -1191,6 +1191,7 @@ pub(crate) struct ViewerApp {
     pub(crate) show_markups_modal: bool,
     pub(crate) new_markup_label: String,
     pub(crate) spine_stamp: crate::imaging::spine_stamp::SpineStampState,
+    pub(crate) show_quickstart_modal: bool,
     pub(crate) guided: guided_view::GuidedMeasurementsState,
     /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
     pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
@@ -1745,6 +1746,7 @@ impl ViewerApp {
             show_markups_modal: false,
             new_markup_label: String::new(),
             spine_stamp: crate::imaging::spine_stamp::SpineStampState::default(),
+            show_quickstart_modal: false,
             guided: Default::default(),
             study_generated_files: HashMap::new(),
         };
@@ -6107,6 +6109,7 @@ impl ViewerApp {
             Key::Delete,
             Key::Backspace,
             Key::Escape,
+            Key::F1,
             Key::Enter,
             Key::W,
             Key::S,
@@ -6142,6 +6145,7 @@ impl ViewerApp {
         let vp = self.active_viewport;
         for key in pressed {
             match key {
+                Key::F1 => self.show_quickstart_modal = !self.show_quickstart_modal,
                 Key::ArrowUp | Key::ArrowLeft => self.step_viewport_slice(vp, -1),
                 Key::ArrowDown | Key::ArrowRight => self.step_viewport_slice(vp, 1),
                 Key::PageUp => self.step_viewport_slice(vp, -10),
@@ -7686,6 +7690,7 @@ impl eframe::App for ViewerApp {
         self.draw_film_composer(&ctx);
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
+        self.draw_quickstart_modal(&ctx);
         self.draw_guided_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);

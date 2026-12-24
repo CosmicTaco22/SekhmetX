@@ -1364,6 +1364,26 @@ impl ViewerApp {
                         egui::TextEdit::singleline(&mut self.calibrate_known_mm).desired_width(90.0),
                     );
                 });
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        egui::RichText::new(crate::i18n::l("Presets:", "Preajustes:"))
+                            .small()
+                            .color(crate::ui::theme::dim_text(ui)),
+                    );
+                    for &(label, mm) in &[
+                        ("5F (1.67)", "1.67"),
+                        ("6F (2.00)", "2.00"),
+                        ("7F (2.33)", "2.33"),
+                        ("8F (2.67)", "2.67"),
+                        ("25 mm", "25.0"),
+                        ("100 mm", "100.0"),
+                    ] {
+                        if ui.small_button(label).clicked() {
+                            self.calibrate_known_mm = mm.to_string();
+                        }
+                    }
+                });
                 let parsed_mm = self
                     .calibrate_known_mm
                     .trim()
@@ -2409,6 +2429,67 @@ impl ViewerApp {
                 }
             }
         });
+        // Guided Direct Modality Receive setup card (auto-detected LAN IP, AE Title, and Port)
+        {
+            static LAN_IP: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+            let lan_ip = LAN_IP.get_or_init(|| {
+                std::net::UdpSocket::bind("0.0.0.0:0")
+                    .and_then(|s| {
+                        s.connect("1.1.1.1:80")?;
+                        s.local_addr()
+                    })
+                    .map(|addr| addr.ip().to_string())
+                    .unwrap_or_else(|_| "127.0.0.1".to_string())
+            });
+            let ae_title = self
+                .pacs_nodes
+                .first()
+                .map(|n| n.local_ae_title.trim().to_string())
+                .filter(|a| !a.is_empty())
+                .unwrap_or_else(|| "SEKHMETX".to_string());
+            let port_str = self.scp_port.trim();
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        egui::RichText::new(crate::i18n::l(
+                            "Direct Modality Receive:",
+                            "Recepción directa desde modalidad:",
+                        ))
+                        .small()
+                        .strong(),
+                    );
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "AE: {ae_title}  ·  IP: {lan_ip}  ·  Port: {port_str}"
+                        ))
+                        .monospace()
+                        .small(),
+                    );
+                    if ui
+                        .small_button(crate::i18n::l("Copy Setup", "Copiar datos"))
+                        .clicked()
+                    {
+                        let txt = format!("AE Title: {ae_title}\nHost / IP: {lan_ip}\nPort: {port_str}");
+                        ctx.copy_text(txt);
+                        self.pacs_status = Some(
+                            crate::i18n::l(
+                                "Copied Direct Modality Receive settings to clipboard.",
+                                "Datos de recepción directa copiados al portapapeles.",
+                            )
+                            .into(),
+                        );
+                    }
+                });
+                ui.label(
+                    egui::RichText::new(crate::i18n::l(
+                        "Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.",
+                        "Configure este AE Title, IP y Puerto como destino DICOM en su escáner TC, RM o Ecógrafo y pulse Iniciar receptor arriba.",
+                    ))
+                    .small()
+                    .color(crate::ui::theme::dim_text(ui)),
+                );
+            });
+        }
         if self.scp_tls_enabled {
             let listening = self.scp_stop.is_some();
             ui.horizontal(|ui| {
@@ -3694,5 +3775,81 @@ impl ViewerApp {
         if let Some(ref db) = self.db {
             crate::settings::AppSettings::new(db).set_language(lang);
         }
+    }
+
+    /// Quick-Start & Keyboard Shortcuts cheat-sheet toggled with `F1`.
+    pub(super) fn draw_quickstart_modal(&mut self, ctx: &egui::Context) {
+        if !self.show_quickstart_modal {
+            return;
+        }
+        let t = crate::i18n::l;
+        let mut open = self.show_quickstart_modal;
+        egui::Window::new(t("Quick-Start & Keyboard Shortcuts (F1)", "Guía rápida y atajos de teclado (F1)"))
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(true)
+            .default_width(540.0)
+            .default_height(460.0)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .show(ctx, |ui| {
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    type ShortcutRow = (&'static str, &'static str, &'static str);
+                    type ShortcutSection = (&'static str, &'static str, &'static [ShortcutRow]);
+                    let sections: &[ShortcutSection] = &[
+                        (
+                            "Navigation & Viewing",
+                            "Navegación y visualización",
+                            &[
+                                ("Mouse Wheel / ↑ ↓", "Scroll slices (page-step in Mosaic mode)", "Desplazar cortes (por página en modo Mosaico)"),
+                                ("Left-drag (W)", "Window / Level adjustment", "Ajuste de Ventana / Nivel"),
+                                ("1 – 9", "Horos Window / Level presets", "Preajustes de Ventana / Nivel Horos"),
+                                ("0 / R", "Reset Window / Reset view & zoom", "Restablecer ventana / Restablecer vista"),
+                                ("I / H / V", "Invert grayscale / Flip H / Flip V", "Invertir grises / Voltear H / Voltear V"),
+                                ("Space / P", "Play / Pause Cine loop", "Reproducir / Pausar cine"),
+                                ("Double-click tile", "Maximize / restore viewport (or exit Mosaic tile)", "Maximizar / restaurar visor"),
+                            ],
+                        ),
+                        (
+                            "MPR, Thick-Slab MIP & 3D VR",
+                            "MPR, MIP grueso y 3D VR",
+                            &[
+                                ("O", "Toggle 3-pane Orthogonal MPR (Ax·Cor·Sag)", "Alternar MPR ortogonal en 3 paneles"),
+                                ("Slab slider (50 mm+)", "Main stop at 50 mm; drag further or click ▾ for extra stops up to Full", "Tope principal en 50 mm; arrastre más o pulse ▾ hasta Volumen completo"),
+                                ("Ctrl/Cmd + Drag (Compare)", "Manually offset or rotate linked 3D study", "Desplazar o rotar manualmente el estudio enlazado"),
+                                ("3D VR Presets", "Bone, Vascular, Airways, Renal Calculi, Dental, 3D Slicer & 29 Horos", "Hueso, Vascular, Vías aéreas, Litiasis renal, Dental, Slicer y Horos"),
+                            ],
+                        ),
+                        (
+                            "Measurements, Auto-Stamp & Reports",
+                            "Mediciones, sellado automático e informes",
+                            &[
+                                ("L / A / C / E / B / T", "Length / Angle / Cobb / Oval / Brush / Point ROI", "Longitud / Ángulo / Cobb / Óvalo / Pincel / Punto"),
+                                ("Alt (while drawing)", "Show 4× pixel magnifier / Erase in Brush mode", "Lupa 4× / Borrar en modo Pincel"),
+                                ("Ctrl/Cmd + Z / Y", "Undo / Redo ROI edits", "Deshacer / Rehacer ROIs"),
+                                ("Ctrl/Cmd + Shift + C / V", "Copy / Paste ROIs across series (physical mm)", "Copiar / Pegar ROIs entre series (mm físicos)"),
+                                ("ROI → Spine / Rib Auto-Stamp", "Click vertebrae (S1→L1, T1→T12, C2→C7) or ribs in 3D space", "Clic en vértebras o costillas para etiquetarlas en 3D"),
+                                ("K / Ctrl+C", "Mark Key Image / Copy anonymized screenshot", "Marcar imagen clave / Copiar captura anonimizada"),
+                                ("F1", "Toggle this Quick-Start & Shortcuts guide", "Mostrar u ocultar esta guía rápida"),
+                            ],
+                        ),
+                    ];
+                    for (en_h, es_h, rows) in sections {
+                        ui.label(egui::RichText::new(t(en_h, es_h)).strong().size(14.0));
+                        egui::Grid::new(*en_h)
+                            .num_columns(2)
+                            .striped(true)
+                            .spacing([14.0, 4.0])
+                            .show(ui, |ui| {
+                                for (k, en_d, es_d) in *rows {
+                                    ui.label(egui::RichText::new(*k).monospace().strong());
+                                    ui.label(t(en_d, es_d));
+                                    ui.end_row();
+                                }
+                            });
+                        ui.add_space(8.0);
+                    }
+                });
+            });
+        self.show_quickstart_modal = open;
     }
 }
