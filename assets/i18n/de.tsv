@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	Bericht zur verlustfreien Archivkomprimierun
 Errors (original files preserved):	Fehler (Originaldateien blieben unverändert):
 Copy Report	Bericht kopieren
 Compression audit report copied to clipboard.	Komprimierungsbericht in die Zwischenablage kopiert.
+{name} installed and offline-ready ({p})	{name} installiert und offline bereit ({p})
+{name} install failed: {e}	Installation von {name} fehlgeschlagen: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} abgeschlossen: {n} Struktur(en) geladen & mit KI-Prüfung synchronisiert.
+{name} error: {e}	{name}-Fehler: {e}
+Local AI Models & Study Mode	Lokale KI-Modelle & Studienmodus
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	Laden Sie nur die benötigten lokalen KI-Pakete herunter. Nach der Installation läuft jedes Modell offline auf Ihrem Computer.
+✓ Installed · Offline ready	✓ Installiert · Offline bereit
+Weights / .onnx…	Gewichte / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	Optional: lokale .onnx- oder Checkpoint-Datei für vollständig lokale Offline-Inferenz auswählen
+Remove Pack	Paket entfernen
+Delete this model pack's local folder to free disk space	Lokalen Ordner dieses Modellpakets löschen, um Speicherplatz freizugeben
+Not installed yet	Noch nicht installiert
+Install Pack (Python / ONNX)	Paket installieren (Python / ONNX)
+Local weights:	Lokale Gewichte:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	Tipp: Setzen Sie eine Punkt-ROI (T) in die Läsion oder das Organ auf der aktuellen Schicht, bevor Sie MedSAM2 starten.
+Run	Ausführen
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	Lädt die Maske mit anatomischen Bezeichnungen und klinischen Kennzahlen des gewählten Pakets (z. B. SynthSeg-Volumetrie, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	Eigene lokale KI-Modelle (ONNX / CLI)
+Model name	Modellname
+Add Model	Modell hinzufügen
+Removed local AI pack: {name}	Lokales KI-Paket entfernt: {name}
+Saved local weights for {name}: {p}	Lokale Gewichte für {name} gespeichert: {p}
+Installing local AI pack ({name})…	Lokales KI-Paket wird installiert ({name})…
+Running {name} on active series…	{name} wird auf der aktiven Serie ausgeführt…
+AI Models	KI-Modelle
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Lokale KI-Modelle (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomie-Studienmodus

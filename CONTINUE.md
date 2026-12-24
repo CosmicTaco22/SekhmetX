@@ -44,8 +44,11 @@
     4. **Saved Study Reading Sessions ("Reopen where you left off")** (`study_session` table in `src/db.rs`, auto-save/auto-restore & manual Save/Restore in `src/app/mod.rs` & `src/app/browser.rs`).
     5. **Pixel-Verified Lossless Archive Recompression (DICOM RLE) + Audit Report** (`src/imaging/archive_compress.rs`, `src/app/browser.rs`, `src/app/modals.rs`): compresses uncompressed studies to RLE Lossless (`1.2.840.10008.1.2.5`) and verifies every single pixel bit-for-bit before replacing any file.
     6. **Dental CBCT / Panoramic (OPG) Suite** (`src/imaging/dental_cbct.rs`, tab #22 in `src/app/guided_view.rs`): Curved Dental Arch OPG projection, perpendicular transaxial cross-sections, Metal Artifact Reduction (MAR), ISO 3950 / FDI tooth numbering (`11–48`), and IAN canal safety clearance calculator.
+  - **Section B.1 — Unified Local AI Models Manager** (`src/imaging/ai_models.rs`, `src/app/modals.rs`, `src/app/mod.rs`):
+    - On-demand local Python/ONNX pack installer, offline-ready status/disk-size probe, local `.onnx`/checkpoint picker, and one-click pack removal for **TotalSegmentator**, **SynthSeg (Brain)**, **MedSAM2 (Point-Prompt 3D)**, **autoPET (PET-CT Tumour)**, **BraTS (Brain Tumour)**, plus **Custom Local AI Models (ONNX / CLI)**.
+    - Pure-Rust clinical volumetric post-processors (work on both live AI run and manual NIfTI import): **SynthSeg** brain volumetrics (TIV, BPF, lateral ventricles, VBR, hippocampal L/R & asymmetry), **BraTS** RANO 2.0 subregions (`ET`, `TC`, `WT` + 3D diameters), and **autoPET** 3D 6-connected lesion count & total MTV — auto-synced into Reviewable AI Findings.
 
 ## Next / Optional future items
 
-- **Section B (owner architectural choices):** Extra local AI models (ONNX vs Python: SynthSeg, MedSAM2, autoPET, BraTS) and/or Central Multi-User Server + Browser Web Viewer.
-- **Section C (parked/waiting):** Dictation integration (waiting on licence), web-portal login plugin (waiting on owner design), optional `CHOCOLATEY_API_KEY` / `WINGET_TOKEN` secrets, and future IsiX syncs (last review point `c8f06a8d`).
+- **Section B.2 (deferred to-do):** Central Multi-User Server + Browser Web Viewer (LAN web viewer & sync server backed by SQLite/PostgreSQL).
+- **Section C (owner review / parked):** Dictation integration (waiting on licence), web-portal login plugin (waiting on owner design), optional `CHOCOLATEY_API_KEY` / `WINGET_TOKEN` secrets, optional `v0.9.51` release (updating `README.md` + 11-language `docs/` website), and future IsiX syncs (last review point `c8f06a8d`).

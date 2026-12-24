@@ -723,8 +723,18 @@ pub(crate) enum PacsBgResult {
 
 pub(crate) enum TotalSegBgResult {
     Progress(String),
-    Installed(Result<PathBuf, String>),
     Segmented(Result<crate::imaging::totalseg::AnatomyOverlay, String>),
+    PackInstalled(crate::imaging::ai_models::AiModelPack, Result<PathBuf, String>),
+    PackSegmented(
+        crate::imaging::ai_models::AiModelPack,
+        Result<
+            (
+                crate::imaging::totalseg::AnatomyOverlay,
+                Vec<crate::imaging::ai_review::AiFinding>,
+            ),
+            String,
+        >,
+    ),
 }
 
 /// Persistent 3D patient-space landmark (inspired by 3D Slicer Markups),
@@ -1166,8 +1176,15 @@ pub(crate) struct ViewerApp {
     pub(crate) slides_inc_cor: bool,
     pub(crate) slides_inc_sag: bool,
     pub(crate) slides_title: String,
-    // TotalSegmentator / AI Anatomy Study Mode
+    // TotalSegmentator / AI Anatomy Study Mode & Local AI Models Manager
     pub(crate) show_totalseg_modal: bool,
+    pub(crate) ai_selected_pack: crate::imaging::ai_models::AiModelPack,
+    pub(crate) ai_pack_statuses: Option<Vec<crate::imaging::ai_models::AiModelStatus>>,
+    pub(crate) ai_registry: crate::imaging::ai_models::AiModelRegistry,
+    pub(crate) ai_custom_name: String,
+    pub(crate) ai_custom_cmd: String,
+    pub(crate) ai_custom_args: String,
+    pub(crate) ai_custom_mod: String,
     pub(crate) totalseg_task: crate::imaging::totalseg::TotalSegTask,
     pub(crate) totalseg_fast: bool,
     pub(crate) totalseg_gpu: bool,
@@ -1740,6 +1757,15 @@ impl ViewerApp {
             slides_inc_sag: true,
             slides_title: String::new(),
             show_totalseg_modal: false,
+            ai_selected_pack: crate::imaging::ai_models::AiModelPack::TotalSegmentator,
+            ai_pack_statuses: None,
+            ai_registry: crate::imaging::ai_models::AiModelRegistry::load(
+                &crate::imaging::ai_models::AiModelRegistry::default_path(),
+            ),
+            ai_custom_name: String::new(),
+            ai_custom_cmd: "python3".to_string(),
+            ai_custom_args: "model.py --input {in_dir} --output {out_nii} --device {device}".to_string(),
+            ai_custom_mod: "CT / MR".to_string(),
             totalseg_task: crate::imaging::totalseg::TotalSegTask::Total,
             totalseg_fast: true,
             totalseg_gpu: true,
@@ -5381,23 +5407,26 @@ impl ViewerApp {
                         self.totalseg_log.remove(0);
                     }
                 }
-                TotalSegBgResult::Installed(Ok(exe)) => {
-                    self.totalseg_busy = false;
-                    self.totalseg_exe_cache = Some(Some(exe.clone()));
-                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator installed successfully: {v0}", "TotalSegmentator instalado correctamente: {v0}", &[("v0", &exe.display())]));
-                }
-                TotalSegBgResult::Installed(Err(e)) => {
-                    self.totalseg_busy = false;
-                    self.totalseg_exe_cache = None;
-                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator install failed: {e}", "Error al instalar TotalSegmentator: {e}", &[("e", &e)]));
-                }
                 TotalSegBgResult::Segmented(Ok(ov)) => {
                     self.totalseg_busy = false;
                     let n = ov.structures.len();
+                    let study_uid = self.study_at(ov.series_key.0).map(|s| s.uid.clone());
+                    let auto_findings = crate::imaging::ai_models::derive_clinical_findings_for_pack(
+                        crate::imaging::ai_models::AiModelPack::TotalSegmentator,
+                        &ov,
+                        [1.0, 1.0, 1.0],
+                    );
                     self.anatomy_overlay = Some(ov);
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
                     self.anatomy_slice_tex.clear();
+                    if let Some(uid) = study_uid
+                        && !auto_findings.is_empty()
+                    {
+                        self.ai_review.merge_findings(&uid, auto_findings);
+                        self.ai_review
+                            .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
+                    }
                     let msg = crate::i18n::lf("Study Mode ready: {n} anatomical structure(s) loaded.", "Modo Estudio listo: {n} estructura(s) anatómica(s) cargadas.", &[("n", &n)]);
                     self.totalseg_status = Some(msg.clone());
                     self.message = Some(msg);
@@ -5405,6 +5434,63 @@ impl ViewerApp {
                 TotalSegBgResult::Segmented(Err(e)) => {
                     self.totalseg_busy = false;
                     self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator error: {e}", "Error en TotalSegmentator: {e}", &[("e", &e)]));
+                }
+                TotalSegBgResult::PackInstalled(pack, Ok(path)) => {
+                    self.totalseg_busy = false;
+                    self.ai_pack_statuses = None;
+                    if pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                        self.totalseg_exe_cache = Some(Some(path.clone()));
+                    }
+                    let name = pack.display_name();
+                    let p = path.display().to_string();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "{name} installed and offline-ready ({p})",
+                        "{name} instalado y listo sin conexión ({p})",
+                        &[("name", &name), ("p", &p)],
+                    ));
+                }
+                TotalSegBgResult::PackInstalled(pack, Err(e)) => {
+                    self.totalseg_busy = false;
+                    self.ai_pack_statuses = None;
+                    let name = pack.display_name();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "{name} install failed: {e}",
+                        "Error al instalar {name}: {e}",
+                        &[("name", &name), ("e", &e)],
+                    ));
+                }
+                TotalSegBgResult::PackSegmented(pack, Ok((ov, findings))) => {
+                    self.totalseg_busy = false;
+                    let n = ov.structures.len();
+                    let study_uid = self.study_at(ov.series_key.0).map(|s| s.uid.clone());
+                    self.anatomy_overlay = Some(ov);
+                    self.anatomy_visible = true;
+                    self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                    self.anatomy_slice_tex.clear();
+                    if let Some(uid) = study_uid
+                        && !findings.is_empty()
+                    {
+                        self.ai_review.merge_findings(&uid, findings);
+                        self.ai_review
+                            .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
+                    }
+                    let name = pack.display_name();
+                    let msg = crate::i18n::lf(
+                        "{name} complete: {n} structure(s) loaded & synced to AI Review.",
+                        "{name} completado: {n} estructura(s) cargadas y sincronizadas en Revisión IA.",
+                        &[("name", &name), ("n", &n)],
+                    );
+                    self.totalseg_status = Some(msg.clone());
+                    self.message = Some(msg);
+                }
+                TotalSegBgResult::PackSegmented(pack, Err(e)) => {
+                    self.totalseg_busy = false;
+                    let name = pack.display_name();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "{name} error: {e}",
+                        "Error en {name}: {e}",
+                        &[("name", &name), ("e", &e)],
+                    ));
                 }
             }
         }

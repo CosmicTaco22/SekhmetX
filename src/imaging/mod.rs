@@ -5,6 +5,7 @@
 //! Ported from IsiX as of 13 Nov 2026 and reviewed against IsiX 6.0.4
 //! (commit 80e6680199, 1 Dec 2026).
 
+pub mod ai_models;
 pub mod ai_review;
 pub mod archive_compress;
 pub mod bone_removal;

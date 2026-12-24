@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	লসলেস আর্কাইভ কম
 Errors (original files preserved):	ত্রুটি (মূল ফাইল সংরক্ষিত আছে):
 Copy Report	রিপোর্ট কপি করুন
 Compression audit report copied to clipboard.	কমপ্রেশন অডিট রিপোর্ট ক্লিপবোর্ডে কপি করা হয়েছে।
+{name} installed and offline-ready ({p})	{name} ইনস্টল হয়েছে এবং অফলাইনে প্রস্তুত ({p})
+{name} install failed: {e}	{name} ইনস্টল ব্যর্থ: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} সম্পন্ন: {n}টি কাঠামো লোড ও AI পর্যালোচনায় সিঙ্ক হয়েছে।
+{name} error: {e}	{name} ত্রুটি: {e}
+Local AI Models & Study Mode	স্থানীয় AI মডেল ও স্টাডি মোড
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	শুধুমাত্র প্রয়োজনীয় স্থানীয় AI প্যাক ডাউনলোড করুন। ইনস্টল হলে প্রতিটি মডেল অফলাইনে আপনার কম্পিউটারে চলবে।
+✓ Installed · Offline ready	✓ ইনস্টল করা · অফলাইনে প্রস্তুত
+Weights / .onnx…	ওয়েটস / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	ঐচ্ছিক: সম্পূর্ণ অফলাইন ইনফারেন্সের জন্য স্থানীয় .onnx বা চেকপয়েন্ট ফাইল নির্বাচন করুন
+Remove Pack	প্যাক সরান
+Delete this model pack's local folder to free disk space	ডিস্ক স্পেস খালি করতে এই মডেল প্যাকের স্থানীয় ফোল্ডার মুছুন
+Not installed yet	এখনো ইনস্টল করা হয়নি
+Install Pack (Python / ONNX)	প্যাক ইনস্টল করুন (Python / ONNX)
+Local weights:	স্থানীয় ওয়েটস:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	পরামর্শ: MedSAM2 চালানোর আগে বর্তমান স্লাইসে ক্ষত বা অঙ্গের ভিতরে একটি পয়েন্ট ROI (T) স্থাপন করুন।
+Run	চালান
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	নির্বাচিত প্যাকের অ্যানাটমিক্যাল লেবেল ও ক্লিনিক্যাল মেট্রিকসহ মাস্ক লোড করে (যেমন SynthSeg ব্রেন ভলিউমেট্রিক্স, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	কাস্টম স্থানীয় AI মডেল (ONNX / CLI)
+Model name	মডেলের নাম
+Add Model	মডেল যোগ করুন
+Removed local AI pack: {name}	স্থানীয় AI প্যাক সরানো হয়েছে: {name}
+Saved local weights for {name}: {p}	{name}-এর জন্য স্থানীয় ওয়েটস সংরক্ষিত হয়েছে: {p}
+Installing local AI pack ({name})…	স্থানীয় AI প্যাক ইনস্টল হচ্ছে ({name})…
+Running {name} on active series…	সক্রিয় সিরিজে {name} চালানো হচ্ছে…
+AI Models	AI মডেল
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	স্থানীয় AI মডেল (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) ও অ্যানাটমি স্টাডি মোড

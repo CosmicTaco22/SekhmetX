@@ -903,7 +903,13 @@ impl ViewerApp {
                 ui.add_enabled_ui(has_series && !self.ortho_mpr_active, |ui| {
                     let seg_active = self.show_totalseg_modal
                         || (self.anatomy_visible && self.anatomy_overlay.is_some());
-                    let (seg_lbl, seg_hover) = (crate::i18n::l("Study Mode", "Estudio IA"), crate::i18n::l("TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)", "Segmentación anatómica IA TotalSegmentator y Modo Estudio (pase el cursor para identificar estructuras)"));
+                    let (seg_lbl, seg_hover) = (
+                        crate::i18n::l("AI Models", "Modelos IA"),
+                        crate::i18n::l(
+                            "Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode",
+                            "Modelos IA Locales (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) y Modo Estudio Anatómico",
+                        ),
+                    );
                     if icons::captioned_button(ui, Icon::Anatomy, seg_lbl, seg_active, None, false)
                         .on_hover_text(seg_hover)
                         .clicked()

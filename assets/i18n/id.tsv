@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	Laporan Kompresi Arsip Lossless
 Errors (original files preserved):	Kesalahan (file asli dipertahankan):
 Copy Report	Salin Laporan
 Compression audit report copied to clipboard.	Laporan audit kompresi disalin ke papan klip.
+{name} installed and offline-ready ({p})	{name} terpasang dan siap offline ({p})
+{name} install failed: {e}	Gagal memasang {name}: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} selesai: {n} struktur dimuat & disinkronkan ke Tinjauan AI.
+{name} error: {e}	Kesalahan {name}: {e}
+Local AI Models & Study Mode	Model AI Lokal & Mode Studi
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	Unduh hanya paket AI lokal yang Anda butuhkan. Setelah terpasang, setiap model berjalan offline di komputer Anda.
+✓ Installed · Offline ready	✓ Terpasang · Siap offline
+Weights / .onnx…	Bobot / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	Opsional: pilih file lokal .onnx atau checkpoint untuk inferensi offline penuh
+Remove Pack	Hapus Paket
+Delete this model pack's local folder to free disk space	Hapus folder lokal paket model ini untuk mengosongkan ruang disk
+Not installed yet	Belum terpasang
+Install Pack (Python / ONNX)	Pasang Paket (Python / ONNX)
+Local weights:	Bobot lokal:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	Tip: Letakkan Titik ROI (T) di dalam lesi atau organ pada irisan saat ini sebelum menjalankan MedSAM2.
+Run	Jalankan
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	Memuat masker dengan label anatomi & metrik klinis dari paket terpilih (mis. volumetri otak SynthSeg, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	Model AI Lokal Kustom (ONNX / CLI)
+Model name	Nama model
+Add Model	Tambah Model
+Removed local AI pack: {name}	Paket AI lokal dihapus: {name}
+Saved local weights for {name}: {p}	Bobot lokal disimpan untuk {name}: {p}
+Installing local AI pack ({name})…	Memasang paket AI lokal ({name})…
+Running {name} on active series…	Menjalankan {name} pada seri aktif…
+AI Models	Model AI
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Model AI Lokal (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Mode Studi Anatomi

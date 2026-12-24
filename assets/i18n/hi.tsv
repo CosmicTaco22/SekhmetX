@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	लॉसलेस आर्काइव स
 Errors (original files preserved):	त्रुटियाँ (मूल फ़ाइलें सुरक्षित हैं):
 Copy Report	रिपोर्ट कॉपी करें
 Compression audit report copied to clipboard.	संपीड़न ऑडिट रिपोर्ट क्लिपबोर्ड पर कॉपी की गई।
+{name} installed and offline-ready ({p})	{name} इंस्टॉल हो गया और ऑफ़लाइन तैयार है ({p})
+{name} install failed: {e}	{name} इंस्टॉल विफल: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} पूर्ण: {n} संरचना(एँ) लोड और AI समीक्षा में सिंक की गईं।
+{name} error: {e}	{name} त्रुटि: {e}
+Local AI Models & Study Mode	स्थानीय AI मॉडल और अध्ययन मोड
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	केवल आवश्यक स्थानीय AI पैक डाउनलोड करें। इंस्टॉल होने के बाद, हर मॉडल आपके कंप्यूटर पर ऑफ़लाइन चलता है।
+✓ Installed · Offline ready	✓ इंस्टॉल · ऑफ़लाइन तैयार
+Weights / .onnx…	वेट्स / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	वैकल्पिक: पूर्ण ऑफ़लाइन अनुमान के लिए स्थानीय .onnx या चेकपॉइंट फ़ाइल चुनें
+Remove Pack	पैक हटाएँ
+Delete this model pack's local folder to free disk space	डिस्क स्थान खाली करने के लिए इस मॉडल पैक का स्थानीय फ़ोल्डर हटाएँ
+Not installed yet	अभी इंस्टॉल नहीं है
+Install Pack (Python / ONNX)	पैक इंस्टॉल करें (Python / ONNX)
+Local weights:	स्थानीय वेट्स:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	सुझाव: MedSAM2 चलाने से पहले वर्तमान स्लाइस पर घाव या अंग के भीतर एक पॉइंट ROI (T) रखें।
+Run	चलाएँ
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	चयनित पैक के शारीरिक लेबल और क्लिनिकल माप के साथ मास्क लोड करता है (जैसे SynthSeg मस्तिष्क आयतन, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	कस्टम स्थानीय AI मॉडल (ONNX / CLI)
+Model name	मॉडल का नाम
+Add Model	मॉडल जोड़ें
+Removed local AI pack: {name}	स्थानीय AI पैक हटाया गया: {name}
+Saved local weights for {name}: {p}	{name} के लिए स्थानीय वेट्स सहेजे गए: {p}
+Installing local AI pack ({name})…	स्थानीय AI पैक इंस्टॉल हो रहा है ({name})…
+Running {name} on active series…	सक्रिय श्रृंखला पर {name} चलाया जा रहा है…
+AI Models	AI मॉडल
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	स्थानीय AI मॉडल (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) और शारीरिक अध्ययन मोड

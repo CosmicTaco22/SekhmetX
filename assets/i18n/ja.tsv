@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	可逆アーカイブ圧縮レポート
 Errors (original files preserved):	エラー（元ファイルは保持されました）：
 Copy Report	レポートをコピー
 Compression audit report copied to clipboard.	圧縮検証レポートをクリップボードにコピーしました。
+{name} installed and offline-ready ({p})	{name} をインストールしました（オフライン対応: {p}）
+{name} install failed: {e}	{name} のインストールに失敗しました: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} 完了: {n} 件の構造を読み込み、AIレビューへ同期しました。
+{name} error: {e}	{name} エラー: {e}
+Local AI Models & Study Mode	ローカル AI モデル＆スタディモード
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	必要なローカル AI パックのみをダウンロードできます。インストール後はすべてのモデルがオフラインで動作します。
+✓ Installed · Offline ready	✓ インストール済み · オフライン対応
+Weights / .onnx…	重み / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	任意: オフライン推論用にローカルの .onnx またはチェックポイントファイルを選択
+Remove Pack	パックを削除
+Delete this model pack's local folder to free disk space	このモデルパックのローカルフォルダを削除してディスク容量を解放します
+Not installed yet	未インストール
+Install Pack (Python / ONNX)	パックをインストール (Python / ONNX)
+Local weights:	ローカル重み:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	ヒント: MedSAM2 を実行する前に、現在のスライス上の病変または臓器内にポイント ROI (T) を配置してください。
+Run	実行
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	選択したパックの解剖ラベルと臨床指標を用いてマスクを読み込みます（例: SynthSeg 脳容積、BraTS ET/TC/WT）
+Custom Local AI Models (ONNX / CLI)	カスタムローカル AI モデル (ONNX / CLI)
+Model name	モデル名
+Add Model	モデルを追加
+Removed local AI pack: {name}	ローカル AI パックを削除しました: {name}
+Saved local weights for {name}: {p}	{name} のローカル重みを保存しました: {p}
+Installing local AI pack ({name})…	ローカル AI パックをインストール中 ({name})…
+Running {name} on active series…	アクティブなシリーズで {name} を実行中…
+AI Models	AI モデル
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	ローカル AI モデル (TotalSegmentator、SynthSeg、MedSAM2、autoPET、BraTS) ＆解剖スタディモード

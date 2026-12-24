@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	Relatório de compressão sem perda
 Errors (original files preserved):	Erros (arquivos originais preservados):
 Copy Report	Copiar relatório
 Compression audit report copied to clipboard.	Relatório de auditoria de compressão copiado.
+{name} installed and offline-ready ({p})	{name} instalado e pronto offline ({p})
+{name} install failed: {e}	Falha ao instalar {name}: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} concluído: {n} estrutura(s) carregadas e sincronizadas na Revisão IA.
+{name} error: {e}	Erro em {name}: {e}
+Local AI Models & Study Mode	Modelos IA Locais e Modo Estudo
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	Baixe apenas os pacotes de IA locais que precisar. Após instalados, todos funcionam offline no seu computador.
+✓ Installed · Offline ready	✓ Instalado · Pronto offline
+Weights / .onnx…	Pesos / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	Opcional: aponte para um arquivo local .onnx ou checkpoint para inferência offline isolada
+Remove Pack	Remover Pacote
+Delete this model pack's local folder to free disk space	Excluir a pasta local deste pacote de modelo para liberar espaço em disco
+Not installed yet	Ainda não instalado
+Install Pack (Python / ONNX)	Instalar Pacote (Python / ONNX)
+Local weights:	Pesos locais:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	Dica: Coloque um Ponto ROI (T) dentro da lesão ou órgão no corte atual antes de executar o MedSAM2.
+Run	Executar
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	Carrega a máscara com os rótulos anatômicos e métricas clínicas do pacote selecionado (ex.: volumetria SynthSeg, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	Modelos IA Locais Personalizados (ONNX / CLI)
+Model name	Nome do modelo
+Add Model	Adicionar Modelo
+Removed local AI pack: {name}	Pacote de IA local removido: {name}
+Saved local weights for {name}: {p}	Pesos locais salvos para {name}: {p}
+Installing local AI pack ({name})…	Instalando pacote de IA local ({name})…
+Running {name} on active series…	Executando {name} na série ativa…
+AI Models	Modelos IA
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Modelos IA Locais (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) e Modo Estudo Anatômico

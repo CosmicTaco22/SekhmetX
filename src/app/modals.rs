@@ -2956,9 +2956,10 @@ impl ViewerApp {
         }
     }
 
-    /// TotalSegmentator / AI Anatomy "Study Mode" panel:
-    /// install/run TotalSegmentator in an isolated Python venv or import NIfTI `.nii`/`.nii.gz`
-    /// organ masks to toggle colored overlays, inspect organ volumes (cm³), and identify structures on hover.
+    /// Unified Local AI Models Manager & Anatomy "Study Mode" panel:
+    /// install/run optional on-demand local Python/ONNX model packs (TotalSegmentator,
+    /// SynthSeg, MedSAM2, autoPET, BraTS, or custom local CLI/ONNX models), inspect organ
+    /// volumes & derived clinical metrics, and review AI findings before inserting into reports.
     pub(super) fn draw_totalseg_modal(&mut self, ctx: &egui::Context) {
         if !self.show_totalseg_modal {
             return;
@@ -2971,10 +2972,35 @@ impl ViewerApp {
             .totalseg_exe_cache
             .get_or_insert_with(crate::imaging::totalseg::find_totalseg_executable)
             .clone();
+        let pack_statuses = self
+            .ai_pack_statuses
+            .get_or_insert_with(crate::imaging::ai_models::probe_all_packs)
+            .clone();
+
+        let selected_pack = self.ai_selected_pack;
+        let selected_status = pack_statuses
+            .iter()
+            .find(|s| s.pack == selected_pack)
+            .cloned()
+            .unwrap_or(crate::imaging::ai_models::AiModelStatus {
+                pack: selected_pack,
+                installed: false,
+                offline_ready: false,
+                disk_mb: 0,
+                runner_path: None,
+            });
+        let pack_ready = if selected_pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+            exe_found.is_some()
+        } else {
+            selected_status.installed
+        };
 
         let mut open = self.show_totalseg_modal;
-        let mut launch_install = false;
-        let mut launch_run = false;
+        let mut launch_install_pack: Option<crate::imaging::ai_models::AiModelPack> = None;
+        let mut uninstall_pack_req: Option<crate::imaging::ai_models::AiModelPack> = None;
+        let mut pick_weights_pack: Option<crate::imaging::ai_models::AiModelPack> = None;
+        let mut launch_run_pack: Option<crate::imaging::ai_models::AiModelPack> = None;
+        let mut launch_run_custom: Option<crate::imaging::ai_models::CustomAiModel> = None;
         let mut import_file = false;
         let mut import_folder = false;
         let mut export_nifti = false;
@@ -2984,80 +3010,184 @@ impl ViewerApp {
         let mut clear_overlay = false;
 
         egui::Window::new(t(
-            "AI Anatomy / Study Mode (TotalSegmentator)",
-            "Anatomía IA / Modo Estudio (TotalSegmentator)",
+            "Local AI Models & Study Mode",
+            "Modelos IA Locales y Modo Estudio",
         ))
         .open(&mut open)
         .collapsible(false)
         .resizable(true)
-        .default_width(480.0)
-        .default_height(460.0)
+        .default_width(540.0)
+        .default_height(560.0)
         .show(ctx, |ui| {
             ui.label(
                 egui::RichText::new(t(
-                    "Hover over any highlighted structure in the 2D viewport to identify it and inspect its volume (cm³).",
-                    "Pase el cursor sobre cualquier estructura resaltada en el visor 2D para identificarla y ver su volumen (cm³).",
+                    "Download only the local AI packs you need. Once installed, every model runs offline on your computer.",
+                    "Descargue solo los paquetes IA locales que necesite. Una vez instalados, todos funcionan sin conexión en su equipo.",
                 ))
                 .small()
                 .color(crate::ui::theme::dim_text(ui)),
             );
             ui.add_space(6.0);
 
-            // Environment detection
+            // Model Pack Selector Strip
             ui.horizontal_wrapped(|ui| {
-                if exe_found.is_some() {
-                    ui.label(
-                        egui::RichText::new(t("✓ TotalSegmentator ready", "✓ TotalSegmentator listo"))
-                            .color(crate::ui::theme::ok_color(ui))
-                            .strong(),
-                    );
-                    if !cfg!(target_os = "macos") {
-                        ui.add_enabled_ui(!self.totalseg_busy, |ui| {
-                            if ui
-                                .small_button(t("Setup / Update GPU", "Configurar / Actualizar GPU"))
-                                .on_hover_text(t(
-                                    "Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support",
-                                    "Detecta automáticamente NVIDIA CUDA, AMD ROCm o Intel Arc XPU e instala PyTorch con soporte GPU",
-                                ))
-                                .clicked()
-                            {
-                                launch_install = true;
-                            }
-                        });
+                for st in &pack_statuses {
+                    let is_inst = if st.pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                        exe_found.is_some()
+                    } else {
+                        st.installed
+                    };
+                    let dot = if is_inst { "✓ " } else { "○ " };
+                    let lbl = format!("{dot}{}", st.pack.display_name());
+                    if ui
+                        .selectable_label(self.ai_selected_pack == st.pack, lbl)
+                        .clicked()
+                    {
+                        self.ai_selected_pack = st.pack;
                     }
-                } else {
-                    ui.label(
-                        egui::RichText::new(t(
-                            "TotalSegmentator not installed yet",
-                            "TotalSegmentator aún no instalado",
-                        ))
-                        .color(crate::ui::theme::warn_color(ui)),
-                    );
-                    ui.add_enabled_ui(!self.totalseg_busy, |ui| {
-                        if ui
-                            .button(t("Install Environment (Python venv + GPU)", "Instalar Entorno (Python venv + GPU)"))
-                            .clicked()
-                        {
-                            launch_install = true;
-                        }
-                    });
                 }
             });
-
             ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                ui.label(t("Task:", "Tarea:"));
-                egui::ComboBox::from_id_salt("totalseg_task_combo")
-                    .selected_text(self.totalseg_task.label(es))
-                    .width(260.0)
-                    .show_ui(ui, |ui| {
-                        for task in crate::imaging::totalseg::TotalSegTask::ALL {
-                            ui.selectable_value(&mut self.totalseg_task, task, task.label(es));
+
+            // Selected Pack Details & Install / Offline Status Card
+            egui::Frame::new()
+                .fill(ui.visuals().faint_bg_color)
+                .corner_radius(6)
+                .inner_margin(egui::Margin::same(8))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.strong(selected_pack.display_name());
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "[{} · {}]",
+                                selected_pack.modalities(),
+                                selected_pack.approx_size_label()
+                            ))
+                            .small()
+                            .color(crate::ui::theme::dim_text(ui)),
+                        );
+                    });
+                    ui.label(
+                        egui::RichText::new(selected_pack.summary(es))
+                            .small()
+                            .color(crate::ui::theme::dim_text(ui)),
+                    );
+                    ui.add_space(4.0);
+
+                    ui.horizontal_wrapped(|ui| {
+                        if pack_ready {
+                            let disk_txt = if selected_status.disk_mb > 0 {
+                                format!(" ({} MB)", selected_status.disk_mb)
+                            } else {
+                                String::new()
+                            };
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "{}{disk_txt}",
+                                    t("✓ Installed · Offline ready", "✓ Instalado · Listo sin conexión")
+                                ))
+                                .color(crate::ui::theme::ok_color(ui))
+                                .strong(),
+                            );
+                            if selected_pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator
+                                && !cfg!(target_os = "macos")
+                            {
+                                ui.add_enabled_ui(!self.totalseg_busy, |ui| {
+                                    if ui
+                                        .small_button(t("Setup / Update GPU", "Configurar / Actualizar GPU"))
+                                        .on_hover_text(t(
+                                            "Auto-detects NVIDIA CUDA, AMD ROCm, or Intel Arc XPU and installs matching PyTorch GPU support",
+                                            "Detecta automáticamente NVIDIA CUDA, AMD ROCm o Intel Arc XPU e instala PyTorch con soporte GPU",
+                                        ))
+                                        .clicked()
+                                    {
+                                        launch_install_pack = Some(selected_pack);
+                                    }
+                                });
+                            }
+                            if selected_pack != crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                                ui.add_enabled_ui(!self.totalseg_busy, |ui| {
+                                    if ui
+                                        .small_button(t("Weights / .onnx…", "Pesos / .onnx…"))
+                                        .on_hover_text(t(
+                                            "Optional: point to a local .onnx or checkpoint file for air-gapped offline inference",
+                                            "Opcional: seleccione un archivo local .onnx o checkpoint para inferencia sin conexión",
+                                        ))
+                                        .clicked()
+                                    {
+                                        pick_weights_pack = Some(selected_pack);
+                                    }
+                                });
+                            }
+                            ui.add_enabled_ui(!self.totalseg_busy, |ui| {
+                                if ui
+                                    .small_button(t("Remove Pack", "Quitar Paquete"))
+                                    .on_hover_text(t(
+                                        "Delete this model pack's local folder to free disk space",
+                                        "Eliminar la carpeta local de este paquete para liberar espacio",
+                                    ))
+                                    .clicked()
+                                {
+                                    uninstall_pack_req = Some(selected_pack);
+                                }
+                            });
+                        } else {
+                            ui.label(
+                                egui::RichText::new(t(
+                                    "Not installed yet",
+                                    "Aún no instalado",
+                                ))
+                                .color(crate::ui::theme::warn_color(ui)),
+                            );
+                            ui.add_enabled_ui(!self.totalseg_busy, |ui| {
+                                if ui
+                                    .button(t("Install Pack (Python / ONNX)", "Instalar Paquete (Python / ONNX)"))
+                                    .clicked()
+                                {
+                                    launch_install_pack = Some(selected_pack);
+                                }
+                            });
                         }
                     });
-            });
+                    if let Some(w) = self.ai_registry.weight_paths.get(selected_pack.id())
+                        && !w.is_empty()
+                    {
+                        ui.label(
+                            egui::RichText::new(format!("{} {w}", t("Local weights:", "Pesos locales:")))
+                                .small()
+                                .monospace()
+                                .color(crate::ui::theme::dim_text(ui)),
+                        );
+                    }
+                });
+
+            ui.add_space(4.0);
+            if selected_pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                ui.horizontal(|ui| {
+                    ui.label(t("Task:", "Tarea:"));
+                    egui::ComboBox::from_id_salt("totalseg_task_combo")
+                        .selected_text(self.totalseg_task.label(es))
+                        .width(260.0)
+                        .show_ui(ui, |ui| {
+                            for task in crate::imaging::totalseg::TotalSegTask::ALL {
+                                ui.selectable_value(&mut self.totalseg_task, task, task.label(es));
+                            }
+                        });
+                });
+            } else if selected_pack == crate::imaging::ai_models::AiModelPack::MedSam2 {
+                ui.label(
+                    egui::RichText::new(t(
+                        "Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.",
+                        "Consejo: Coloque un Punto ROI (T) dentro de la lesión u órgano en el corte actual antes de ejecutar MedSAM2.",
+                    ))
+                    .small()
+                    .color(crate::ui::theme::warn_color(ui)),
+                );
+            }
             ui.horizontal(|ui| {
-                ui.checkbox(&mut self.totalseg_fast, t("Fast mode (3 mm)", "Modo rápido (3 mm)"));
+                if selected_pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                    ui.checkbox(&mut self.totalseg_fast, t("Fast mode (3 mm)", "Modo rápido (3 mm)"));
+                }
                 ui.checkbox(
                     &mut self.totalseg_gpu,
                     t("Use GPU (CUDA / ROCm / XPU / Metal)", "Usar GPU (CUDA / ROCm / XPU / Metal)"),
@@ -3066,18 +3196,20 @@ impl ViewerApp {
 
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some() && exe_found.is_some(), |ui| {
+                ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some() && pack_ready, |ui| {
+                    let run_lbl = format!(
+                        "{} {}",
+                        t("Run", "Ejecutar"),
+                        selected_pack.display_name()
+                    );
                     if ui
                         .add(
-                            egui::Button::new(
-                                egui::RichText::new(t("Run TotalSegmentator", "Ejecutar TotalSegmentator"))
-                                    .strong(),
-                            )
-                            .fill(crate::ui::theme::accent()),
+                            egui::Button::new(egui::RichText::new(run_lbl).strong())
+                                .fill(crate::ui::theme::accent()),
                         )
                         .clicked()
                     {
-                        launch_run = true;
+                        launch_run_pack = Some(selected_pack);
                     }
                 });
                 ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some(), |ui| {
@@ -3085,6 +3217,10 @@ impl ViewerApp {
                         .button(t(
                             "Import NIfTI / NRRD…",
                             "Importar NIfTI / NRRD…",
+                        ))
+                        .on_hover_text(t(
+                            "Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)",
+                            "Carga la máscara con las etiquetas anatómicas y métricas clínicas del paquete seleccionado (ej. volumetría SynthSeg, BraTS ET/TC/WT)",
                         ))
                         .clicked()
                     {
@@ -3098,6 +3234,78 @@ impl ViewerApp {
                     }
                 });
             });
+
+            // Optional Custom Local AI Models (ONNX / Python / CLI)
+            ui.add_space(4.0);
+            ui.collapsing(
+                t("Custom Local AI Models (ONNX / CLI)", "Modelos IA Locales Personalizados (ONNX / CLI)"),
+                |ui| {
+                    let mut remove_idx: Option<usize> = None;
+                    for (idx, cm) in self.ai_registry.custom_models.iter().enumerate() {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.strong(&cm.name);
+                            ui.label(
+                                egui::RichText::new(format!("[{}]", cm.modalities))
+                                    .small()
+                                    .color(crate::ui::theme::dim_text(ui)),
+                            );
+                            ui.add_enabled_ui(!self.totalseg_busy && active_sel.is_some(), |ui| {
+                                if ui.small_button(t("Run", "Ejecutar")).clicked() {
+                                    launch_run_custom = Some(cm.clone());
+                                }
+                            });
+                            if ui.small_button("✕").clicked() {
+                                remove_idx = Some(idx);
+                            }
+                        });
+                    }
+                    if let Some(i) = remove_idx {
+                        self.ai_registry.custom_models.remove(i);
+                        self.ai_registry
+                            .save(&crate::imaging::ai_models::AiModelRegistry::default_path());
+                    }
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.ai_custom_name)
+                                .desired_width(120.0)
+                                .hint_text(t("Model name", "Nombre del modelo")),
+                        );
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.ai_custom_mod)
+                                .desired_width(70.0)
+                                .hint_text("CT / MR"),
+                        );
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.ai_custom_cmd)
+                                .desired_width(90.0)
+                                .hint_text("python3"),
+                        );
+                    });
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.ai_custom_args)
+                                .desired_width(340.0)
+                                .hint_text("script.py --input {in_dir} --output {out_nii} --device {device}"),
+                        );
+                        if ui.small_button(t("Add Model", "Añadir Modelo")).clicked()
+                            && !self.ai_custom_name.trim().is_empty()
+                            && !self.ai_custom_cmd.trim().is_empty()
+                        {
+                            self.ai_registry.custom_models.push(
+                                crate::imaging::ai_models::CustomAiModel {
+                                    name: self.ai_custom_name.trim().to_string(),
+                                    command: self.ai_custom_cmd.trim().to_string(),
+                                    args_template: self.ai_custom_args.trim().to_string(),
+                                    modalities: self.ai_custom_mod.trim().to_string(),
+                                },
+                            );
+                            self.ai_custom_name.clear();
+                            self.ai_registry
+                                .save(&crate::imaging::ai_models::AiModelRegistry::default_path());
+                        }
+                    });
+                },
+            );
 
             if self.totalseg_busy {
                 ui.add_space(4.0);
@@ -3533,23 +3741,60 @@ impl ViewerApp {
                 }
             }
         }
-        if launch_install {
+        if let Some(pack) = uninstall_pack_req {
+            match crate::imaging::ai_models::uninstall_pack(pack) {
+                Ok(()) => {
+                    self.ai_pack_statuses = None;
+                    if pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                        self.totalseg_exe_cache = Some(None);
+                    }
+                    let name = pack.display_name();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "Removed local AI pack: {name}",
+                        "Paquete IA local eliminado: {name}",
+                        &[("name", &name)],
+                    ));
+                }
+                Err(e) => {
+                    self.totalseg_status = Some(format!("{e:#}"));
+                }
+            }
+        }
+        if let Some(pack) = pick_weights_pack
+            && let Some(path) = rfd::FileDialog::new()
+                .add_filter("ONNX / Model Weights", &["onnx", "pt", "pth", "ckpt", "h5"])
+                .pick_file()
+        {
+            self.ai_registry
+                .weight_paths
+                .insert(pack.id().to_string(), path.display().to_string());
+            self.ai_registry
+                .save(&crate::imaging::ai_models::AiModelRegistry::default_path());
+            let name = pack.display_name();
+            let p = path.display().to_string();
+            self.totalseg_status = Some(crate::i18n::lf(
+                "Saved local weights for {name}: {p}",
+                "Pesos locales guardados para {name}: {p}",
+                &[("name", &name), ("p", &p)],
+            ));
+        }
+        if let Some(pack) = launch_install_pack {
             self.totalseg_busy = true;
             self.totalseg_log.clear();
-            self.totalseg_status = Some(
-                t(
-                    "Installing isolated Python venv + TotalSegmentator…",
-                    "Instalando entorno Python aislado + TotalSegmentator…",
-                )
-                .to_string(),
-            );
+            let name = pack.display_name();
+            self.totalseg_status = Some(crate::i18n::lf(
+                "Installing local AI pack ({name})…",
+                "Instalando paquete IA local ({name})…",
+                &[("name", &name)],
+            ));
             let prefer_gpu = self.totalseg_gpu;
             let tx = self.totalseg_tx.clone();
             let ctx_c = ctx.clone();
             std::thread::spawn(move || {
                 let tx_p = tx.clone();
                 let ctx_p = ctx_c.clone();
-                let res = crate::imaging::totalseg::install_totalseg_environment(
+                let res = crate::imaging::ai_models::install_model_pack(
+                    pack,
                     prefer_gpu,
                     move |msg| {
                         let _ = tx_p.send(TotalSegBgResult::Progress(msg.to_string()));
@@ -3557,36 +3802,109 @@ impl ViewerApp {
                     },
                 )
                 .map_err(|e| format!("{e:#}"));
-                let _ = tx.send(TotalSegBgResult::Installed(res));
+                let _ = tx.send(TotalSegBgResult::PackInstalled(pack, res));
                 ctx_c.request_repaint();
             });
         }
-        if launch_run
+        if let Some(pack) = launch_run_pack
             && let Some(sel) = active_sel
             && let Some(series) = self.viewport_series(vp_idx).cloned()
         {
             self.totalseg_busy = true;
             self.totalseg_log.clear();
-            self.totalseg_status = Some(
-                t(
-                    "Running TotalSegmentator on active series…",
-                    "Ejecutando TotalSegmentator sobre la serie activa…",
-                )
-                .to_string(),
-            );
-            let task = self.totalseg_task;
-            let fast = self.totalseg_fast;
+            let name = pack.display_name();
+            self.totalseg_status = Some(crate::i18n::lf(
+                "Running {name} on active series…",
+                "Ejecutando {name} sobre la serie activa…",
+                &[("name", &name)],
+            ));
+            let gpu = self.totalseg_gpu;
+            let tx = self.totalseg_tx.clone();
+            let ctx_c = ctx.clone();
+            if pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                let task = self.totalseg_task;
+                let fast = self.totalseg_fast;
+                std::thread::spawn(move || {
+                    let tx_p = tx.clone();
+                    let ctx_p = ctx_c.clone();
+                    let res = crate::imaging::totalseg::run_totalseg_on_series(
+                        &series,
+                        sel,
+                        task,
+                        fast,
+                        gpu,
+                        move |msg| {
+                            let _ = tx_p.send(TotalSegBgResult::Progress(msg.to_string()));
+                            ctx_p.request_repaint();
+                        },
+                    )
+                    .map_err(|e| format!("{e:#}"));
+                    let _ = tx.send(TotalSegBgResult::Segmented(res));
+                    ctx_c.request_repaint();
+                });
+            } else {
+                let point_prompt = if pack == crate::imaging::ai_models::AiModelPack::MedSam2 {
+                    self.viewport_measure_key(vp_idx).and_then(|k| {
+                        self.measures.get(&k).and_then(|list| {
+                            list.iter().rev().find_map(|m| match m {
+                                Measure::Point(p) | Measure::Arrow { tip: p, .. } => {
+                                    Some(crate::imaging::ai_models::AiPointPrompt {
+                                        x: p.x.max(0.0).round() as usize,
+                                        y: p.y.max(0.0).round() as usize,
+                                        z: self.viewports[vp_idx].slice,
+                                    })
+                                }
+                                _ => None,
+                            })
+                        })
+                    })
+                } else {
+                    None
+                };
+                let weights_opt = self.ai_registry.weight_paths.get(pack.id()).cloned();
+                std::thread::spawn(move || {
+                    let tx_p = tx.clone();
+                    let ctx_p = ctx_c.clone();
+                    let res = crate::imaging::ai_models::run_model_pack_on_series(
+                        pack,
+                        &series,
+                        sel,
+                        gpu,
+                        point_prompt,
+                        weights_opt.as_deref(),
+                        move |msg| {
+                            let _ = tx_p.send(TotalSegBgResult::Progress(msg.to_string()));
+                            ctx_p.request_repaint();
+                        },
+                    )
+                    .map_err(|e| format!("{e:#}"));
+                    let _ = tx.send(TotalSegBgResult::PackSegmented(pack, res));
+                    ctx_c.request_repaint();
+                });
+            }
+        }
+        if let Some(custom) = launch_run_custom
+            && let Some(sel) = active_sel
+            && let Some(series) = self.viewport_series(vp_idx).cloned()
+        {
+            self.totalseg_busy = true;
+            self.totalseg_log.clear();
+            let name = custom.name.clone();
+            self.totalseg_status = Some(crate::i18n::lf(
+                "Running {name} on active series…",
+                "Ejecutando {name} sobre la serie activa…",
+                &[("name", &name)],
+            ));
             let gpu = self.totalseg_gpu;
             let tx = self.totalseg_tx.clone();
             let ctx_c = ctx.clone();
             std::thread::spawn(move || {
                 let tx_p = tx.clone();
                 let ctx_p = ctx_c.clone();
-                let res = crate::imaging::totalseg::run_totalseg_on_series(
+                let res = crate::imaging::ai_models::run_custom_model_on_series(
+                    &custom,
                     &series,
                     sel,
-                    task,
-                    fast,
                     gpu,
                     move |msg| {
                         let _ = tx_p.send(TotalSegBgResult::Progress(msg.to_string()));
@@ -3608,23 +3926,36 @@ impl ViewerApp {
                 .extension()
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| e.eq_ignore_ascii_case("dcm"));
+            let spacing = self
+                .viewport_volume(vp_idx)
+                .map(|v| v.spacing)
+                .unwrap_or([1.0, 1.0, 1.0]);
             let res = if is_dcm {
-                let spacing = self
-                    .viewport_volume(vp_idx)
-                    .map(|v| v.spacing)
-                    .unwrap_or([1.0, 1.0, 1.0]);
                 let ser = self.viewport_series(vp_idx);
                 crate::imaging::dicom_seg::load_dicom_seg_overlay(&path, sel, ser, spacing)
             } else {
-                crate::imaging::totalseg::load_anatomy_overlay(&path, sel)
+                crate::imaging::ai_models::load_overlay_for_pack(selected_pack, &path, sel)
             };
             match res {
                 Ok(ov) => {
                     let n = ov.structures.len();
+                    let study_uid = self.study_at(sel.0).map(|s| s.uid.clone());
+                    let derived = crate::imaging::ai_models::derive_clinical_findings_for_pack(
+                        selected_pack,
+                        &ov,
+                        spacing,
+                    );
                     self.anatomy_overlay = Some(ov);
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
                     self.anatomy_slice_tex.clear();
+                    if let Some(uid) = study_uid
+                        && !derived.is_empty()
+                    {
+                        self.ai_review.merge_findings(&uid, derived);
+                        self.ai_review
+                            .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
+                    }
                     self.totalseg_status = Some(crate::i18n::lf("Loaded {n} structure(s) from {v0}", "Cargadas {n} estructura(s) desde {v0}", &[("n", &n), ("v0", &path.display())]));
                 }
                 Err(e) => {

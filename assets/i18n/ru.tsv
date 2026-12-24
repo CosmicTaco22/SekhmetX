@@ -1551,3 +1551,29 @@ Lossless Archive Compression Report	Отчёт о сжатии архива бе
 Errors (original files preserved):	Ошибки (исходные файлы сохранены):
 Copy Report	Копировать отчёт
 Compression audit report copied to clipboard.	Отчёт о сжатии скопирован в буфер обмена.
+{name} installed and offline-ready ({p})	{name} установлен и готов к работе офлайн ({p})
+{name} install failed: {e}	Ошибка установки {name}: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} завершён: загружено структур — {n}, синхронизировано с проверкой ИИ.
+{name} error: {e}	Ошибка {name}: {e}
+Local AI Models & Study Mode	Локальные ИИ-модели и режим изучения
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	Загружайте только нужные локальные ИИ-пакеты. После установки все модели работают офлайн на вашем компьютере.
+✓ Installed · Offline ready	✓ Установлено · Готово офлайн
+Weights / .onnx…	Веса / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	Необязательно: укажите локальный файл .onnx или чекпоинт для автономного офлайн-запуска
+Remove Pack	Удалить пакет
+Delete this model pack's local folder to free disk space	Удалить локальную папку этого пакета модели для освобождения места на диске
+Not installed yet	Ещё не установлено
+Install Pack (Python / ONNX)	Установить пакет (Python / ONNX)
+Local weights:	Локальные веса:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	Совет: установите точечную ROI (T) внутри очага или органа на текущем срезе перед запуском MedSAM2.
+Run	Запустить
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	Загружает маску с анатомическими метками и клиническими показателями выбранного пакета (напр., волюметрия SynthSeg, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	Пользовательские локальные ИИ-модели (ONNX / CLI)
+Model name	Имя модели
+Add Model	Добавить модель
+Removed local AI pack: {name}	Локальный ИИ-пакет удалён: {name}
+Saved local weights for {name}: {p}	Локальные веса для {name} сохранены: {p}
+Installing local AI pack ({name})…	Установка локального ИИ-пакета ({name})…
+Running {name} on active series…	Запуск {name} для активной серии…
+AI Models	ИИ-модели
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Локальные ИИ-модели (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) и режим изучения анатомии
