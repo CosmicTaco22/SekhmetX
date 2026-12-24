@@ -351,7 +351,7 @@ impl ViewerApp {
                 let rot = self.viewports[vp_idx].rotation.rem_euclid(180.0);
                 let screen_len = if (45.0..135.0).contains(&rot) { img.height() } else { img.width() };
                 let screen_per_col = screen_len / frame.width.max(1) as f32;
-                (screen_per_col > 0.0).then(|| cs as f32 / screen_per_col * zoom)
+                (screen_per_col > 0.0).then_some(cs as f32 / screen_per_col * zoom)
             });
         }
         let mut loupe_key = None;

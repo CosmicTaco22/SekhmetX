@@ -62,7 +62,7 @@ pub fn magnification_corrected(
         return None;
     }
     let (i, f) = (imager_pixel_spacing?, factor?);
-    (f > 0.0 && f.is_finite()).then(|| (i.0 / f, i.1 / f))
+    (f > 0.0 && f.is_finite()).then_some((i.0 / f, i.1 / f))
 }
 
 /// Where the spacing behind a measurement came from.
