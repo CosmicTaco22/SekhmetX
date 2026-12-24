@@ -1334,3 +1334,16 @@ Bolus arrival (min):	Arrivée du bolus (min) :
 Hematocrit:	Hématocrite :
 Tissue Gd concentration curve (Parker AIF)	Courbe de concentration tissulaire Gd (AIF Parker)
 Add timepoint	Ajouter un point
+Urgent	Urgent
+Routine	Routine
+Worklist priority	Priorité de liste
+Set deadline…	Définir l'échéance…
+Attach PDF…	Joindre un PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Joindre un compte-rendu ou document PDF externe à cette étude
+Priors ({n}):	Antérieurs ({n}) :
+⇄ Compare	⇄ Comparer
+Set Study Deadline	Définir l'échéance de l'étude
+Due date / time (e.g. 2026-12-24 18:00):	Date / heure limite (ex. 2026-12-24 18:00) :
+Attached PDF: {label}	PDF joint : {label}
+Attached PDF file no longer exists on disk.	Le fichier PDF joint n'existe plus sur le disque.

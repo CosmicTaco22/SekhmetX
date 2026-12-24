@@ -1334,3 +1334,16 @@ Bolus arrival (min):	Bolusankunft (Min.):
 Hematocrit:	Hämatokrit:
 Tissue Gd concentration curve (Parker AIF)	Gewebe-Gd-Konzentrationskurve (Parker-AIF)
 Add timepoint	Zeitpunkt hinzufügen
+Urgent	Dringend
+Routine	Routine
+Worklist priority	Arbeitslisten-Priorität
+Set deadline…	Frist festlegen…
+Attach PDF…	PDF anhängen…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Einen externen PDF-Befund oder ein Dokument an diese Studie anhängen
+Priors ({n}):	Voruntersuchungen ({n}):
+⇄ Compare	⇄ Vergleichen
+Set Study Deadline	Studienfrist festlegen
+Due date / time (e.g. 2026-12-24 18:00):	Fälligkeitsdatum / -zeit (z. B. 2026-12-24 18:00):
+Attached PDF: {label}	PDF angehängt: {label}
+Attached PDF file no longer exists on disk.	Die angehängte PDF-Datei existiert nicht mehr auf dem Datenträger.

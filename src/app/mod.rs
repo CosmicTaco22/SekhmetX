@@ -897,6 +897,10 @@ pub(crate) struct ViewerApp {
     pub(crate) study_statuses: HashMap<String, crate::db::StudyStatus>,
     pub(crate) protected_studies: std::collections::HashSet<String>,
     pub(crate) hidden_series: std::collections::HashSet<String>,
+    pub(crate) study_worklist: HashMap<String, crate::db::WorklistEntry>,
+    pub(crate) study_pdfs: HashMap<String, Vec<crate::db::AttachedPdf>>,
+    pub(crate) deadline_edit_target: Option<String>,
+    pub(crate) deadline_edit_text: String,
     /// The name being typed for a new album.
     pub(crate) new_album_name: Option<String>,
     /// The study the album being named will start with.
@@ -1488,6 +1492,10 @@ impl ViewerApp {
             study_statuses: HashMap::new(),
             protected_studies: std::collections::HashSet::new(),
             hidden_series: std::collections::HashSet::new(),
+            study_worklist: HashMap::new(),
+            study_pdfs: HashMap::new(),
+            deadline_edit_target: None,
+            deadline_edit_text: String::new(),
             new_album_name: None,
             new_album_for: None,
             comment_edit: None,
@@ -6349,6 +6357,86 @@ impl ViewerApp {
             self.study_statuses = db.load_study_statuses().unwrap_or_default();
             self.protected_studies = db.load_protected_studies().unwrap_or_default();
             self.hidden_series = db.load_hidden_series().unwrap_or_default();
+            self.study_worklist = db.load_worklist().unwrap_or_default();
+            self.study_pdfs = db.load_study_pdfs().unwrap_or_default();
+        }
+    }
+
+    /// Prompts for a PDF file and attaches it to `study_uid` in the Library database.
+    pub(crate) fn attach_pdf_to_study(&mut self, study_uid: &str) {
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("PDF", &["pdf"])
+            .pick_file()
+        else {
+            return;
+        };
+        let label = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("Document.pdf")
+            .to_string();
+        if let Some(ref db) = self.db {
+            match db.attach_study_pdf(study_uid, &path, &label) {
+                Ok(id) => {
+                    self.study_pdfs
+                        .entry(study_uid.to_string())
+                        .or_default()
+                        .push(crate::db::AttachedPdf {
+                            id,
+                            study_uid: study_uid.to_string(),
+                            path,
+                            label: label.clone(),
+                        });
+                    self.message = Some(crate::i18n::lf(
+                        "Attached PDF: {label}",
+                        "PDF adjuntado: {label}",
+                        &[("label", &label)],
+                    ));
+                }
+                Err(e) => {
+                    self.message = Some(format!("PDF attach failed: {e}"));
+                }
+            }
+        }
+    }
+
+    /// Detaches an attached PDF row from `study_uid`.
+    pub(crate) fn remove_attached_pdf(&mut self, study_uid: &str, pdf_id: i64) {
+        if let Some(ref db) = self.db {
+            let _ = db.remove_study_pdf(pdf_id);
+        }
+        if let Some(list) = self.study_pdfs.get_mut(study_uid) {
+            list.retain(|p| p.id != pdf_id);
+            if list.is_empty() {
+                self.study_pdfs.remove(study_uid);
+            }
+        }
+    }
+
+    /// Opens an attached PDF file with the operating system's default viewer.
+    pub(crate) fn open_external_pdf(&mut self, path: &std::path::Path) {
+        if !path.exists() {
+            self.message = Some(
+                crate::i18n::l(
+                    "Attached PDF file no longer exists on disk.",
+                    "El archivo PDF adjunto ya no existe en el disco.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        #[cfg(target_os = "macos")]
+        let res = std::process::Command::new("open").arg(path).spawn();
+        #[cfg(target_os = "windows")]
+        let res = std::process::Command::new("cmd")
+            .args(["/C", "start", ""])
+            .arg(path)
+            .spawn();
+        #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+        let res = std::process::Command::new("xdg-open").arg(path).spawn();
+
+        if let Err(e) = res {
+            self.message = Some(format!("Could not open PDF: {e}"));
         }
     }
 

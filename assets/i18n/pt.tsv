@@ -1334,3 +1334,16 @@ Bolus arrival (min):	Chegada do bolus (min):
 Hematocrit:	Hematócrito:
 Tissue Gd concentration curve (Parker AIF)	Curva de concentração tecidual Gd (AIF Parker)
 Add timepoint	Adicionar ponto
+Urgent	Urgente
+Routine	Rotina
+Worklist priority	Prioridade da lista
+Set deadline…	Definir prazo…
+Attach PDF…	Anexar PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Anexar um laudo ou documento PDF externo a este estudo
+Priors ({n}):	Anteriores ({n}):
+⇄ Compare	⇄ Comparar
+Set Study Deadline	Definir Prazo do Estudo
+Due date / time (e.g. 2026-12-24 18:00):	Data / hora limite (ex. 2026-12-24 18:00):
+Attached PDF: {label}	PDF anexado: {label}
+Attached PDF file no longer exists on disk.	O arquivo PDF anexado não existe mais no disco.

@@ -1334,3 +1334,16 @@ Bolus arrival (min):	Kedatangan bolus (mnt):
 Hematocrit:	Hematokrit:
 Tissue Gd concentration curve (Parker AIF)	Kurva konsentrasi Gd jaringan (AIF Parker)
 Add timepoint	Tambah titik waktu
+Urgent	Mendesak
+Routine	Rutin
+Worklist priority	Prioritas daftar kerja
+Set deadline…	Atur tenggat…
+Attach PDF…	Lampirkan PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Lampirkan laporan atau dokumen PDF eksternal ke studi ini
+Priors ({n}):	Sebelumnya ({n}):
+⇄ Compare	⇄ Bandingkan
+Set Study Deadline	Atur Tenggat Studi
+Due date / time (e.g. 2026-12-24 18:00):	Tanggal / waktu tenggat (mis. 2026-12-24 18:00):
+Attached PDF: {label}	PDF dilampirkan: {label}
+Attached PDF file no longer exists on disk.	File PDF yang dilampirkan tidak ada lagi di disk.

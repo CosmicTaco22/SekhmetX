@@ -1334,3 +1334,16 @@ Bolus arrival (min):	团注到达时间 (分)：
 Hematocrit:	红细胞压积：
 Tissue Gd concentration curve (Parker AIF)	组织 Gd 浓度曲线 (Parker AIF)
 Add timepoint	添加时间点
+Urgent	紧急
+Routine	常规
+Worklist priority	工作列表优先级
+Set deadline…	设置截止时间…
+Attach PDF…	附加 PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	将外部 PDF 报告或文档附加到此检查
+Priors ({n}):	既往检查 ({n})：
+⇄ Compare	⇄ 对比
+Set Study Deadline	设置检查截止时间
+Due date / time (e.g. 2026-12-24 18:00):	截止日期/时间（如 2026-12-24 18:00）：
+Attached PDF: {label}	已附加 PDF：{label}
+Attached PDF file no longer exists on disk.	附加的 PDF 文件在磁盘上已不存在。

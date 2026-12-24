@@ -1334,3 +1334,16 @@ Bolus arrival (min):	बोलस आगमन (मिनट):
 Hematocrit:	हेमेटोक्रिट:
 Tissue Gd concentration curve (Parker AIF)	ऊतक Gd सांद्रता वक्र (Parker AIF)
 Add timepoint	समय-बिंदु जोड़ें
+Urgent	तत्काल
+Routine	नियमित
+Worklist priority	कार्यसूची प्राथमिकता
+Set deadline…	समयसीमा निर्धारित करें…
+Attach PDF…	PDF संलग्न करें…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	इस अध्ययन में एक बाहरी PDF रिपोर्ट या दस्तावेज़ संलग्न करें
+Priors ({n}):	पूर्व अध्ययन ({n}):
+⇄ Compare	⇄ तुलना करें
+Set Study Deadline	अध्ययन समयसीमा निर्धारित करें
+Due date / time (e.g. 2026-12-24 18:00):	अंतिम तिथि / समय (उदा. 2026-12-24 18:00):
+Attached PDF: {label}	PDF संलग्न: {label}
+Attached PDF file no longer exists on disk.	संलग्न PDF फ़ाइल अब डिस्क पर मौजूद नहीं है।

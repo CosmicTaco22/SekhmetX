@@ -1334,3 +1334,16 @@ Bolus arrival (min):	ボーラス到達時間 (分):
 Hematocrit:	ヘマトクリット:
 Tissue Gd concentration curve (Parker AIF)	組織Gd濃度曲線 (Parker AIF)
 Add timepoint	時点を追加
+Urgent	至急
+Routine	通常
+Worklist priority	ワークリスト優先度
+Set deadline…	期限を設定…
+Attach PDF…	PDFを添付…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	外部のPDFレポートや文書をこの検査に添付します
+Priors ({n}):	過去検査 ({n}):
+⇄ Compare	⇄ 比較
+Set Study Deadline	検査期限を設定
+Due date / time (e.g. 2026-12-24 18:00):	期限日時 (例: 2026-12-24 18:00):
+Attached PDF: {label}	PDFを添付しました: {label}
+Attached PDF file no longer exists on disk.	添付されたPDFファイルがディスク上に見つかりません。

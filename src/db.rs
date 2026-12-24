@@ -88,6 +88,59 @@ impl StudyStatus {
     }
 }
 
+/// Reading worklist urgency for a study (`0.9.50`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum WorklistPriority {
+    #[default]
+    Routine,
+    Urgent,
+    Stat,
+}
+
+impl WorklistPriority {
+    pub const ALL: [Self; 3] = [Self::Stat, Self::Urgent, Self::Routine];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Routine => "routine",
+            Self::Urgent => "urgent",
+            Self::Stat => "stat",
+        }
+    }
+
+    pub fn from_code(s: &str) -> Self {
+        match s {
+            "stat" => Self::Stat,
+            "urgent" => Self::Urgent,
+            _ => Self::Routine,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Stat => "STAT",
+            Self::Urgent => crate::i18n::l("Urgent", "Urgente"),
+            Self::Routine => crate::i18n::l("Routine", "Rutina"),
+        }
+    }
+}
+
+/// Worklist priority and optional due deadline (`YYYY-MM-DD HH:MM`) for a study.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WorklistEntry {
+    pub priority: WorklistPriority,
+    pub deadline: String,
+}
+
+/// An external clinical PDF (e.g. prior report, referral) attached to a study.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AttachedPdf {
+    pub id: i64,
+    pub study_uid: String,
+    pub path: PathBuf,
+    pub label: String,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum PersistedMeasure {
     Length([f32; 2], [f32; 2]),
@@ -279,6 +332,17 @@ impl Database {
             );
             CREATE TABLE IF NOT EXISTS hidden_series (
                 series_uid TEXT PRIMARY KEY
+            );
+            CREATE TABLE IF NOT EXISTS study_worklist (
+                study_uid TEXT PRIMARY KEY,
+                priority TEXT NOT NULL,
+                deadline TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE IF NOT EXISTS study_pdfs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                study_uid TEXT NOT NULL,
+                path TEXT NOT NULL,
+                label TEXT NOT NULL
             );
             ",
         )?;
@@ -972,6 +1036,86 @@ impl Database {
         Ok(())
     }
 
+    /// Worklist priorities and deadlines keyed by Study Instance UID.
+    pub fn load_worklist(&self) -> Result<std::collections::HashMap<String, WorklistEntry>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT study_uid, priority, deadline FROM study_worklist")?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                WorklistEntry {
+                    priority: WorklistPriority::from_code(&r.get::<_, String>(1)?),
+                    deadline: r.get::<_, String>(2)?,
+                },
+            ))
+        })?;
+        let mut out = std::collections::HashMap::new();
+        for r in rows {
+            let (uid, entry) = r?;
+            if entry.priority != WorklistPriority::Routine || !entry.deadline.trim().is_empty() {
+                out.insert(uid, entry);
+            }
+        }
+        Ok(out)
+    }
+
+    /// Save or clear a study's worklist priority and due deadline.
+    pub fn set_study_worklist(&self, study_uid: &str, entry: &WorklistEntry) -> Result<()> {
+        let dl = entry.deadline.trim();
+        if entry.priority == WorklistPriority::Routine && dl.is_empty() {
+            self.conn.execute(
+                "DELETE FROM study_worklist WHERE study_uid = ?1",
+                params![study_uid],
+            )?;
+        } else {
+            self.conn.execute(
+                "INSERT INTO study_worklist (study_uid, priority, deadline) VALUES (?1, ?2, ?3)
+                 ON CONFLICT(study_uid) DO UPDATE SET priority = excluded.priority, deadline = excluded.deadline",
+                params![study_uid, entry.priority.code(), dl],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Attached clinical PDFs grouped by Study Instance UID.
+    pub fn load_study_pdfs(&self) -> Result<std::collections::HashMap<String, Vec<AttachedPdf>>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, study_uid, path, label FROM study_pdfs ORDER BY id ASC")?;
+        let rows = stmt.query_map([], |r| {
+            Ok(AttachedPdf {
+                id: r.get(0)?,
+                study_uid: r.get(1)?,
+                path: PathBuf::from(r.get::<_, String>(2)?),
+                label: r.get(3)?,
+            })
+        })?;
+        let mut out: std::collections::HashMap<String, Vec<AttachedPdf>> =
+            std::collections::HashMap::new();
+        for r in rows {
+            let pdf = r?;
+            out.entry(pdf.study_uid.clone()).or_default().push(pdf);
+        }
+        Ok(out)
+    }
+
+    /// Attach an external PDF file to a study, returning its row id.
+    pub fn attach_study_pdf(&self, study_uid: &str, path: &Path, label: &str) -> Result<i64> {
+        self.conn.execute(
+            "INSERT INTO study_pdfs (study_uid, path, label) VALUES (?1, ?2, ?3)",
+            params![study_uid, path.to_string_lossy().as_ref(), label],
+        )?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    /// Detach a previously attached PDF by row id.
+    pub fn remove_study_pdf(&self, id: i64) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM study_pdfs WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
     /// Save (or with `None` remove) a series' cine loop trim.
     pub fn set_loop_trim(&self, series_uid: &str, trim: Option<crate::loop_trim::LoopTrim>) -> Result<()> {
         match trim {
@@ -1602,6 +1746,26 @@ mod tests {
         assert!(db.load_hidden_series().unwrap().contains("series.9"));
         db.set_series_hidden("series.9", false).unwrap();
         assert!(!db.load_hidden_series().unwrap().contains("series.9"));
+
+        let wl_entry = WorklistEntry {
+            priority: WorklistPriority::Stat,
+            deadline: "2026-12-24 18:00".into(),
+        };
+        db.set_study_worklist("study.2", &wl_entry).unwrap();
+        let wl = db.load_worklist().unwrap();
+        assert_eq!(wl.get("study.2"), Some(&wl_entry));
+        db.set_study_worklist("study.2", &WorklistEntry::default()).unwrap();
+        assert!(!db.load_worklist().unwrap().contains_key("study.2"));
+
+        let pdf_id = db
+            .attach_study_pdf("study.2", Path::new("/tmp/prior_report.pdf"), "Prior Report")
+            .unwrap();
+        let pdfs = db.load_study_pdfs().unwrap();
+        assert_eq!(pdfs.get("study.2").map(Vec::len), Some(1));
+        assert_eq!(pdfs["study.2"][0].id, pdf_id);
+        assert_eq!(pdfs["study.2"][0].label, "Prior Report");
+        db.remove_study_pdf(pdf_id).unwrap();
+        assert!(!db.load_study_pdfs().unwrap().contains_key("study.2"));
 
         drop(db);
         let _ = std::fs::remove_dir_all(&dir);

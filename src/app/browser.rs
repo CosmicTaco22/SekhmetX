@@ -1659,6 +1659,11 @@ impl ViewerApp {
         let mut db_mark_open: Option<(Vec<String>, crate::db_rules::StudyOpenMark)> = None;
         let mut set_status: Option<(Vec<String>, crate::db::StudyStatus)> = None;
         let mut set_protected: Option<(Vec<String>, bool)> = None;
+        let mut set_priority: Option<(Vec<String>, crate::db::WorklistPriority)> = None;
+        let mut edit_deadline_uid: Option<String> = None;
+        let mut attach_pdf_uid: Option<String> = None;
+        let mut open_pdf_path: Option<std::path::PathBuf> = None;
+        let mut remove_pdf: Option<(String, i64)> = None;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let avail_h = ui.available_height();
         let bottom_strip_h = 204.0f32.min((avail_h * 0.38).max(150.0));
@@ -2049,15 +2054,33 @@ impl ViewerApp {
                                 } else {
                                     pname_base
                                 };
-                                let desc_cell = match self.study_statuses.get(&st.uid).copied() {
-                                    Some(status) if status != crate::db::StudyStatus::Unread => {
-                                        if st.description.trim().is_empty() {
-                                            format!("[{}]", status.label())
-                                        } else {
-                                            format!("[{}] {}", status.label(), st.description)
+                                let desc_cell = {
+                                    let mut badges = Vec::new();
+                                    if let Some(wl) = self.study_worklist.get(&st.uid) {
+                                        if wl.priority != crate::db::WorklistPriority::Routine {
+                                            badges.push(format!("[{}]", wl.priority.label()));
+                                        }
+                                        if !wl.deadline.trim().is_empty() {
+                                            badges.push(format!("⏱ {}", wl.deadline.trim()));
                                         }
                                     }
-                                    _ => st.description.clone(),
+                                    if let Some(status) = self.study_statuses.get(&st.uid).copied()
+                                        && status != crate::db::StudyStatus::Unread
+                                    {
+                                        badges.push(format!("[{}]", status.label()));
+                                    }
+                                    if let Some(pdfs) = self.study_pdfs.get(&st.uid)
+                                        && !pdfs.is_empty()
+                                    {
+                                        badges.push(format!("📄{}", pdfs.len()));
+                                    }
+                                    if badges.is_empty() {
+                                        st.description.clone()
+                                    } else if st.description.trim().is_empty() {
+                                        badges.join(" ")
+                                    } else {
+                                        format!("{} {}", badges.join(" "), st.description)
+                                    }
                                 };
                                 let age_raw = crate::app::overlays::format_patient_age(&st.birth_date, &st.date);
                                 let age_str = if age_raw.is_empty() { "—".to_string() } else { age_raw };
@@ -2322,6 +2345,32 @@ impl ViewerApp {
                                             }
                                         }
                                     });
+                                    ui.menu_button(crate::i18n::l("Worklist priority", "Prioridad de lista"), |ui| {
+                                        let cur_p = self
+                                            .study_worklist
+                                            .get(&st.uid)
+                                            .map(|w| w.priority)
+                                            .unwrap_or(crate::db::WorklistPriority::Routine);
+                                        for pri in crate::db::WorklistPriority::ALL {
+                                            let lbl = if pri == cur_p {
+                                                format!("✓ {}", pri.label())
+                                            } else {
+                                                pri.label().to_string()
+                                            };
+                                            if ui.button(lbl).clicked() {
+                                                set_priority = Some((target_uids.clone(), pri));
+                                                ui.close();
+                                            }
+                                        }
+                                    });
+                                    if ui.button(crate::i18n::l("Set deadline…", "Definir fecha límite…")).clicked() {
+                                        edit_deadline_uid = Some(st.uid.clone());
+                                        ui.close();
+                                    }
+                                    if ui.button(crate::i18n::l("Attach PDF…", "Adjuntar PDF…")).clicked() {
+                                        attach_pdf_uid = Some(st.uid.clone());
+                                        ui.close();
+                                    }
                                     let all_protected = target_uids
                                         .iter()
                                         .all(|u| self.protected_studies.contains(u));
@@ -2497,6 +2546,101 @@ impl ViewerApp {
                             if st.series.len() > 1 && ui.button(l_tile).clicked() {
                                 tile_study = Some(si);
                             }
+                            if ui
+                                .small_button(crate::i18n::l("+ PDF", "+ PDF"))
+                                .on_hover_text(crate::i18n::l(
+                                    "Attach an external PDF report or document to this study",
+                                    "Adjuntar un informe o documento PDF externo a este estudio",
+                                ))
+                                .clicked()
+                            {
+                                attach_pdf_uid = Some(st.uid.clone());
+                            }
+                        });
+                        if let Some(pdfs) = self.study_pdfs.get(&st.uid)
+                            && !pdfs.is_empty()
+                        {
+                            ui.add_space(4.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for pdf in pdfs {
+                                    let short: String = pdf.label.chars().take(22).collect();
+                                    if ui
+                                        .small_button(format!("📄 {short}"))
+                                        .on_hover_text(pdf.path.display().to_string())
+                                        .clicked()
+                                    {
+                                        open_pdf_path = Some(pdf.path.clone());
+                                    }
+                                    if ui.small_button("✕").clicked() {
+                                        remove_pdf = Some((st.uid.clone(), pdf.id));
+                                    }
+                                }
+                            });
+                        }
+                    });
+            }
+            // Prior studies of the same patient shown right above the series thumbnail strip
+            // with one-click side-by-side Compare.
+            let my_key = crate::study_marks::PreviousStudyRule::patient_key(&st.patient_id)
+                .or_else(|| crate::study_marks::PreviousStudyRule::patient_key(&st.patient_name));
+            let mut priors: Vec<usize> = if let Some(ref mk) = my_key {
+                index
+                    .studies
+                    .iter()
+                    .enumerate()
+                    .filter(|&(other_si, other)| {
+                        other_si != si
+                            && crate::study_marks::PreviousStudyRule::patient_key(&other.patient_id)
+                                .or_else(|| {
+                                    crate::study_marks::PreviousStudyRule::patient_key(
+                                        &other.patient_name,
+                                    )
+                                })
+                                .as_deref()
+                                == Some(mk.as_str())
+                    })
+                    .map(|(other_si, _)| other_si)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            priors.sort_by(|&a, &b| index.studies[b].date.cmp(&index.studies[a].date));
+            if !priors.is_empty() {
+                let left_w = (rest.width() - details_w - 8.0).max(120.0);
+                egui::ScrollArea::horizontal()
+                    .id_salt("db_prior_studies_bar")
+                    .max_width(left_w)
+                    .max_height(26.0)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(crate::i18n::lf(
+                                    "Priors ({n}):",
+                                    "Previos ({n}):",
+                                    &[("n", &priors.len())],
+                                ))
+                                .size(11.0)
+                                .strong()
+                                .color(theme::accent_bright()),
+                            );
+                            for p_si in priors {
+                                let pst = &index.studies[p_si];
+                                let p_desc: String = pst.description.chars().take(18).collect();
+                                let p_lbl = if pst.date.is_empty() {
+                                    p_desc
+                                } else {
+                                    format!("{} {}", pst.date, p_desc)
+                                };
+                                if ui.small_button(p_lbl).clicked() && !pst.series.is_empty() {
+                                    open_series = Some((p_si, 0));
+                                }
+                                if ui
+                                    .small_button(crate::i18n::l("⇄ Compare", "⇄ Comparar"))
+                                    .clicked()
+                                {
+                                    compare_studies = Some(vec![si, p_si]);
+                                }
+                            }
                         });
                     });
             }
@@ -2600,6 +2744,95 @@ impl ViewerApp {
                 if let Some(ref db) = self.db {
                     let _ = db.set_study_protected(&uid, protected);
                 }
+            }
+        }
+        if let Some((uids, priority)) = set_priority {
+            for uid in uids {
+                let mut entry = self.study_worklist.get(&uid).cloned().unwrap_or_default();
+                entry.priority = priority;
+                if entry.priority == crate::db::WorklistPriority::Routine
+                    && entry.deadline.trim().is_empty()
+                {
+                    self.study_worklist.remove(&uid);
+                } else {
+                    self.study_worklist.insert(uid.clone(), entry.clone());
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_worklist(&uid, &entry);
+                }
+            }
+        }
+        if let Some(uid) = edit_deadline_uid {
+            self.deadline_edit_text = self
+                .study_worklist
+                .get(&uid)
+                .map(|w| w.deadline.clone())
+                .unwrap_or_default();
+            self.deadline_edit_target = Some(uid);
+        }
+        if let Some(uid) = attach_pdf_uid {
+            self.attach_pdf_to_study(&uid);
+        }
+        if let Some(path) = open_pdf_path {
+            self.open_external_pdf(&path);
+        }
+        if let Some((uid, pdf_id)) = remove_pdf {
+            self.remove_attached_pdf(&uid, pdf_id);
+        }
+
+        if let Some(target_uid) = self.deadline_edit_target.clone() {
+            let mut open = true;
+            let mut save = false;
+            let mut clear = false;
+            egui::Window::new(crate::i18n::l("Set Study Deadline", "Definir Fecha Límite"))
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .show(ui.ctx(), |ui| {
+                    ui.label(crate::i18n::l(
+                        "Due date / time (e.g. 2026-12-24 18:00):",
+                        "Fecha / hora límite (ej. 2026-12-24 18:00):",
+                    ));
+                    let resp = ui.add(
+                        egui::TextEdit::singleline(&mut self.deadline_edit_text)
+                            .desired_width(240.0),
+                    );
+                    if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        save = true;
+                    }
+                    ui.horizontal(|ui| {
+                        if ui.button(crate::i18n::l("Save", "Guardar")).clicked() {
+                            save = true;
+                        }
+                        if ui.button(crate::i18n::l("Clear", "Limpiar")).clicked() {
+                            clear = true;
+                        }
+                    });
+                });
+            if save || clear {
+                let mut entry = self
+                    .study_worklist
+                    .get(&target_uid)
+                    .cloned()
+                    .unwrap_or_default();
+                entry.deadline = if clear {
+                    String::new()
+                } else {
+                    self.deadline_edit_text.trim().to_string()
+                };
+                if entry.priority == crate::db::WorklistPriority::Routine
+                    && entry.deadline.is_empty()
+                {
+                    self.study_worklist.remove(&target_uid);
+                } else {
+                    self.study_worklist.insert(target_uid.clone(), entry.clone());
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_worklist(&target_uid, &entry);
+                }
+                self.deadline_edit_target = None;
+            } else if !open {
+                self.deadline_edit_target = None;
             }
         }
 

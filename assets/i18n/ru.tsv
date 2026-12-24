@@ -1334,3 +1334,16 @@ Bolus arrival (min):	Приход болюса (мин):
 Hematocrit:	Гематокрит:
 Tissue Gd concentration curve (Parker AIF)	Кривая концентрации Gd в ткани (AIF Паркера)
 Add timepoint	Добавить точку
+Urgent	Срочно
+Routine	Планово
+Worklist priority	Приоритет списка
+Set deadline…	Задать срок…
+Attach PDF…	Прикрепить PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Прикрепить внешний PDF-отчёт или документ к этому исследованию
+Priors ({n}):	Предыдущие ({n}):
+⇄ Compare	⇄ Сравнить
+Set Study Deadline	Задать срок исследования
+Due date / time (e.g. 2026-12-24 18:00):	Срок (например, 2026-12-24 18:00):
+Attached PDF: {label}	PDF прикреплён: {label}
+Attached PDF file no longer exists on disk.	Прикреплённый PDF-файл больше не найден на диске.
