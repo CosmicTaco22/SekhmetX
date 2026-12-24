@@ -1190,6 +1190,7 @@ pub(crate) struct ViewerApp {
     pub(crate) markups_3d: Vec<Markup3D>,
     pub(crate) show_markups_modal: bool,
     pub(crate) new_markup_label: String,
+    pub(crate) spine_stamp: crate::imaging::spine_stamp::SpineStampState,
     pub(crate) guided: guided_view::GuidedMeasurementsState,
     /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
     pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
@@ -1743,6 +1744,7 @@ impl ViewerApp {
             markups_3d: saved_markups_3d,
             show_markups_modal: false,
             new_markup_label: String::new(),
+            spine_stamp: crate::imaging::spine_stamp::SpineStampState::default(),
             guided: Default::default(),
             study_generated_files: HashMap::new(),
         };
@@ -7387,6 +7389,74 @@ impl ViewerApp {
         });
         self.persist_markups_3d();
         self.message = Some(crate::i18n::lf("Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm", "Marcador 3D '{label}' añadido en ({v0}, {v1}, {v2}) mm", &[("label", &label), ("v0", &format!("{:.1}", lps[0])), ("v1", &format!("{:.1}", lps[1])), ("v2", &format!("{:.1}", lps[2]))]));
+    }
+
+    /// Drops the next sequential Spine / Rib Auto-Stamp 3D landmark at pixel `px` on `frame`.
+    pub(crate) fn stamp_spine_landmark_at(&mut self, vp_idx: usize, frame: &Frame, px: Pos2) {
+        let Some((si, _)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let Some(lps) = frame.patient_coords_at(px.x as f64, px.y as f64) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "This image has no 3D patient coordinates to place a 3D landmark.",
+                    "Esta imagen no tiene coordenadas 3D del paciente para colocar un marcador 3D.",
+                )
+                .into(),
+            );
+            return;
+        };
+        let Some((label, color)) = self.spine_stamp.take_next() else {
+            self.spine_stamp.active = false;
+            return;
+        };
+        self.markups_3d.push(Markup3D {
+            study_uid,
+            label: label.to_string(),
+            lps,
+            color,
+        });
+        self.persist_markups_3d();
+        if self.spine_stamp.peek_label().is_none() {
+            self.message = Some(crate::i18n::lf(
+                "Stamped '{label}' — sequence complete.",
+                "Sellado '{label}' — secuencia completa.",
+                &[("label", &label)],
+            ));
+        } else {
+            self.message = Some(crate::i18n::lf(
+                "Stamped '{label}' at ({v0}, {v1}, {v2}) mm",
+                "Sellado '{label}' en ({v0}, {v1}, {v2}) mm",
+                &[
+                    ("label", &label),
+                    ("v0", &format!("{:.1}", lps[0])),
+                    ("v1", &format!("{:.1}", lps[1])),
+                    ("v2", &format!("{:.1}", lps[2])),
+                ],
+            ));
+        }
+    }
+
+    /// Removes the last stamped level for the active study and steps the auto-stamp counter back.
+    pub(crate) fn undo_last_spine_stamp(&mut self) {
+        if self.spine_stamp.next_index == 0 {
+            return;
+        }
+        self.spine_stamp.step_back();
+        if let Some(lbl) = self.spine_stamp.peek_label()
+            && let Some((si, _)) = self.viewports.get(self.active_viewport).and_then(|v| v.selected)
+            && let Some(suid) = self.study_at(si).map(|s| s.uid.clone())
+            && let Some(pos) = self
+                .markups_3d
+                .iter()
+                .rposition(|m| m.study_uid == suid && m.label == lbl)
+        {
+            self.markups_3d.remove(pos);
+            self.persist_markups_3d();
+        }
     }
 
     /// Scrolls all open 2D and MPR viewports straight to the given 3D patient LPS point.

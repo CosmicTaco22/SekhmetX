@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	মূল
 Extra (>50 mm)	অতিরিক্ত (>৫০ মিমি)
 Slab thickness stops (50 mm main + extra thick stops)	স্ল্যাব পুরুত্বের স্টপ (৫০ মিমি মূল + অতিরিক্ত পুরু স্টপ)
+✓ Spine / Rib Auto-Stamp (Active)	✓ মেরুদণ্ড / পাঁজর অটো-স্ট্যাম্প (সক্রিয়)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	মেরুদণ্ড / পাঁজর অটো-স্ট্যাম্প (C2–S1 · পাঁজর)…
+Spine / Rib Auto-Stamp:	মেরুদণ্ড / পাঁজর অটো-স্ট্যাম্প:
+■ Stop Stamping	■ স্ট্যাম্পিং বন্ধ করুন
+▶ Start Click-to-Stamp	▶ ক্লিক-টু-স্ট্যাম্প শুরু করুন
+Next:	পরবর্তী:
+Sequence complete	ক্রম সম্পূর্ণ
+Undo last stamped level	সর্বশেষ স্ট্যাম্প করা স্তর বাতিল করুন
+Reset sequence to start	ক্রম পুনরায় শুরু করুন
+Click to stamp	স্ট্যাম্প করতে ক্লিক করুন
+Esc to exit	প্রস্থান করতে Esc
+Spine/Rib sequence complete	মেরুদণ্ড/পাঁজর ক্রম সম্পূর্ণ
+■ Stop Spine / Rib Auto-Stamp	■ মেরুদণ্ড/পাঁজর অটো-স্ট্যাম্প বন্ধ করুন
+✦ Spine / Rib Auto-Stamp…	✦ মেরুদণ্ড / পাঁজর অটো-স্ট্যাম্প…
+Stamped '{label}' — sequence complete.	'{label}' স্ট্যাম্প করা হয়েছে — ক্রম সম্পূর্ণ।
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	({v0}, {v1}, {v2}) মিমি-এ '{label}' স্ট্যাম্প করা হয়েছে

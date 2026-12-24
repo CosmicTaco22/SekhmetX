@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	メイン
 Extra (>50 mm)	追加 (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	スラブ厚ステップ（50 mmメイン＋追加厚スラブ）
+✓ Spine / Rib Auto-Stamp (Active)	✓ 脊椎・肋骨自動スタンプ（有効）
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	脊椎・肋骨自動スタンプ（C2–S1・肋骨）…
+Spine / Rib Auto-Stamp:	脊椎・肋骨自動スタンプ:
+■ Stop Stamping	■ スタンプ停止
+▶ Start Click-to-Stamp	▶ クリックで連続ラベル開始
+Next:	次:
+Sequence complete	シーケンス完了
+Undo last stamped level	直前のラベルを取り消す
+Reset sequence to start	シーケンスを最初に戻す
+Click to stamp	クリックしてラベル配置
+Esc to exit	Escで終了
+Spine/Rib sequence complete	脊椎・肋骨シーケンス完了
+■ Stop Spine / Rib Auto-Stamp	■ 脊椎・肋骨自動スタンプ停止
+✦ Spine / Rib Auto-Stamp…	✦ 脊椎・肋骨自動スタンプ…
+Stamped '{label}' — sequence complete.	'{label}' を配置 — シーケンス完了。
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	({v0}, {v1}, {v2}) mm に '{label}' を配置

@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	Principal
 Extra (>50 mm)	Extra (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	Paradas de espessura (50 mm principal + paradas extras)
+✓ Spine / Rib Auto-Stamp (Active)	✓ Carimbo automático coluna/costelas (Ativo)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	Carimbo automático coluna / costelas…
+Spine / Rib Auto-Stamp:	Carimbo coluna / costelas:
+■ Stop Stamping	■ Parar carimbo
+▶ Start Click-to-Stamp	▶ Iniciar clique-carimbo
+Next:	Próx.:
+Sequence complete	Sequência concluída
+Undo last stamped level	Desfazer último nível marcado
+Reset sequence to start	Reiniciar sequência
+Click to stamp	Clique para marcar
+Esc to exit	Esc para sair
+Spine/Rib sequence complete	Sequência coluna/costelas concluída
+■ Stop Spine / Rib Auto-Stamp	■ Parar carimbo coluna/costelas
+✦ Spine / Rib Auto-Stamp…	✦ Carimbo coluna / costelas…
+Stamped '{label}' — sequence complete.	'{label}' marcado — sequência concluída.
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' marcado em ({v0}, {v1}, {v2}) mm

@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	Principal
 Extra (>50 mm)	Extra (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	Paliers d'épaisseur (palier principal 50 mm + paliers supplémentaires)
+✓ Spine / Rib Auto-Stamp (Active)	✓ Tampon auto rachis/côtes (Actif)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	Tampon auto rachis / côtes (C2–S1)…
+Spine / Rib Auto-Stamp:	Tampon auto rachis / côtes :
+■ Stop Stamping	■ Arrêter le tamponnage
+▶ Start Click-to-Stamp	▶ Démarrer le clic-tampon
+Next:	Suivant :
+Sequence complete	Séquence terminée
+Undo last stamped level	Annuler le dernier niveau
+Reset sequence to start	Réinitialiser la séquence
+Click to stamp	Cliquer pour marquer
+Esc to exit	Échap pour quitter
+Spine/Rib sequence complete	Séquence rachis/côtes terminée
+■ Stop Spine / Rib Auto-Stamp	■ Arrêter tampon auto rachis/côtes
+✦ Spine / Rib Auto-Stamp…	✦ Tampon auto rachis / côtes…
+Stamped '{label}' — sequence complete.	'{label}' marqué — séquence terminée.
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' marqué à ({v0}, {v1}, {v2}) mm

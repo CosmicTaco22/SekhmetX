@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	Haupt
 Extra (>50 mm)	Extra (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	Schichtdickenstufen (50 mm Hauptstopp + Extrastufen)
+✓ Spine / Rib Auto-Stamp (Active)	✓ Wirbelsäulen-/Rippen-Stempel (Aktiv)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	Wirbelsäulen-/Rippen-Stempel (C2–S1 · Rippen)…
+Spine / Rib Auto-Stamp:	Wirbelsäulen-/Rippen-Stempel:
+■ Stop Stamping	■ Stempeln beenden
+▶ Start Click-to-Stamp	▶ Klick-Stempeln starten
+Next:	Nächster:
+Sequence complete	Sequenz abgeschlossen
+Undo last stamped level	Letzte Markierung rückgängig machen
+Reset sequence to start	Sequenz zurücksetzen
+Click to stamp	Klicken zum Stempeln
+Esc to exit	Esc zum Beenden
+Spine/Rib sequence complete	Wirbelsäulen-/Rippensequenz fertig
+■ Stop Spine / Rib Auto-Stamp	■ Wirbelsäulen-/Rippen-Stempel stoppen
+✦ Spine / Rib Auto-Stamp…	✦ Wirbelsäulen-/Rippen-Stempel…
+Stamped '{label}' — sequence complete.	'{label}' markiert — Sequenz abgeschlossen.
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' bei ({v0}, {v1}, {v2}) mm markiert

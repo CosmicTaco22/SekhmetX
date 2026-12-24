@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	主档
 Extra (>50 mm)	扩展 (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	层厚档位（50 mm 主档 + 扩展厚层档位）
+✓ Spine / Rib Auto-Stamp (Active)	✓ 脊柱/肋骨自动编号（已启用）
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	脊柱 / 肋骨自动编号（C2–S1 · 肋骨）…
+Spine / Rib Auto-Stamp:	脊柱 / 肋骨自动编号：
+■ Stop Stamping	■ 停止标注
+▶ Start Click-to-Stamp	▶ 开始点击连续标注
+Next:	下一个：
+Sequence complete	序列已完成
+Undo last stamped level	撤销上一个标注节段
+Reset sequence to start	重置序列
+Click to stamp	点击标注
+Esc to exit	按 Esc 退出
+Spine/Rib sequence complete	脊柱/肋骨标注序列已完成
+■ Stop Spine / Rib Auto-Stamp	■ 停止脊柱/肋骨自动编号
+✦ Spine / Rib Auto-Stamp…	✦ 脊柱 / 肋骨自动编号…
+Stamped '{label}' — sequence complete.	已标注 '{label}' — 序列已完成。
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	已在 ({v0}, {v1}, {v2}) mm 标注 '{label}'

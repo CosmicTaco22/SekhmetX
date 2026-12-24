@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	Utama
 Extra (>50 mm)	Ekstra (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	Hentian ketebalan slab (utama 50 mm + hentian ekstra)
+✓ Spine / Rib Auto-Stamp (Active)	✓ Stempel Otomatis Tulang Belakang/Rusuk (Aktif)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	Stempel Otomatis Tulang Belakang / Rusuk…
+Spine / Rib Auto-Stamp:	Stempel Tulang Belakang / Rusuk:
+■ Stop Stamping	■ Hentikan Stempel
+▶ Start Click-to-Stamp	▶ Mulai Klik-Stempel
+Next:	Berikutnya:
+Sequence complete	Urutan selesai
+Undo last stamped level	Batalkan level terakhir
+Reset sequence to start	Atur ulang urutan
+Click to stamp	Klik untuk menandai
+Esc to exit	Esc untuk keluar
+Spine/Rib sequence complete	Urutan tulang belakang/rusuk selesai
+■ Stop Spine / Rib Auto-Stamp	■ Hentikan Stempel Tulang Belakang/Rusuk
+✦ Spine / Rib Auto-Stamp…	✦ Stempel Tulang Belakang / Rusuk…
+Stamped '{label}' — sequence complete.	'{label}' ditandai — urutan selesai.
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' ditandai di ({v0}, {v1}, {v2}) mm

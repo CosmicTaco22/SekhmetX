@@ -3476,6 +3476,65 @@ impl ViewerApp {
                     add_here = true;
                 }
             });
+            ui.add_space(4.0);
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(t("Spine / Rib Auto-Stamp:", "Sellado columna / costillas:")).strong());
+                    let cur_seq = self.spine_stamp.sequence;
+                    egui::ComboBox::from_id_salt("spine_stamp_seq")
+                        .selected_text(cur_seq.label())
+                        .width(175.0)
+                        .show_ui(ui, |ui| {
+                            for seq in crate::imaging::spine_stamp::StampSequence::ALL {
+                                if ui.selectable_label(cur_seq == seq, seq.label()).clicked() {
+                                    self.spine_stamp.set_sequence(seq);
+                                }
+                            }
+                        });
+                });
+                ui.horizontal(|ui| {
+                    let toggle_lbl = if self.spine_stamp.active {
+                        t("■ Stop Stamping", "■ Detener sellado")
+                    } else {
+                        t("▶ Start Click-to-Stamp", "▶ Iniciar clic para sellar")
+                    };
+                    if ui
+                        .add_enabled(active_study_uid.is_some(), egui::Button::new(toggle_lbl))
+                        .clicked()
+                    {
+                        self.spine_stamp.active = !self.spine_stamp.active;
+                    }
+                    if let Some(next) = self.spine_stamp.peek_label() {
+                        let c = crate::imaging::spine_stamp::StampSequence::color_for_label(next);
+                        ui.colored_label(
+                            Color32::from_rgb(c[0], c[1], c[2]),
+                            format!(
+                                "{} {} ({}/{})",
+                                t("Next:", "Sig.:"),
+                                next,
+                                self.spine_stamp.next_index + 1,
+                                self.spine_stamp.total()
+                            ),
+                        );
+                    } else {
+                        ui.label(egui::RichText::new(t("Sequence complete", "Secuencia completa")).weak());
+                    }
+                    if ui
+                        .add_enabled(self.spine_stamp.next_index > 0, egui::Button::new("↶"))
+                        .on_hover_text(t("Undo last stamped level", "Deshacer último nivel sellado"))
+                        .clicked()
+                    {
+                        self.undo_last_spine_stamp();
+                    }
+                    if ui
+                        .small_button("↺")
+                        .on_hover_text(t("Reset sequence to start", "Reiniciar secuencia"))
+                        .clicked()
+                    {
+                        self.spine_stamp.reset();
+                    }
+                });
+            });
             ui.separator();
             let Some(ref suid) = active_study_uid else {
                 ui.label(t("Open a study first.", "Abra un estudio primero."));

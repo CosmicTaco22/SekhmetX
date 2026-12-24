@@ -1161,6 +1161,44 @@ impl ViewerApp {
             }
             return;
         }
+        if self.spine_stamp.active && vp_idx == self.active_viewport && !self.viewports[vp_idx].vr_enabled {
+            let banner = if let Some(next) = self.spine_stamp.peek_label() {
+                format!(
+                    "✦ {}: {} ({}/{}) — {}",
+                    crate::i18n::l("Click to stamp", "Clic para sellar"),
+                    next,
+                    self.spine_stamp.next_index + 1,
+                    self.spine_stamp.total(),
+                    crate::i18n::l("Esc to exit", "Esc para salir")
+                )
+            } else {
+                format!(
+                    "✓ {} — {}",
+                    crate::i18n::l("Spine/Rib sequence complete", "Secuencia columna/costillas completa"),
+                    crate::i18n::l("Esc to exit", "Esc para salir")
+                )
+            };
+            let accent = self
+                .spine_stamp
+                .peek_label()
+                .map(|l| {
+                    let c = crate::imaging::spine_stamp::StampSequence::color_for_label(l);
+                    Color32::from_rgb(c[0], c[1], c[2])
+                })
+                .unwrap_or_else(crate::ui::theme::accent_bright);
+            let font = FontId::proportional(11.5);
+            let galley = painter.layout_no_wrap(banner.clone(), font.clone(), Color32::WHITE);
+            let pill_rect = Rect::from_center_size(
+                pos2(view.center().x, view.top() + 30.0),
+                galley.size() + vec2(18.0, 8.0),
+            );
+            painter.rect_filled(pill_rect, 10.0, Color32::from_rgba_unmultiplied(18, 22, 32, 228));
+            painter.rect_stroke(pill_rect, 10.0, Stroke::new(1.4, accent), egui::StrokeKind::Inside);
+            painter.text(pill_rect.center(), Align2::CENTER_CENTER, banner, font, accent);
+            if ui.ctx().input(|i| i.key_pressed(egui::Key::Escape)) {
+                self.spine_stamp.active = false;
+            }
+        }
 
         let mut flags = Vec::new();
         if self.link_zoom {
@@ -1917,6 +1955,18 @@ impl ViewerApp {
                 let lm_list_lbl = crate::i18n::l("3D Landmarks (2D · MPR · 3D VR)…", "Marcadores 3D (2D · MPR · VR 3D)…");
                 if ui.button(lm_list_lbl).clicked() {
                     self.show_markups_modal = true;
+                    ui.close();
+                }
+                let stamp_ctx = if self.spine_stamp.active {
+                    crate::i18n::l("■ Stop Spine / Rib Auto-Stamp", "■ Detener sellado columna/costillas")
+                } else {
+                    crate::i18n::l("✦ Spine / Rib Auto-Stamp…", "✦ Sellado columna / costillas…")
+                };
+                if ui.button(stamp_ctx).clicked() {
+                    self.spine_stamp.active = !self.spine_stamp.active;
+                    if self.spine_stamp.active {
+                        self.show_markups_modal = true;
+                    }
                     ui.close();
                 }
             }
@@ -3251,6 +3301,16 @@ impl ViewerApp {
                     self.selected_roi = None;
                 }
             }
+        }
+
+        // Spine & Rib Auto-Numbering Stamp mode: left-click drops the next sequential 3D landmark
+        // (visible across 2D, MPR, and 3D VR) while wheel scrolling remains active.
+        if self.spine_stamp.active
+            && is_click
+            && let Some(px) = pointer_px.or(self.hover_px)
+        {
+            self.stamp_spine_landmark_at(vp_idx, frame, px);
+            return;
         }
 
         match self.tool {

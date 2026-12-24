@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	Основн.
 Extra (>50 mm)	Доп. (>50 мм)
 Slab thickness stops (50 mm main + extra thick stops)	Ступени толщины (основная 50 мм + дополнительные)
+✓ Spine / Rib Auto-Stamp (Active)	✓ Автонумерация позвонков/рёбер (Активна)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	Автонумерация позвонков и рёбер (C2–S1)…
+Spine / Rib Auto-Stamp:	Автонумерация позвонков / рёбер:
+■ Stop Stamping	■ Остановить разметку
+▶ Start Click-to-Stamp	▶ Начать клик-разметку
+Next:	След.:
+Sequence complete	Последовательность завершена
+Undo last stamped level	Отменить последний уровень
+Reset sequence to start	Сбросить последовательность
+Click to stamp	Клик для метки
+Esc to exit	Esc для выхода
+Spine/Rib sequence complete	Разметка позвонков/рёбер завершена
+■ Stop Spine / Rib Auto-Stamp	■ Остановить автонумерацию
+✦ Spine / Rib Auto-Stamp…	✦ Автонумерация позвонков / рёбер…
+Stamped '{label}' — sequence complete.	Отмечено '{label}' — последовательность завершена.
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	Отмечено '{label}' в ({v0}, {v1}, {v2}) мм

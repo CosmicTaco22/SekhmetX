@@ -1368,3 +1368,19 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	मुख्य
 Extra (>50 mm)	अतिरिक्त (>50 मिमी)
 Slab thickness stops (50 mm main + extra thick stops)	स्लैब मोटाई स्टॉप (50 मिमी मुख्य + अतिरिक्त स्टॉप)
+✓ Spine / Rib Auto-Stamp (Active)	✓ रीढ़ / पसली ऑटो-स्टैम्प (सक्रिय)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	रीढ़ / पसली ऑटो-स्टैम्प (C2–S1 · पसलियाँ)…
+Spine / Rib Auto-Stamp:	रीढ़ / पसली ऑटो-स्टैम्प:
+■ Stop Stamping	■ स्टैम्पिंग रोकें
+▶ Start Click-to-Stamp	▶ क्लिक-टू-स्टैम्प शुरू करें
+Next:	अगला:
+Sequence complete	क्रम पूर्ण
+Undo last stamped level	अंतिम स्टैम्प स्तर पूर्ववत करें
+Reset sequence to start	क्रम रीसेट करें
+Click to stamp	स्टैम्प के लिए क्लिक करें
+Esc to exit	बाहर निकलने के लिए Esc
+Spine/Rib sequence complete	रीढ़/पसली क्रम पूर्ण
+■ Stop Spine / Rib Auto-Stamp	■ रीढ़/पसली ऑटो-स्टैम्प रोकें
+✦ Spine / Rib Auto-Stamp…	✦ रीढ़ / पसली ऑटो-स्टैम्प…
+Stamped '{label}' — sequence complete.	'{label}' स्टैम्प किया गया — क्रम पूर्ण।
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	({v0}, {v1}, {v2}) मिमी पर '{label}' स्टैम्प किया गया

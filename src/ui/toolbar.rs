@@ -573,6 +573,18 @@ impl ViewerApp {
                             self.show_markups_modal = true;
                             ui.close();
                         }
+                        let stamp_lbl = if self.spine_stamp.active {
+                            crate::i18n::l("✓ Spine / Rib Auto-Stamp (Active)", "✓ Sellado automático columna/costillas (Activo)")
+                        } else {
+                            crate::i18n::l("Spine / Rib Auto-Stamp (C2–S1 · Ribs)…", "Sellado automático columna / costillas…")
+                        };
+                        if ui.button(stamp_lbl).clicked() {
+                            self.spine_stamp.active = !self.spine_stamp.active;
+                            if self.spine_stamp.active {
+                                self.show_markups_modal = true;
+                            }
+                            ui.close();
+                        }
                         if ui
                             .button(crate::i18n::l("Guided Measurements…", "Mediciones guiadas…"))
                             .clicked()
