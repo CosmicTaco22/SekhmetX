@@ -114,14 +114,33 @@ fn main() -> eframe::Result {
             initial.push(PathBuf::from(arg));
         }
     }
+    let mut vp_builder = egui::ViewportBuilder::default()
+        .with_title("SekhmetX")
+        .with_icon(app_icon())
+        .with_inner_size([1440.0, 900.0])
+        .with_min_inner_size([800.0, 500.0])
+        .with_drag_and_drop(true);
+    if let Ok(db) = db::Database::open_default()
+        && let Some(wl) = settings::AppSettings::new(&db).window_layout()
+    {
+        let w = wl.size[0].clamp(800.0, 7680.0);
+        let h = wl.size[1].clamp(500.0, 4320.0);
+        vp_builder = vp_builder.with_inner_size([w, h]);
+        if let Some([x, y]) = wl.pos
+            && x.is_finite()
+            && y.is_finite()
+            && (-8000.0..=8000.0).contains(&x)
+            && (-4000.0..=4000.0).contains(&y)
+        {
+            vp_builder = vp_builder.with_position(egui::pos2(x, y));
+        }
+        if wl.maximized {
+            vp_builder = vp_builder.with_maximized(true);
+        }
+    }
     #[allow(unused_mut)]
     let mut options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("SekhmetX")
-            .with_icon(app_icon())
-            .with_inner_size([1440.0, 900.0])
-            .with_min_inner_size([800.0, 500.0])
-            .with_drag_and_drop(true),
+        viewport: vp_builder,
         ..Default::default()
     };
     // Windows: pick ONE graphics system and start only that one (see `gpu_start`).

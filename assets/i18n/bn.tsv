@@ -1269,3 +1269,102 @@ Off	বন্ধ
 ANONYMIZED	বেনামী
 Cycle overlays	ওভারলে পরিবর্তন করুন
 click to cycle	পরিবর্তন করতে ক্লিক করুন
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	স্বয়ংক্রিয়ভাবে সারিবদ্ধ হয়নি: মেলাতে এই ছবিতে Cmd/Ctrl+ঘোরান বা Alt+স্ক্রল করুন, তারপর 3D সিঙ্ক লক করুন
+Unread / None	অপঠিত / নেই
+In Progress	চলমান
+Dictated	ডিক্টেটেড
+Finalized	চূড়ান্ত
+Teaching	শিক্ষা
+Study status	অধ্যয়নের অবস্থা
+Protect from deletion	মুছে ফেলা থেকে রক্ষা করুন
+Remove delete protection	মুছে ফেলার সুরক্ষা সরান
+Hide series	সিরিজ লুকান
+Unhide series	সিরিজ দেখান
+Hidden series ({v0})	লুকানো সিরিজ ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n}টি সুরক্ষিত অধ্যয়ন বাদ দেওয়া হয়েছে। প্রথমে সুরক্ষা সরাতে রাইট-ক্লিক করুন।
+Mirror ROI (L↔R)	ROI মিরর করুন (L↔R)
+Clone ROI to Linked Viewports	লিঙ্কড ভিউপোর্টে ROI ক্লোন করুন
+Clone ROI to Other Viewports	অন্যান্য ভিউপোর্টে ROI ক্লোন করুন
+Only 2D ROIs can be mirrored horizontally.	শুধুমাত্র 2D ROI অনুভূমিকভাবে মিরর করা যাবে।
+Mirrored ROI added across image midline (L↔R).	ছবির মধ্যরেখা জুড়ে মিরর ROI যোগ করা হয়েছে (L↔R)।
+No compatible linked viewport found to clone ROI(s).	ROI ক্লোন করার জন্য কোনো সামঞ্জস্যপূর্ণ লিঙ্কড ভিউপোর্ট পাওয়া যায়নি।
+Cloned {count} ROI(s) to {vps} viewport(s).	{count}টি ROI {vps}টি ভিউপোর্টে ক্লোন করা হয়েছে।
+Film Sheet Composer (PDF)…	ফিল্ম শিট কম্পোজার (PDF)…
+Film Sheet Composer (PDF)	ফিল্ম শিট কম্পোজার (PDF)
++ Active Viewport	+ সক্রিয় ভিউপোর্ট
++ All Visible Viewports	+ সব দৃশ্যমান ভিউপোর্ট
++ Key Images	+ মূল ছবিসমূহ
+Grid:	গ্রিড:
+Page:	পৃষ্ঠা:
+Landscape	আড়াআড়ি
+Dark film background	অন্ধকার ফিল্ম ব্যাকগ্রাউন্ড
+Tile captions	ছবির ক্যাপশন
+Header banner	হেডার ব্যানার
+Header:	হেডার:
+Export Film PDF…	ফিল্ম PDF রপ্তানি…
+{n} image(s) · {p} page(s) at {grid}	{n}টি ছবি · {p}টি পৃষ্ঠা ({grid})
+Add at least one image before exporting.	রপ্তানি করার আগে অন্তত একটি ছবি যোগ করুন।
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	ফিল্ম শিট PDF সংরক্ষিত ({n}টি ছবি, {p}টি পৃষ্ঠা): {path}
+Film PDF export failed: {e}	ফিল্ম PDF রপ্তানি ব্যর্থ: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	এই ফিল্ম শিটটি পূরণ করতে "+ সক্রিয় ভিউপোর্ট" বা "+ মূল ছবিসমূহ" ক্লিক করুন।
+No image loaded in the active viewport.	সক্রিয় ভিউপোর্টে কোনো ছবি লোড করা নেই।
+Added {n} viewport image(s) to film sheet.	ফিল্ম শিটে {n}টি ভিউপোর্ট ছবি যোগ করা হয়েছে।
+No Key Images marked in the active study.	সক্রিয় অধ্যয়নে কোনো মূল ছবি চিহ্নিত নেই।
+Added {n} Key Image(s) to film sheet.	ফিল্ম শিটে {n}টি মূল ছবি যোগ করা হয়েছে।
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D সারফেস রপ্তানি (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	ম্যামোগ্রাফি ৪-ভিউ হ্যাঙ্গিং (2D)
+Tomosynthesis 4-View Hanging (DBT)	টোমোসিন্থেসিস ৪-ভিউ হ্যাঙ্গিং (DBT)
+Estimate Breast Density (ACR A–D)	স্তনের ঘনত্ব অনুমান (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} ম্যামোগ্রাফি হ্যাঙ্গিং প্রয়োগ করা হয়েছে (RCC/LCC/RMLO/LMLO)।
+Breast Density: {pct}% fibroglandular · {desc}	স্তনের ঘনত্ব: {pct}% ফাইব্রোগ্ল্যান্ডুলার · {desc}
+Could not estimate breast density on this image.	এই ছবিতে স্তনের ঘনত্ব অনুমান করা যায়নি।
+Early (15 min)	প্রাথমিক (১৫ মিনিট)
+Delayed (2 h)	বিলম্বিত (২ ঘণ্টা)
+Lesion counts:	লেশন কাউন্ট:
+Thyroid counts:	থাইরয়েড কাউন্ট:
+Background counts:	ব্যাকগ্রাউন্ড কাউন্ট:
+Delay interval (h):	বিলম্ব ব্যবধান (ঘণ্টা):
+Pre-stimulus	উদ্দীপনার আগে
+Post-stimulus	উদ্দীপনার পরে
+Left Parotid:	বাম প্যারোটিড:
+Right Parotid:	ডান প্যারোটিড:
+Left Submandibular:	বাম সাবম্যান্ডিবুলার:
+Right Submandibular:	ডান সাবম্যান্ডিবুলার:
+Bolus arrival (min):	বোলাস আগমন (মিনিট):
+Hematocrit:	হেমাটোক্রিট:
+Tissue Gd concentration curve (Parker AIF)	টিস্যু Gd ঘনত্ব কার্ভ (Parker AIF)
+Add timepoint	টাইমপয়েন্ট যোগ করুন
+Urgent	জরুরি
+Routine	নিয়মিত
+Worklist priority	ওয়ার্কলিস্ট অগ্রাধিকার
+Set deadline…	সময়সীমা নির্ধারণ…
+Attach PDF…	PDF সংযুক্ত করুন…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	এই অধ্যয়নে একটি বাহ্যিক PDF প্রতিবেদন বা নথি সংযুক্ত করুন
+Priors ({n}):	পূর্ববর্তী ({n}):
+⇄ Compare	⇄ তুলনা
+Set Study Deadline	অধ্যয়নের সময়সীমা নির্ধারণ
+Due date / time (e.g. 2026-12-24 18:00):	নির্ধারিত তারিখ / সময় (যেমন 2026-12-24 18:00):
+Attached PDF: {label}	PDF সংযুক্ত: {label}
+Attached PDF file no longer exists on disk.	সংযুক্ত PDF ফাইলটি ডিস্কে আর নেই।
+Mosaic (Lightbox)	মোজাইক (লাইটবক্স)
+Off (1×1)	বন্ধ (1×1)
+2×2 (4 slices)	2×2 (৪টি স্লাইস)
+3×3 (9 slices)	3×3 (৯টি স্লাইস)
+4×4 (16 slices)	4×4 (১৬টি স্লাইস)
+Mosaic {g}×{g} · Double-click a slice to zoom	মোজাইক {g}×{g} · জুম করতে স্লাইসে ডাবল-ক্লিক করুন
+Export ROIs as DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm) হিসেবে ROI রপ্তানি…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm) আমদানি…
+Motion Correction (Align Stack)	মোশন কারেকশন (স্ট্যাক অ্যালাইন)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	RTSTRUCT রপ্তানি করার আগে অন্তত একটি বদ্ধ ROI আঁকুন।
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT রপ্তানি হয়েছে ({n}টি স্ট্রাকচার): {path}
+No RTSTRUCT contours matched the active series geometry.	কোনো RTSTRUCT কন্টুর সক্রিয় সিরিজের জ্যামিতির সাথে মেলেনি।
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r}টি স্ট্রাকচার থেকে {n}টি RTSTRUCT কন্টুর আমদানি হয়েছে।
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	মোশন কারেকশন {n}টি ফ্রেম স্লাইস {ref_s}-এ অ্যালাইন করেছে (সর্বোচ্চ শিফট {s} px, রোটেশন {a}°)।
+Additional Library Storage Locations	অতিরিক্ত লাইব্রেরি স্টোরেজ অবস্থান
++ Add Storage Folder…	+ স্টোরেজ ফোল্ডার যোগ করুন…
+Rescan Extra Locations	অতিরিক্ত অবস্থান পুনরায় স্ক্যান করুন
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	স্ল্যাব পুরুত্ব — ৫০ মিমি মূল স্টপ, সম্পূর্ণ ভলিউম পর্যন্ত অতিরিক্ত স্টপের জন্য আরও টানুন
+Main	মূল
+Extra (>50 mm)	অতিরিক্ত (>৫০ মিমি)
+Slab thickness stops (50 mm main + extra thick stops)	স্ল্যাব পুরুত্বের স্টপ (৫০ মিমি মূল + অতিরিক্ত পুরু স্টপ)

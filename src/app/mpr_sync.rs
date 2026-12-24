@@ -652,9 +652,19 @@ impl ViewerApp {
             if other_sel == leader_sel {
                 continue;
             }
-            let Some(other_plane) = self.effective_mpr_plane(other_idx) else {
+            let Some(mut other_plane) = self.effective_mpr_plane(other_idx) else {
                 continue;
             };
+            let rel_rot = (self.viewports[other_idx].rotation - self.viewports[leader_idx].rotation
+                + 540.0)
+                .rem_euclid(360.0)
+                - 180.0;
+            if rel_rot.abs() > 0.01 {
+                other_plane.orbit_3d(0.0, 0.0, -(rel_rot as f64));
+                self.viewports[other_idx].mpr_plane = Some(other_plane.clone());
+                self.viewports[other_idx].mpr_cached = None;
+                self.viewports[other_idx].rotation = self.viewports[leader_idx].rotation;
+            }
             let other_slice_pt = other_plane.slice_center_lps();
             // Build the orthogonal rotation mapping `leader_plane` axes `(u, v, n)` to `other_plane` axes `(u, v, n)`.
             let u_a = leader_plane.u_axis;

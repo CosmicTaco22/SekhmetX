@@ -232,49 +232,175 @@ fn fs_main(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
     var v: f32 = u.bg_value;
     if u.slab_mode == 0u || u.slab_steps <= 1u {
         v = sample_trilinear_3d(base_vox).x;
-    } else if u.slab_mode == 1u {
-        var best: f32 = -1e30;
-        var any_hit: bool = false;
-        var p = base_vox + u.vox_slab_start.xyz;
-        for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
-            let s = sample_trilinear_3d(p);
-            if s.y > 0.5 {
-                if !any_hit || s.x > best {
-                    best = s.x;
-                }
-                any_hit = true;
-            }
-            p = p + u.vox_slab_delta.xyz;
-        }
-        if any_hit { v = best; }
-    } else if u.slab_mode == 2u {
-        var best: f32 = 1e30;
-        var any_hit: bool = false;
-        var p = base_vox + u.vox_slab_start.xyz;
-        for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
-            let s = sample_trilinear_3d(p);
-            if s.y > 0.5 {
-                if !any_hit || s.x < best {
-                    best = s.x;
-                }
-                any_hit = true;
-            }
-            p = p + u.vox_slab_delta.xyz;
-        }
-        if any_hit { v = best; }
     } else {
-        var sum: f32 = 0.0;
-        var cnt: f32 = 0.0;
-        var p = base_vox + u.vox_slab_start.xyz;
-        for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
-            let s = sample_trilinear_3d(p);
-            if s.y > 0.5 {
-                sum = sum + s.x;
-                cnt = cnt + 1.0;
+        // Interleaved Gradient Noise ray jitter + integer-plane Catmull-Rom cubic peak/trough
+        // reconstruction eliminates concentric wood-grain banding AND mid-voxel trilinear dips
+        // on thin curved ribs and scapula at 50 mm and thicker extra slab stops.
+        let jitter = fract(52.9829189 * fract(dot(frag.xy, vec2<f32>(0.06711056, 0.00583715))));
+        let max_t = f32(u.slab_steps);
+        let p0 = base_vox + u.vox_slab_start.xyz;
+        let d = u.vox_slab_delta.xyz;
+        if u.slab_mode == 1u {
+            var best: f32 = -1e30;
+            var best_t: f32 = 0.0;
+            var any_hit: bool = false;
+            for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
+                let t = f32(i) + jitter;
+                let s = sample_trilinear_3d(p0 + t * d);
+                if s.y > 0.5 {
+                    if !any_hit || s.x > best {
+                        best = s.x;
+                        best_t = t;
+                    }
+                    any_hit = true;
+                }
             }
-            p = p + u.vox_slab_delta.xyz;
+            if any_hit {
+                // Snap 5 samples to exact integer planes along the dominant ray axis so
+                // thin 1–2 voxel cortical peaks sitting at x = n + 0.5 are reconstructed cleanly.
+                let ad = abs(d);
+                var p0_a: f32 = p0.z;
+                var d_a: f32 = d.z;
+                if ad.x >= ad.y && ad.x >= ad.z {
+                    p0_a = p0.x;
+                    d_a = d.x;
+                } else if ad.y >= ad.z {
+                    p0_a = p0.y;
+                    d_a = d.y;
+                }
+                if abs(d_a) > 1e-6 {
+                    let k0 = floor(p0_a + best_t * d_a);
+                    var vals: array<f32, 5>;
+                    var ok: array<bool, 5>;
+                    for (var idx: i32 = 0; idx < 5; idx = idx + 1) {
+                        let k = k0 + f32(idx - 2);
+                        let tk = (k - p0_a) / d_a;
+                        if tk >= 0.0 && tk <= max_t {
+                            let sk = sample_trilinear_3d(p0 + tk * d);
+                            if sk.y > 0.5 {
+                                vals[idx] = sk.x;
+                                ok[idx] = true;
+                                best = max(best, sk.x);
+                            } else {
+                                vals[idx] = 0.0;
+                                ok[idx] = false;
+                            }
+                        } else {
+                            vals[idx] = 0.0;
+                            ok[idx] = false;
+                        }
+                    }
+                    for (var seg: i32 = 0; seg < 2; seg = seg + 1) {
+                        if ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3] {
+                            let q0 = vals[seg];
+                            let q1 = vals[seg + 1];
+                            let q2 = vals[seg + 2];
+                            let q3 = vals[seg + 3];
+                            let hi_mid = max(q1, q2);
+                            let allow_hi = hi_mid + 0.25 * max(hi_mid - max(q0, q3), 0.0);
+                            for (var ti: i32 = 1; ti <= 3; ti = ti + 1) {
+                                let tt = f32(ti) * 0.25;
+                                let t2 = tt * tt;
+                                let t3 = t2 * tt;
+                                let c = 0.5 * (
+                                    (2.0 * q1)
+                                    + (-q0 + q2) * tt
+                                    + (2.0 * q0 - 5.0 * q1 + 4.0 * q2 - q3) * t2
+                                    + (-q0 + 3.0 * q1 - 3.0 * q2 + q3) * t3
+                                );
+                                best = max(best, min(c, allow_hi));
+                            }
+                        }
+                    }
+                }
+                v = best;
+            }
+        } else if u.slab_mode == 2u {
+            var best: f32 = 1e30;
+            var best_t: f32 = 0.0;
+            var any_hit: bool = false;
+            for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
+                let t = f32(i) + jitter;
+                let s = sample_trilinear_3d(p0 + t * d);
+                if s.y > 0.5 {
+                    if !any_hit || s.x < best {
+                        best = s.x;
+                        best_t = t;
+                    }
+                    any_hit = true;
+                }
+            }
+            if any_hit {
+                let ad = abs(d);
+                var p0_a: f32 = p0.z;
+                var d_a: f32 = d.z;
+                if ad.x >= ad.y && ad.x >= ad.z {
+                    p0_a = p0.x;
+                    d_a = d.x;
+                } else if ad.y >= ad.z {
+                    p0_a = p0.y;
+                    d_a = d.y;
+                }
+                if abs(d_a) > 1e-6 {
+                    let k0 = floor(p0_a + best_t * d_a);
+                    var vals: array<f32, 5>;
+                    var ok: array<bool, 5>;
+                    for (var idx: i32 = 0; idx < 5; idx = idx + 1) {
+                        let k = k0 + f32(idx - 2);
+                        let tk = (k - p0_a) / d_a;
+                        if tk >= 0.0 && tk <= max_t {
+                            let sk = sample_trilinear_3d(p0 + tk * d);
+                            if sk.y > 0.5 {
+                                vals[idx] = sk.x;
+                                ok[idx] = true;
+                                best = min(best, sk.x);
+                            } else {
+                                vals[idx] = 0.0;
+                                ok[idx] = false;
+                            }
+                        } else {
+                            vals[idx] = 0.0;
+                            ok[idx] = false;
+                        }
+                    }
+                    for (var seg: i32 = 0; seg < 2; seg = seg + 1) {
+                        if ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3] {
+                            let q0 = vals[seg];
+                            let q1 = vals[seg + 1];
+                            let q2 = vals[seg + 2];
+                            let q3 = vals[seg + 3];
+                            let lo_mid = min(q1, q2);
+                            let allow_lo = lo_mid - 0.25 * max(min(q0, q3) - lo_mid, 0.0);
+                            for (var ti: i32 = 1; ti <= 3; ti = ti + 1) {
+                                let tt = f32(ti) * 0.25;
+                                let t2 = tt * tt;
+                                let t3 = t2 * tt;
+                                let c = 0.5 * (
+                                    (2.0 * q1)
+                                    + (-q0 + q2) * tt
+                                    + (2.0 * q0 - 5.0 * q1 + 4.0 * q2 - q3) * t2
+                                    + (-q0 + 3.0 * q1 - 3.0 * q2 + q3) * t3
+                                );
+                                best = min(best, max(c, allow_lo));
+                            }
+                        }
+                    }
+                }
+                v = best;
+            }
+        } else {
+            var sum: f32 = 0.0;
+            var cnt: f32 = 0.0;
+            for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
+                let t = f32(i) + jitter;
+                let s = sample_trilinear_3d(p0 + t * d);
+                if s.y > 0.5 {
+                    sum = sum + s.x;
+                    cnt = cnt + 1.0;
+                }
+            }
+            if cnt > 0.0 { v = sum / cnt; }
         }
-        if cnt > 0.0 { v = sum / cnt; }
     }
 
     var g: f32;
@@ -389,33 +515,62 @@ fn load_voxel(ix: i32, iy: i32, iz: i32) -> f32 {
     return f32(q) * u.voxel_scale + u.voxel_offset;
 }
 
+fn sample_bilinear_z(fx: f32, fy: f32, z: i32) -> f32 {
+    let x0 = i32(floor(fx));
+    let y0 = i32(floor(fy));
+    let tx = fx - f32(x0);
+    let ty = fy - f32(y0);
+    let c00 = load_voxel(x0, y0, z);
+    let c10 = load_voxel(x0 + 1, y0, z);
+    let c01 = load_voxel(x0, y0 + 1, z);
+    let c11 = load_voxel(x0 + 1, y0 + 1, z);
+    return mix(mix(c00, c10, tx), mix(c01, c11, tx), ty);
+}
+
 fn sample_trilinear(uvw: vec3<f32>) -> f32 {
     let fx = uvw.x * f32(u.vol_w) - 0.5;
     let fy = uvw.y * f32(u.vol_h) - 0.5;
     let fz = uvw.z * f32(u.vol_d) - 0.5;
-    let x0 = i32(floor(fx));
-    let y0 = i32(floor(fy));
     let z0 = i32(floor(fz));
-    let tx = fx - f32(x0);
-    let ty = fy - f32(y0);
     let tz = fz - f32(z0);
-
-    let c000 = load_voxel(x0, y0, z0);
-    let c100 = load_voxel(x0 + 1, y0, z0);
-    let c010 = load_voxel(x0, y0 + 1, z0);
-    let c110 = load_voxel(x0 + 1, y0 + 1, z0);
-    let c001 = load_voxel(x0, y0, z0 + 1);
-    let c101 = load_voxel(x0 + 1, y0, z0 + 1);
-    let c011 = load_voxel(x0, y0 + 1, z0 + 1);
-    let c111 = load_voxel(x0 + 1, y0 + 1, z0 + 1);
-
-    let c00 = mix(c000, c100, tx);
-    let c10 = mix(c010, c110, tx);
-    let c01 = mix(c001, c101, tx);
-    let c11 = mix(c011, c111, tx);
-    let c0 = mix(c00, c10, ty);
-    let c1 = mix(c01, c11, ty);
+    let c0 = sample_bilinear_z(fx, fy, z0);
+    let c1 = sample_bilinear_z(fx, fy, z0 + 1);
     return mix(c0, c1, tz);
+}
+
+// Overshoot-clamped Catmull-Rom cubic interpolation along the slice axis (Z).
+// Eliminates slice-boundary staircasing and corduroy stripes on anisotropic chest/abdomen/pelvis
+// CTs while passing through exact cortical HU peaks on thin ribs and scapula.
+fn sample_cubic_z(uvw: vec3<f32>) -> f32 {
+    let fx = uvw.x * f32(u.vol_w) - 0.5;
+    let fy = uvw.y * f32(u.vol_h) - 0.5;
+    let fz = uvw.z * f32(u.vol_d) - 0.5;
+    let z0 = i32(floor(fz));
+    let t = fz - f32(z0);
+    let p0 = sample_bilinear_z(fx, fy, z0 - 1);
+    let p1 = sample_bilinear_z(fx, fy, z0);
+    let p2 = sample_bilinear_z(fx, fy, z0 + 1);
+    let p3 = sample_bilinear_z(fx, fy, z0 + 2);
+    let t2 = t * t;
+    let t3 = t2 * t;
+    let v = 0.5 * (
+        (2.0 * p1)
+        + (-p0 + p2) * t
+        + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+        + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+    );
+    let lo_mid = min(p1, p2);
+    let hi_mid = max(p1, p2);
+    let allow_hi = hi_mid + 0.25 * max(hi_mid - max(p0, p3), 0.0);
+    let allow_lo = lo_mid - 0.20 * max(min(p0, p3) - lo_mid, 0.0);
+    return clamp(v, allow_lo, allow_hi);
+}
+
+fn sample_vol(uvw: vec3<f32>, aniso_z: bool) -> f32 {
+    if (aniso_z) {
+        return sample_cubic_z(uvw);
+    }
+    return sample_trilinear(uvw);
 }
 
 fn intersect_box(ro: vec3<f32>, rd: vec3<f32>, bmin: vec3<f32>, bmax: vec3<f32>) -> vec2<f32> {
@@ -427,16 +582,29 @@ fn intersect_box(ro: vec3<f32>, rd: vec3<f32>, bmin: vec3<f32>, bmax: vec3<f32>)
     return vec2<f32>(tmin, tmax);
 }
 
-fn sample_gradient(uvw: vec3<f32>) -> vec3<f32> {
+fn sample_gradient(uvw: vec3<f32>, aniso_z: bool) -> vec3<f32> {
     let dims = vec3<f32>(f32(u.vol_w), f32(u.vol_h), f32(u.vol_d));
-    let h = 1.0 / max(dims, vec3<f32>(1.0));
-    let gx = sample_trilinear(uvw + vec3<f32>(h.x, 0.0, 0.0)) - sample_trilinear(uvw - vec3<f32>(h.x, 0.0, 0.0));
-    let gy = sample_trilinear(uvw + vec3<f32>(0.0, h.y, 0.0)) - sample_trilinear(uvw - vec3<f32>(0.0, h.y, 0.0));
-    let gz = sample_trilinear(uvw + vec3<f32>(0.0, 0.0, h.z)) - sample_trilinear(uvw - vec3<f32>(0.0, 0.0, h.z));
-    // Scale each axis by true physical voxel spacing so non-isotropic CT slices have smooth, undistorted normals.
-    let phys_step = max(2.0 * u.half_ext.xyz / max(dims, vec3<f32>(1.0)), vec3<f32>(1e-5));
+    let two_ext = max(2.0 * u.half_ext.xyz, vec3<f32>(1e-5));
+    let phys_step = max(two_ext / max(dims, vec3<f32>(1.0)), vec3<f32>(1e-5));
     let min_step = min(phys_step.x, min(phys_step.y, phys_step.z));
-    return vec3<f32>(gx, gy, gz) * (min_step / phys_step);
+    // Compact 0.65-voxel kernel stays inside a single cortical wall of thin 1.5 mm ribs and
+    // scapula (instead of straddling both cortices) and gently matches physical spacing on
+    // thicker-slice chest/abdomen CTs so curved bones shade without slice-boundary stripes.
+    let h_vox = vec3<f32>(
+        select(0.65, clamp(phys_step.z / phys_step.x * 0.45, 0.65, 1.5), aniso_z),
+        select(0.65, clamp(phys_step.z / phys_step.y * 0.45, 0.65, 1.5), aniso_z),
+        0.65
+    );
+    let h = h_vox / max(dims, vec3<f32>(1.0));
+    let gx = sample_vol(uvw + vec3<f32>(h.x, 0.0, 0.0), aniso_z)
+           - sample_vol(uvw - vec3<f32>(h.x, 0.0, 0.0), aniso_z);
+    let gy = sample_vol(uvw + vec3<f32>(0.0, h.y, 0.0), aniso_z)
+           - sample_vol(uvw - vec3<f32>(0.0, h.y, 0.0), aniso_z);
+    let gz = sample_vol(uvw + vec3<f32>(0.0, 0.0, h.z), aniso_z)
+           - sample_vol(uvw - vec3<f32>(0.0, 0.0, h.z), aniso_z);
+    // Normalize back to the standard 2-voxel physical derivative scale.
+    let h_phys = max(h * two_ext, vec3<f32>(1e-5));
+    return vec3<f32>(gx, gy, gz) * (min_step / h_phys);
 }
 
 fn sample_tf(t_in: f32) -> vec4<f32> {
@@ -493,16 +661,21 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
 
     let inv_two_ext = 1.0 / max(2.0 * ext, vec3<f32>(1e-5));
     let dims = vec3<f32>(f32(u.vol_w), f32(u.vol_h), f32(u.vol_d));
-    // Adaptive sub-voxel step size (~0.55 voxel) + Interleaved Gradient Noise jitter eliminates
-    // concentric wood-grain slicing rings while preserving fine sutures and fractures.
+    let phys_step = max(2.0 * ext / max(dims, vec3<f32>(1.0)), vec3<f32>(1e-5));
+    let aniso_z = phys_step.z > max(phys_step.x, phys_step.y) * 1.25;
+    // Dense sub-voxel step size (~0.35 voxel, up to 1536 steps for large chest/abdomen/TAP CTs)
+    // + Interleaved Gradient Noise jitter eliminates concentric wood-grain rings on torso bones
+    // while keeping sutures and fractures crisp (offscreen-cached so idle GPU stays 0%).
     let vox_per_unit = max(length(rd * inv_two_ext * dims), 1.0);
-    let target_dt = 0.55 / vox_per_unit;
-    let steps = clamp(i32(ceil((t_end - t_start) / target_dt)), 128, 768);
+    let target_dt = 0.35 / vox_per_unit;
+    let steps = clamp(i32(ceil((t_end - t_start) / target_dt)), 160, 1536);
     let dt = (t_end - t_start) / f32(steps);
     let jitter = fract(52.9829189 * fract(dot(frag_pos.xy, vec2<f32>(0.06711056, 0.00583715))));
 
     if (u.vr_mip != 0u) {
         var max_v = -1e9;
+        var best_t = t_start;
+        var any_hit = false;
         for (var i = 0; i < steps; i = i + 1) {
             let t = t_start + (f32(i) + jitter) * dt;
             let p = ro + rd * t;
@@ -510,9 +683,73 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
             if (!kept(uvw)) {
                 continue;
             }
-            let val = sample_trilinear(uvw);
-            if (val > max_v) {
+            let val = sample_vol(uvw, aniso_z);
+            if (!any_hit || val > max_v) {
                 max_v = val;
+                best_t = t;
+            }
+            any_hit = true;
+        }
+        if (any_hit) {
+            // 5-plane integer-grid Catmull-Rom peak reconstruction along the dominant ray axis
+            // eliminates mid-voxel trilinear dips on curved ribs and scapula in 3D VR MIP.
+            let v_o = (ro + ext) * inv_two_ext * dims - vec3<f32>(0.5);
+            let v_d = rd * inv_two_ext * dims;
+            let av = abs(v_d);
+            var vo_a = v_o.z;
+            var vd_a = v_d.z;
+            if (av.x >= av.y && av.x >= av.z) {
+                vo_a = v_o.x;
+                vd_a = v_d.x;
+            } else if (av.y >= av.z) {
+                vo_a = v_o.y;
+                vd_a = v_d.y;
+            }
+            if (abs(vd_a) > 1e-6) {
+                let k0 = floor(vo_a + best_t * vd_a);
+                var vals: array<f32, 5>;
+                var ok: array<bool, 5>;
+                for (var idx = 0; idx < 5; idx = idx + 1) {
+                    let k = k0 + f32(idx - 2);
+                    let tk = (k - vo_a) / vd_a;
+                    if (tk >= t_start && tk <= t_end) {
+                        let uvw_k = (ro + rd * tk + ext) * inv_two_ext;
+                        if (kept(uvw_k)) {
+                            let vk = sample_vol(uvw_k, aniso_z);
+                            vals[idx] = vk;
+                            ok[idx] = true;
+                            max_v = max(max_v, vk);
+                        } else {
+                            vals[idx] = 0.0;
+                            ok[idx] = false;
+                        }
+                    } else {
+                        vals[idx] = 0.0;
+                        ok[idx] = false;
+                    }
+                }
+                for (var seg = 0; seg < 2; seg = seg + 1) {
+                    if (ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3]) {
+                        let q0 = vals[seg];
+                        let q1 = vals[seg + 1];
+                        let q2 = vals[seg + 2];
+                        let q3 = vals[seg + 3];
+                        let hi_mid = max(q1, q2);
+                        let allow_hi = hi_mid + 0.25 * max(hi_mid - max(q0, q3), 0.0);
+                        for (var ti = 1; ti <= 3; ti = ti + 1) {
+                            let tt = f32(ti) * 0.25;
+                            let t2 = tt * tt;
+                            let t3 = t2 * tt;
+                            let c = 0.5 * (
+                                (2.0 * q1)
+                                + (-q0 + q2) * tt
+                                + (2.0 * q0 - 5.0 * q1 + 4.0 * q2 - q3) * t2
+                                + (-q0 + 3.0 * q1 - 3.0 * q2 + q3) * t3
+                            );
+                            max_v = max(max_v, min(c, allow_hi));
+                        }
+                    }
+                }
             }
         }
         let norm = clamp((max_v - u.low) * u.inv_span, 0.0, 1.0);
@@ -535,18 +772,44 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
         let w0 = ((rng_state >> ((rng_state >> 28u) + 4u)) ^ rng_state) * 277803737u;
         ray_jitter = f32(((w0 >> 22u) ^ w0) >> 8u) * (1.0 / 16777216.0);
     }
+    var prev_t = t_start;
+    var prev_tf_a = 0.0;
     for (var i = 0; i < steps; i = i + 1) {
         let t = t_start + (f32(i) + ray_jitter) * dt;
         let p = ro + rd * t;
         let uvw = (p + ext) * inv_two_ext;
         if (!kept(uvw)) {
+            prev_t = t;
+            prev_tf_a = 0.0;
             continue;
         }
-        let val = sample_trilinear(uvw);
+        let val = sample_vol(uvw, aniso_z);
         let norm = clamp((val - u.low) * u.inv_span, 0.0, 1.0);
         let tf = sample_tf(norm);
         let a = 1.0 - pow(max(1.0 - tf.a, 0.0), density);
-        if (a > 0.002) {
+        if (tf.a > 0.004 && a > 0.0004) {
+            // Refine the surface-crossing position on first entry into opaque bone/tissue
+            // so thin curved ribs and scapula evaluate normals on their outer cortical wall.
+            var shade_p = p;
+            var shade_uvw = uvw;
+            if (prev_tf_a < 0.04 && tf.a > 0.08 && i > 0) {
+                var lo_t = prev_t;
+                var hi_t = t;
+                let target_a = min(tf.a * 0.5, 0.14);
+                for (var b = 0; b < 3; b = b + 1) {
+                    let mid_t = 0.5 * (lo_t + hi_t);
+                    let mid_uvw = (ro + rd * mid_t + ext) * inv_two_ext;
+                    let mid_v = sample_vol(mid_uvw, aniso_z);
+                    let mid_a = sample_tf(clamp((mid_v - u.low) * u.inv_span, 0.0, 1.0)).a;
+                    if (mid_a >= target_a) {
+                        hi_t = mid_t;
+                    } else {
+                        lo_t = mid_t;
+                    }
+                }
+                shade_p = ro + rd * hi_t;
+                shade_uvw = (shade_p + ext) * inv_two_ext;
+            }
             var sample_rgb = tf.rgb;
             if (cinematic) {
                 // Single-scattering extended area light source above & left of camera (IsiX 6.1.5).
@@ -562,7 +825,7 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
                     view_dir + (-0.65 + rad * cos(angle)) * u.cam_right.xyz
                     + (0.85 + rad * sin(angle)) * u.cam_up.xyz
                 );
-                let g = sample_gradient(uvw);
+                let g = sample_gradient(shade_uvw, aniso_z);
                 let g_len = length(g);
                 var diff_c = 0.0;
                 var spec_c = 0.0;
@@ -576,10 +839,10 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
                     spec_c = pow(max(dot(n, half_vec), 0.0), 32.0) * smoothstep(20.0, 140.0, g_len);
                 }
                 var vis = 1.0;
-                let shadow_dt = target_dt * 3.5;
+                let shadow_dt = 1.9 / vox_per_unit;
                 let shadow_dens = shadow_dt * 42.0;
                 for (var si = 1; si <= 32; si = si + 1) {
-                    let sp = p + light * (f32(si) * shadow_dt);
+                    let sp = shade_p + light * (f32(si) * shadow_dt);
                     let suvw = (sp + ext) * inv_two_ext;
                     if (any(suvw < cmin) || any(suvw > cmax)) {
                         break;
@@ -599,7 +862,7 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
                 let illum = 0.18 + vis * (0.25 + 0.85 * diff_c);
                 sample_rgb = clamp(tf.rgb * illum + vec3<f32>(u.specular * 0.45 * vis * spec_c), vec3<f32>(0.0), vec3<f32>(1.0));
             } else if (u.vr_shading != 0u && tf.a > 0.025) {
-                let g = sample_gradient(uvw);
+                let g = sample_gradient(shade_uvw, aniso_z);
                 let g_len = length(g);
                 if (g_len > 8.0) {
                     var n = -g / g_len;
@@ -612,8 +875,8 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
                     // 1-tap directional crevice occlusion (VTK/Slicer-style suture & fracture depth)
                     var ao = 1.0;
                     if (tf.a > 0.12) {
-                        let ao_step = key_light * (target_dt * 5.0) * inv_two_ext;
-                        let v_occ = sample_trilinear(clamp(uvw + ao_step, vec3<f32>(0.0), vec3<f32>(1.0)));
+                        let ao_step = key_light * (2.75 / vox_per_unit) * inv_two_ext;
+                        let v_occ = sample_vol(clamp(shade_uvw + ao_step, vec3<f32>(0.0), vec3<f32>(1.0)), aniso_z);
                         let occ_a = sample_tf(clamp((v_occ - u.low) * u.inv_span, 0.0, 1.0)).a;
                         ao = 1.0 - 0.50 * occ_a;
                         diff = diff * ao;
@@ -631,6 +894,8 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
                 break;
             }
         }
+        prev_t = t;
+        prev_tf_a = tf.a;
     }
     let final_rgb = accum_rgb + (1.0 - accum_a) * u.bg_color.rgb;
     let out_a = select(1.0, 1.0 / f32(cin_sample), cinematic);

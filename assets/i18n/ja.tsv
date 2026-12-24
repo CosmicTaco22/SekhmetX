@@ -1269,3 +1269,102 @@ Off	オフ
 ANONYMIZED	匿名化
 Cycle overlays	オーバーレイ切替
 click to cycle	クリックで切替
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	自動位置合わせなし：この画像で Cmd/Ctrl+回転 または Alt+スクロール で調整し、3D同期を固定
+Unread / None	未読 / なし
+In Progress	作業中
+Dictated	読影済み
+Finalized	確定済み
+Teaching	教育用
+Study status	検査ステータス
+Protect from deletion	削除から保護
+Remove delete protection	削除保護を解除
+Hide series	シリーズを非表示
+Unhide series	シリーズを表示
+Hidden series ({v0})	非表示のシリーズ ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n}件の保護された検査をスキップしました。先に右クリックで保護を解除してください。
+Mirror ROI (L↔R)	ROIを左右反転 (L↔R)
+Clone ROI to Linked Viewports	リンク中のビューポートにROIを複製
+Clone ROI to Other Viewports	他のビューポートにROIを複製
+Only 2D ROIs can be mirrored horizontally.	水平反転できるのは2D ROIのみです。
+Mirrored ROI added across image midline (L↔R).	画像の中心線に対して左右反転したROIを追加しました (L↔R)。
+No compatible linked viewport found to clone ROI(s).	ROIを複製できる互換性のあるリンクビューポートが見つかりません。
+Cloned {count} ROI(s) to {vps} viewport(s).	{count}個のROIを{vps}個のビューポートに複製しました。
+Film Sheet Composer (PDF)…	フィルムシート作成 (PDF)…
+Film Sheet Composer (PDF)	フィルムシート作成 (PDF)
++ Active Viewport	+ アクティブビューポート
++ All Visible Viewports	+ 表示中の全ビューポート
++ Key Images	+ キー画像
+Grid:	グリッド:
+Page:	用紙:
+Landscape	横向き
+Dark film background	暗色フィルム背景
+Tile captions	画像キャプション
+Header banner	ヘッダーバナー
+Header:	ヘッダー:
+Export Film PDF…	フィルムPDFを書き出し…
+{n} image(s) · {p} page(s) at {grid}	{n}枚の画像 · {p}ページ ({grid})
+Add at least one image before exporting.	書き出す前に画像を1枚以上追加してください。
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	フィルムシートPDFを保存しました ({n}枚・{p}ページ): {path}
+Film PDF export failed: {e}	フィルムPDFの書き出しに失敗しました: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	「+ アクティブビューポート」または「+ キー画像」をクリックして画像を追加してください。
+No image loaded in the active viewport.	アクティブなビューポートに画像が読み込まれていません。
+Added {n} viewport image(s) to film sheet.	ビューポート画像を{n}枚フィルムシートに追加しました。
+No Key Images marked in the active study.	アクティブな検査にマークされたキー画像がありません。
+Added {n} Key Image(s) to film sheet.	キー画像を{n}枚フィルムシートに追加しました。
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3Dサーフェスを書き出し (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	マンモグラフィ 4面ハンギング (2D)
+Tomosynthesis 4-View Hanging (DBT)	トモシンセシス 4面ハンギング (DBT)
+Estimate Breast Density (ACR A–D)	乳腺密度を推定 (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} マンモグラフィハンギングを適用しました (RCC/LCC/RMLO/LMLO)。
+Breast Density: {pct}% fibroglandular · {desc}	乳腺密度: {pct}% 乳腺組織 · {desc}
+Could not estimate breast density on this image.	この画像では乳腺密度を推定できませんでした。
+Early (15 min)	早期相 (15分)
+Delayed (2 h)	遅延相 (2時間)
+Lesion counts:	病変カウント:
+Thyroid counts:	甲状腺カウント:
+Background counts:	バックグラウンド:
+Delay interval (h):	遅延間隔 (時間):
+Pre-stimulus	刺激前
+Post-stimulus	刺激後
+Left Parotid:	左耳下腺:
+Right Parotid:	右耳下腺:
+Left Submandibular:	左顎下腺:
+Right Submandibular:	右顎下腺:
+Bolus arrival (min):	ボーラス到達時間 (分):
+Hematocrit:	ヘマトクリット:
+Tissue Gd concentration curve (Parker AIF)	組織Gd濃度曲線 (Parker AIF)
+Add timepoint	時点を追加
+Urgent	至急
+Routine	通常
+Worklist priority	ワークリスト優先度
+Set deadline…	期限を設定…
+Attach PDF…	PDFを添付…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	外部のPDFレポートや文書をこの検査に添付します
+Priors ({n}):	過去検査 ({n}):
+⇄ Compare	⇄ 比較
+Set Study Deadline	検査期限を設定
+Due date / time (e.g. 2026-12-24 18:00):	期限日時 (例: 2026-12-24 18:00):
+Attached PDF: {label}	PDFを添付しました: {label}
+Attached PDF file no longer exists on disk.	添付されたPDFファイルがディスク上に見つかりません。
+Mosaic (Lightbox)	モザイク (ライトボックス)
+Off (1×1)	オフ (1×1)
+2×2 (4 slices)	2×2 (4スライス)
+3×3 (9 slices)	3×3 (9スライス)
+4×4 (16 slices)	4×4 (16スライス)
+Mosaic {g}×{g} · Double-click a slice to zoom	モザイク {g}×{g} · ダブルクリックで単一表示
+Export ROIs as DICOM RTSTRUCT (.dcm)…	ROIをDICOM RTSTRUCT (.dcm)として書き出し…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm)を読み込み…
+Motion Correction (Align Stack)	体動補正（スタック位置合わせ）
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	RTSTRUCTを書き出す前に閉じたROIを1つ以上描画してください。
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCTを書き出しました ({n}構造): {path}
+No RTSTRUCT contours matched the active series geometry.	アクティブなシリーズのジオメトリに一致するRTSTRUCT輪郭がありませんでした。
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r}構造から{n}個のRTSTRUCT輪郭を読み込みました。
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	体動補正: {n}フレームをスライス{ref_s}に位置合わせしました（最大移動 {s} px、回転 {a}°）。
+Additional Library Storage Locations	追加のライブラリ保存場所
++ Add Storage Folder…	+ フォルダを追加…
+Rescan Extra Locations	追加フォルダを再スキャン
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	スラブ厚 — 50 mmをメイン停止位置とし、さらにドラッグするとボリューム全体までの追加ステップに設定
+Main	メイン
+Extra (>50 mm)	追加 (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	スラブ厚ステップ（50 mmメイン＋追加厚スラブ）

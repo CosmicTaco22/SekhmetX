@@ -1269,3 +1269,102 @@ Off	बंद
 ANONYMIZED	अनाम
 Cycle overlays	ओवरले बदलें
 click to cycle	बदलने के लिए क्लिक करें
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	स्वतः संरेखित नहीं: मिलान हेतु इस छवि पर Cmd/Ctrl+घुमाएँ या Alt+स्क्रॉल करें, फिर 3D सिंक लॉक करें
+Unread / None	अपठित / कोई नहीं
+In Progress	प्रगति पर
+Dictated	डिक्टेटेड
+Finalized	अंतिम रूप दिया गया
+Teaching	शिक्षण
+Study status	अध्ययन की स्थिति
+Protect from deletion	हटाने से सुरक्षित करें
+Remove delete protection	हटाने की सुरक्षा हटाएं
+Hide series	श्रृंखला छिपाएं
+Unhide series	श्रृंखला दिखाएं
+Hidden series ({v0})	छिपी श्रृंखलाएं ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} सुरक्षित अध्ययन छोड़ दिए गए। सुरक्षा हटाने के लिए पहले राइट-क्लिक करें।
+Mirror ROI (L↔R)	ROI मिरर करें (L↔R)
+Clone ROI to Linked Viewports	लिंक किए गए व्यूपोर्ट में ROI क्लोन करें
+Clone ROI to Other Viewports	अन्य व्यूपोर्ट में ROI क्लोन करें
+Only 2D ROIs can be mirrored horizontally.	केवल 2D ROI को क्षैतिज रूप से मिरर किया जा सकता है।
+Mirrored ROI added across image midline (L↔R).	छवि की मध्य रेखा के पार मिरर ROI जोड़ा गया (L↔R)।
+No compatible linked viewport found to clone ROI(s).	ROI क्लोन करने के लिए कोई संगत लिंक किया गया व्यूपोर्ट नहीं मिला।
+Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI को {vps} व्यूपोर्ट में क्लोन किया गया।
+Film Sheet Composer (PDF)…	फिल्म शीट कंपोजर (PDF)…
+Film Sheet Composer (PDF)	फिल्म शीट कंपोजर (PDF)
++ Active Viewport	+ सक्रिय व्यूपोर्ट
++ All Visible Viewports	+ सभी दृश्य व्यूपोर्ट
++ Key Images	+ मुख्य छवियाँ
+Grid:	ग्रिड:
+Page:	पृष्ठ:
+Landscape	लैंडस्केप
+Dark film background	डार्क फिल्म बैकग्राउंड
+Tile captions	छवि कैप्शन
+Header banner	हेडर बैनर
+Header:	हेडर:
+Export Film PDF…	फिल्म PDF निर्यात करें…
+{n} image(s) · {p} page(s) at {grid}	{n} छवि(याँ) · {p} पृष्ठ ({grid})
+Add at least one image before exporting.	निर्यात करने से पहले कम से कम एक छवि जोड़ें।
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	फिल्म शीट PDF सहेजा गया ({n} छवियाँ, {p} पृष्ठ): {path}
+Film PDF export failed: {e}	फिल्म PDF निर्यात विफल: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	इस फिल्म शीट को भरने के लिए "+ सक्रिय व्यूपोर्ट" या "+ मुख्य छवियाँ" पर क्लिक करें।
+No image loaded in the active viewport.	सक्रिय व्यूपोर्ट में कोई छवि लोड नहीं है।
+Added {n} viewport image(s) to film sheet.	फिल्म शीट में {n} व्यूपोर्ट छवि(याँ) जोड़ी गईं।
+No Key Images marked in the active study.	सक्रिय अध्ययन में कोई मुख्य छवि चिह्नित नहीं है।
+Added {n} Key Image(s) to film sheet.	फिल्म शीट में {n} मुख्य छवि(याँ) जोड़ी गईं।
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D सतह निर्यात करें (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	मैमोग्राफी 4-व्यू हैंगिंग (2D)
+Tomosynthesis 4-View Hanging (DBT)	टोमोसिंथेसिस 4-व्यू हैंगिंग (DBT)
+Estimate Breast Density (ACR A–D)	स्तन घनत्व अनुमान (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} मैमोग्राफी हैंगिंग लागू (RCC/LCC/RMLO/LMLO)।
+Breast Density: {pct}% fibroglandular · {desc}	स्तन घनत्व: {pct}% फाइब्रोग्लैंडुलर · {desc}
+Could not estimate breast density on this image.	इस छवि पर स्तन घनत्व का अनुमान नहीं लगाया जा सका।
+Early (15 min)	प्रारंभिक (15 मिनट)
+Delayed (2 h)	विलंबित (2 घंटे)
+Lesion counts:	घाव काउंट्स:
+Thyroid counts:	थायरॉइड काउंट्स:
+Background counts:	पृष्ठभूमि काउंट्स:
+Delay interval (h):	विलंब अंतराल (घं):
+Pre-stimulus	पूर्व-उत्तेजना
+Post-stimulus	पश्च-उत्तेजना
+Left Parotid:	बायां पैरोटिड:
+Right Parotid:	दायां पैरोटिड:
+Left Submandibular:	बायां सबमैंडिबुलर:
+Right Submandibular:	दायां सबमैंडिबुलर:
+Bolus arrival (min):	बोलस आगमन (मिनट):
+Hematocrit:	हेमेटोक्रिट:
+Tissue Gd concentration curve (Parker AIF)	ऊतक Gd सांद्रता वक्र (Parker AIF)
+Add timepoint	समय-बिंदु जोड़ें
+Urgent	तत्काल
+Routine	नियमित
+Worklist priority	कार्यसूची प्राथमिकता
+Set deadline…	समयसीमा निर्धारित करें…
+Attach PDF…	PDF संलग्न करें…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	इस अध्ययन में एक बाहरी PDF रिपोर्ट या दस्तावेज़ संलग्न करें
+Priors ({n}):	पूर्व अध्ययन ({n}):
+⇄ Compare	⇄ तुलना करें
+Set Study Deadline	अध्ययन समयसीमा निर्धारित करें
+Due date / time (e.g. 2026-12-24 18:00):	अंतिम तिथि / समय (उदा. 2026-12-24 18:00):
+Attached PDF: {label}	PDF संलग्न: {label}
+Attached PDF file no longer exists on disk.	संलग्न PDF फ़ाइल अब डिस्क पर मौजूद नहीं है।
+Mosaic (Lightbox)	मोज़ेक (लाइटबॉक्स)
+Off (1×1)	बंद (1×1)
+2×2 (4 slices)	2×2 (4 स्लाइस)
+3×3 (9 slices)	3×3 (9 स्लाइस)
+4×4 (16 slices)	4×4 (16 स्लाइस)
+Mosaic {g}×{g} · Double-click a slice to zoom	मोज़ेक {g}×{g} · ज़ूम करने के लिए स्लाइस पर डबल-क्लिक करें
+Export ROIs as DICOM RTSTRUCT (.dcm)…	ROI को DICOM RTSTRUCT (.dcm) के रूप में निर्यात करें…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm) आयात करें…
+Motion Correction (Align Stack)	मोशन करेक्शन (स्टैक संरेखित करें)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	RTSTRUCT निर्यात करने से पहले कम से कम एक बंद ROI बनाएं।
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT निर्यात किया गया ({n} संरचना): {path}
+No RTSTRUCT contours matched the active series geometry.	कोई भी RTSTRUCT कंटूर सक्रिय श्रृंखला की ज्यामिति से मेल नहीं खाया।
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r} संरचनाओं से {n} RTSTRUCT कंटूर आयात किए गए।
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	मोशन करेक्शन ने {n} फ्रेम को स्लाइस {ref_s} पर संरेखित किया (अधिकतम शिफ्ट {s} px, {a}°)।
+Additional Library Storage Locations	अतिरिक्त लाइब्रेरी संग्रहण स्थान
++ Add Storage Folder…	+ संग्रहण फ़ोल्डर जोड़ें…
+Rescan Extra Locations	अतिरिक्त स्थान पुनः स्कैन करें
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	स्लैब मोटाई — 50 मिमी मुख्य स्टॉप, पूर्ण वॉल्यूम तक अतिरिक्त स्टॉप के लिए आगे खींचें
+Main	मुख्य
+Extra (>50 mm)	अतिरिक्त (>50 मिमी)
+Slab thickness stops (50 mm main + extra thick stops)	स्लैब मोटाई स्टॉप (50 मिमी मुख्य + अतिरिक्त स्टॉप)

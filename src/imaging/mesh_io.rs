@@ -22,6 +22,7 @@ pub enum MeshFormat {
     Obj,
     Ply,
     ThreeMf,
+    Glb,
 }
 
 impl MeshFormat {
@@ -31,6 +32,7 @@ impl MeshFormat {
             "obj" => Some(Self::Obj),
             "ply" => Some(Self::Ply),
             "3mf" => Some(Self::ThreeMf),
+            "glb" => Some(Self::Glb),
             _ => None,
         }
     }
@@ -176,6 +178,184 @@ impl IndexedMesh {
         }
         Ok(zip.finish()?.into_inner())
     }
+
+    /// Binary glTF 2.0 (`.glb`) with smooth area-weighted vertex normals and PBR material.
+    pub fn to_glb(&self, name: &str, colour: [u8; 3]) -> Vec<u8> {
+        let mesh_name = one_line(name);
+        let vcount = self.vertices.len();
+        let icount = self.triangles.len() * 3;
+
+        // Compute smooth area-weighted per-vertex normals and position bounds.
+        let mut normals = vec![[0.0f32; 3]; vcount];
+        let mut min_pos = [f32::INFINITY; 3];
+        let mut max_pos = [f32::NEG_INFINITY; 3];
+        for v in &self.vertices {
+            for k in 0..3 {
+                if v[k] < min_pos[k] {
+                    min_pos[k] = v[k];
+                }
+                if v[k] > max_pos[k] {
+                    max_pos[k] = v[k];
+                }
+            }
+        }
+        if vcount == 0 {
+            min_pos = [0.0; 3];
+            max_pos = [0.0; 3];
+        }
+        for &[i0, i1, i2] in &self.triangles {
+            let a = self.vertices[i0 as usize];
+            let b = self.vertices[i1 as usize];
+            let c = self.vertices[i2 as usize];
+            let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+            let ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            let n = [
+                ab[1] * ac[2] - ab[2] * ac[1],
+                ab[2] * ac[0] - ab[0] * ac[2],
+                ab[0] * ac[1] - ab[1] * ac[0],
+            ];
+            for idx in [i0 as usize, i1 as usize, i2 as usize] {
+                normals[idx][0] += n[0];
+                normals[idx][1] += n[1];
+                normals[idx][2] += n[2];
+            }
+        }
+        for n in &mut normals {
+            let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+            if len > 1e-12 {
+                n[0] /= len;
+                n[1] /= len;
+                n[2] /= len;
+            } else {
+                *n = [0.0, 0.0, 1.0];
+            }
+        }
+
+        let pos_bytes_len = vcount * 12;
+        let norm_bytes_len = vcount * 12;
+        let idx_bytes_len = icount * 4;
+        let norm_offset = pos_bytes_len;
+        let idx_offset = pos_bytes_len + norm_bytes_len;
+
+        let mut bin = Vec::with_capacity(pos_bytes_len + norm_bytes_len + idx_bytes_len + 4);
+        for v in &self.vertices {
+            for c in v {
+                bin.extend_from_slice(&c.to_le_bytes());
+            }
+        }
+        for n in &normals {
+            for c in n {
+                bin.extend_from_slice(&c.to_le_bytes());
+            }
+        }
+        for t in &self.triangles {
+            for i in t {
+                bin.extend_from_slice(&i.to_le_bytes());
+            }
+        }
+        while !bin.len().is_multiple_of(4) {
+            bin.push(0);
+        }
+
+        let base_color = [
+            colour[0] as f32 / 255.0,
+            colour[1] as f32 / 255.0,
+            colour[2] as f32 / 255.0,
+            1.0f32,
+        ];
+        let json_val = if vcount > 0 && icount > 0 {
+            serde_json::json!({
+                "asset": {
+                    "version": "2.0",
+                    "generator": format!("SekhmetX {}", env!("CARGO_PKG_VERSION")),
+                },
+                "scene": 0,
+                "scenes": [{ "nodes": [0] }],
+                "nodes": [{ "mesh": 0, "name": mesh_name }],
+                "materials": [{
+                    "name": mesh_name,
+                    "pbrMetallicRoughness": {
+                        "baseColorFactor": base_color,
+                        "metallicFactor": 0.05,
+                        "roughnessFactor": 0.65,
+                    },
+                    "doubleSided": true,
+                }],
+                "meshes": [{
+                    "name": mesh_name,
+                    "primitives": [{
+                        "attributes": { "POSITION": 0, "NORMAL": 1 },
+                        "indices": 2,
+                        "material": 0,
+                    }],
+                }],
+                "buffers": [{ "byteLength": bin.len() }],
+                "bufferViews": [
+                    { "buffer": 0, "byteOffset": 0, "byteLength": pos_bytes_len, "target": 34962 },
+                    { "buffer": 0, "byteOffset": norm_offset, "byteLength": norm_bytes_len, "target": 34962 },
+                    { "buffer": 0, "byteOffset": idx_offset, "byteLength": idx_bytes_len, "target": 34963 },
+                ],
+                "accessors": [
+                    {
+                        "bufferView": 0,
+                        "componentType": 5126,
+                        "count": vcount,
+                        "type": "VEC3",
+                        "min": min_pos,
+                        "max": max_pos,
+                    },
+                    {
+                        "bufferView": 1,
+                        "componentType": 5126,
+                        "count": vcount,
+                        "type": "VEC3",
+                    },
+                    {
+                        "bufferView": 2,
+                        "componentType": 5125,
+                        "count": icount,
+                        "type": "SCALAR",
+                    },
+                ],
+            })
+        } else {
+            serde_json::json!({
+                "asset": {
+                    "version": "2.0",
+                    "generator": format!("SekhmetX {}", env!("CARGO_PKG_VERSION")),
+                },
+                "scene": 0,
+                "scenes": [{ "nodes": [] }],
+            })
+        };
+
+        let mut json_bytes = serde_json::to_vec(&json_val).unwrap_or_default();
+        while !json_bytes.len().is_multiple_of(4) {
+            json_bytes.push(b' ');
+        }
+
+        let has_bin = !bin.is_empty();
+        let total_len = 12
+            + 8
+            + json_bytes.len()
+            + if has_bin { 8 + bin.len() } else { 0 };
+        let mut out = Vec::with_capacity(total_len);
+        // GLB 12-byte header: magic "glTF", version 2, total length.
+        out.extend_from_slice(&0x4654_6C67u32.to_le_bytes());
+        out.extend_from_slice(&2u32.to_le_bytes());
+        out.extend_from_slice(&(total_len as u32).to_le_bytes());
+        // Chunk 0: JSON.
+        out.extend_from_slice(&(json_bytes.len() as u32).to_le_bytes());
+        out.extend_from_slice(&0x4E4F_534Au32.to_le_bytes());
+        out.extend_from_slice(&json_bytes);
+        // Chunk 1: BIN (when non-empty).
+        if has_bin {
+            out.extend_from_slice(&(bin.len() as u32).to_le_bytes());
+            out.extend_from_slice(&0x004E_4942u32.to_le_bytes());
+            out.extend_from_slice(&bin);
+        }
+        out
+    }
 }
 
 fn one_line(text: &str) -> String {
@@ -192,7 +372,7 @@ fn xml(text: &str) -> String {
 pub fn write_mesh(path: &Path, tris: &[Triangle3D], note: &str, name: &str, share: f64) -> Result<usize> {
     const BONE: [u8; 3] = [230, 220, 200];
     let Some(format) = MeshFormat::of(path) else {
-        bail!("unknown 3D file type (use .stl, .obj, .ply or .3mf)");
+        bail!("unknown 3D file type (use .stl, .obj, .ply, .3mf or .glb)");
     };
     if format == MeshFormat::Stl && share >= 1.0 {
         super::stl::write_binary_stl(path, tris)?;
@@ -207,6 +387,7 @@ pub fn write_mesh(path: &Path, tris: &[Triangle3D], note: &str, name: &str, shar
     let bytes = match format {
         MeshFormat::Obj => mesh.to_obj(note, name),
         MeshFormat::Ply => mesh.to_ply(note, BONE),
+        MeshFormat::Glb => mesh.to_glb(name, BONE),
         _ => mesh.to_3mf(note, name, BONE)?,
     };
     std::fs::write(path, bytes)?;
@@ -229,7 +410,7 @@ mod tests {
         let vol = crate::imaging::stl::tests::sphere_volume(40, 15.0);
         let tris = crate::imaging::stl::extract_isosurface_triangles(&vol, 0.0, 64);
         let dir = tempfile::tempdir().unwrap();
-        for ext in ["stl", "obj", "ply", "3mf"] {
+        for ext in ["stl", "obj", "ply", "3mf", "glb"] {
             let path = dir.path().join(format!("ball.{ext}"));
             assert_eq!(write_mesh(&path, &tris, "", "Ball", 1.0).unwrap(), tris.len(), "{ext}");
             let n = write_mesh(&path, &tris, "", "Ball", 0.25).unwrap();
@@ -266,12 +447,31 @@ mod tests {
         assert_eq!(model.matches("<vertex ").count(), 4);
         assert_eq!(model.matches("<triangle ").count(), 4);
         assert!(model.contains("a &lt;note&gt; &amp; more") && model.contains("#E6DCC8"));
+
+        // Verify binary glTF 2.0 (.glb) header, JSON chunk, and BIN chunk.
+        let glb = m.to_glb("Bone", [230, 220, 200]);
+        assert_eq!(&glb[0..4], b"glTF");
+        assert_eq!(u32::from_le_bytes(glb[4..8].try_into().unwrap()), 2);
+        assert_eq!(u32::from_le_bytes(glb[8..12].try_into().unwrap()) as usize, glb.len());
+        let json_len = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+        assert_eq!(&glb[16..20], b"JSON");
+        assert_eq!(json_len % 4, 0);
+        let json: serde_json::Value = serde_json::from_slice(&glb[20..20 + json_len]).unwrap();
+        assert_eq!(json["asset"]["version"], "2.0");
+        assert_eq!(json["accessors"][0]["count"], 4);
+        assert_eq!(json["accessors"][2]["count"], 12);
+        let bin_hdr = 20 + json_len;
+        let bin_len = u32::from_le_bytes(glb[bin_hdr..bin_hdr + 4].try_into().unwrap()) as usize;
+        assert_eq!(&glb[bin_hdr + 4..bin_hdr + 8], b"BIN\0");
+        assert_eq!(bin_len, 4 * 12 + 4 * 12 + 12 * 4);
+        assert_eq!(bin_hdr + 8 + bin_len, glb.len());
     }
 
     #[test]
     fn the_extension_chooses_the_format() {
         assert_eq!(MeshFormat::of(Path::new("a/b.3MF")), Some(MeshFormat::ThreeMf));
         assert_eq!(MeshFormat::of(Path::new("x.obj")), Some(MeshFormat::Obj));
+        assert_eq!(MeshFormat::of(Path::new("model.GLB")), Some(MeshFormat::Glb));
         assert_eq!(MeshFormat::of(Path::new("x.txt")), None);
     }
 }

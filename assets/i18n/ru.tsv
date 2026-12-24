@@ -1269,3 +1269,102 @@ Off	Выкл
 ANONYMIZED	АНОНИМИЗИРОВАНО
 Cycle overlays	Переключить аннотации
 click to cycle	нажмите для смены
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Нет автовыравнивания: Cmd/Ctrl+поворот или Alt+колесо на этом снимке, затем Закрепить 3D
+Unread / None	Не прочитано / Нет
+In Progress	В работе
+Dictated	Надиктовано
+Finalized	Завершено
+Teaching	Обучение
+Study status	Статус исследования
+Protect from deletion	Защитить от удаления
+Remove delete protection	Снять защиту от удаления
+Hide series	Скрыть серию
+Unhide series	Показать серию
+Hidden series ({v0})	Скрытые серии ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	Пропущено защищенных исследований: {n}. Сначала снимите защиту правой кнопкой мыши.
+Mirror ROI (L↔R)	Отразить ROI (Л↔П)
+Clone ROI to Linked Viewports	Клонировать ROI в связанные окна
+Clone ROI to Other Viewports	Клонировать ROI в другие окна
+Only 2D ROIs can be mirrored horizontally.	Горизонтально можно отразить только 2D ROI.
+Mirrored ROI added across image midline (L↔R).	Отражённая ROI добавлена относительно средней линии (Л↔П).
+No compatible linked viewport found to clone ROI(s).	Не найдено совместимого связанного окна для клонирования ROI.
+Cloned {count} ROI(s) to {vps} viewport(s).	Клонировано ROI ({count}) в окна ({vps}).
+Film Sheet Composer (PDF)…	Компоновщик снимков на лист (PDF)…
+Film Sheet Composer (PDF)	Компоновщик снимков на лист (PDF)
++ Active Viewport	+ Активное окно
++ All Visible Viewports	+ Все видимые окна
++ Key Images	+ Ключевые снимки
+Grid:	Сетка:
+Page:	Страница:
+Landscape	Альбомная
+Dark film background	Тёмный фон плёнки
+Tile captions	Подписи снимков
+Header banner	Заголовок
+Header:	Заголовок:
+Export Film PDF…	Экспорт листа в PDF…
+{n} image(s) · {p} page(s) at {grid}	Изображений: {n} · стр.: {p} ({grid})
+Add at least one image before exporting.	Добавьте хотя бы одно изображение перед экспортом.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	PDF листа сохранён ({n} снимков, {p} стр.): {path}
+Film PDF export failed: {e}	Ошибка экспорта PDF листа: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Нажмите «+ Активное окно» или «+ Ключевые снимки», чтобы добавить изображения.
+No image loaded in the active viewport.	В активном окне нет загруженного изображения.
+Added {n} viewport image(s) to film sheet.	Добавлено изображений из окон: {n}.
+No Key Images marked in the active study.	В активном исследовании нет отмеченных ключевых снимков.
+Added {n} Key Image(s) to film sheet.	Добавлено ключевых снимков: {n}.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Экспорт 3D-поверхности (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Развеска маммографии 4 проекции (2D)
+Tomosynthesis 4-View Hanging (DBT)	Развеска томосинтеза 4 проекции (DBT)
+Estimate Breast Density (ACR A–D)	Оценка плотности молочной железы (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Применена маммографическая развеска {kind} {r}×{c} (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Плотность молочной железы: {pct}% фиброгландулярной ткани · {desc}
+Could not estimate breast density on this image.	Не удалось оценить плотность молочной железы на этом снимке.
+Early (15 min)	Ранняя (15 мин)
+Delayed (2 h)	Отсроченная (2 ч)
+Lesion counts:	Счёт очага:
+Thyroid counts:	Счёт щитовидной:
+Background counts:	Фоновый счёт:
+Delay interval (h):	Интервал задержки (ч):
+Pre-stimulus	До стимуляции
+Post-stimulus	После стимуляции
+Left Parotid:	Левая околоушная:
+Right Parotid:	Правая околоушная:
+Left Submandibular:	Левая подчелюстная:
+Right Submandibular:	Правая подчелюстная:
+Bolus arrival (min):	Приход болюса (мин):
+Hematocrit:	Гематокрит:
+Tissue Gd concentration curve (Parker AIF)	Кривая концентрации Gd в ткани (AIF Паркера)
+Add timepoint	Добавить точку
+Urgent	Срочно
+Routine	Планово
+Worklist priority	Приоритет списка
+Set deadline…	Задать срок…
+Attach PDF…	Прикрепить PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Прикрепить внешний PDF-отчёт или документ к этому исследованию
+Priors ({n}):	Предыдущие ({n}):
+⇄ Compare	⇄ Сравнить
+Set Study Deadline	Задать срок исследования
+Due date / time (e.g. 2026-12-24 18:00):	Срок (например, 2026-12-24 18:00):
+Attached PDF: {label}	PDF прикреплён: {label}
+Attached PDF file no longer exists on disk.	Прикреплённый PDF-файл больше не найден на диске.
+Mosaic (Lightbox)	Мозаика (негатоскоп)
+Off (1×1)	Выкл (1×1)
+2×2 (4 slices)	2×2 (4 среза)
+3×3 (9 slices)	3×3 (9 срезов)
+4×4 (16 slices)	4×4 (16 срезов)
+Mosaic {g}×{g} · Double-click a slice to zoom	Мозаика {g}×{g} · Двойной клик для увеличения среза
+Export ROIs as DICOM RTSTRUCT (.dcm)…	Экспорт ROI как DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	Импорт DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	Коррекция движения (выровнять серию)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Нарисуйте хотя бы одну замкнутую ROI перед экспортом RTSTRUCT.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	Экспортирован DICOM RTSTRUCT ({n} структур): {path}
+No RTSTRUCT contours matched the active series geometry.	Ни один контур RTSTRUCT не совпал с геометрией активной серии.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	Импортировано контуров RTSTRUCT: {n} (структур: {r}).
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Коррекция движения: выровнено кадров {n} по срезу {ref_s} (сдвиг до {s} пикс., поворот до {a}°).
+Additional Library Storage Locations	Дополнительные папки библиотеки
++ Add Storage Folder…	+ Добавить папку…
+Rescan Extra Locations	Пересканировать папки
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Толщина слэба — основная отметка 50 мм, потяните дальше для дополнительных ступеней до всего объёма
+Main	Основн.
+Extra (>50 mm)	Доп. (>50 мм)
+Slab thickness stops (50 mm main + extra thick stops)	Ступени толщины (основная 50 мм + дополнительные)

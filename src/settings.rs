@@ -23,6 +23,16 @@ pub struct HangingProtocol {
     pub auto_mpr: bool,
 }
 
+/// Persisted multi-monitor window geometry and preferred viewport tiling (`0.9.50`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WindowLayout {
+    pub pos: Option<[f32; 2]>,
+    pub size: [f32; 2],
+    pub maximized: bool,
+    pub tiling_rows: usize,
+    pub tiling_cols: usize,
+}
+
 /// Typed wrapper around `Database` settings so setting keys are not scattered across UI code.
 pub struct AppSettings<'a> {
     db: &'a Database,
@@ -56,6 +66,41 @@ impl<'a> AppSettings<'a> {
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default();
         let _ = self.db.set_setting("custom_studies_dir", &val);
+    }
+
+    /// Additional local DICOM storage folders indexed alongside the primary managed library.
+    pub fn extra_storage_dirs(&self) -> Vec<PathBuf> {
+        self.db
+            .get_setting("extra_storage_dirs")
+            .and_then(|json| serde_json::from_str::<Vec<String>>(&json).ok())
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|s| !s.trim().is_empty())
+            .map(PathBuf::from)
+            .collect()
+    }
+
+    pub fn set_extra_storage_dirs(&self, dirs: &[PathBuf]) {
+        let strs: Vec<String> = dirs
+            .iter()
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect();
+        if let Ok(json) = serde_json::to_string(&strs) {
+            let _ = self.db.set_setting("extra_storage_dirs", &json);
+        }
+    }
+
+    /// Saved multi-monitor window position, size, maximized flag, and viewport tiling.
+    pub fn window_layout(&self) -> Option<WindowLayout> {
+        self.db
+            .get_setting("window_layout")
+            .and_then(|json| serde_json::from_str::<WindowLayout>(&json).ok())
+    }
+
+    pub fn set_window_layout(&self, layout: &WindowLayout) {
+        if let Ok(json) = serde_json::to_string(layout) {
+            let _ = self.db.set_setting("window_layout", &json);
+        }
     }
 
     pub fn copy_to_library_policy(&self) -> CopyToLibraryPolicy {
@@ -469,5 +514,19 @@ mod tests {
         recent.add("1.2.3", "default", None, 10);
         settings.set_recent_studies(&recent);
         assert_eq!(settings.recent_studies(), recent);
+
+        let extra = vec![PathBuf::from("/mnt/nas/dicom"), PathBuf::from("/data/teaching")];
+        settings.set_extra_storage_dirs(&extra);
+        assert_eq!(settings.extra_storage_dirs(), extra);
+
+        let layout = WindowLayout {
+            pos: Some([1920.0, 40.0]),
+            size: [1600.0, 960.0],
+            maximized: false,
+            tiling_rows: 1,
+            tiling_cols: 2,
+        };
+        settings.set_window_layout(&layout);
+        assert_eq!(settings.window_layout(), Some(layout));
     }
 }

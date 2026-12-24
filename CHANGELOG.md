@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.50] - 2026-12-24
+
+### Added
+- **Two-Stage Slab Thickness Scale Beyond 50 mm** (`src/imaging/slab_scale.rs`, `src/ui/toolbar.rs`): keeps fine exponential control up to a marked **50 mm main stop** (track notch + magnetic detent) and extends past 50 mm through clean clinical extra stops (`75`, `100`, `125`, `150`, `200`, … up to **Full** volume thickness), plus a **`▾`** quick-stops menu beside the thickness box.
+- **GPU-Accelerated In-Viewport Mosaic / Lightbox Mode** (`src/app/viewport.rs`, `src/ui/toolbar.rs`): switch any viewport to a `2×2`, `3×3`, or `4×4` multi-slice GPU lightbox with page-step wheel scrolling and double-click to zoom into any tile.
+- **Interactive Film Sheet Composer Modal** (`src/report/film_composer.rs`, `src/app/film_view.rs`): arrange study slices and key images into multi-page `1×1`–`3×4` grids and export dark-film or white-paper PDF sheets.
+- **Mammography / Tomosynthesis 4-View Hanging Protocol & ACR Density** (`src/imaging/mammo_hanging.rs`, `src/app/mod.rs`): automatic `RCC / LCC / RMLO / LMLO` hanging for `MG`/`BTO` studies with chest-wall orientation and an ACR BI-RADS `A–D` breast density estimator.
+- **DICOM `RTSTRUCT` Export & Import + 2D Stack Motion Correction** (`src/imaging/rtstruct.rs`, `src/imaging/motion_correction.rs`, `src/app/mod.rs`): export/import radiotherapy contour sets (`1.2.840.10008.5.1.4.1.1.481.3`) and run rigid 2D slice-to-slice motion correction on dynamic or shaky stacks.
+- **Binary glTF 2.0 (`.glb`) 3D Surface Export** (`src/imaging/mesh_io.rs`): export smooth-normal 3D surface meshes ready for web viewers, presentations, and 3D software alongside `.stl`, `.3mf`, `.obj`, and `.ply`.
+- **Parathyroid MIBI, Salivary Gland NM & DCE-MRI Extended Tofts** (`src/imaging/nuclear_medicine.rs`, `src/imaging/mr_quant.rs`, `src/app/guided_view.rs`): adds dual-phase Tc-99m MIBI parathyroid washout, salivary gland uptake/excretion indices, and Extended Tofts DCE-MRI (`Ktrans`, `ve`, `vp`, `kep` with Parker AIF).
+- **ROI Horizontal Mirroring (`L ↔ R`) & Cross-Viewport Cloning** (`src/app/mod.rs`, `src/app/viewport.rs`): flip measurements horizontally for contralateral comparison and clone ROIs onto linked or other open viewports.
+- **Library Worklist Upgrades & Multi-Monitor Persistence** (`src/db.rs`, `src/settings.rs`, `src/main.rs`, `src/app/{mod,browser,modals}.rs`): adds study status (`Unread / In Progress / Dictated / Finalized / Teaching`), delete protection (`🔒`), hidden series drawer, worklist priority (`STAT / Urgent / Routine`) & deadlines, prior-studies quick-compare bar, attached external PDFs, multi-monitor window layout memory, and additional Library storage folders.
+
+### Fixed
+- **Smooth Ribs, Scapula & Torso Bones in Thick-Slab MIP and 3D VR** (`src/gpu_view.rs`, `src/volume.rs`, `src/imaging/cpr.rs`): eliminated concentric wood-grain/contour banding on thin curved bones at 50 mm+ MIP and in 3D VR by raising slab sampling to sub-voxel stepping (up to 512 GPU / 256 CPU & CPR), adding ray jitter and 5-plane integer-grid Catmull-Rom cubic peak/trough reconstruction, raising 3D VR step density up to 1,536 steps (offscreen-cached at 0% idle GPU), adding overshoot-safe cubic Z interpolation for thicker-slice body CTs, and refining outer cortical bone surface crossings.
+- **Cross-Study 3D CT Registration & macOS Manual Rotation** (`src/volume.rs`, `src/app/mpr_sync.rs`, `src/app/viewport.rs`): improved automatic alignment for chest/abdomen/TAP studies with opposite Z offsets or large patient roll, fixed `Ctrl`/`Cmd+Rotate` manual orientation on macOS, and added **Lock 3D Sync**.
+
 ## [0.9.49] - 2026-12-21
 
 ### Added

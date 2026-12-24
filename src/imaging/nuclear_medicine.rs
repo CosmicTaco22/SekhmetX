@@ -25,14 +25,18 @@ pub enum NucMedStudy {
     GastricEmptying,
     HidaGbef,
     DmsaThyroid,
+    ParathyroidMibi,
+    SalivaryGland,
 }
 
 impl NucMedStudy {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 6] = [
         Self::Renogram,
         Self::GastricEmptying,
         Self::HidaGbef,
         Self::DmsaThyroid,
+        Self::ParathyroidMibi,
+        Self::SalivaryGland,
     ];
 
     pub fn label(self, es: bool) -> &'static str {
@@ -45,6 +49,10 @@ impl NucMedStudy {
             (Self::HidaGbef, true) => "HIDA (FEVB)",
             (Self::DmsaThyroid, false) => "DMSA & Thyroid RAIU",
             (Self::DmsaThyroid, true) => "DMSA y captación tiroidea",
+            (Self::ParathyroidMibi, false) => "Parathyroid (MIBI)",
+            (Self::ParathyroidMibi, true) => "Paratiroides (MIBI)",
+            (Self::SalivaryGland, false) => "Salivary Glands",
+            (Self::SalivaryGland, true) => "Glándulas salivales",
         }
     }
 }
@@ -329,6 +337,167 @@ pub fn compute_dmsa_and_thyroid(
     })
 }
 
+/// Dual-phase Tc-99m Sestamibi parathyroid scintigraphy result (EANM 2021).
+#[derive(Debug, Clone)]
+pub struct ParathyroidMibiResult {
+    pub early_lt_ratio: f64,
+    pub delayed_lt_ratio: f64,
+    pub lesion_washout_pct: f64,
+    pub thyroid_washout_pct: f64,
+    pub retention_index_pct: f64,
+    pub flag: ClinicalFlag,
+    pub interpretation_en: String,
+    pub interpretation_es: String,
+}
+
+/// Computes dual-phase Tc-99m MIBI lesion-to-thyroid ratios and decay-corrected washout.
+/// `early` and `delayed` hold `[lesion_counts, thyroid_counts, background_counts]`.
+pub fn compute_parathyroid_mibi(
+    early: [f64; 3],
+    delayed: [f64; 3],
+    delay_hours: f64,
+) -> Option<ParathyroidMibiResult> {
+    let l_early = (early[0] - early[2]).max(0.0);
+    let t_early = (early[1] - early[2]).max(0.0);
+    if l_early <= 0.0 || t_early <= 0.0 {
+        return None;
+    }
+    let dt = delay_hours.max(0.0);
+    let l_del = decay_correct((delayed[0] - delayed[2]).max(0.0), dt, TC99M_HALF_LIFE_H);
+    let t_del = decay_correct((delayed[1] - delayed[2]).max(0.0), dt, TC99M_HALF_LIFE_H);
+    if t_del <= 0.0 {
+        return None;
+    }
+    let early_lt_ratio = l_early / t_early;
+    let delayed_lt_ratio = l_del / t_del;
+    let lesion_washout_pct = ((l_early - l_del) / l_early) * 100.0;
+    let thyroid_washout_pct = ((t_early - t_del) / t_early) * 100.0;
+    let retention_index_pct = ((delayed_lt_ratio - early_lt_ratio) / early_lt_ratio) * 100.0;
+    let diff_wo = thyroid_washout_pct - lesion_washout_pct;
+
+    let (flag, desc_en, desc_es) =
+        if (delayed_lt_ratio >= 1.25 && delayed_lt_ratio > early_lt_ratio * 1.10)
+            || (diff_wo >= 15.0 && delayed_lt_ratio >= 1.15)
+        {
+            (
+                ClinicalFlag::Abnormal,
+                "Focal delayed retention (high suspicion for parathyroid adenoma)",
+                "Retención focal tardía (alta sospecha de adenoma paratiroideo)",
+            )
+        } else if delayed_lt_ratio >= 1.05 || diff_wo >= 5.0 {
+            (
+                ClinicalFlag::Borderline,
+                "Mild differential retention (correlate with neck US / SPECT-CT)",
+                "Retención diferencial leve (correlacionar con ecografía / SPECT-TC)",
+            )
+        } else {
+            (
+                ClinicalFlag::Normal,
+                "Physiological washout without focal parathyroid retention",
+                "Lavado fisiológico sin retención paratiroidea focal",
+            )
+        };
+
+    Some(ParathyroidMibiResult {
+        early_lt_ratio,
+        delayed_lt_ratio,
+        lesion_washout_pct,
+        thyroid_washout_pct,
+        retention_index_pct,
+        flag,
+        interpretation_en: format!(
+            "Parathyroid MIBI: Early L/T {:.2} -> Delayed L/T {:.2} (RI {:+.1}%, lesion WO {:.1}% vs thyroid WO {:.1}%) — {}.",
+            early_lt_ratio, delayed_lt_ratio, retention_index_pct, lesion_washout_pct, thyroid_washout_pct, desc_en
+        ),
+        interpretation_es: format!(
+            "Paratiroides MIBI: L/T precoz {:.2} -> L/T tardío {:.2} (IR {:+.1}%, lavado lesión {:.1}% vs tiroides {:.1}%) — {}.",
+            early_lt_ratio, delayed_lt_ratio, retention_index_pct, lesion_washout_pct, thyroid_washout_pct, desc_es
+        ),
+    })
+}
+
+/// Quantitative Tc-99m Pertechnetate salivary gland scintigraphy result.
+#[derive(Debug, Clone)]
+pub struct SalivaryResult {
+    pub parotid_l_ef_pct: f64,
+    pub parotid_r_ef_pct: f64,
+    pub submand_l_ef_pct: f64,
+    pub submand_r_ef_pct: f64,
+    pub parotid_l_share_pct: f64,
+    pub submand_l_share_pct: f64,
+    pub flag: ClinicalFlag,
+    pub interpretation_en: String,
+    pub interpretation_es: String,
+}
+
+/// Computes stimulated Excretion Fraction (EF %) and L/R uptake symmetry for parotid and
+/// submandibular glands. Each `[pre, post]` array holds pre- and post-sialogogue counts.
+pub fn compute_salivary_scintigraphy(
+    parotid_l: [f64; 2],
+    parotid_r: [f64; 2],
+    submand_l: [f64; 2],
+    submand_r: [f64; 2],
+    bg: f64,
+) -> Option<SalivaryResult> {
+    let ef = |pair: [f64; 2]| -> Option<(f64, f64)> {
+        let pre = (pair[0] - bg).max(0.0);
+        let post = (pair[1] - bg).max(0.0);
+        if pre <= 0.0 {
+            return None;
+        }
+        Some((pre, ((pre - post) / pre) * 100.0))
+    };
+    let (pl_pre, parotid_l_ef_pct) = ef(parotid_l)?;
+    let (pr_pre, parotid_r_ef_pct) = ef(parotid_r)?;
+    let (sl_pre, submand_l_ef_pct) = ef(submand_l)?;
+    let (sr_pre, submand_r_ef_pct) = ef(submand_r)?;
+
+    let parotid_l_share_pct = (pl_pre / (pl_pre + pr_pre)) * 100.0;
+    let submand_l_share_pct = (sl_pre / (sl_pre + sr_pre)) * 100.0;
+
+    let min_parotid = parotid_l_ef_pct.min(parotid_r_ef_pct);
+    let min_submand = submand_l_ef_pct.min(submand_r_ef_pct);
+    let (flag, desc_en, desc_es) = if min_parotid < 30.0 || min_submand < 30.0 {
+        (
+            ClinicalFlag::Abnormal,
+            "Markedly reduced stimulated excretion (<30%): sialadenitis, ductal obstruction, or Sjögren syndrome",
+            "Excreción estimulada marcadamente reducida (<30%): sialoadenitis, obstrucción ductal o síndrome de Sjögren",
+        )
+    } else if min_parotid < 45.0 || min_submand < 40.0 {
+        (
+            ClinicalFlag::Borderline,
+            "Mildly reduced salivary excretion (parotid normal ≥45%, submandibular ≥40%)",
+            "Excreción salival levemente reducida (parótida normal ≥45%, submandibular ≥40%)",
+        )
+    } else {
+        (
+            ClinicalFlag::Normal,
+            "Normal bilateral salivary uptake and sialogogue excretion",
+            "Captación y excreción salival bilateral normales tras estímulo",
+        )
+    };
+
+    Some(SalivaryResult {
+        parotid_l_ef_pct,
+        parotid_r_ef_pct,
+        submand_l_ef_pct,
+        submand_r_ef_pct,
+        parotid_l_share_pct,
+        submand_l_share_pct,
+        flag,
+        interpretation_en: format!(
+            "Salivary EF: Parotid L {:.1}% / R {:.1}% (L share {:.0}%), Submandibular L {:.1}% / R {:.1}% (L share {:.0}%) — {}.",
+            parotid_l_ef_pct, parotid_r_ef_pct, parotid_l_share_pct,
+            submand_l_ef_pct, submand_r_ef_pct, submand_l_share_pct, desc_en
+        ),
+        interpretation_es: format!(
+            "FE salival: Parótida I {:.1}% / D {:.1}% (I {:.0}%), Submandibular I {:.1}% / D {:.1}% (I {:.0}%) — {}.",
+            parotid_l_ef_pct, parotid_r_ef_pct, parotid_l_share_pct,
+            submand_l_ef_pct, submand_r_ef_pct, submand_l_share_pct, desc_es
+        ),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -357,5 +526,40 @@ mod tests {
         assert!((dt.dmsa_left_pct - 50.0).abs() < 1e-6);
         assert!((dt.raiu_pct.unwrap() - 25.0).abs() < 1e-6);
         assert_eq!(dt.flag, ClinicalFlag::Normal);
+    }
+
+    #[test]
+    fn parathyroid_mibi_and_salivary_scintigraphy_detect_abnormal_retention_and_excretion() {
+        // Adenoma: early L/T = 1.2, delayed thyroid washes out faster -> delayed L/T = 1.8
+        let para = compute_parathyroid_mibi([1300.0, 1100.0, 100.0], [820.0, 500.0, 100.0], 2.0).unwrap();
+        assert!((para.early_lt_ratio - 1.2).abs() < 1e-6);
+        assert!((para.delayed_lt_ratio - 1.8).abs() < 1e-6);
+        assert!(para.retention_index_pct > 45.0);
+        assert_eq!(para.flag, ClinicalFlag::Abnormal);
+
+        // Normal salivary excretion (60% parotid, 50% submandibular)
+        let sal_ok = compute_salivary_scintigraphy(
+            [1100.0, 500.0],
+            [1100.0, 500.0],
+            [900.0, 500.0],
+            [900.0, 500.0],
+            100.0,
+        )
+        .unwrap();
+        assert!((sal_ok.parotid_l_ef_pct - 60.0).abs() < 1e-6);
+        assert!((sal_ok.submand_l_ef_pct - 50.0).abs() < 1e-6);
+        assert_eq!(sal_ok.flag, ClinicalFlag::Normal);
+
+        // Reduced left parotid EF (20% < 30%) -> Abnormal
+        let sal_abn = compute_salivary_scintigraphy(
+            [1100.0, 900.0],
+            [1100.0, 500.0],
+            [900.0, 500.0],
+            [900.0, 500.0],
+            100.0,
+        )
+        .unwrap();
+        assert!((sal_abn.parotid_l_ef_pct - 20.0).abs() < 1e-6);
+        assert_eq!(sal_abn.flag, ClinicalFlag::Abnormal);
     }
 }

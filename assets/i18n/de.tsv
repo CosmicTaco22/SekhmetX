@@ -1269,3 +1269,102 @@ Off	Aus
 ANONYMIZED	ANONYMISIERT
 Cycle overlays	Einblendungen durchschalten
 click to cycle	zum Wechseln klicken
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Nicht automatisch ausgerichtet: Cmd/Strg+Drehen oder Alt+Scrollen in diesem Bild, dann 3D-Sync sperren
+Unread / None	Ungelesen / Keine
+In Progress	In Bearbeitung
+Dictated	Diktiert
+Finalized	Abgeschlossen
+Teaching	Lehre
+Study status	Studienstatus
+Protect from deletion	Vor Löschen schützen
+Remove delete protection	Löschschutz entfernen
+Hide series	Serie ausblenden
+Unhide series	Serie einblenden
+Hidden series ({v0})	Ausgeblendete Serien ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} geschützte Studie(n) übersprungen. Zum Entsperren zuerst rechtsklicken.
+Mirror ROI (L↔R)	ROI spiegeln (L↔R)
+Clone ROI to Linked Viewports	ROI auf verknüpfte Ansichtsfenster klonen
+Clone ROI to Other Viewports	ROI auf andere Ansichtsfenster klonen
+Only 2D ROIs can be mirrored horizontally.	Nur 2D-ROIs können horizontal gespiegelt werden.
+Mirrored ROI added across image midline (L↔R).	Gespiegelte ROI über die Bildmitte hinzugefügt (L↔R).
+No compatible linked viewport found to clone ROI(s).	Kein kompatibles verknüpftes Ansichtsfenster zum Klonen gefunden.
+Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI(s) auf {vps} Ansichtsfenster geklont.
+Film Sheet Composer (PDF)…	Filmbogen-Composer (PDF)…
+Film Sheet Composer (PDF)	Filmbogen-Composer (PDF)
++ Active Viewport	+ Aktives Ansichtsfenster
++ All Visible Viewports	+ Alle sichtbaren Fenster
++ Key Images	+ Schlüsselbilder
+Grid:	Raster:
+Page:	Seite:
+Landscape	Querformat
+Dark film background	Dunkler Filmhintergrund
+Tile captions	Bildunterschriften
+Header banner	Kopfzeile
+Header:	Kopfzeile:
+Export Film PDF…	Film-PDF exportieren…
+{n} image(s) · {p} page(s) at {grid}	{n} Bild(er) · {p} Seite(n) im {grid}-Raster
+Add at least one image before exporting.	Bitte zuerst mindestens ein Bild hinzufügen.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	Filmbogen-PDF gespeichert ({n} Bilder, {p} Seite(n)): {path}
+Film PDF export failed: {e}	Film-PDF-Export fehlgeschlagen: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Klicken Sie auf „+ Aktives Ansichtsfenster“ oder „+ Schlüsselbilder“, um diesen Bogen zu füllen.
+No image loaded in the active viewport.	Im aktiven Ansichtsfenster ist kein Bild geladen.
+Added {n} viewport image(s) to film sheet.	{n} Ansichtsfenster-Bild(er) zum Filmbogen hinzugefügt.
+No Key Images marked in the active study.	Keine Schlüsselbilder in der aktiven Studie markiert.
+Added {n} Key Image(s) to film sheet.	{n} Schlüsselbild(er) zum Filmbogen hinzugefügt.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D-Oberfläche exportieren (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Mammografie 4-Ansichten-Hanging (2D)
+Tomosynthesis 4-View Hanging (DBT)	Tomosynthese 4-Ansichten-Hanging (DBT)
+Estimate Breast Density (ACR A–D)	Brustdichte schätzen (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} Mammografie-Hanging angewendet (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Brustdichte: {pct}% fibroglandulär · {desc}
+Could not estimate breast density on this image.	Brustdichte konnte auf diesem Bild nicht geschätzt werden.
+Early (15 min)	Früh (15 Min.)
+Delayed (2 h)	Spät (2 Std.)
+Lesion counts:	Läsions-Counts:
+Thyroid counts:	Schilddrüsen-Counts:
+Background counts:	Hintergrund-Counts:
+Delay interval (h):	Verzögerungsintervall (Std.):
+Pre-stimulus	Vor Stimulation
+Post-stimulus	Nach Stimulation
+Left Parotid:	Linke Parotis:
+Right Parotid:	Rechte Parotis:
+Left Submandibular:	Linke Submandibularis:
+Right Submandibular:	Rechte Submandibularis:
+Bolus arrival (min):	Bolusankunft (Min.):
+Hematocrit:	Hämatokrit:
+Tissue Gd concentration curve (Parker AIF)	Gewebe-Gd-Konzentrationskurve (Parker-AIF)
+Add timepoint	Zeitpunkt hinzufügen
+Urgent	Dringend
+Routine	Routine
+Worklist priority	Arbeitslisten-Priorität
+Set deadline…	Frist festlegen…
+Attach PDF…	PDF anhängen…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Einen externen PDF-Befund oder ein Dokument an diese Studie anhängen
+Priors ({n}):	Voruntersuchungen ({n}):
+⇄ Compare	⇄ Vergleichen
+Set Study Deadline	Studienfrist festlegen
+Due date / time (e.g. 2026-12-24 18:00):	Fälligkeitsdatum / -zeit (z. B. 2026-12-24 18:00):
+Attached PDF: {label}	PDF angehängt: {label}
+Attached PDF file no longer exists on disk.	Die angehängte PDF-Datei existiert nicht mehr auf dem Datenträger.
+Mosaic (Lightbox)	Mosaik (Leuchtkasten)
+Off (1×1)	Aus (1×1)
+2×2 (4 slices)	2×2 (4 Schichten)
+3×3 (9 slices)	3×3 (9 Schichten)
+4×4 (16 slices)	4×4 (16 Schichten)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaik {g}×{g} · Doppelklick auf Schicht zum Vergrößern
+Export ROIs as DICOM RTSTRUCT (.dcm)…	ROIs als DICOM RTSTRUCT (.dcm) exportieren…
+Import DICOM RTSTRUCT (.dcm)…	DICOM RTSTRUCT (.dcm) importieren…
+Motion Correction (Align Stack)	Bewegungskorrektur (Stapel ausrichten)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Bitte zuerst mindestens eine geschlossene ROI zeichnen.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT exportiert ({n} Struktur(en)): {path}
+No RTSTRUCT contours matched the active series geometry.	Keine RTSTRUCT-Konturen passten zur Geometrie der aktiven Serie.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{n} RTSTRUCT-Kontur(en) aus {r} Struktur(en) importiert.
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Bewegungskorrektur hat {n} Bild(er) an Schicht {ref_s} ausgerichtet (max. {s} px, {a}°).
+Additional Library Storage Locations	Zusätzliche Bibliotheks-Speicherorte
++ Add Storage Folder…	+ Speicherordner hinzufügen…
+Rescan Extra Locations	Zusätzliche Orte neu scannen
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Schichtdicke — Hauptstopp bei 50 mm, weiterziehen für Extrastufen bis zum Gesamtvolumen
+Main	Haupt
+Extra (>50 mm)	Extra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Schichtdickenstufen (50 mm Hauptstopp + Extrastufen)

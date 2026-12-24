@@ -13,6 +13,7 @@ mod modals;
 mod mpr_sync;
 mod overlays;
 mod photo_view;
+mod film_view;
 mod report_view;
 mod share;
 mod routing_view;
@@ -26,6 +27,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
+use std::time::Instant;
 
 use eframe::egui::{
     self, pos2, vec2, Align2, Color32, ColorImage, FontId, Key, Pos2, Rect, Sense, Stroke,
@@ -114,7 +116,7 @@ pub(crate) enum AlbumAction {
     EditSmart(Option<i64>),
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Measure {
     /// End points in unrotated image pixel coordinates.
     Length(Pos2, Pos2),
@@ -302,6 +304,52 @@ impl Measure {
             }
         };
         Some((mapped, kept_pixels))
+    }
+
+    /// Mirrors a 2D ROI left-to-right across the vertical midline of an image of width `image_width`
+    /// (`x -> (image_width - 1) - x`). Returns `None` for cross-slice 3D patient-space measures.
+    pub(crate) fn mirror_horizontal(&self, image_width: u32) -> Option<Self> {
+        if image_width < 2 {
+            return None;
+        }
+        let max_x = (image_width - 1) as f32;
+        let flip = |p: Pos2| pos2(max_x - p.x, p.y);
+        let mirrored = match self {
+            Self::Length(a, b) => Self::Length(flip(*a), flip(*b)),
+            Self::Angle(a, v, b) => Self::Angle(flip(*a), flip(*v), flip(*b)),
+            Self::Cobb(a1, b1, a2, b2) => {
+                Self::Cobb(flip(*a1), flip(*b1), flip(*a2), flip(*b2))
+            }
+            Self::Arrow { tip, tail, text } => Self::Arrow {
+                tip: flip(*tip),
+                tail: flip(*tail),
+                text: text.clone(),
+            },
+            Self::Oval(a, b) => Self::Oval(flip(*a), flip(*b)),
+            Self::Rect(a, b) => Self::Rect(flip(*a), flip(*b)),
+            Self::Polygon(pts) => Self::Polygon(pts.iter().copied().map(flip).collect()),
+            Self::Pencil(pts) => Self::Pencil(pts.iter().copied().map(flip).collect()),
+            Self::OpenPolygon(pts) => Self::OpenPolygon(pts.iter().copied().map(flip).collect()),
+            Self::Point(p) => Self::Point(flip(*p)),
+            Self::Brush { name, mask, color } => {
+                if mask.is_empty() || mask.width <= 0 || mask.height <= 0 {
+                    return None;
+                }
+                let mut m = mask.clone();
+                m.up_left_x = (image_width as i32) - (mask.up_left_x + mask.width);
+                let w = mask.width as usize;
+                for row in m.buffer.chunks_exact_mut(w) {
+                    row.reverse();
+                }
+                Self::Brush {
+                    name: name.clone(),
+                    mask: m,
+                    color: *color,
+                }
+            }
+            Self::VolumeLength { .. } | Self::VolumePath { .. } => return None,
+        };
+        Some(mirrored)
     }
 
     pub(crate) fn to_persisted(&self) -> crate::db::PersistedMeasure {
@@ -545,6 +593,8 @@ pub(crate) struct ViewportCell {
     pub(crate) vr_bg_color: [f32; 3],
     pub(crate) link_group: u8,
     pub(crate) fusion: FusionOverlayState,
+    /// In-viewport slice mosaic / lightbox grid (`1` = single slice, `2` = 2×2, `3` = 3×3, `4` = 4×4).
+    pub(crate) mosaic_grid: u8,
     mpr_seq: usize,
     texture: Option<TextureHandle>,
     rendered: Option<RenderKey>,
@@ -594,6 +644,7 @@ impl ViewportCell {
             vr_bg_color: [0.02, 0.02, 0.03],
             link_group: 0,
             fusion: FusionOverlayState::default(),
+            mosaic_grid: 1,
             mpr_seq: 0,
             texture: None,
             rendered: None,
@@ -609,6 +660,7 @@ impl ViewportCell {
         self.y_flipped = false;
         self.vr_yaw = 0.55;
         self.vr_pitch = -0.25;
+        self.mosaic_grid = 1;
     }
 
     fn reset_series_state(&mut self, sel: Option<(usize, usize)>) {
@@ -847,6 +899,16 @@ pub(crate) struct ViewerApp {
     pub(crate) teaching_form: Option<teaching_view::TeachingForm>,
     /// Study comments by study UID.
     pub(crate) study_comments: HashMap<String, String>,
+    pub(crate) study_statuses: HashMap<String, crate::db::StudyStatus>,
+    pub(crate) protected_studies: std::collections::HashSet<String>,
+    pub(crate) hidden_series: std::collections::HashSet<String>,
+    pub(crate) study_worklist: HashMap<String, crate::db::WorklistEntry>,
+    pub(crate) study_pdfs: HashMap<String, Vec<crate::db::AttachedPdf>>,
+    pub(crate) deadline_edit_target: Option<String>,
+    pub(crate) deadline_edit_text: String,
+    pub(crate) extra_storage_dirs: Vec<PathBuf>,
+    pub(crate) last_saved_window_layout: Option<crate::settings::WindowLayout>,
+    pub(crate) last_layout_save_at: Instant,
     /// The name being typed for a new album.
     pub(crate) new_album_name: Option<String>,
     /// The study the album being named will start with.
@@ -1085,6 +1147,7 @@ pub(crate) struct ViewerApp {
     pub(crate) scp_stop: Option<Arc<std::sync::atomic::AtomicBool>>,
     pub(crate) report_template: String,
     pub(crate) report_ed: report_view::ReportEditor,
+    pub(crate) film_composer: film_view::FilmComposerState,
     pub(crate) custom_shortcuts: HashMap<String, String>,
     pub(crate) show_detached_library: bool,
     pub(crate) meta_edit_field: usize,
@@ -1365,6 +1428,17 @@ impl ViewerApp {
             .as_ref()
             .map(|s| s.patient_links())
             .unwrap_or_default();
+        let saved_extra_dirs: Vec<PathBuf> = settings
+            .as_ref()
+            .map(|s| s.extra_storage_dirs())
+            .unwrap_or_default();
+        let saved_window_layout: Option<crate::settings::WindowLayout> = settings
+            .as_ref()
+            .and_then(|s| s.window_layout());
+        let initial_tiling = saved_window_layout
+            .as_ref()
+            .map(|wl| ViewportTiling::new(wl.tiling_rows.clamp(1, 4), wl.tiling_cols.clamp(1, 4)))
+            .unwrap_or_default();
         let saved_theme_mode = db
             .as_ref()
             .and_then(|d| d.get_setting("theme_mode"))
@@ -1378,7 +1452,7 @@ impl ViewerApp {
             horos_rx: None,
             scan_gen: 0,
             message: None,
-            tiling: ViewportTiling::default(),
+            tiling: initial_tiling,
             maximized_viewport: None,
             viewports,
             active_viewport: 0,
@@ -1434,6 +1508,16 @@ impl ViewerApp {
             anon_review: None,
             teaching_form: None,
             study_comments: HashMap::new(),
+            study_statuses: HashMap::new(),
+            protected_studies: std::collections::HashSet::new(),
+            hidden_series: std::collections::HashSet::new(),
+            study_worklist: HashMap::new(),
+            study_pdfs: HashMap::new(),
+            deadline_edit_target: None,
+            deadline_edit_text: String::new(),
+            extra_storage_dirs: saved_extra_dirs,
+            last_saved_window_layout: saved_window_layout,
+            last_layout_save_at: Instant::now(),
             new_album_name: None,
             new_album_for: None,
             comment_edit: None,
@@ -1619,6 +1703,7 @@ impl ViewerApp {
             scp_stop: None,
             report_template: saved_report_template,
             report_ed: Default::default(),
+            film_composer: Default::default(),
             custom_shortcuts: saved_custom_shortcuts,
             show_detached_library: false,
             meta_edit_field: 0,
@@ -2979,6 +3064,152 @@ impl ViewerApp {
         }
     }
 
+    /// Mirrors the selected ROI (or the most recent ROI on the active slice) left-to-right across
+    /// the image vertical midline, appending it as a single undoable step.
+    pub(crate) fn mirror_selected_roi_horizontal(&mut self, vp_idx: usize) {
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let Some(k) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let Some(list) = self.measures.get(&k) else {
+            return;
+        };
+        let src_measure = if let Some((ref sp, sfr, idx)) = self.selected_roi
+            && *sp == k.0
+            && sfr == k.1
+            && let Some(m) = list.get(idx)
+        {
+            Some(m.clone())
+        } else {
+            list.last().cloned()
+        };
+        let Some(src_measure) = src_measure else {
+            return;
+        };
+        let Some(mirrored) = src_measure.mirror_horizontal(frame.width) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "Only 2D ROIs can be mirrored horizontally.",
+                    "Solo los ROI 2D pueden espejarse horizontalmente.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let mut after = list.clone();
+        let new_idx = after.len();
+        after.push(mirrored);
+        self.apply_roi_batch(vec![(k.clone(), after)]);
+        self.selected_roi = Some((k.0, k.1, new_idx));
+        self.message = Some(
+            crate::i18n::l(
+                "Mirrored ROI added across image midline (L↔R).",
+                "ROI espejado añadido respecto a la línea media (I↔D).",
+            )
+            .to_string(),
+        );
+    }
+
+    /// Clones the selected ROI (or all ROIs on the active slice) to all other linked viewports
+    /// (or all other loaded viewports in the grid when unlinked), preserving physical mm geometry
+    /// across differing pixel spacings in a single atomic undo step.
+    pub(crate) fn clone_roi_to_linked_viewports(&mut self, vp_idx: usize) {
+        let Some(src_frame_raw) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let Some(src_key) = self.viewport_measure_key(vp_idx) else {
+            return;
+        };
+        let src_series_uid = self
+            .viewport_series(vp_idx)
+            .map(|s| s.uid.clone())
+            .unwrap_or_default();
+        let src_frame =
+            crate::roi::association::RoiCopyFrame::from_frame(&src_frame_raw, src_series_uid);
+
+        let to_clone: Vec<Measure> = if let Some((ref sp, sfr, idx)) = self.selected_roi
+            && *sp == src_key.0
+            && sfr == src_key.1
+            && let Some(m) = self.measures.get(&src_key).and_then(|v| v.get(idx))
+        {
+            vec![m.clone()]
+        } else {
+            self.measures.get(&src_key).cloned().unwrap_or_default()
+        };
+        if to_clone.is_empty() {
+            return;
+        }
+
+        let cell_count = self.tiling.cell_count();
+        let my_group = self.viewports[vp_idx].link_group;
+        let targets: Vec<usize> = (0..cell_count)
+            .filter(|&i| {
+                i != vp_idx
+                    && self.viewports[i].selected.is_some()
+                    && (my_group == 0 || self.viewports[i].link_group == my_group)
+            })
+            .collect();
+
+        let mut pending: HashMap<(PathBuf, u32), Vec<Measure>> = HashMap::new();
+        let mut target_vp_count = 0usize;
+        let mut cloned_total = 0usize;
+
+        for other in targets {
+            let Some(dst_frame_raw) = self.viewport_frame(other).cloned() else {
+                continue;
+            };
+            let Some(dst_key) = self.viewport_measure_key(other) else {
+                continue;
+            };
+            if dst_key == src_key {
+                continue;
+            }
+            let dst_series_uid = self
+                .viewport_series(other)
+                .map(|s| s.uid.clone())
+                .unwrap_or_default();
+            let dst_frame =
+                crate::roi::association::RoiCopyFrame::from_frame(&dst_frame_raw, dst_series_uid);
+
+            let entry = pending
+                .entry(dst_key.clone())
+                .or_insert_with(|| self.measures.get(&dst_key).cloned().unwrap_or_default());
+            let mut added_here = 0usize;
+            for m in &to_clone {
+                if let Some((mapped, _)) = m.remap_for_paste(&src_frame, &dst_frame)
+                    && !mapped.is_degenerate()
+                {
+                    entry.push(mapped);
+                    added_here += 1;
+                }
+            }
+            if added_here > 0 {
+                target_vp_count += 1;
+                cloned_total += added_here;
+            }
+        }
+
+        if cloned_total == 0 {
+            self.message = Some(
+                crate::i18n::l(
+                    "No compatible linked viewport found to clone ROI(s).",
+                    "No se encontró un visor enlazado compatible para clonar los ROI.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let batch: Vec<((PathBuf, u32), Vec<Measure>)> = pending.into_iter().collect();
+        self.apply_roi_batch(batch);
+        self.message = Some(crate::i18n::lf(
+            "Cloned {count} ROI(s) to {vps} viewport(s).",
+            "Se clonaron {count} ROI(s) a {vps} visor(es).",
+            &[("count", &cloned_total), ("vps", &target_vp_count)],
+        ));
+    }
+
     /// Returns `(storage_key, index_in_vec, Measure)` for all cross-slice patient-space ROIs
     /// belonging to the active viewport's series or frame of reference.
     pub(crate) fn volume_measures_for_viewport(
@@ -3649,6 +3880,7 @@ impl ViewerApp {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("STL", &["stl"])
             .add_filter("3MF", &["3mf"])
+            .add_filter("glTF Binary (GLB)", &["glb"])
             .add_filter("OBJ", &["obj"])
             .add_filter("PLY", &["ply"])
             .set_file_name("surface.stl")
@@ -3670,6 +3902,372 @@ impl ViewerApp {
                 self.message = Some(format!("STL export failed: {e}"));
             }
         }
+    }
+
+    /// Exports all closed planar ROIs in the active series as a DICOM RT Structure Set (`RTSTRUCT`).
+    pub(crate) fn export_active_rtstruct(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some((study, series)) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri).map(|se| (st.clone(), se.clone())))
+        else {
+            return;
+        };
+
+        let mut rt_rois: Vec<crate::imaging::rtstruct::RtRoi> = Vec::new();
+        let mut next_num = 1i32;
+
+        for (sl_i, sl) in series.slices.iter().enumerate() {
+            let key = (sl.path.clone(), sl.frame);
+            let Some(measures) = self.measures.get(&key) else {
+                continue;
+            };
+            let origin = sl.position.unwrap_or([0.0, 0.0, sl.slice_location.unwrap_or(sl_i as f64)]);
+            let ori = sl.orientation;
+            let (sp_y, sp_x) = sl.spacing.unwrap_or((1.0, 1.0));
+            let px_to_lps = |p: Pos2| -> [f64; 3] {
+                let x = p.x as f64 * sp_x;
+                let y = p.y as f64 * sp_y;
+                [
+                    origin[0] + ori[0] * x + ori[3] * y,
+                    origin[1] + ori[1] * x + ori[4] * y,
+                    origin[2] + ori[2] * x + ori[5] * y,
+                ]
+            };
+
+            for m in measures {
+                let (name, color, pts_px): (String, [u8; 3], Vec<Pos2>) = match m {
+                    Measure::Polygon(pts) | Measure::Pencil(pts) if pts.len() >= 3 => {
+                        (format!("ROI_{next_num}"), [255, 200, 60], pts.clone())
+                    }
+                    Measure::Rect(a, b) => (
+                        format!("Rect_{next_num}"),
+                        [80, 200, 255],
+                        vec![*a, pos2(b.x, a.y), *b, pos2(a.x, b.y)],
+                    ),
+                    Measure::Oval(a, b) => {
+                        let cx = (a.x + b.x) * 0.5;
+                        let cy = (a.y + b.y) * 0.5;
+                        let rx = (b.x - a.x).abs() * 0.5;
+                        let ry = (b.y - a.y).abs() * 0.5;
+                        let pts = (0..32)
+                            .map(|k| {
+                                let t = (k as f32 / 32.0) * std::f32::consts::TAU;
+                                pos2(cx + rx * t.cos(), cy + ry * t.sin())
+                            })
+                            .collect();
+                        (format!("Oval_{next_num}"), [120, 230, 140], pts)
+                    }
+                    Measure::Brush { name, mask, color } if !mask.is_empty() => {
+                        let x0 = mask.up_left_x as f32;
+                        let y0 = mask.up_left_y as f32;
+                        let x1 = (mask.up_left_x + mask.width) as f32;
+                        let y1 = (mask.up_left_y + mask.height) as f32;
+                        let lbl = if name.trim().is_empty() {
+                            format!("Brush_{next_num}")
+                        } else {
+                            name.clone()
+                        };
+                        (
+                            lbl,
+                            *color,
+                            vec![pos2(x0, y0), pos2(x1, y0), pos2(x1, y1), pos2(x0, y1)],
+                        )
+                    }
+                    _ => continue,
+                };
+                let points_lps: Vec<[f64; 3]> = pts_px.into_iter().map(px_to_lps).collect();
+                let contour = crate::imaging::rtstruct::RtContourSlice {
+                    sop_class_uid: String::new(),
+                    sop_instance_uid: String::new(),
+                    points_lps,
+                };
+                if let Some(existing) = rt_rois.iter_mut().find(|r| r.name == name) {
+                    existing.contours.push(contour);
+                } else {
+                    rt_rois.push(crate::imaging::rtstruct::RtRoi {
+                        number: next_num,
+                        name,
+                        color,
+                        contours: vec![contour],
+                    });
+                    next_num += 1;
+                }
+            }
+        }
+
+        if rt_rois.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.",
+                    "Dibuje al menos una ROI cerrada (Polígono, Óvalo, Rect, Lápiz o Pincel) antes de exportar RTSTRUCT.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM RTSTRUCT", &["dcm"])
+            .set_file_name("rtstruct.dcm")
+            .save_file()
+        else {
+            return;
+        };
+        let meta = crate::imaging::rtstruct::RtStructMeta {
+            patient_name: study.patient_name.clone(),
+            patient_id: study.patient_id.clone(),
+            birth_date: study.birth_date.clone(),
+            study_uid: study.uid.clone(),
+            study_date: study.date.clone(),
+            study_description: study.description.clone(),
+            frame_of_reference_uid: series.frame_of_reference_uid.clone().unwrap_or_default(),
+            label: if series.description.trim().is_empty() {
+                "SekhmetX".into()
+            } else {
+                series.description.clone()
+            },
+        };
+        match crate::imaging::rtstruct::write_rtstruct(&path, &meta, &rt_rois) {
+            Ok(()) => {
+                let n = rt_rois.len();
+                self.message = Some(crate::i18n::lf(
+                    "Exported DICOM RTSTRUCT ({n} structure(s)): {path}",
+                    "DICOM RTSTRUCT exportado ({n} estructura(s)): {path}",
+                    &[("n", &n), ("path", &path.display())],
+                ));
+            }
+            Err(e) => {
+                self.message = Some(format!("RTSTRUCT export failed: {e}"));
+            }
+        }
+    }
+
+    /// Imports contours from a DICOM `RTSTRUCT` `.dcm` file and projects them onto the active series.
+    pub(crate) fn import_rtstruct_to_active_series(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(series) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri))
+            .cloned()
+        else {
+            return;
+        };
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("DICOM RTSTRUCT", &["dcm"])
+            .pick_file()
+        else {
+            return;
+        };
+        let rois = match crate::imaging::rtstruct::read_rtstruct(&path) {
+            Ok(v) => v,
+            Err(e) => {
+                self.message = Some(format!("RTSTRUCT import failed: {e}"));
+                return;
+            }
+        };
+
+        let mut pending: HashMap<(PathBuf, u32), Vec<Measure>> = HashMap::new();
+        let mut contour_count = 0usize;
+
+        for roi in &rois {
+            for contour in &roi.contours {
+                let Some(p0) = contour.points_lps.first() else {
+                    continue;
+                };
+                // Pick the slice whose plane is closest to p0 along its normal.
+                let best_sl = series
+                    .slices
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(idx, sl)| {
+                        let org = sl.position?;
+                        let ori = sl.orientation;
+                        let n = [ori[6], ori[7], ori[8]];
+                        let d = ((p0[0] - org[0]) * n[0]
+                            + (p0[1] - org[1]) * n[1]
+                            + (p0[2] - org[2]) * n[2])
+                            .abs();
+                        Some((idx, d))
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1));
+                let Some((sl_idx, dist_mm)) = best_sl else {
+                    continue;
+                };
+                if dist_mm > 5.0 {
+                    continue;
+                }
+                let sl = &series.slices[sl_idx];
+                let Some(org) = sl.position else {
+                    continue;
+                };
+                let (sp_y, sp_x) = sl.spacing.unwrap_or((1.0, 1.0));
+                if sp_x <= 0.0 || sp_y <= 0.0 {
+                    continue;
+                }
+                let ori = sl.orientation;
+                let pts: Vec<Pos2> = contour
+                    .points_lps
+                    .iter()
+                    .map(|p| {
+                        let d = [p[0] - org[0], p[1] - org[1], p[2] - org[2]];
+                        let col_mm = d[0] * ori[0] + d[1] * ori[1] + d[2] * ori[2];
+                        let row_mm = d[0] * ori[3] + d[1] * ori[4] + d[2] * ori[5];
+                        pos2((col_mm / sp_x) as f32, (row_mm / sp_y) as f32)
+                    })
+                    .collect();
+                if pts.len() >= 3 {
+                    let k = (sl.path.clone(), sl.frame);
+                    let entry = pending
+                        .entry(k.clone())
+                        .or_insert_with(|| self.measures.get(&k).cloned().unwrap_or_default());
+                    entry.push(Measure::Polygon(pts));
+                    contour_count += 1;
+                }
+            }
+        }
+
+        if contour_count == 0 {
+            self.message = Some(
+                crate::i18n::l(
+                    "No RTSTRUCT contours matched the active series geometry.",
+                    "Ningún contorno RTSTRUCT coincidió con la geometría de la serie activa.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let batch: Vec<((PathBuf, u32), Vec<Measure>)> = pending.into_iter().collect();
+        self.apply_roi_batch(batch);
+        self.message = Some(crate::i18n::lf(
+            "Imported {n} RTSTRUCT contour(s) from {r} structure(s).",
+            "Se importaron {n} contorno(s) RTSTRUCT de {r} estructura(s).",
+            &[("n", &contour_count), ("r", &rois.len())],
+        ));
+    }
+
+    /// Rigidly aligns all frames of the active series to the active reference slice to reduce
+    /// in-plane patient motion (useful for dynamic / 4D / cine acquisitions).
+    pub(crate) fn motion_correct_active_series(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let Some(series) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| st.series.get(ri))
+            .cloned()
+        else {
+            return;
+        };
+        let n_slices = series.slices.len();
+        if n_slices < 2 {
+            return;
+        }
+        let ref_slice = self.viewports[vp_idx].slice.min(n_slices - 1);
+        let ref_key = SliceKey {
+            scan_gen: self.scan_gen,
+            study: si,
+            series: ri,
+            slice: ref_slice,
+        };
+        let ref_frame = match self.cache.get(&ref_key).cloned() {
+            Some(f) => f,
+            None => match crate::frame::load_frame(
+                &series.slices[ref_slice].path,
+                series.slices[ref_slice].frame,
+            ) {
+                Ok(f) => Arc::new(f),
+                Err(_) => return,
+            },
+        };
+        let (w, h) = (ref_frame.width as usize, ref_frame.height as usize);
+        let to_gray = |f: &Frame| -> Vec<f32> {
+            match &f.pixels {
+                crate::frame::Pixels::Gray(g) => g.clone(),
+                crate::frame::Pixels::Rgba(rgba) => rgba
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|c| 0.299 * c[0] as f32 + 0.587 * c[1] as f32 + 0.114 * c[2] as f32)
+                    .collect(),
+            }
+        };
+        let ref_gray = to_gray(&ref_frame);
+        let mut aligned_count = 0usize;
+        let mut max_shift = 0.0f32;
+        let mut max_angle = 0.0f32;
+
+        // Limit to 120 frames per invocation so UI stays responsive on huge 3D CTs.
+        let limit = n_slices.min(120);
+        for (sl_idx, sl) in series.slices.iter().enumerate().take(limit) {
+            if sl_idx == ref_slice {
+                continue;
+            }
+            let key = SliceKey {
+                scan_gen: self.scan_gen,
+                study: si,
+                series: ri,
+                slice: sl_idx,
+            };
+            let frame = match self.cache.get(&key).cloned() {
+                Some(f) => f,
+                None => match crate::frame::load_frame(&sl.path, sl.frame) {
+                    Ok(f) => Arc::new(f),
+                    Err(_) => continue,
+                },
+            };
+            if frame.width as usize != w || frame.height as usize != h {
+                continue;
+            }
+            let mov_gray = to_gray(&frame);
+            let tf = crate::imaging::motion_correction::register_frame_2d(
+                &ref_gray, &mov_gray, w, h, 12, 6.0,
+            );
+            let shift = (tf.dx * tf.dx + tf.dy * tf.dy).sqrt();
+            if shift > max_shift {
+                max_shift = shift;
+            }
+            if tf.angle_deg.abs() > max_angle {
+                max_angle = tf.angle_deg.abs();
+            }
+            let mut updated = (*frame).clone();
+            updated.pixels = match &frame.pixels {
+                crate::frame::Pixels::Gray(g) => crate::frame::Pixels::Gray(
+                    crate::imaging::motion_correction::resample_gray_rigid_2d(g, w, h, tf),
+                ),
+                crate::frame::Pixels::Rgba(rgba) => crate::frame::Pixels::Rgba(
+                    crate::imaging::motion_correction::resample_rgba_rigid_2d(rgba, w, h, tf),
+                ),
+            };
+            self.cache.insert(key, Arc::new(updated));
+            aligned_count += 1;
+        }
+        self.viewports[vp_idx].rendered = None;
+        self.viewports[vp_idx].last_gpu = None;
+        let s_str = format!("{max_shift:.1}");
+        let a_str = format!("{max_angle:.1}");
+        self.message = Some(crate::i18n::lf(
+            "Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).",
+            "Corrección de movimiento: {n} cuadro(s) alineados al corte {ref_s} (despl. máx {s} px, rot. máx {a}°).",
+            &[
+                ("n", &aligned_count),
+                ("ref_s", &(ref_slice + 1)),
+                ("s", &s_str),
+                ("a", &a_str),
+            ],
+        ));
     }
 
     /// Runs 2D Region Growing seeded at the last Point/Probe ROI on the active slice
@@ -4074,6 +4672,9 @@ impl ViewerApp {
             .find(|p| p.modality.eq_ignore_ascii_case(&modality))
             .cloned()
         else {
+            if modality.eq_ignore_ascii_case("MG") || modality.eq_ignore_ascii_case("BTO") {
+                return self.apply_mammography_hanging_for_study(si, false);
+            }
             return false;
         };
 
@@ -4092,6 +4693,80 @@ impl ViewerApp {
             }
         }
         true
+    }
+
+    /// Applies ACR/BI-RADS back-to-back Mammography / Tomosynthesis hanging (`RCC | LCC` over
+    /// `RMLO | LMLO`) to study `si`.
+    pub(crate) fn apply_mammography_hanging_for_study(
+        &mut self,
+        si: usize,
+        prefer_tomo: bool,
+    ) -> bool {
+        let Some(plan) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| crate::imaging::mammo_hanging::plan_mammography_hanging(st, prefer_tomo))
+        else {
+            return false;
+        };
+        self.tiling = ViewportTiling::new(plan.rows, plan.cols);
+        self.active_viewport = 0;
+        for (vp_idx, cell) in plan.cells.iter().enumerate() {
+            if let Some((ri, _slot)) = cell {
+                self.assign_series_to_viewport(vp_idx, Some((si, *ri)));
+                self.viewports[vp_idx].mpr_enabled = false;
+                self.viewports[vp_idx].mpr_auto_applied = true;
+            } else {
+                self.assign_series_to_viewport(vp_idx, None);
+            }
+        }
+        let kind = if prefer_tomo { "DBT" } else { "MG" };
+        self.message = Some(crate::i18n::lf(
+            "Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).",
+            "Colgamiento mamográfico {kind} {r}×{c} aplicado (RCC/LCC/RMLO/LMLO).",
+            &[("kind", &kind), ("r", &plan.rows), ("c", &plan.cols)],
+        ));
+        true
+    }
+
+    /// Estimates ACR BI-RADS breast density (A–D) from the active mammogram frame.
+    pub(crate) fn estimate_active_breast_density(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let mono1 = frame.inverts;
+        let pixels: Vec<f32> = match &frame.pixels {
+            crate::frame::Pixels::Gray(v) => v.clone(),
+            crate::frame::Pixels::Rgba(rgba) => rgba
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|c| 0.299 * c[0] as f32 + 0.587 * c[1] as f32 + 0.114 * c[2] as f32)
+                .collect(),
+        };
+        match crate::imaging::mammo_hanging::estimate_breast_density(&pixels, mono1) {
+            Some(est) => {
+                let es = self.lang == crate::i18n::Lang::Es;
+                let desc = est.description(es);
+                let pct = format!("{:.1}", est.dense_percent);
+                self.message = Some(crate::i18n::lf(
+                    "Breast Density: {pct}% fibroglandular · {desc}",
+                    "Densidad mamaria: {pct}% fibroglandular · {desc}",
+                    &[("pct", &pct), ("desc", &desc)],
+                ));
+            }
+            None => {
+                self.message = Some(
+                    crate::i18n::l(
+                        "Could not estimate breast density on this image.",
+                        "No se pudo estimar la densidad mamaria en esta imagen.",
+                    )
+                    .to_string(),
+                );
+            }
+        }
     }
 
     /// Computes total 3D volume (cm³) of closed ROIs drawn across slices of the active series.
@@ -6062,11 +6737,94 @@ impl ViewerApp {
         }
     }
 
-    /// Re-read albums and study comments from the library.
+    /// Re-read albums, study comments, workflow statuses, protected studies, and hidden series from the library.
     pub(crate) fn reload_albums_and_comments(&mut self) {
         if let Some(db) = &self.db {
             self.albums = db.load_albums().unwrap_or_default();
             self.study_comments = db.load_comments().unwrap_or_default();
+            self.study_statuses = db.load_study_statuses().unwrap_or_default();
+            self.protected_studies = db.load_protected_studies().unwrap_or_default();
+            self.hidden_series = db.load_hidden_series().unwrap_or_default();
+            self.study_worklist = db.load_worklist().unwrap_or_default();
+            self.study_pdfs = db.load_study_pdfs().unwrap_or_default();
+        }
+    }
+
+    /// Prompts for a PDF file and attaches it to `study_uid` in the Library database.
+    pub(crate) fn attach_pdf_to_study(&mut self, study_uid: &str) {
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("PDF", &["pdf"])
+            .pick_file()
+        else {
+            return;
+        };
+        let label = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("Document.pdf")
+            .to_string();
+        if let Some(ref db) = self.db {
+            match db.attach_study_pdf(study_uid, &path, &label) {
+                Ok(id) => {
+                    self.study_pdfs
+                        .entry(study_uid.to_string())
+                        .or_default()
+                        .push(crate::db::AttachedPdf {
+                            id,
+                            study_uid: study_uid.to_string(),
+                            path,
+                            label: label.clone(),
+                        });
+                    self.message = Some(crate::i18n::lf(
+                        "Attached PDF: {label}",
+                        "PDF adjuntado: {label}",
+                        &[("label", &label)],
+                    ));
+                }
+                Err(e) => {
+                    self.message = Some(format!("PDF attach failed: {e}"));
+                }
+            }
+        }
+    }
+
+    /// Detaches an attached PDF row from `study_uid`.
+    pub(crate) fn remove_attached_pdf(&mut self, study_uid: &str, pdf_id: i64) {
+        if let Some(ref db) = self.db {
+            let _ = db.remove_study_pdf(pdf_id);
+        }
+        if let Some(list) = self.study_pdfs.get_mut(study_uid) {
+            list.retain(|p| p.id != pdf_id);
+            if list.is_empty() {
+                self.study_pdfs.remove(study_uid);
+            }
+        }
+    }
+
+    /// Opens an attached PDF file with the operating system's default viewer.
+    pub(crate) fn open_external_pdf(&mut self, path: &std::path::Path) {
+        if !path.exists() {
+            self.message = Some(
+                crate::i18n::l(
+                    "Attached PDF file no longer exists on disk.",
+                    "El archivo PDF adjunto ya no existe en el disco.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        #[cfg(target_os = "macos")]
+        let res = std::process::Command::new("open").arg(path).spawn();
+        #[cfg(target_os = "windows")]
+        let res = std::process::Command::new("cmd")
+            .args(["/C", "start", ""])
+            .arg(path)
+            .spawn();
+        #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+        let res = std::process::Command::new("xdg-open").arg(path).spawn();
+
+        if let Err(e) = res {
+            self.message = Some(format!("Could not open PDF: {e}"));
         }
     }
 
@@ -6750,7 +7508,38 @@ impl eframe::App for ViewerApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         crate::gpu_start::first_frame_drawn();
         let ctx = ui.ctx().clone();
-        let (cmd_held, pointer_down) = ctx.input(|i| (i.modifiers.command, i.pointer.any_down()));
+        if self.last_layout_save_at.elapsed() >= std::time::Duration::from_millis(1500) {
+            let (outer_pos, inner_sz, maximized) = ctx.input(|i| {
+                let vp = i.viewport();
+                (
+                    vp.outer_rect.map(|r| [r.min.x.round(), r.min.y.round()]),
+                    vp.inner_rect
+                        .map(|r| [r.width().round(), r.height().round()]),
+                    vp.maximized.unwrap_or(false),
+                )
+            });
+            if let Some(size) = inner_sz
+                && size[0] >= 800.0
+                && size[1] >= 500.0
+            {
+                let cur = crate::settings::WindowLayout {
+                    pos: outer_pos,
+                    size,
+                    maximized,
+                    tiling_rows: self.tiling.rows,
+                    tiling_cols: self.tiling.columns,
+                };
+                if self.last_saved_window_layout.as_ref() != Some(&cur) {
+                    if let Some(ref db) = self.db {
+                        crate::settings::AppSettings::new(db).set_window_layout(&cur);
+                    }
+                    self.last_saved_window_layout = Some(cur);
+                    self.last_layout_save_at = Instant::now();
+                }
+            }
+        }
+        let (cmd_held, pointer_down) =
+            ctx.input(|i| (i.modifiers.command || i.modifiers.ctrl, i.pointer.any_down()));
         self.solo_adjust = cmd_held;
         // A viewport moved alone with Ctrl/Cmd: keep it linked at its new offset.
         if !cmd_held
@@ -6824,6 +7613,7 @@ impl eframe::App for ViewerApp {
         self.draw_pacs_modal(&ctx);
         self.draw_slides_export_modal(&ctx);
         self.draw_report_editor(&ctx);
+        self.draw_film_composer(&ctx);
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
         self.draw_guided_modal(&ctx);
@@ -7154,5 +7944,55 @@ mod cache_retention_tests {
             true,
             256,
         ));
+    }
+
+    #[test]
+    fn measure_mirror_horizontal_flips_2d_shapes_and_brush() {
+        let len = Measure::Length(pos2(10.0, 20.0), pos2(30.0, 40.0));
+        let mirrored_len = len.mirror_horizontal(512).unwrap();
+        assert_eq!(
+            mirrored_len,
+            Measure::Length(pos2(501.0, 20.0), pos2(481.0, 40.0))
+        );
+        // Mirroring twice returns the exact original coordinates.
+        assert_eq!(mirrored_len.mirror_horizontal(512).unwrap(), len);
+
+        let oval = Measure::Oval(pos2(50.0, 100.0), pos2(90.0, 140.0));
+        let mirrored_oval = oval.mirror_horizontal(256).unwrap();
+        assert_eq!(
+            mirrored_oval,
+            Measure::Oval(pos2(205.0, 100.0), pos2(165.0, 140.0))
+        );
+
+        let mask = crate::roi::brush::RoiBrushMask::from_region(
+            2,
+            4,
+            3,
+            2,
+            vec![0xFF, 0, 0, 0, 0xFF, 0xFF],
+        );
+        let brush = Measure::Brush {
+            name: "Lesion".into(),
+            mask,
+            color: [255, 0, 0],
+        };
+        let mirrored_brush = brush.mirror_horizontal(10).unwrap();
+        match mirrored_brush {
+            Measure::Brush { mask, .. } => {
+                assert_eq!(mask.up_left_x, 5);
+                assert_eq!(mask.up_left_y, 4);
+                assert_eq!(mask.buffer, vec![0, 0, 0xFF, 0xFF, 0xFF, 0]);
+            }
+            _ => panic!("expected mirrored Brush"),
+        }
+
+        let vol = Measure::VolumeLength {
+            a_lps: [0.0, 0.0, 0.0],
+            b_lps: [10.0, 0.0, 0.0],
+            series_uid: "1.2".into(),
+            frame_of_reference_uid: "1.3".into(),
+            position_revision: 1,
+        };
+        assert!(vol.mirror_horizontal(512).is_none());
     }
 }

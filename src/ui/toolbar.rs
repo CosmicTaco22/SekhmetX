@@ -1149,7 +1149,7 @@ impl ViewerApp {
                                     ui.close();
                                 }
                             });
-                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .obj, .ply)");
+                        let stl_lbl = crate::i18n::l("Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)", "Exportar Superficie 3D (.stl, .3mf, .glb, .obj, .ply)");
                         ui.menu_button(stl_lbl, |ui| {
                             // Fewer triangles make smaller files for printing and sharing (from Ruthos).
                             for detail in crate::imaging::decimate::Detail::ALL {
@@ -1182,6 +1182,11 @@ impl ViewerApp {
                             self.open_report_editor();
                             ui.close();
                         }
+                        let film_lbl = crate::i18n::l("Film Sheet Composer (PDF)…", "Compositor de Placas (PDF)…");
+                        if ui.button(film_lbl).clicked() {
+                            self.open_film_composer();
+                            ui.close();
+                        }
                         if ui.button(crate::i18n::l("Save Measurements to Study (DICOM SR)", "Guardar mediciones en el estudio (DICOM SR)")).on_hover_text(crate::i18n::l("Writes the measurements and key images as DICOM documents into the study's folder, so they go with it to a PACS or another viewer", "Escribe las mediciones y las imágenes clave como documentos DICOM en la carpeta del estudio, para que viajen con él a un PACS u otro visor")).clicked() {
                             self.save_measurements_to_study();
                             ui.close();
@@ -1190,10 +1195,39 @@ impl ViewerApp {
                             self.load_measurements_from_reports();
                             ui.close();
                         }
+                        ui.separator();
+                        if ui
+                            .button(crate::i18n::l(
+                                "Export ROIs as DICOM RTSTRUCT (.dcm)…",
+                                "Exportar ROIs como DICOM RTSTRUCT (.dcm)…",
+                            ))
+                            .clicked()
+                        {
+                            self.export_active_rtstruct();
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Import DICOM RTSTRUCT (.dcm)…",
+                                "Importar DICOM RTSTRUCT (.dcm)…",
+                            ))
+                            .clicked()
+                        {
+                            self.import_rtstruct_to_active_series();
+                            ui.close();
+                        }
                     });
                     let sub_lbl = crate::i18n::l("Subtract Series (Mask)", "Sustraer Serie (Máscara)");
                     if ui.button(sub_lbl).clicked() {
                         self.subtract_active_series();
+                        ui.close();
+                    }
+                    let mc_lbl = crate::i18n::l(
+                        "Motion Correction (Align Stack)",
+                        "Corrección de Movimiento (Alinear Serie)",
+                    );
+                    if ui.button(mc_lbl).clicked() {
+                        self.motion_correct_active_series();
                         ui.close();
                     }
                     if let Some((num_phases, cur_phase, _)) = self.active_series_4d_phases() {
@@ -1226,6 +1260,44 @@ impl ViewerApp {
                         }
                         if ui.button(t2_lbl).clicked() {
                             self.generate_mr_map(si, ri, false);
+                            ui.close();
+                        }
+                    }
+                    if let Some((si, _)) = self.active_cell().selected
+                        && self.viewport_series(self.active_viewport).is_some_and(|s| {
+                            s.modality.eq_ignore_ascii_case("MG")
+                                || s.modality.eq_ignore_ascii_case("BTO")
+                        })
+                    {
+                        ui.separator();
+                        if ui
+                            .button(crate::i18n::l(
+                                "Mammography 4-View Hanging (2D)",
+                                "Colgamiento Mamográfico 4 Vistas (2D)",
+                            ))
+                            .clicked()
+                        {
+                            self.apply_mammography_hanging_for_study(si, false);
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Tomosynthesis 4-View Hanging (DBT)",
+                                "Colgamiento Tomosíntesis 4 Vistas (DBT)",
+                            ))
+                            .clicked()
+                        {
+                            self.apply_mammography_hanging_for_study(si, true);
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Estimate Breast Density (ACR A–D)",
+                                "Estimar Densidad Mamaria (ACR A–D)",
+                            ))
+                            .clicked()
+                        {
+                            self.estimate_active_breast_density();
                             ui.close();
                         }
                     }
@@ -1609,34 +1681,75 @@ impl ViewerApp {
                             }
                         });
                     if plane.slab_mode != SlabMode::Thin {
-                        // Exponential scale (IsiX `ThickSlabSliderScale`): fine steps for thin
-                        // slabs, whole millimetres in between, thin end at the voxel size.
-                        // The thick end stays at 50 mm (see DEVIATIONS.md).
-                        let thin_end = self
+                        // Two-stage slab thickness scale: 0..75% of track is fine exponential
+                        // control up to the 50 mm main stop (with magnetic detent + track notch);
+                        // 75..100% steps cleanly through extra thick stops up to full volume.
+                        let (thin_end, vol_max) = self
                             .viewport_volume(vp_idx)
-                            .map(|v| v.spacing.iter().copied().fold(f64::INFINITY, f64::min))
-                            .filter(|s| s.is_finite() && *s > 0.0)
-                            .unwrap_or(1.0)
-                            .min(1.0);
-                        let scale = crate::imaging::slab_scale::SlabSliderScale::new(thin_end, 50.0, true);
+                            .map(|v| {
+                                let thin = v
+                                    .spacing
+                                    .iter()
+                                    .copied()
+                                    .fold(f64::INFINITY, f64::min);
+                                let thin = if thin.is_finite() && thin > 0.0 {
+                                    thin.min(1.0)
+                                } else {
+                                    1.0
+                                };
+                                let sides = [
+                                    v.width as f64 * v.spacing[0],
+                                    v.height as f64 * v.spacing[1],
+                                    v.depth as f64 * v.spacing[2],
+                                ];
+                                let vmax = crate::imaging::slab_scale::SlabSliderScale::volume_maximum(
+                                    &sides, 200.0,
+                                )
+                                .max(100.0);
+                                (thin, vmax)
+                            })
+                            .unwrap_or((1.0, 200.0));
+                        let scale = crate::imaging::slab_scale::TwoStageSlabScale::new(
+                            thin_end,
+                            crate::imaging::slab_scale::TwoStageSlabScale::DEFAULT_MAIN_STOP,
+                            vol_max,
+                        );
                         let mut position = scale.position(plane.slab_thickness_mm);
-                        if ui
+                        let slider_resp = ui
                             .add(
                                 egui::Slider::new(&mut position, 0.0..=1.0)
                                     .show_value(false)
                                     .trailing_fill(true),
                             )
-                            .changed()
-                        {
-                            plane.slab_thickness_mm = scale.whole_thickness(position);
+                            .on_hover_text(crate::i18n::l(
+                                "Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume",
+                                "Grosor del bloque — tope principal en 50 mm, arrastra más allá para pasos extra hasta el volumen completo",
+                            ));
+                        // Paint a crisp notch on the slider track marking the 50 mm main stop.
+                        if scale.split_pos < 0.999 {
+                            let rect = slider_resp.rect;
+                            let pad = rect.height() * 0.5;
+                            let track_w = (rect.width() - 2.0 * pad).max(1.0);
+                            let notch_x = rect.left() + pad + track_w * scale.split_pos as f32;
+                            ui.painter().line_segment(
+                                [
+                                    egui::pos2(notch_x, rect.top() + 2.0),
+                                    egui::pos2(notch_x, rect.bottom() - 2.0),
+                                ],
+                                egui::Stroke::new(1.5, theme::accent_bright()),
+                            );
+                        }
+                        if slider_resp.changed() {
+                            plane.slab_thickness_mm = scale.thickness_at(position);
                             changed = true;
                         }
                         let mut typed = plane.slab_thickness_mm;
+                        let drag_speed = if typed > scale.main_stop { 1.0 } else { 0.2 };
                         if ui
                             .add(
                                 egui::DragValue::new(&mut typed)
                                     .range(scale.minimum..=scale.maximum)
-                                    .speed(0.1)
+                                    .speed(drag_speed)
                                     .fixed_decimals(1)
                                     .suffix(" mm"),
                             )
@@ -1645,6 +1758,63 @@ impl ViewerApp {
                             plane.slab_thickness_mm = typed.clamp(scale.minimum, scale.maximum);
                             changed = true;
                         }
+                        // Quick stops menu: standard stops, highlighted 50 mm main stop, and extra stops > 50 mm.
+                        ui.menu_button("▾", |ui| {
+                            ui.set_min_width(116.0);
+                            for &mm in &[5.0, 10.0, 20.0, 30.0] {
+                                if mm >= scale.minimum && mm < scale.main_stop {
+                                    let active = (plane.slab_thickness_mm - mm).abs() < 0.5;
+                                    if ui.selectable_label(active, format!("{mm:.0} mm")).clicked() {
+                                        plane.slab_thickness_mm = mm;
+                                        changed = true;
+                                        ui.close();
+                                    }
+                                }
+                            }
+                            ui.separator();
+                            let at_main = (plane.slab_thickness_mm - scale.main_stop).abs() < 0.5;
+                            let main_lbl = egui::RichText::new(format!(
+                                "{:.0} mm ({})",
+                                scale.main_stop,
+                                crate::i18n::l("Main", "Principal")
+                            ))
+                            .strong();
+                            if ui.selectable_label(at_main, main_lbl).clicked() {
+                                plane.slab_thickness_mm = scale.main_stop;
+                                changed = true;
+                                ui.close();
+                            }
+                            if !scale.extra_stops().is_empty() {
+                                ui.separator();
+                                ui.label(
+                                    egui::RichText::new(crate::i18n::l("Extra (>50 mm)", "Extra (>50 mm)"))
+                                        .small()
+                                        .weak(),
+                                );
+                                let last_idx = scale.extra_stops().len() - 1;
+                                for (idx, &mm) in scale.extra_stops().iter().enumerate() {
+                                    let active = (plane.slab_thickness_mm - mm).abs() < 0.5;
+                                    let label = if idx == last_idx {
+                                        format!(
+                                            "{} ({mm:.0} mm)",
+                                            crate::i18n::l("Full", "Completo")
+                                        )
+                                    } else {
+                                        format!("{mm:.0} mm")
+                                    };
+                                    if ui.selectable_label(active, label).clicked() {
+                                        plane.slab_thickness_mm = mm;
+                                        changed = true;
+                                        ui.close();
+                                    }
+                                }
+                            }
+                        })
+                        .response
+                        .on_hover_text(crate::i18n::l(
+                            "Slab thickness stops (50 mm main + extra thick stops)",
+                            "Pasos de grosor (tope principal 50 mm + pasos extra)",
+                        ));
                     }
                     if changed {
                         self.set_viewport_mpr_plane(vp_idx, plane, true);

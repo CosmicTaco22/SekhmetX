@@ -1269,3 +1269,102 @@ Off	Désactivé
 ANONYMIZED	ANONYMISÉ
 Cycle overlays	Changer les annotations
 click to cycle	cliquer pour changer
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Non aligné automatiquement : Cmd/Ctrl+pivoter ou Alt+molette sur cette image, puis Verrouiller synchro 3D
+Unread / None	Non lu / Aucun
+In Progress	En cours
+Dictated	Dicté
+Finalized	Finalisé
+Teaching	Enseignement
+Study status	Statut de l'étude
+Protect from deletion	Protéger contre la suppression
+Remove delete protection	Retirer la protection
+Hide series	Masquer la série
+Unhide series	Afficher la série
+Hidden series ({v0})	Séries masquées ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} étude(s) protégée(s) ignorée(s). Faites un clic droit pour retirer la protection.
+Mirror ROI (L↔R)	Miroir ROI (G↔D)
+Clone ROI to Linked Viewports	Cloner la ROI vers les fenêtres liées
+Clone ROI to Other Viewports	Cloner la ROI vers les autres fenêtres
+Only 2D ROIs can be mirrored horizontally.	Seules les ROI 2D peuvent être mises en miroir horizontalement.
+Mirrored ROI added across image midline (L↔R).	ROI en miroir ajoutée par rapport à la ligne médiane (G↔D).
+No compatible linked viewport found to clone ROI(s).	Aucune fenêtre liée compatible trouvée pour cloner la ROI.
+Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI clonée(s) vers {vps} fenêtre(s).
+Film Sheet Composer (PDF)…	Compositeur de planche film (PDF)…
+Film Sheet Composer (PDF)	Compositeur de planche film (PDF)
++ Active Viewport	+ Fenêtre active
++ All Visible Viewports	+ Toutes les fenêtres visibles
++ Key Images	+ Images clés
+Grid:	Grille :
+Page:	Page :
+Landscape	Paysage
+Dark film background	Fond film sombre
+Tile captions	Légendes des vignettes
+Header banner	Bandeau d'en-tête
+Header:	En-tête :
+Export Film PDF…	Exporter le film PDF…
+{n} image(s) · {p} page(s) at {grid}	{n} image(s) · {p} page(s) en {grid}
+Add at least one image before exporting.	Ajoutez au moins une image avant d'exporter.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	Planche film PDF enregistrée ({n} images, {p} page(s)) : {path}
+Film PDF export failed: {e}	Échec de l'export PDF de la planche : {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Cliquez sur « + Fenêtre active » ou « + Images clés » pour remplir cette planche.
+No image loaded in the active viewport.	Aucune image chargée dans la fenêtre active.
+Added {n} viewport image(s) to film sheet.	{n} image(s) de fenêtre ajoutée(s) à la planche.
+No Key Images marked in the active study.	Aucune image clé marquée dans l'étude active.
+Added {n} Key Image(s) to film sheet.	{n} image(s) clé(s) ajoutée(s) à la planche.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Exporter la surface 3D (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Présentation mammographie 4 vues (2D)
+Tomosynthesis 4-View Hanging (DBT)	Présentation tomosynthèse 4 vues (DBT)
+Estimate Breast Density (ACR A–D)	Estimer la densité mammaire (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Présentation mammographie {kind} {r}×{c} appliquée (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Densité mammaire : {pct}% fibroglandulaire · {desc}
+Could not estimate breast density on this image.	Impossible d'estimer la densité mammaire sur cette image.
+Early (15 min)	Précoce (15 min)
+Delayed (2 h)	Tardif (2 h)
+Lesion counts:	Coups lésion :
+Thyroid counts:	Coups thyroïde :
+Background counts:	Coups bruit de fond :
+Delay interval (h):	Délai (h) :
+Pre-stimulus	Pré-stimulation
+Post-stimulus	Post-stimulation
+Left Parotid:	Parotide gauche :
+Right Parotid:	Parotide droite :
+Left Submandibular:	Sous-mandibulaire gauche :
+Right Submandibular:	Sous-mandibulaire droite :
+Bolus arrival (min):	Arrivée du bolus (min) :
+Hematocrit:	Hématocrite :
+Tissue Gd concentration curve (Parker AIF)	Courbe de concentration tissulaire Gd (AIF Parker)
+Add timepoint	Ajouter un point
+Urgent	Urgent
+Routine	Routine
+Worklist priority	Priorité de liste
+Set deadline…	Définir l'échéance…
+Attach PDF…	Joindre un PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Joindre un compte-rendu ou document PDF externe à cette étude
+Priors ({n}):	Antérieurs ({n}) :
+⇄ Compare	⇄ Comparer
+Set Study Deadline	Définir l'échéance de l'étude
+Due date / time (e.g. 2026-12-24 18:00):	Date / heure limite (ex. 2026-12-24 18:00) :
+Attached PDF: {label}	PDF joint : {label}
+Attached PDF file no longer exists on disk.	Le fichier PDF joint n'existe plus sur le disque.
+Mosaic (Lightbox)	Mosaïque (Négatoscope)
+Off (1×1)	Désactivé (1×1)
+2×2 (4 slices)	2×2 (4 coupes)
+3×3 (9 slices)	3×3 (9 coupes)
+4×4 (16 slices)	4×4 (16 coupes)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaïque {g}×{g} · Double-clic sur une coupe pour agrandir
+Export ROIs as DICOM RTSTRUCT (.dcm)…	Exporter les ROI en DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	Importer DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	Correction de mouvement (Aligner la pile)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Tracez au moins une ROI fermée avant d'exporter en RTSTRUCT.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT exporté ({n} structure(s)) : {path}
+No RTSTRUCT contours matched the active series geometry.	Aucun contour RTSTRUCT ne correspond à la géométrie de la série active.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{n} contour(s) RTSTRUCT importé(s) depuis {r} structure(s).
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Correction de mouvement : {n} image(s) alignée(s) sur la coupe {ref_s} (décal. max {s} px, rot. {a}°).
+Additional Library Storage Locations	Emplacements de stockage supplémentaires
++ Add Storage Folder…	+ Ajouter un dossier…
+Rescan Extra Locations	Réanalyser les emplacements
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Épaisseur de coupe — palier principal à 50 mm, glissez au-delà pour des paliers supplémentaires jusqu'au volume complet
+Main	Principal
+Extra (>50 mm)	Extra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Paliers d'épaisseur (palier principal 50 mm + paliers supplémentaires)

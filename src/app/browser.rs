@@ -180,6 +180,7 @@ impl ViewerApp {
         let mut clicked: Option<(usize, (usize, usize), bool)> = None;
         let mut tile_study: Option<(usize, ViewportTiling)> = None;
         let mut remove_study_uid: Option<String> = None;
+        let mut toggle_hide_series: Option<(String, bool)> = None;
         let mut clear_library = false;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let active_sel = self.active_cell().selected;
@@ -420,7 +421,8 @@ impl ViewerApp {
                                                    highlight_3d: bool,
                                                    compact: bool,
                                                    clicked: &mut Option<(usize, (usize, usize), bool)>,
-                                                   thumb_jobs: &mut Vec<Job>| {
+                                                   thumb_jobs: &mut Vec<Job>,
+                                                   toggle_hide_series: &mut Option<(String, bool)>| {
                                 let series = &study.series[ri];
                                 let desc = if series.description.is_empty() {
                                     "(no description)"
@@ -734,6 +736,17 @@ impl ViewerApp {
                                             ui.close();
                                         }
                                     }
+                                    ui.separator();
+                                    let is_hidden = self.hidden_series.contains(&series.uid);
+                                    let hide_lbl = if is_hidden {
+                                        crate::i18n::l("Unhide series", "Mostrar serie")
+                                    } else {
+                                        crate::i18n::l("Hide series", "Ocultar serie")
+                                    };
+                                    if ui.button(hide_lbl).clicked() {
+                                        *toggle_hide_series = Some((series.uid.clone(), !is_hidden));
+                                        ui.close();
+                                    }
                                 });
                             };
 
@@ -745,23 +758,34 @@ impl ViewerApp {
                                 .filter(|(parent, _)| matching_series.contains(parent))
                                 .flat_map(|(_, kids)| kids.iter().copied())
                                 .collect();
+                            let mut hidden_list: Vec<usize> = Vec::new();
                             let visible_series: Vec<usize> = matching_series
                                 .iter()
                                 .copied()
-                                .filter(|ri| !folded.contains(ri))
+                                .filter(|ri| {
+                                    if self.hidden_series.contains(&study.series[*ri].uid) {
+                                        hidden_list.push(*ri);
+                                        false
+                                    } else {
+                                        !folded.contains(ri)
+                                    }
+                                })
                                 .collect();
                             let matching_series = &visible_series;
                             let draw_reformats = |ui: &mut egui::Ui,
                                                   ri: usize,
                                                   clicked: &mut Option<(usize, (usize, usize), bool)>,
-                                                  thumb_jobs: &mut Vec<Job>| {
+                                                  thumb_jobs: &mut Vec<Job>,
+                                                  toggle_hide_series: &mut Option<(String, bool)>| {
                                 let Some((_, kids)) = study.reformats.iter().find(|(p, _)| *p == ri) else {
                                     return;
                                 };
                                 let open_id = egui::Id::unique(("reformats_open", &study.uid, ri));
                                 if ui.data(|d| d.get_temp::<bool>(open_id)).unwrap_or(false) {
                                     for &k in kids {
-                                        draw_series_row(ui, k, false, true, clicked, thumb_jobs);
+                                        if !self.hidden_series.contains(&study.series[k].uid) {
+                                            draw_series_row(ui, k, false, true, clicked, thumb_jobs, toggle_hide_series);
+                                        }
                                     }
                                 }
                             };
@@ -868,8 +892,15 @@ impl ViewerApp {
                                                         false,
                                                         &mut clicked,
                                                         &mut thumb_jobs,
+                                                        &mut toggle_hide_series,
                                                     );
-                                                    draw_reformats(ui, pri, &mut clicked, &mut thumb_jobs);
+                                                    draw_reformats(
+                                                        ui,
+                                                        pri,
+                                                        &mut clicked,
+                                                        &mut thumb_jobs,
+                                                        &mut toggle_hide_series,
+                                                    );
                                                 }
                                             });
                                     });
@@ -883,8 +914,15 @@ impl ViewerApp {
                                         false,
                                         &mut clicked,
                                         &mut thumb_jobs,
+                                        &mut toggle_hide_series,
                                     );
-                                    draw_reformats(ui, ri, &mut clicked, &mut thumb_jobs);
+                                    draw_reformats(
+                                        ui,
+                                        ri,
+                                        &mut clicked,
+                                        &mut thumb_jobs,
+                                        &mut toggle_hide_series,
+                                    );
                                 }
                             }
                             if !single_image_series.is_empty() {
@@ -905,6 +943,34 @@ impl ViewerApp {
                                             false,
                                             &mut clicked,
                                             &mut thumb_jobs,
+                                            &mut toggle_hide_series,
+                                        );
+                                    }
+                                });
+                            }
+                            if !hidden_list.is_empty() {
+                                let hidden_lbl = crate::i18n::lf(
+                                    "Hidden series ({v0})",
+                                    "Series ocultas ({v0})",
+                                    &[("v0", &hidden_list.len())],
+                                );
+                                egui::CollapsingHeader::new(
+                                    egui::RichText::new(hidden_lbl)
+                                        .size(11.5)
+                                        .color(theme::dim_text(ui)),
+                                )
+                                .id_salt(format!("hidden_series_{}", study.uid))
+                                .default_open(false)
+                                .show(ui, |ui| {
+                                    for h_ri in hidden_list {
+                                        draw_series_row(
+                                            ui,
+                                            h_ri,
+                                            false,
+                                            false,
+                                            &mut clicked,
+                                            &mut thumb_jobs,
+                                            &mut toggle_hide_series,
                                         );
                                     }
                                 });
@@ -990,6 +1056,16 @@ impl ViewerApp {
         }
         if let Some((uid, mark)) = mark_study_open {
             self.set_study_opened_mark(&uid, mark);
+        }
+        if let Some((series_uid, hide)) = toggle_hide_series {
+            if hide {
+                self.hidden_series.insert(series_uid.clone());
+            } else {
+                self.hidden_series.remove(&series_uid);
+            }
+            if let Some(ref db) = self.db {
+                let _ = db.set_series_hidden(&series_uid, hide);
+            }
         }
 
         if self.pending_copy_prompt {
@@ -1581,6 +1657,13 @@ impl ViewerApp {
         let mut remove_uids: Option<Vec<String>> = None;
         let mut album_action: Option<crate::app::AlbumAction> = None;
         let mut db_mark_open: Option<(Vec<String>, crate::db_rules::StudyOpenMark)> = None;
+        let mut set_status: Option<(Vec<String>, crate::db::StudyStatus)> = None;
+        let mut set_protected: Option<(Vec<String>, bool)> = None;
+        let mut set_priority: Option<(Vec<String>, crate::db::WorklistPriority)> = None;
+        let mut edit_deadline_uid: Option<String> = None;
+        let mut attach_pdf_uid: Option<String> = None;
+        let mut open_pdf_path: Option<std::path::PathBuf> = None;
+        let mut remove_pdf: Option<(String, i64)> = None;
         let mut thumb_jobs: Vec<Job> = Vec::new();
         let avail_h = ui.available_height();
         let bottom_strip_h = 204.0f32.min((avail_h * 0.38).max(150.0));
@@ -1960,10 +2043,44 @@ impl ViewerApp {
                                     v
                                 };
                                 let mod_str = mods.join(" / ");
-                                let pname = if st.patient_name.trim().is_empty() {
+                                let is_protected = self.protected_studies.contains(&st.uid);
+                                let pname_base = if st.patient_name.trim().is_empty() {
                                     crate::i18n::l("(Unnamed)", "(Sin nombre)").to_string()
                                 } else {
                                     st.patient_name.replace('^', " ")
+                                };
+                                let pname = if is_protected {
+                                    format!("🔒 {pname_base}")
+                                } else {
+                                    pname_base
+                                };
+                                let desc_cell = {
+                                    let mut badges = Vec::new();
+                                    if let Some(wl) = self.study_worklist.get(&st.uid) {
+                                        if wl.priority != crate::db::WorklistPriority::Routine {
+                                            badges.push(format!("[{}]", wl.priority.label()));
+                                        }
+                                        if !wl.deadline.trim().is_empty() {
+                                            badges.push(format!("⏱ {}", wl.deadline.trim()));
+                                        }
+                                    }
+                                    if let Some(status) = self.study_statuses.get(&st.uid).copied()
+                                        && status != crate::db::StudyStatus::Unread
+                                    {
+                                        badges.push(format!("[{}]", status.label()));
+                                    }
+                                    if let Some(pdfs) = self.study_pdfs.get(&st.uid)
+                                        && !pdfs.is_empty()
+                                    {
+                                        badges.push(format!("📄{}", pdfs.len()));
+                                    }
+                                    if badges.is_empty() {
+                                        st.description.clone()
+                                    } else if st.description.trim().is_empty() {
+                                        badges.join(" ")
+                                    } else {
+                                        format!("{} {}", badges.join(" "), st.description)
+                                    }
                                 };
                                 let age_raw = crate::app::overlays::format_patient_age(&st.birth_date, &st.date);
                                 let age_str = if age_raw.is_empty() { "—".to_string() } else { age_raw };
@@ -2010,7 +2127,7 @@ impl ViewerApp {
                                     (age_str, false),
                                     (st.series.len().to_string(), false),
                                     (im_total.to_string(), false),
-                                    (st.description.clone(), false),
+                                    (desc_cell, false),
                                     (mod_str, false),
                                     (st.date.clone(), false),
                                     (st.patient_id.clone(), false),
@@ -2210,6 +2327,63 @@ impl ViewerApp {
                                         }
                                         ui.separator();
                                     }
+                                    ui.menu_button(crate::i18n::l("Study status", "Estado del estudio"), |ui| {
+                                        let cur = self
+                                            .study_statuses
+                                            .get(&st.uid)
+                                            .copied()
+                                            .unwrap_or(crate::db::StudyStatus::Unread);
+                                        for status in crate::db::StudyStatus::ALL {
+                                            let lbl = if status == cur {
+                                                format!("✓ {}", status.label())
+                                            } else {
+                                                status.label().to_string()
+                                            };
+                                            if ui.button(lbl).clicked() {
+                                                set_status = Some((target_uids.clone(), status));
+                                                ui.close();
+                                            }
+                                        }
+                                    });
+                                    ui.menu_button(crate::i18n::l("Worklist priority", "Prioridad de lista"), |ui| {
+                                        let cur_p = self
+                                            .study_worklist
+                                            .get(&st.uid)
+                                            .map(|w| w.priority)
+                                            .unwrap_or(crate::db::WorklistPriority::Routine);
+                                        for pri in crate::db::WorklistPriority::ALL {
+                                            let lbl = if pri == cur_p {
+                                                format!("✓ {}", pri.label())
+                                            } else {
+                                                pri.label().to_string()
+                                            };
+                                            if ui.button(lbl).clicked() {
+                                                set_priority = Some((target_uids.clone(), pri));
+                                                ui.close();
+                                            }
+                                        }
+                                    });
+                                    if ui.button(crate::i18n::l("Set deadline…", "Definir fecha límite…")).clicked() {
+                                        edit_deadline_uid = Some(st.uid.clone());
+                                        ui.close();
+                                    }
+                                    if ui.button(crate::i18n::l("Attach PDF…", "Adjuntar PDF…")).clicked() {
+                                        attach_pdf_uid = Some(st.uid.clone());
+                                        ui.close();
+                                    }
+                                    let all_protected = target_uids
+                                        .iter()
+                                        .all(|u| self.protected_studies.contains(u));
+                                    let prot_lbl = if all_protected {
+                                        crate::i18n::l("Remove delete protection", "Quitar protección contra borrado")
+                                    } else {
+                                        crate::i18n::l("Protect from deletion", "Proteger contra borrado")
+                                    };
+                                    if ui.button(prot_lbl).clicked() {
+                                        set_protected = Some((target_uids.clone(), !all_protected));
+                                        ui.close();
+                                    }
+                                    ui.separator();
                                     ui.menu_button(crate::i18n::l("Add to album", "Añadir al álbum"), |ui| {
                                         for a in self.albums.iter().filter(|a| a.rule.is_none()) {
                                             if !a.studies.contains(&st.uid) && ui.button(&a.name).clicked() {
@@ -2372,6 +2546,101 @@ impl ViewerApp {
                             if st.series.len() > 1 && ui.button(l_tile).clicked() {
                                 tile_study = Some(si);
                             }
+                            if ui
+                                .small_button(crate::i18n::l("+ PDF", "+ PDF"))
+                                .on_hover_text(crate::i18n::l(
+                                    "Attach an external PDF report or document to this study",
+                                    "Adjuntar un informe o documento PDF externo a este estudio",
+                                ))
+                                .clicked()
+                            {
+                                attach_pdf_uid = Some(st.uid.clone());
+                            }
+                        });
+                        if let Some(pdfs) = self.study_pdfs.get(&st.uid)
+                            && !pdfs.is_empty()
+                        {
+                            ui.add_space(4.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for pdf in pdfs {
+                                    let short: String = pdf.label.chars().take(22).collect();
+                                    if ui
+                                        .small_button(format!("📄 {short}"))
+                                        .on_hover_text(pdf.path.display().to_string())
+                                        .clicked()
+                                    {
+                                        open_pdf_path = Some(pdf.path.clone());
+                                    }
+                                    if ui.small_button("✕").clicked() {
+                                        remove_pdf = Some((st.uid.clone(), pdf.id));
+                                    }
+                                }
+                            });
+                        }
+                    });
+            }
+            // Prior studies of the same patient shown right above the series thumbnail strip
+            // with one-click side-by-side Compare.
+            let my_key = crate::study_marks::PreviousStudyRule::patient_key(&st.patient_id)
+                .or_else(|| crate::study_marks::PreviousStudyRule::patient_key(&st.patient_name));
+            let mut priors: Vec<usize> = if let Some(ref mk) = my_key {
+                index
+                    .studies
+                    .iter()
+                    .enumerate()
+                    .filter(|&(other_si, other)| {
+                        other_si != si
+                            && crate::study_marks::PreviousStudyRule::patient_key(&other.patient_id)
+                                .or_else(|| {
+                                    crate::study_marks::PreviousStudyRule::patient_key(
+                                        &other.patient_name,
+                                    )
+                                })
+                                .as_deref()
+                                == Some(mk.as_str())
+                    })
+                    .map(|(other_si, _)| other_si)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            priors.sort_by(|&a, &b| index.studies[b].date.cmp(&index.studies[a].date));
+            if !priors.is_empty() {
+                let left_w = (rest.width() - details_w - 8.0).max(120.0);
+                egui::ScrollArea::horizontal()
+                    .id_salt("db_prior_studies_bar")
+                    .max_width(left_w)
+                    .max_height(26.0)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(crate::i18n::lf(
+                                    "Priors ({n}):",
+                                    "Previos ({n}):",
+                                    &[("n", &priors.len())],
+                                ))
+                                .size(11.0)
+                                .strong()
+                                .color(theme::accent_bright()),
+                            );
+                            for p_si in priors {
+                                let pst = &index.studies[p_si];
+                                let p_desc: String = pst.description.chars().take(18).collect();
+                                let p_lbl = if pst.date.is_empty() {
+                                    p_desc
+                                } else {
+                                    format!("{} {}", pst.date, p_desc)
+                                };
+                                if ui.small_button(p_lbl).clicked() && !pst.series.is_empty() {
+                                    open_series = Some((p_si, 0));
+                                }
+                                if ui
+                                    .small_button(crate::i18n::l("⇄ Compare", "⇄ Comparar"))
+                                    .clicked()
+                                {
+                                    compare_studies = Some(vec![si, p_si]);
+                                }
+                            }
                         });
                     });
             }
@@ -2451,6 +2720,119 @@ impl ViewerApp {
         if let Some((uids, mark)) = db_mark_open {
             for uid in uids {
                 self.set_study_opened_mark(&uid, mark);
+            }
+        }
+        if let Some((uids, status)) = set_status {
+            for uid in uids {
+                if status == crate::db::StudyStatus::Unread {
+                    self.study_statuses.remove(&uid);
+                } else {
+                    self.study_statuses.insert(uid.clone(), status);
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_status(&uid, status);
+                }
+            }
+        }
+        if let Some((uids, protected)) = set_protected {
+            for uid in uids {
+                if protected {
+                    self.protected_studies.insert(uid.clone());
+                } else {
+                    self.protected_studies.remove(&uid);
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_protected(&uid, protected);
+                }
+            }
+        }
+        if let Some((uids, priority)) = set_priority {
+            for uid in uids {
+                let mut entry = self.study_worklist.get(&uid).cloned().unwrap_or_default();
+                entry.priority = priority;
+                if entry.priority == crate::db::WorklistPriority::Routine
+                    && entry.deadline.trim().is_empty()
+                {
+                    self.study_worklist.remove(&uid);
+                } else {
+                    self.study_worklist.insert(uid.clone(), entry.clone());
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_worklist(&uid, &entry);
+                }
+            }
+        }
+        if let Some(uid) = edit_deadline_uid {
+            self.deadline_edit_text = self
+                .study_worklist
+                .get(&uid)
+                .map(|w| w.deadline.clone())
+                .unwrap_or_default();
+            self.deadline_edit_target = Some(uid);
+        }
+        if let Some(uid) = attach_pdf_uid {
+            self.attach_pdf_to_study(&uid);
+        }
+        if let Some(path) = open_pdf_path {
+            self.open_external_pdf(&path);
+        }
+        if let Some((uid, pdf_id)) = remove_pdf {
+            self.remove_attached_pdf(&uid, pdf_id);
+        }
+
+        if let Some(target_uid) = self.deadline_edit_target.clone() {
+            let mut open = true;
+            let mut save = false;
+            let mut clear = false;
+            egui::Window::new(crate::i18n::l("Set Study Deadline", "Definir Fecha Límite"))
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .show(ui.ctx(), |ui| {
+                    ui.label(crate::i18n::l(
+                        "Due date / time (e.g. 2026-12-24 18:00):",
+                        "Fecha / hora límite (ej. 2026-12-24 18:00):",
+                    ));
+                    let resp = ui.add(
+                        egui::TextEdit::singleline(&mut self.deadline_edit_text)
+                            .desired_width(240.0),
+                    );
+                    if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        save = true;
+                    }
+                    ui.horizontal(|ui| {
+                        if ui.button(crate::i18n::l("Save", "Guardar")).clicked() {
+                            save = true;
+                        }
+                        if ui.button(crate::i18n::l("Clear", "Limpiar")).clicked() {
+                            clear = true;
+                        }
+                    });
+                });
+            if save || clear {
+                let mut entry = self
+                    .study_worklist
+                    .get(&target_uid)
+                    .cloned()
+                    .unwrap_or_default();
+                entry.deadline = if clear {
+                    String::new()
+                } else {
+                    self.deadline_edit_text.trim().to_string()
+                };
+                if entry.priority == crate::db::WorklistPriority::Routine
+                    && entry.deadline.is_empty()
+                {
+                    self.study_worklist.remove(&target_uid);
+                } else {
+                    self.study_worklist.insert(target_uid.clone(), entry.clone());
+                }
+                if let Some(ref db) = self.db {
+                    let _ = db.set_study_worklist(&target_uid, &entry);
+                }
+                self.deadline_edit_target = None;
+            } else if !open {
+                self.deadline_edit_target = None;
             }
         }
 
@@ -2536,7 +2918,12 @@ impl ViewerApp {
 
     pub(crate) fn queue_remove_studies(&mut self, uids: &[String]) {
         let mut list = Vec::new();
+        let mut skipped_protected = 0usize;
         for uid in uids {
+            if self.protected_studies.contains(uid) {
+                skipped_protected += 1;
+                continue;
+            }
             let label = self
                 .index
                 .as_ref()
@@ -2555,6 +2942,13 @@ impl ViewerApp {
                 })
                 .unwrap_or_else(|| uid.clone());
             list.push((uid.clone(), label));
+        }
+        if skipped_protected > 0 {
+            self.message = Some(crate::i18n::lf(
+                "Skipped {n} protected study(ies). Right-click to remove delete protection first.",
+                "Se omitieron {n} estudio(s) protegido(s). Haz clic derecho para quitar la protección primero.",
+                &[("n", &skipped_protected)],
+            ));
         }
         self.pending_remove_studies = list;
     }

@@ -21,10 +21,12 @@ use crate::imaging::breast_mr::{
 };
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
 use crate::imaging::mr_quant::{
-    DwiSample, MrQuantMode, compute_dsc_perfusion, compute_dti_metrics, compute_dwi_ivim,
+    DwiSample, MrQuantMode, ToftsSample, compute_dsc_perfusion, compute_dti_metrics,
+    compute_dwi_ivim, compute_extended_tofts,
 };
 use crate::imaging::nuclear_medicine::{
-    NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_hida_gbef, compute_renogram,
+    NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_hida_gbef,
+    compute_parathyroid_mibi, compute_renogram, compute_salivary_scintigraphy,
 };
 use crate::imaging::pet_burden::{
     PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
@@ -184,6 +186,14 @@ pub(crate) struct GuidedMeasurementsState {
     pub nm_raiu_thigh: f64,
     pub nm_raiu_std: f64,
     pub nm_raiu_bg: f64,
+    pub nm_para_early: [f64; 3],
+    pub nm_para_delayed: [f64; 3],
+    pub nm_para_delay_h: f64,
+    pub nm_sal_parotid_l: [f64; 2],
+    pub nm_sal_parotid_r: [f64; 2],
+    pub nm_sal_submand_l: [f64; 2],
+    pub nm_sal_submand_r: [f64; 2],
+    pub nm_sal_bg: f64,
     // 14. MR Diffusion, DTI & Perfusion
     pub mrq_mode: MrQuantMode,
     pub mrq_dwi: Vec<DwiSample>,
@@ -196,6 +206,9 @@ pub(crate) struct GuidedMeasurementsState {
     pub mrq_ref_cbf: f64,
     pub mrq_mtt_s: f64,
     pub mrq_tmax_s: f64,
+    pub mrq_tofts_t0: f64,
+    pub mrq_tofts_hct: f64,
+    pub mrq_tofts: Vec<ToftsSample>,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -290,6 +303,14 @@ impl Default for GuidedMeasurementsState {
             nm_raiu_thigh: 150.0,
             nm_raiu_std: 10150.0,
             nm_raiu_bg: 150.0,
+            nm_para_early: [1300.0, 1100.0, 100.0],
+            nm_para_delayed: [820.0, 500.0, 100.0],
+            nm_para_delay_h: 2.0,
+            nm_sal_parotid_l: [1100.0, 480.0],
+            nm_sal_parotid_r: [1150.0, 500.0],
+            nm_sal_submand_l: [920.0, 460.0],
+            nm_sal_submand_r: [900.0, 450.0],
+            nm_sal_bg: 100.0,
             mrq_mode: MrQuantMode::DwiIvim,
             mrq_dwi: vec![
                 DwiSample { b_value: 0.0, signal: 1000.0 },
@@ -308,6 +329,18 @@ impl Default for GuidedMeasurementsState {
             mrq_ref_cbf: 50.0,
             mrq_mtt_s: 4.2,
             mrq_tmax_s: 3.0,
+            mrq_tofts_t0: 0.20,
+            mrq_tofts_hct: 0.42,
+            mrq_tofts: vec![
+                ToftsSample { time_min: 0.0, conc_mm: 0.0 },
+                ToftsSample { time_min: 0.25, conc_mm: 0.14 },
+                ToftsSample { time_min: 0.40, conc_mm: 0.48 },
+                ToftsSample { time_min: 0.60, conc_mm: 0.56 },
+                ToftsSample { time_min: 1.00, conc_mm: 0.62 },
+                ToftsSample { time_min: 1.50, conc_mm: 0.61 },
+                ToftsSample { time_min: 2.00, conc_mm: 0.57 },
+                ToftsSample { time_min: 3.00, conc_mm: 0.48 },
+            ],
         }
     }
 }
@@ -1594,6 +1627,104 @@ impl ViewerApp {
                 );
                 Some(if es { res.interpretation_es } else { res.interpretation_en })
             }
+            NucMedStudy::ParathyroidMibi => {
+                egui::Grid::new("guided_nm_para_grid").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
+                    ui.label("");
+                    ui.strong(l("Early (15 min)", "Precoz (15 min)"));
+                    ui.strong(l("Delayed (2 h)", "Tardía (2 h)"));
+                    ui.end_row();
+                    let labels = [
+                        l("Lesion counts:", "Cuentas lesión:"),
+                        l("Thyroid counts:", "Cuentas tiroides:"),
+                        l("Background counts:", "Cuentas fondo:"),
+                    ];
+                    for (i, lbl) in labels.iter().enumerate() {
+                        ui.label(*lbl);
+                        ui.add(egui::DragValue::new(&mut self.guided.nm_para_early[i]).range(0.0..=1e7).speed(10.0));
+                        ui.add(egui::DragValue::new(&mut self.guided.nm_para_delayed[i]).range(0.0..=1e7).speed(10.0));
+                        ui.end_row();
+                    }
+                    ui.label(l("Delay interval (h):", "Intervalo tardío (h):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_para_delay_h).range(0.25..=6.0).speed(0.1).fixed_decimals(2));
+                    ui.label("");
+                    ui.end_row();
+                });
+                let res = compute_parathyroid_mibi(
+                    self.guided.nm_para_early,
+                    self.guided.nm_para_delayed,
+                    self.guided.nm_para_delay_h,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "L/T {:.2} -> {:.2}  ·  RI: {:+.1}%  ·  WO Lesion {:.1}% / Thyroid {:.1}%",
+                        res.early_lt_ratio,
+                        res.delayed_lt_ratio,
+                        res.retention_index_pct,
+                        res.lesion_washout_pct,
+                        res.thyroid_washout_pct,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            NucMedStudy::SalivaryGland => {
+                egui::Grid::new("guided_nm_sal_grid").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
+                    ui.label("");
+                    ui.strong(l("Pre-stimulus", "Pre-estímulo"));
+                    ui.strong(l("Post-stimulus", "Post-estímulo"));
+                    ui.end_row();
+                    ui.label(l("Left Parotid:", "Parótida izquierda:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_parotid_l[0]).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_parotid_l[1]).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Right Parotid:", "Parótida derecha:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_parotid_r[0]).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_parotid_r[1]).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Left Submandibular:", "Submandibular izquierda:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_submand_l[0]).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_submand_l[1]).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Right Submandibular:", "Submandibular derecha:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_submand_r[0]).range(0.0..=1e7).speed(10.0));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_submand_r[1]).range(0.0..=1e7).speed(10.0));
+                    ui.end_row();
+                    ui.label(l("Background counts:", "Cuentas fondo:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.nm_sal_bg).range(0.0..=1e7).speed(5.0));
+                    ui.label("");
+                    ui.end_row();
+                });
+                let res = compute_salivary_scintigraphy(
+                    self.guided.nm_sal_parotid_l,
+                    self.guided.nm_sal_parotid_r,
+                    self.guided.nm_sal_submand_l,
+                    self.guided.nm_sal_submand_r,
+                    self.guided.nm_sal_bg,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "Parotid EF L {:.1}% / R {:.1}% (L {:.0}%)  ·  Submandibular EF L {:.1}% / R {:.1}% (L {:.0}%)",
+                        res.parotid_l_ef_pct,
+                        res.parotid_r_ef_pct,
+                        res.parotid_l_share_pct,
+                        res.submand_l_ef_pct,
+                        res.submand_r_ef_pct,
+                        res.submand_l_share_pct,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
         }
     }
 
@@ -1720,6 +1851,69 @@ impl ViewerApp {
                     egui::RichText::new(format!(
                         "rCBV: {:.2}  ·  rCBF: {:.2}  ·  MTT: {:.1} s  ·  Tmax: {:.1} s",
                         res.rcbv, res.rcbf, self.guided.mrq_mtt_s, self.guided.mrq_tmax_s,
+                    ))
+                    .strong(),
+                );
+                ui.label(
+                    egui::RichText::new(if es { &res.interpretation_es } else { &res.interpretation_en })
+                        .color(flag_color(ui, res.flag)),
+                );
+                Some(if es { res.interpretation_es } else { res.interpretation_en })
+            }
+            MrQuantMode::ExtendedTofts => {
+                egui::Grid::new("guided_mrq_tofts_hdr").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+                    ui.label(l("Bolus arrival (min):", "Llegada del bolo (min):"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_tofts_t0).range(0.0..=5.0).speed(0.02).fixed_decimals(2));
+                    ui.end_row();
+                    ui.label(l("Hematocrit:", "Hematocrito:"));
+                    ui.add(egui::DragValue::new(&mut self.guided.mrq_tofts_hct).range(0.15..=0.70).speed(0.01).fixed_decimals(2));
+                    ui.end_row();
+                });
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.strong(l(
+                        "Tissue Gd concentration curve (Parker AIF)",
+                        "Curva de concentración Gd tisular (AIF Parker)",
+                    ));
+                    if ui.small_button(l("Add timepoint", "Añadir punto")).clicked()
+                        && self.guided.mrq_tofts.len() < 16
+                    {
+                        let next_t = self.guided.mrq_tofts.last().map(|s| s.time_min + 0.5).unwrap_or(0.0);
+                        let next_c = self.guided.mrq_tofts.last().map(|s| (s.conc_mm * 0.9).max(0.0)).unwrap_or(0.2);
+                        self.guided.mrq_tofts.push(ToftsSample { time_min: next_t, conc_mm: next_c });
+                    }
+                });
+                let mut remove_idx: Option<usize> = None;
+                egui::Grid::new("guided_mrq_tofts_grid").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
+                    ui.label("t (min)");
+                    ui.label("Ct (mM)");
+                    ui.label("");
+                    ui.end_row();
+                    let can_del = self.guided.mrq_tofts.len() > 4;
+                    for (i, pt) in self.guided.mrq_tofts.iter_mut().enumerate() {
+                        ui.add(egui::DragValue::new(&mut pt.time_min).range(0.0..=30.0).speed(0.05).fixed_decimals(2));
+                        ui.add(egui::DragValue::new(&mut pt.conc_mm).range(0.0..=20.0).speed(0.02).fixed_decimals(3));
+                        if can_del && i > 0 && ui.small_button("✕").clicked() {
+                            remove_idx = Some(i);
+                        } else {
+                            ui.label("");
+                        }
+                        ui.end_row();
+                    }
+                });
+                if let Some(i) = remove_idx {
+                    self.guided.mrq_tofts.remove(i);
+                }
+                let res = compute_extended_tofts(
+                    &self.guided.mrq_tofts,
+                    self.guided.mrq_tofts_t0,
+                    self.guided.mrq_tofts_hct,
+                )?;
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new(format!(
+                        "Ktrans: {:.3} min⁻¹  ·  ve: {:.2}  ·  vp: {:.3}  ·  kep: {:.2} min⁻¹  ·  R²: {:.3}",
+                        res.ktrans, res.ve, res.vp, res.kep, res.r_squared,
                     ))
                     .strong(),
                 );

@@ -1269,3 +1269,102 @@ Off	Oculto
 ANONYMIZED	ANONIMIZADO
 Cycle overlays	Alternar anotações
 click to cycle	clique para alternar
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Sem alinhamento automático: Cmd/Ctrl+girar ou Alt+rolar esta imagem e clicar em Fixar Sincr. 3D
+Unread / None	Não lido / Nenhum
+In Progress	Em andamento
+Dictated	Ditado
+Finalized	Finalizado
+Teaching	Ensino
+Study status	Status do estudo
+Protect from deletion	Proteger contra exclusão
+Remove delete protection	Remover proteção contra exclusão
+Hide series	Ocultar série
+Unhide series	Mostrar série
+Hidden series ({v0})	Séries ocultas ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	{n} estudo(s) protegido(s) ignorado(s). Clique com o botão direito para remover a proteção primeiro.
+Mirror ROI (L↔R)	Espelhar ROI (E↔D)
+Clone ROI to Linked Viewports	Clonar ROI para visores vinculados
+Clone ROI to Other Viewports	Clonar ROI para outros visores
+Only 2D ROIs can be mirrored horizontally.	Apenas ROIs 2D podem ser espelhadas horizontalmente.
+Mirrored ROI added across image midline (L↔R).	ROI espelhada adicionada na linha média da imagem (E↔D).
+No compatible linked viewport found to clone ROI(s).	Nenhum visor vinculado compatível encontrado para clonar a ROI.
+Cloned {count} ROI(s) to {vps} viewport(s).	{count} ROI(s) clonada(s) para {vps} visor(es).
+Film Sheet Composer (PDF)…	Compositor de Placa / Filme (PDF)…
+Film Sheet Composer (PDF)	Compositor de Placa / Filme (PDF)
++ Active Viewport	+ Visor ativo
++ All Visible Viewports	+ Todos os visores visíveis
++ Key Images	+ Imagens-chave
+Grid:	Grade:
+Page:	Página:
+Landscape	Paisagem
+Dark film background	Fundo escuro de filme
+Tile captions	Legendas das imagens
+Header banner	Cabeçalho
+Header:	Cabeçalho:
+Export Film PDF…	Exportar PDF da Placa…
+{n} image(s) · {p} page(s) at {grid}	{n} imagem(ns) · {p} página(s) em {grid}
+Add at least one image before exporting.	Adicione pelo menos uma imagem antes de exportar.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	PDF da placa salvo ({n} imagens, {p} página(s)): {path}
+Film PDF export failed: {e}	Falha ao exportar PDF da placa: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Clique em "+ Visor ativo" ou "+ Imagens-chave" para preencher esta placa.
+No image loaded in the active viewport.	Nenhuma imagem carregada no visor ativo.
+Added {n} viewport image(s) to film sheet.	{n} imagem(ns) de visor adicionada(s) à placa.
+No Key Images marked in the active study.	Nenhuma imagem-chave marcada no estudo ativo.
+Added {n} Key Image(s) to film sheet.	{n} imagem(ns)-chave adicionada(s) à placa.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Exportar Superfície 3D (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Disposição Mamografia 4 Vistas (2D)
+Tomosynthesis 4-View Hanging (DBT)	Disposição Tomossíntese 4 Vistas (DBT)
+Estimate Breast Density (ACR A–D)	Estimar Densidade Mamária (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Disposição mamográfica {kind} {r}×{c} aplicada (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Densidade Mamária: {pct}% fibroglandular · {desc}
+Could not estimate breast density on this image.	Não foi possível estimar a densidade mamária nesta imagem.
+Early (15 min)	Precoce (15 min)
+Delayed (2 h)	Tardia (2 h)
+Lesion counts:	Contagens lesão:
+Thyroid counts:	Contagens tireoide:
+Background counts:	Contagens fundo:
+Delay interval (h):	Intervalo tardio (h):
+Pre-stimulus	Pré-estímulo
+Post-stimulus	Pós-estímulo
+Left Parotid:	Parótida esquerda:
+Right Parotid:	Parótida direita:
+Left Submandibular:	Submandibular esquerda:
+Right Submandibular:	Submandibular direita:
+Bolus arrival (min):	Chegada do bolus (min):
+Hematocrit:	Hematócrito:
+Tissue Gd concentration curve (Parker AIF)	Curva de concentração tecidual Gd (AIF Parker)
+Add timepoint	Adicionar ponto
+Urgent	Urgente
+Routine	Rotina
+Worklist priority	Prioridade da lista
+Set deadline…	Definir prazo…
+Attach PDF…	Anexar PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Anexar um laudo ou documento PDF externo a este estudo
+Priors ({n}):	Anteriores ({n}):
+⇄ Compare	⇄ Comparar
+Set Study Deadline	Definir Prazo do Estudo
+Due date / time (e.g. 2026-12-24 18:00):	Data / hora limite (ex. 2026-12-24 18:00):
+Attached PDF: {label}	PDF anexado: {label}
+Attached PDF file no longer exists on disk.	O arquivo PDF anexado não existe mais no disco.
+Mosaic (Lightbox)	Mosaico (Negatoscópio)
+Off (1×1)	Desligado (1×1)
+2×2 (4 slices)	2×2 (4 cortes)
+3×3 (9 slices)	3×3 (9 cortes)
+4×4 (16 slices)	4×4 (16 cortes)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaico {g}×{g} · Duplo clique em um corte para ampliar
+Export ROIs as DICOM RTSTRUCT (.dcm)…	Exportar ROIs como DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	Importar DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	Correção de Movimento (Alinhar Série)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Desenhe pelo menos uma ROI fechada antes de exportar RTSTRUCT.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT exportado ({n} estrutura(s)): {path}
+No RTSTRUCT contours matched the active series geometry.	Nenhum contorno RTSTRUCT correspondeu à geometria da série ativa.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{n} contorno(s) RTSTRUCT importado(s) de {r} estrutura(s).
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Correção de movimento alinhou {n} quadro(s) ao corte {ref_s} (desl. máx {s} px, rot. {a}°).
+Additional Library Storage Locations	Locais Adicionais de Armazenamento
++ Add Storage Folder…	+ Adicionar pasta…
+Rescan Extra Locations	Reescanear locais adicionais
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Espessura do slab — parada principal em 50 mm, arraste além para paradas extras até o volume completo
+Main	Principal
+Extra (>50 mm)	Extra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Paradas de espessura (50 mm principal + paradas extras)

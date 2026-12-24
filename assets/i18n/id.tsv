@@ -1269,3 +1269,102 @@ Off	Mati
 ANONYMIZED	ANONIM
 Cycle overlays	Ganti mode overlay
 click to cycle	klik untuk mengganti
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	Tidak otomatis sejajar: Cmd/Ctrl+putar atau Alt+gulir gambar ini, lalu Kunci Sinkron 3D
+Unread / None	Belum dibaca / Tidak ada
+In Progress	Sedang berlangsung
+Dictated	Didiktekan
+Finalized	Selesai
+Teaching	Pengajaran
+Study status	Status studi
+Protect from deletion	Lindungi dari penghapusan
+Remove delete protection	Hapus perlindungan
+Hide series	Sembunyikan seri
+Unhide series	Tampilkan seri
+Hidden series ({v0})	Seri tersembunyi ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	Melewati {n} studi terlindungi. Klik kanan untuk menghapus perlindungan terlebih dahulu.
+Mirror ROI (L↔R)	Cerminkan ROI (L↔R)
+Clone ROI to Linked Viewports	Klon ROI ke Viewport Terhubung
+Clone ROI to Other Viewports	Klon ROI ke Viewport Lain
+Only 2D ROIs can be mirrored horizontally.	Hanya ROI 2D yang dapat dicerminkan secara horizontal.
+Mirrored ROI added across image midline (L↔R).	ROI cermin ditambahkan melintasi garis tengah gambar (L↔R).
+No compatible linked viewport found to clone ROI(s).	Tidak ditemukan viewport terhubung yang kompatibel untuk mengklon ROI.
+Cloned {count} ROI(s) to {vps} viewport(s).	Mengklon {count} ROI ke {vps} viewport.
+Film Sheet Composer (PDF)…	Komposer Lembar Film (PDF)…
+Film Sheet Composer (PDF)	Komposer Lembar Film (PDF)
++ Active Viewport	+ Viewport Aktif
++ All Visible Viewports	+ Semua Viewport Terlihat
++ Key Images	+ Gambar Kunci
+Grid:	Kisi:
+Page:	Halaman:
+Landscape	Lanskap
+Dark film background	Latar belakang film gelap
+Tile captions	Keterangan gambar
+Header banner	Spanduk tajuk
+Header:	Tajuk:
+Export Film PDF…	Ekspor PDF Film…
+{n} image(s) · {p} page(s) at {grid}	{n} gambar · {p} halaman pada {grid}
+Add at least one image before exporting.	Tambahkan setidaknya satu gambar sebelum mengekspor.
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	PDF lembar film disimpan ({n} gambar, {p} halaman): {path}
+Film PDF export failed: {e}	Ekspor PDF film gagal: {e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	Klik "+ Viewport Aktif" atau "+ Gambar Kunci" untuk mengisi lembar film ini.
+No image loaded in the active viewport.	Tidak ada gambar yang dimuat di viewport aktif.
+Added {n} viewport image(s) to film sheet.	Menambahkan {n} gambar viewport ke lembar film.
+No Key Images marked in the active study.	Tidak ada Gambar Kunci yang ditandai dalam studi aktif.
+Added {n} Key Image(s) to film sheet.	Menambahkan {n} Gambar Kunci ke lembar film.
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Ekspor Permukaan 3D (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Hanging Mamografi 4-Tampilan (2D)
+Tomosynthesis 4-View Hanging (DBT)	Hanging Tomosintesis 4-Tampilan (DBT)
+Estimate Breast Density (ACR A–D)	Estimasi Densitas Payudara (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Menerapkan hanging mamografi {kind} {r}×{c} (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Densitas Payudara: {pct}% fibroglandular · {desc}
+Could not estimate breast density on this image.	Tidak dapat memperkirakan densitas payudara pada gambar ini.
+Early (15 min)	Awal (15 mnt)
+Delayed (2 h)	Tertunda (2 jam)
+Lesion counts:	Hitungan lesi:
+Thyroid counts:	Hitungan tiroid:
+Background counts:	Hitungan latar:
+Delay interval (h):	Interval tunda (jam):
+Pre-stimulus	Pra-stimulus
+Post-stimulus	Pasca-stimulus
+Left Parotid:	Parotis kiri:
+Right Parotid:	Parotis kanan:
+Left Submandibular:	Submandibular kiri:
+Right Submandibular:	Submandibular kanan:
+Bolus arrival (min):	Kedatangan bolus (mnt):
+Hematocrit:	Hematokrit:
+Tissue Gd concentration curve (Parker AIF)	Kurva konsentrasi Gd jaringan (AIF Parker)
+Add timepoint	Tambah titik waktu
+Urgent	Mendesak
+Routine	Rutin
+Worklist priority	Prioritas daftar kerja
+Set deadline…	Atur tenggat…
+Attach PDF…	Lampirkan PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	Lampirkan laporan atau dokumen PDF eksternal ke studi ini
+Priors ({n}):	Sebelumnya ({n}):
+⇄ Compare	⇄ Bandingkan
+Set Study Deadline	Atur Tenggat Studi
+Due date / time (e.g. 2026-12-24 18:00):	Tanggal / waktu tenggat (mis. 2026-12-24 18:00):
+Attached PDF: {label}	PDF dilampirkan: {label}
+Attached PDF file no longer exists on disk.	File PDF yang dilampirkan tidak ada lagi di disk.
+Mosaic (Lightbox)	Mosaik (Lightbox)
+Off (1×1)	Mati (1×1)
+2×2 (4 slices)	2×2 (4 irisan)
+3×3 (9 slices)	3×3 (9 irisan)
+4×4 (16 slices)	4×4 (16 irisan)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaik {g}×{g} · Klik ganda irisan untuk memperbesar
+Export ROIs as DICOM RTSTRUCT (.dcm)…	Ekspor ROI sebagai DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	Impor DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	Koreksi Gerakan (Selaraskan Tumpukan)
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	Gambar setidaknya satu ROI tertutup sebelum mengekspor RTSTRUCT.
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT diekspor ({n} struktur): {path}
+No RTSTRUCT contours matched the active series geometry.	Tidak ada kontur RTSTRUCT yang cocok dengan geometri seri aktif.
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	Mengimpor {n} kontur RTSTRUCT dari {r} struktur.
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Koreksi gerakan menyelaraskan {n} bingkai ke irisan {ref_s} (geser maks {s} px, rotasi {a}°).
+Additional Library Storage Locations	Lokasi Penyimpanan Perpustakaan Tambahan
++ Add Storage Folder…	+ Tambah Folder Penyimpanan…
+Rescan Extra Locations	Pindai Ulang Lokasi Tambahan
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	Ketebalan slab — hentian utama 50 mm, geser lebih jauh untuk hentian ekstra hingga volume penuh
+Main	Utama
+Extra (>50 mm)	Ekstra (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	Hentian ketebalan slab (utama 50 mm + hentian ekstra)

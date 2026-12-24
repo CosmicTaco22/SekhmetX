@@ -1269,3 +1269,102 @@ Off	关闭
 ANONYMIZED	已匿名
 Cycle overlays	切换角标模式
 click to cycle	点击切换
+Not aligned automatically: Cmd/Ctrl+rotate or Alt+scroll this image to match, then Lock 3D Sync	未自动对齐：在此图像上按住 Cmd/Ctrl 旋转或 Alt 滚轮微调，然后点击锁定 3D 同步
+Unread / None	未读 / 无
+In Progress	进行中
+Dictated	已口述
+Finalized	已定稿
+Teaching	教学
+Study status	检查状态
+Protect from deletion	防止删除
+Remove delete protection	取消删除保护
+Hide series	隐藏序列
+Unhide series	显示序列
+Hidden series ({v0})	已隐藏序列 ({v0})
+Skipped {n} protected study(ies). Right-click to remove delete protection first.	已跳过 {n} 项受保护的检查。请先右键取消删除保护。
+Mirror ROI (L↔R)	左右镜像 ROI (L↔R)
+Clone ROI to Linked Viewports	将 ROI 克隆到联动视口
+Clone ROI to Other Viewports	将 ROI 克隆到其他视口
+Only 2D ROIs can be mirrored horizontally.	仅支持对 2D ROI 进行水平镜像。
+Mirrored ROI added across image midline (L↔R).	已沿图像中线添加左右镜像 ROI (L↔R)。
+No compatible linked viewport found to clone ROI(s).	未找到可克隆 ROI 的兼容联动视口。
+Cloned {count} ROI(s) to {vps} viewport(s).	已将 {count} 个 ROI 克隆到 {vps} 个视口。
+Film Sheet Composer (PDF)…	胶片排版器 (PDF)…
+Film Sheet Composer (PDF)	胶片排版器 (PDF)
++ Active Viewport	+ 当前视口
++ All Visible Viewports	+ 所有可见视口
++ Key Images	+ 关键图像
+Grid:	网格：
+Page:	纸张：
+Landscape	横向
+Dark film background	深色胶片背景
+Tile captions	图像标注
+Header banner	页眉横幅
+Header:	页眉：
+Export Film PDF…	导出胶片 PDF…
+{n} image(s) · {p} page(s) at {grid}	{n} 张图像 · {p} 页 ({grid})
+Add at least one image before exporting.	导出前请至少添加一张图像。
+Saved film sheet PDF ({n} images, {p} page(s)): {path}	已保存胶片 PDF（{n} 张图像，{p} 页）：{path}
+Film PDF export failed: {e}	胶片 PDF 导出失败：{e}
+Click "+ Active Viewport" or "+ Key Images" to populate this film sheet.	点击“+ 当前视口”或“+ 关键图像”向此胶片添加图像。
+No image loaded in the active viewport.	当前视口中未加载图像。
+Added {n} viewport image(s) to film sheet.	已向胶片添加 {n} 张视口图像。
+No Key Images marked in the active study.	当前检查中没有标记的关键图像。
+Added {n} Key Image(s) to film sheet.	已向胶片添加 {n} 张关键图像。
+Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	导出 3D 表面 (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	乳腺摄影 4 视图挂片 (2D)
+Tomosynthesis 4-View Hanging (DBT)	数字乳腺断层 4 视图挂片 (DBT)
+Estimate Breast Density (ACR A–D)	估算乳腺密度 (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	已应用 {kind} {r}×{c} 乳腺挂片 (RCC/LCC/RMLO/LMLO)。
+Breast Density: {pct}% fibroglandular · {desc}	乳腺密度：{pct}% 纤维腺体 · {desc}
+Could not estimate breast density on this image.	无法在此图像上估算乳腺密度。
+Early (15 min)	早期相 (15分钟)
+Delayed (2 h)	延迟相 (2小时)
+Lesion counts:	病灶计数：
+Thyroid counts:	甲状腺计数：
+Background counts:	本底计数：
+Delay interval (h):	延迟间隔 (小时)：
+Pre-stimulus	刺激前
+Post-stimulus	刺激后
+Left Parotid:	左侧腮腺：
+Right Parotid:	右侧腮腺：
+Left Submandibular:	左侧下颌下腺：
+Right Submandibular:	右侧下颌下腺：
+Bolus arrival (min):	团注到达时间 (分)：
+Hematocrit:	红细胞压积：
+Tissue Gd concentration curve (Parker AIF)	组织 Gd 浓度曲线 (Parker AIF)
+Add timepoint	添加时间点
+Urgent	紧急
+Routine	常规
+Worklist priority	工作列表优先级
+Set deadline…	设置截止时间…
+Attach PDF…	附加 PDF…
++ PDF	+ PDF
+Attach an external PDF report or document to this study	将外部 PDF 报告或文档附加到此检查
+Priors ({n}):	既往检查 ({n})：
+⇄ Compare	⇄ 对比
+Set Study Deadline	设置检查截止时间
+Due date / time (e.g. 2026-12-24 18:00):	截止日期/时间（如 2026-12-24 18:00）：
+Attached PDF: {label}	已附加 PDF：{label}
+Attached PDF file no longer exists on disk.	附加的 PDF 文件在磁盘上已不存在。
+Mosaic (Lightbox)	拼图模式（阅片灯箱）
+Off (1×1)	关闭 (1×1)
+2×2 (4 slices)	2×2（4 层）
+3×3 (9 slices)	3×3（9 层）
+4×4 (16 slices)	4×4（16 层）
+Mosaic {g}×{g} · Double-click a slice to zoom	拼图 {g}×{g} · 双击单层放大
+Export ROIs as DICOM RTSTRUCT (.dcm)…	将 ROI 导出为 DICOM RTSTRUCT (.dcm)…
+Import DICOM RTSTRUCT (.dcm)…	导入 DICOM RTSTRUCT (.dcm)…
+Motion Correction (Align Stack)	运动校正（对齐序列帧）
+Draw at least one closed ROI (Polygon, Oval, Rect, Pencil, or Brush) before exporting RTSTRUCT.	导出 RTSTRUCT 前请至少绘制一个闭合 ROI。
+Exported DICOM RTSTRUCT ({n} structure(s)): {path}	已导出 DICOM RTSTRUCT（{n} 个结构）：{path}
+No RTSTRUCT contours matched the active series geometry.	没有 RTSTRUCT 轮廓与当前序列的几何位置匹配。
+Imported {n} RTSTRUCT contour(s) from {r} structure(s).	已从 {r} 个结构中导入 {n} 条 RTSTRUCT 轮廓。
+Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	运动校正已将 {n} 帧对齐到第 {ref_s} 层（最大平移 {s} px，最大旋转 {a}°）。
+Additional Library Storage Locations	附加病例库存储位置
++ Add Storage Folder…	+ 添加存储文件夹…
+Rescan Extra Locations	重新扫描附加位置
+Slab thickness — main stop at 50 mm, drag further for extra stops up to full volume	层厚 — 主停靠点为 50 mm，继续拖动可选择更厚档位直至整个容积
+Main	主档
+Extra (>50 mm)	扩展 (>50 mm)
+Slab thickness stops (50 mm main + extra thick stops)	层厚档位（50 mm 主档 + 扩展厚层档位）
