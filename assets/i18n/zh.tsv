@@ -1361,3 +1361,6 @@ Exported DICOM RTSTRUCT ({n} structure(s)): {path}	已导出 DICOM RTSTRUCT（{n
 No RTSTRUCT contours matched the active series geometry.	没有 RTSTRUCT 轮廓与当前序列的几何位置匹配。
 Imported {n} RTSTRUCT contour(s) from {r} structure(s).	已从 {r} 个结构中导入 {n} 条 RTSTRUCT 轮廓。
 Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	运动校正已将 {n} 帧对齐到第 {ref_s} 层（最大平移 {s} px，最大旋转 {a}°）。
+Additional Library Storage Locations	附加病例库存储位置
++ Add Storage Folder…	+ 添加存储文件夹…
+Rescan Extra Locations	重新扫描附加位置

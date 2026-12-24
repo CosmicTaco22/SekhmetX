@@ -1361,3 +1361,6 @@ Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT exportado ({n}
 No RTSTRUCT contours matched the active series geometry.	Nenhum contorno RTSTRUCT correspondeu à geometria da série ativa.
 Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{n} contorno(s) RTSTRUCT importado(s) de {r} estrutura(s).
 Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Correção de movimento alinhou {n} quadro(s) ao corte {ref_s} (desl. máx {s} px, rot. {a}°).
+Additional Library Storage Locations	Locais Adicionais de Armazenamento
++ Add Storage Folder…	+ Adicionar pasta…
+Rescan Extra Locations	Reescanear locais adicionais

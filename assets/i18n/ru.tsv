@@ -1361,3 +1361,6 @@ Exported DICOM RTSTRUCT ({n} structure(s)): {path}	Экспортирован DI
 No RTSTRUCT contours matched the active series geometry.	Ни один контур RTSTRUCT не совпал с геометрией активной серии.
 Imported {n} RTSTRUCT contour(s) from {r} structure(s).	Импортировано контуров RTSTRUCT: {n} (структур: {r}).
 Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Коррекция движения: выровнено кадров {n} по срезу {ref_s} (сдвиг до {s} пикс., поворот до {a}°).
+Additional Library Storage Locations	Дополнительные папки библиотеки
++ Add Storage Folder…	+ Добавить папку…
+Rescan Extra Locations	Пересканировать папки

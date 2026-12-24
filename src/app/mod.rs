@@ -27,6 +27,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
+use std::time::Instant;
 
 use eframe::egui::{
     self, pos2, vec2, Align2, Color32, ColorImage, FontId, Key, Pos2, Rect, Sense, Stroke,
@@ -905,6 +906,9 @@ pub(crate) struct ViewerApp {
     pub(crate) study_pdfs: HashMap<String, Vec<crate::db::AttachedPdf>>,
     pub(crate) deadline_edit_target: Option<String>,
     pub(crate) deadline_edit_text: String,
+    pub(crate) extra_storage_dirs: Vec<PathBuf>,
+    pub(crate) last_saved_window_layout: Option<crate::settings::WindowLayout>,
+    pub(crate) last_layout_save_at: Instant,
     /// The name being typed for a new album.
     pub(crate) new_album_name: Option<String>,
     /// The study the album being named will start with.
@@ -1424,6 +1428,17 @@ impl ViewerApp {
             .as_ref()
             .map(|s| s.patient_links())
             .unwrap_or_default();
+        let saved_extra_dirs: Vec<PathBuf> = settings
+            .as_ref()
+            .map(|s| s.extra_storage_dirs())
+            .unwrap_or_default();
+        let saved_window_layout: Option<crate::settings::WindowLayout> = settings
+            .as_ref()
+            .and_then(|s| s.window_layout());
+        let initial_tiling = saved_window_layout
+            .as_ref()
+            .map(|wl| ViewportTiling::new(wl.tiling_rows.clamp(1, 4), wl.tiling_cols.clamp(1, 4)))
+            .unwrap_or_default();
         let saved_theme_mode = db
             .as_ref()
             .and_then(|d| d.get_setting("theme_mode"))
@@ -1437,7 +1452,7 @@ impl ViewerApp {
             horos_rx: None,
             scan_gen: 0,
             message: None,
-            tiling: ViewportTiling::default(),
+            tiling: initial_tiling,
             maximized_viewport: None,
             viewports,
             active_viewport: 0,
@@ -1500,6 +1515,9 @@ impl ViewerApp {
             study_pdfs: HashMap::new(),
             deadline_edit_target: None,
             deadline_edit_text: String::new(),
+            extra_storage_dirs: saved_extra_dirs,
+            last_saved_window_layout: saved_window_layout,
+            last_layout_save_at: Instant::now(),
             new_album_name: None,
             new_album_for: None,
             comment_edit: None,
@@ -7490,6 +7508,36 @@ impl eframe::App for ViewerApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         crate::gpu_start::first_frame_drawn();
         let ctx = ui.ctx().clone();
+        if self.last_layout_save_at.elapsed() >= std::time::Duration::from_millis(1500) {
+            let (outer_pos, inner_sz, maximized) = ctx.input(|i| {
+                let vp = i.viewport();
+                (
+                    vp.outer_rect.map(|r| [r.min.x.round(), r.min.y.round()]),
+                    vp.inner_rect
+                        .map(|r| [r.width().round(), r.height().round()]),
+                    vp.maximized.unwrap_or(false),
+                )
+            });
+            if let Some(size) = inner_sz
+                && size[0] >= 800.0
+                && size[1] >= 500.0
+            {
+                let cur = crate::settings::WindowLayout {
+                    pos: outer_pos,
+                    size,
+                    maximized,
+                    tiling_rows: self.tiling.rows,
+                    tiling_cols: self.tiling.columns,
+                };
+                if self.last_saved_window_layout.as_ref() != Some(&cur) {
+                    if let Some(ref db) = self.db {
+                        crate::settings::AppSettings::new(db).set_window_layout(&cur);
+                    }
+                    self.last_saved_window_layout = Some(cur);
+                    self.last_layout_save_at = Instant::now();
+                }
+            }
+        }
         let (cmd_held, pointer_down) =
             ctx.input(|i| (i.modifiers.command || i.modifiers.ctrl, i.pointer.any_down()));
         self.solo_adjust = cmd_held;

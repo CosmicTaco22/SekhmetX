@@ -1361,3 +1361,6 @@ Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCTを書き出し
 No RTSTRUCT contours matched the active series geometry.	アクティブなシリーズのジオメトリに一致するRTSTRUCT輪郭がありませんでした。
 Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r}構造から{n}個のRTSTRUCT輪郭を読み込みました。
 Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	体動補正: {n}フレームをスライス{ref_s}に位置合わせしました（最大移動 {s} px、回転 {a}°）。
+Additional Library Storage Locations	追加のライブラリ保存場所
++ Add Storage Folder…	+ フォルダを追加…
+Rescan Extra Locations	追加フォルダを再スキャン

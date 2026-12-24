@@ -339,6 +339,64 @@ impl ViewerApp {
                     }
                 });
 
+                crate::ui::icons::section_title(
+                    ui,
+                    crate::i18n::l(
+                        "Additional Library Storage Locations",
+                        "Ubicaciones Adicionales de Biblioteca",
+                    ),
+                );
+                let mut remove_storage_idx: Option<usize> = None;
+                for (idx, dir) in self.extra_storage_dirs.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        crate::ui::icons::path_box(ui, &dir.display().to_string());
+                        if ui.small_button("✕").clicked() {
+                            remove_storage_idx = Some(idx);
+                        }
+                    });
+                }
+                if let Some(idx) = remove_storage_idx {
+                    self.extra_storage_dirs.remove(idx);
+                    if let Some(ref db) = self.db {
+                        crate::settings::AppSettings::new(db)
+                            .set_extra_storage_dirs(&self.extra_storage_dirs);
+                    }
+                }
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(crate::i18n::l("+ Add Storage Folder…", "+ Añadir carpeta…"))
+                        .clicked()
+                        && let Some(dir) = rfd::FileDialog::new().pick_folder()
+                    {
+                        if !self.extra_storage_dirs.contains(&dir) {
+                            self.extra_storage_dirs.push(dir.clone());
+                            if let Some(ref db) = self.db {
+                                crate::settings::AppSettings::new(db)
+                                    .set_extra_storage_dirs(&self.extra_storage_dirs);
+                            }
+                        }
+                        self.start_scan(vec![dir]);
+                    }
+                    if !self.extra_storage_dirs.is_empty()
+                        && ui
+                            .button(crate::i18n::l(
+                                "Rescan Extra Locations",
+                                "Reescanear ubicaciones",
+                            ))
+                            .clicked()
+                    {
+                        let dirs: Vec<PathBuf> = self
+                            .extra_storage_dirs
+                            .iter()
+                            .filter(|p| p.exists())
+                            .cloned()
+                            .collect();
+                        if !dirs.is_empty() {
+                            self.start_scan(dirs);
+                        }
+                    }
+                });
+
                 crate::ui::icons::section_title(ui, tr.settings_on_open);
                 ui.horizontal(|ui| {
                     ui.label(tr.settings_add_to_db);

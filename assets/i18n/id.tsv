@@ -1361,3 +1361,6 @@ Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT diekspor ({n} 
 No RTSTRUCT contours matched the active series geometry.	Tidak ada kontur RTSTRUCT yang cocok dengan geometri seri aktif.
 Imported {n} RTSTRUCT contour(s) from {r} structure(s).	Mengimpor {n} kontur RTSTRUCT dari {r} struktur.
 Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	Koreksi gerakan menyelaraskan {n} bingkai ke irisan {ref_s} (geser maks {s} px, rotasi {a}°).
+Additional Library Storage Locations	Lokasi Penyimpanan Perpustakaan Tambahan
++ Add Storage Folder…	+ Tambah Folder Penyimpanan…
+Rescan Extra Locations	Pindai Ulang Lokasi Tambahan

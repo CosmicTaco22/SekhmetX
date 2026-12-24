@@ -1361,3 +1361,6 @@ Exported DICOM RTSTRUCT ({n} structure(s)): {path}	DICOM RTSTRUCT রপ্ত�
 No RTSTRUCT contours matched the active series geometry.	কোনো RTSTRUCT কন্টুর সক্রিয় সিরিজের জ্যামিতির সাথে মেলেনি।
 Imported {n} RTSTRUCT contour(s) from {r} structure(s).	{r}টি স্ট্রাকচার থেকে {n}টি RTSTRUCT কন্টুর আমদানি হয়েছে।
 Motion correction aligned {n} frame(s) to slice {ref_s} (max shift {s} px, max rot {a}°).	মোশন কারেকশন {n}টি ফ্রেম স্লাইস {ref_s}-এ অ্যালাইন করেছে (সর্বোচ্চ শিফট {s} px, রোটেশন {a}°)।
+Additional Library Storage Locations	অতিরিক্ত লাইব্রেরি স্টোরেজ অবস্থান
++ Add Storage Folder…	+ স্টোরেজ ফোল্ডার যোগ করুন…
+Rescan Extra Locations	অতিরিক্ত অবস্থান পুনরায় স্ক্যান করুন
