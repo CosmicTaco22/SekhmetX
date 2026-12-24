@@ -17,7 +17,8 @@ use crate::imaging::guided_measurements::{
     compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
 };
 use crate::imaging::breast_mr::{
-    BreastBpe, BreastDensity, BreastMrInput, BreastSide, KineticSample, compute_breast_mr_kinetics,
+    BreastBpe, BreastDensity, BreastDcePixelMaps, BreastMrInput, BreastSide, KineticSample,
+    compute_breast_dce_pixel_maps, compute_breast_mr_kinetics,
 };
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
 use crate::imaging::mr_quant::{
@@ -31,10 +32,15 @@ use crate::imaging::nuclear_medicine::{
 use crate::imaging::pet_burden::{
     PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
 };
+use crate::imaging::pirads_lungrads::{
+    LungNoduleInput, NoduleAttenuation, NoduleGuideline, PiRadsInput, ProstateLevel, ProstateSide,
+    ProstateZone, compute_lung_nodule_workup, compute_pirads_v21,
+};
 use crate::imaging::specialty_measurements::{
     compute_bohler, compute_coronary_calcium, compute_ctr, compute_ellipsoid_volume, compute_hka,
     compute_lld, compute_qca,
 };
+use crate::imaging::suv::{PatientSexForLbm, SuvNormalization, suv_normalization_multiplier};
 use crate::ui::theme;
 
 use super::ViewerApp;
@@ -60,10 +66,12 @@ pub(crate) enum GuidedToolTab {
     OrthoSuite,
     CoronaryCalcium,
     CathLabQca,
+    PiRads,
+    LungNodule,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 20] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -82,6 +90,8 @@ impl GuidedToolTab {
         Self::OrthoSuite,
         Self::CoronaryCalcium,
         Self::CathLabQca,
+        Self::PiRads,
+        Self::LungNodule,
     ];
 
     pub fn label(self) -> &'static str {
@@ -104,6 +114,8 @@ impl GuidedToolTab {
             Self::OrthoSuite => l("Ortho (LLD · HKA · Böhler)", "Ortopedia (LLD · HKA · Böhler)"),
             Self::CoronaryCalcium => l("Coronary Calcium (CAC-DRS)", "Calcio coronario (CAC-DRS)"),
             Self::CathLabQca => l("Cath-Lab QCA", "QCA hemodinamia"),
+            Self::PiRads => l("Prostate PI-RADS v2.1", "Próstata PI-RADS v2.1"),
+            Self::LungNodule => l("Lung Nodule (Lung-RADS)", "Nódulo pulmonar (Lung-RADS)"),
         }
     }
 }
@@ -256,6 +268,21 @@ pub(crate) struct GuidedMeasurementsState {
     pub qca_len: f64,
     pub qca_use_bif: bool,
     pub qca_bif_deg: f64,
+    // PET SUL / SUVglc normalization
+    pub pet_suv_norm: SuvNormalization,
+    pub pet_sex: PatientSexForLbm,
+    pub pet_weight_kg: f64,
+    pub pet_height_cm: f64,
+    pub pet_glucose_mg_dl: f64,
+    // Breast DCE 6-colour pixel map preview
+    pub breast_enh_thresh_pct: f32,
+    pub breast_dce_map: Option<BreastDcePixelMaps>,
+    pub breast_dce_tex: Option<egui::TextureHandle>,
+    pub breast_dce_status: Option<String>,
+    // 19. Prostate PI-RADS v2.1
+    pub pirads: PiRadsInput,
+    // 20. Lung Nodule (Fleischner 2017 / Lung-RADS v2022)
+    pub lung_nodule: LungNoduleInput,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -415,6 +442,17 @@ impl Default for GuidedMeasurementsState {
             qca_len: 14.0,
             qca_use_bif: false,
             qca_bif_deg: 55.0,
+            pet_suv_norm: SuvNormalization::BodyWeight,
+            pet_sex: PatientSexForLbm::Male,
+            pet_weight_kg: 75.0,
+            pet_height_cm: 174.0,
+            pet_glucose_mg_dl: 100.0,
+            breast_enh_thresh_pct: 50.0,
+            breast_dce_map: None,
+            breast_dce_tex: None,
+            breast_dce_status: None,
+            pirads: PiRadsInput::default(),
+            lung_nodule: LungNoduleInput::default(),
         }
     }
 }
@@ -439,6 +477,7 @@ impl ViewerApp {
         let mut run_emphysema = false;
         let mut run_pet_burden = false;
         let mut pull_cpr_aorta = false;
+        let mut run_breast_dce_map = false;
 
         let es = self.lang == crate::i18n::Lang::Es;
 
@@ -459,7 +498,7 @@ impl ViewerApp {
                 ui.separator();
 
                 ui.horizontal_top(|ui| {
-                    // Left selector column (scrollable across all 18 calculators)
+                    // Left selector column (scrollable across all 20 calculators)
                     egui::ScrollArea::vertical()
                         .id_salt("guided_tabs_scroll")
                         .max_height(460.0)
@@ -492,13 +531,15 @@ impl ViewerApp {
                             GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
                             GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
                             GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
-                            GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
+                            GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es, &mut run_breast_dce_map),
                             GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es),
                             GuidedToolTab::MrQuant => self.draw_guided_mr_quant(ui, es),
                             GuidedToolTab::EllipsoidCtr => self.draw_guided_ellipsoid_ctr(ui, es),
                             GuidedToolTab::OrthoSuite => self.draw_guided_ortho(ui, es),
                             GuidedToolTab::CoronaryCalcium => self.draw_guided_coronary_calcium(ui, es),
                             GuidedToolTab::CathLabQca => self.draw_guided_qca(ui, es),
+                            GuidedToolTab::PiRads => self.draw_guided_pirads(ui, es),
+                            GuidedToolTab::LungNodule => self.draw_guided_lung_nodule(ui, es),
                         };
 
                         if let Some(text) = summary {
@@ -530,6 +571,9 @@ impl ViewerApp {
         }
         if pull_cpr_aorta {
             self.pull_aortic_diameter_from_cpr();
+        }
+        if run_breast_dce_map {
+            self.compute_active_breast_dce_map(ctx);
         }
         if let Some(text) = summary_to_copy {
             ctx.copy_text(text);
@@ -1238,7 +1282,62 @@ impl ViewerApp {
                     .fixed_decimals(2),
             );
             ui.end_row();
+
+            ui.label(l("SUV normalization:", "Normalización SUV:"));
+            egui::ComboBox::from_id_salt("guided_pet_suv_norm")
+                .selected_text(self.guided.pet_suv_norm.short_label())
+                .show_ui(ui, |ui| {
+                    for mode in SuvNormalization::ALL {
+                        ui.selectable_value(&mut self.guided.pet_suv_norm, mode, mode.short_label());
+                    }
+                });
+            ui.end_row();
+
+            match self.guided.pet_suv_norm {
+                SuvNormalization::BodyWeight => {}
+                SuvNormalization::LeanBodyMassJanmahasatian | SuvNormalization::LeanBodyMassJames => {
+                    ui.label(l("Sex / Weight / Height:", "Sexo / Peso / Talla:"));
+                    ui.horizontal(|ui| {
+                        ui.selectable_value(&mut self.guided.pet_sex, PatientSexForLbm::Male, l("Male", "Hombre"));
+                        ui.selectable_value(&mut self.guided.pet_sex, PatientSexForLbm::Female, l("Female", "Mujer"));
+                        ui.add(egui::DragValue::new(&mut self.guided.pet_weight_kg).range(20.0..=250.0).speed(0.5).suffix(" kg"));
+                        ui.add(egui::DragValue::new(&mut self.guided.pet_height_cm).range(100.0..=230.0).speed(0.5).suffix(" cm"));
+                    });
+                    ui.end_row();
+                }
+                SuvNormalization::GlucoseCorrected => {
+                    ui.label(l("Blood glucose (mg/dL):", "Glucemia (mg/dL):"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_glucose_mg_dl)
+                            .range(40.0..=400.0)
+                            .speed(1.0)
+                            .suffix(" mg/dL"),
+                    );
+                    ui.end_row();
+                }
+            }
         });
+
+        let mul = suv_normalization_multiplier(
+            self.guided.pet_suv_norm,
+            self.guided.pet_weight_kg,
+            self.guided.pet_height_cm,
+            self.guided.pet_sex,
+            self.guided.pet_glucose_mg_dl,
+        )
+        .unwrap_or(1.0);
+        self.guided.pet_cfg.suv_multiplier = mul;
+        if self.guided.pet_suv_norm != SuvNormalization::BodyWeight {
+            ui.label(
+                egui::RichText::new(format!(
+                    "{} factor = {:.3}× SUVbw",
+                    self.guided.pet_suv_norm.unit_code(),
+                    mul
+                ))
+                .small()
+                .color(theme::dim_text(ui)),
+            );
+        }
 
         ui.add_space(6.0);
         if ui
@@ -1337,7 +1436,12 @@ impl ViewerApp {
         ))
     }
 
-    fn draw_guided_breast_mr(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+    fn draw_guided_breast_mr(
+        &mut self,
+        ui: &mut egui::Ui,
+        es: bool,
+        run_dce_map: &mut bool,
+    ) -> Option<String> {
         ui.heading(l("Breast MRI Kinetics & Landmarks", "Cinética y referencias en RM mamaria"));
         ui.label(
             egui::RichText::new("Kuhl et al., Radiology 1999; ACR BI-RADS 5th Ed. MRI Atlas; Esserman / Hylton SER")
@@ -1345,6 +1449,61 @@ impl ViewerApp {
                 .color(theme::dim_text(ui)),
         );
         ui.add_space(6.0);
+
+        ui.horizontal(|ui| {
+            if ui
+                .button(l(
+                    "Compute 6-Colour Kinetic Map (Active Dynamic Study)",
+                    "Calcular mapa cinético 6 colores (Estudio dinámico activo)",
+                ))
+                .clicked()
+            {
+                *run_dce_map = true;
+            }
+            ui.label(l("Enhancement ≥", "Realce ≥"));
+            ui.add(
+                egui::DragValue::new(&mut self.guided.breast_enh_thresh_pct)
+                    .range(20.0..=200.0)
+                    .speed(5.0)
+                    .suffix("%")
+                    .fixed_decimals(0),
+            );
+        });
+        if let Some(ref st) = self.guided.breast_dce_status {
+            ui.label(egui::RichText::new(st).small().color(theme::dim_text(ui)));
+        }
+        if let (Some(map), Some(tex)) = (&self.guided.breast_dce_map, &self.guided.breast_dce_tex) {
+            let enh = map.enhancing_pixels().max(1) as f32;
+            let w_pct = 100.0 * map.washout_pixels as f32 / enh;
+            let p_pct = 100.0 * map.plateau_pixels as f32 / enh;
+            let s_pct = 100.0 * map.persistent_pixels as f32 / enh;
+            ui.horizontal(|ui| {
+                let side = 150.0f32;
+                let aspect = map.width as f32 / map.height.max(1) as f32;
+                let sz = if aspect >= 1.0 {
+                    egui::vec2(side, (side / aspect).max(60.0))
+                } else {
+                    egui::vec2((side * aspect).max(60.0), side)
+                };
+                ui.image((tex.id(), sz));
+                ui.vertical(|ui| {
+                    ui.colored_label(
+                        egui::Color32::from_rgb(235, 65, 65),
+                        format!("■ Washout (Type III): {:.1}% ({} px)", w_pct, map.washout_pixels),
+                    );
+                    ui.colored_label(
+                        egui::Color32::from_rgb(245, 205, 50),
+                        format!("■ Plateau (Type II): {:.1}% ({} px)", p_pct, map.plateau_pixels),
+                    );
+                    ui.colored_label(
+                        egui::Color32::from_rgb(65, 165, 245),
+                        format!("■ Persistent (Type I): {:.1}% ({} px)", s_pct, map.persistent_pixels),
+                    );
+                });
+            });
+            ui.add_space(4.0);
+        }
+        ui.separator();
 
         egui::Grid::new("guided_breast_mr_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(l("Side & clock face:", "Lado y radio horario:"));
@@ -2519,5 +2678,314 @@ impl ViewerApp {
             ui.label(note);
         }
         Some(res.summary)
+    }
+
+    fn draw_guided_pirads(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Prostate MRI — PI-RADS v2.1", "RM de próstata — PI-RADS v2.1"));
+        ui.label(
+            egui::RichText::new("Turkbey et al., Eur Urol 2019; ACR PI-RADS v2.1 (PZ: DWI dominant + DCE upgrade; TZ: T2W dominant + DWI upgrade)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        if ui
+            .small_button(l(
+                "Fill gland W/H/L from last 3 Length ROIs",
+                "Tomar A/H/L prostáticos de últimas 3 longitudes",
+            ))
+            .clicked()
+        {
+            let lens = self.active_slice_length_mms();
+            if lens.len() >= 3 {
+                let n = lens.len();
+                self.guided.pirads.gland_w_mm = (lens[n - 3] * 10.0).round() / 10.0;
+                self.guided.pirads.gland_h_mm = (lens[n - 2] * 10.0).round() / 10.0;
+                self.guided.pirads.gland_l_mm = (lens[n - 1] * 10.0).round() / 10.0;
+            }
+        }
+        ui.add_space(4.0);
+
+        egui::Grid::new("guided_pirads_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Zone:", "Zona:"));
+            ui.horizontal(|ui| {
+                for z in ProstateZone::ALL {
+                    ui.selectable_value(&mut self.guided.pirads.zone, z, z.short_label(es));
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Side & Level:", "Lado y nivel:"));
+            ui.horizontal(|ui| {
+                for s in ProstateSide::ALL {
+                    ui.selectable_value(&mut self.guided.pirads.side, s, s.label(es));
+                }
+                ui.separator();
+                for lv in ProstateLevel::ALL {
+                    ui.selectable_value(&mut self.guided.pirads.level, lv, lv.label(es));
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("T2W score (1–5):", "Puntuación T2 (1–5):"));
+            ui.horizontal(|ui| {
+                for v in 1u8..=5 {
+                    ui.selectable_value(&mut self.guided.pirads.t2w_score, v, v.to_string());
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("DWI / ADC score (1–5):", "Puntuación DWI / ADC (1–5):"));
+            ui.horizontal(|ui| {
+                for v in 1u8..=5 {
+                    ui.selectable_value(&mut self.guided.pirads.dwi_score, v, v.to_string());
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("DCE (focal early enhancement):", "DCE (realce focal precoz):"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.pirads.dce_positive, false, l("Negative (-)", "Negativo (-)"));
+                ui.selectable_value(&mut self.guided.pirads.dce_positive, true, l("Positive (+)", "Positivo (+)"));
+            });
+            ui.end_row();
+
+            ui.label(l("Lesion max diameter (mm):", "Diámetro máx. lesión (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.lesion_mm).range(1.0..=100.0).speed(0.5).suffix(" mm"));
+                ui.checkbox(&mut self.guided.pirads.epe, l("Definite EPE / invasion", "EPE / invasión definida"));
+            });
+            ui.end_row();
+
+            ui.label(l("Gland W × H × L (mm):", "Próstata A × H × L (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.gland_w_mm).range(0.0..=150.0).speed(0.5).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.gland_h_mm).range(0.0..=150.0).speed(0.5).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.gland_l_mm).range(0.0..=150.0).speed(0.5).suffix(" mm"));
+            });
+            ui.end_row();
+
+            ui.label(l("Serum PSA (ng/mL):", "PSA sérico (ng/mL):"));
+            ui.add(egui::DragValue::new(&mut self.guided.pirads.psa_ng_ml).range(0.0..=500.0).speed(0.1).fixed_decimals(2).suffix(" ng/mL"));
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_pirads_v21(&self.guided.pirads);
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "PI-RADS v2.1: {}{}",
+                res.category,
+                if res.upgraded_by_secondary {
+                    l(" (upgraded by secondary sequence)", " (ascendido por secuencia secundaria)")
+                } else {
+                    ""
+                }
+            ))
+            .strong()
+            .size(16.0),
+        );
+        if let Some(v) = res.gland_volume_ml {
+            let psad = res.psa_density.map(|d| format!("  |  PSAD: {d:.2} ng/mL/cm³")).unwrap_or_default();
+            ui.label(format!("{}: {:.1} mL{}", l("Prostate volume", "Volumen prostático"), v, psad));
+        }
+        let text = if es { res.summary_es } else { res.summary_en };
+        ui.label(&text);
+        Some(text)
+    }
+
+    fn draw_guided_lung_nodule(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l(
+            "Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)",
+            "Nódulo pulmonar (Fleischner 2017 · ACR Lung-RADS v2022)",
+        ));
+        ui.label(
+            egui::RichText::new("MacMahon et al., Radiology 2017; Christensen et al., JACR 2024")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        if ui
+            .small_button(l(
+                "Fill Long × Short from last 2 Length ROIs",
+                "Tomar Largo × Corto de últimas 2 longitudes",
+            ))
+            .clicked()
+        {
+            let lens = self.active_slice_length_mms();
+            if lens.len() >= 2 {
+                let n = lens.len();
+                let a = (lens[n - 2] * 10.0).round() / 10.0;
+                let b = (lens[n - 1] * 10.0).round() / 10.0;
+                self.guided.lung_nodule.long_mm = a.max(b);
+                self.guided.lung_nodule.short_mm = a.min(b);
+            }
+        }
+        ui.add_space(4.0);
+
+        egui::Grid::new("guided_lung_nodule_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Guideline:", "Guía clínica:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.lung_nodule.guideline, NoduleGuideline::LungRads2022, "Lung-RADS v2022");
+                ui.selectable_value(&mut self.guided.lung_nodule.guideline, NoduleGuideline::Fleischner2017, "Fleischner 2017");
+            });
+            ui.end_row();
+
+            ui.label(l("Attenuation:", "Atenuación:"));
+            ui.horizontal(|ui| {
+                for a in NoduleAttenuation::ALL {
+                    ui.selectable_value(&mut self.guided.lung_nodule.attenuation, a, a.label(es));
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Long × Short axis (mm):", "Eje largo × corto (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.long_mm).range(1.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+                ui.label("×");
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.short_mm).range(1.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+            });
+            ui.end_row();
+
+            if self.guided.lung_nodule.attenuation == NoduleAttenuation::PartSolid {
+                ui.label(l("Solid component (mm):", "Componente sólido (mm):"));
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.solid_component_mm).range(0.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+                ui.end_row();
+            }
+
+            ui.label(l("Modifiers:", "Modificadores:"));
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut self.guided.lung_nodule.high_risk, l("High risk", "Alto riesgo"));
+                ui.checkbox(&mut self.guided.lung_nodule.multiple_nodules, l("Multiple", "Múltiples"));
+                ui.checkbox(&mut self.guided.lung_nodule.suspicious_features, l("Suspicious (4X)", "Sospechoso (4X)"));
+            });
+            ui.end_row();
+
+            ui.label(l("Prior diameter / interval (VDT):", "Diámetro previo / intervalo (TDV):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.prior_mean_mm).range(0.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.interval_days).range(0.0..=3650.0).speed(5.0).fixed_decimals(0).suffix(" d"));
+            });
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_lung_nodule_workup(&self.guided.lung_nodule)?;
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "{}  |  Mean: {:.1} mm  |  Vol: {:.0} mm³{}",
+                res.category_code,
+                res.mean_diameter_mm,
+                res.est_volume_mm3,
+                res.vdt_days.map(|d| format!("  |  VDT: {d:.0} d")).unwrap_or_default()
+            ))
+            .strong()
+            .size(15.0),
+        );
+        ui.label(if es { &res.recommendation_es } else { &res.recommendation_en });
+        Some(if es { res.summary_es } else { res.summary_en })
+    }
+
+    fn compute_active_breast_dce_map(&mut self, ctx: &egui::Context) {
+        let Some((si, ri)) = self.viewports[self.active_viewport].selected else {
+            self.guided.breast_dce_status = Some(
+                l("Open a dynamic Breast MRI study first.", "Abra primero un estudio dinámico de RM mamaria.").to_string(),
+            );
+            return;
+        };
+        let Some(study) = self.study_at(si).cloned() else {
+            return;
+        };
+        let Some(cur_series) = study.series.get(ri) else {
+            return;
+        };
+        let cur_slice = self.viewports[self.active_viewport].slice;
+        let target_len = cur_series.slices.len();
+
+        // Collect matching phase slices across sibling series of identical slice count,
+        // or evenly spaced frames inside the active series if it holds a 4D single-series dynamic stack.
+        let mut phase_frames: Vec<(f64, crate::frame::Frame)> = Vec::new();
+        let matching_series: Vec<usize> = study
+            .series
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.slices.len() == target_len && cur_slice < s.slices.len())
+            .map(|(idx, _)| idx)
+            .collect();
+
+        if matching_series.len() >= 3 {
+            for (k, &sidx) in matching_series.iter().take(6).enumerate() {
+                let sl = &study.series[sidx].slices[cur_slice];
+                if let Ok(fr) = crate::frame::load_frame(&sl.path, sl.frame) {
+                    phase_frames.push((k as f64 * 1.5, fr));
+                }
+            }
+        } else if target_len >= 3 {
+            let idxs = [0usize, target_len / 3, (2 * target_len) / 3, target_len - 1];
+            for (k, &idx) in idxs.iter().enumerate() {
+                let sl = &cur_series.slices[idx];
+                if let Ok(fr) = crate::frame::load_frame(&sl.path, sl.frame) {
+                    phase_frames.push((k as f64 * 1.5, fr));
+                }
+            }
+        }
+
+        if phase_frames.len() < 3 {
+            self.guided.breast_dce_status = Some(
+                l(
+                    "Need at least 3 dynamic phases with matching dimensions.",
+                    "Se necesitan al menos 3 fases dinámicas con dimensiones coincidentes.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let w = phase_frames[0].1.width as usize;
+        let h = phase_frames[0].1.height as usize;
+        let mut buffers: Vec<(f64, Vec<f32>)> = Vec::new();
+        for (t, fr) in &phase_frames {
+            if fr.width as usize != w || fr.height as usize != h {
+                continue;
+            }
+            if let Pixels::Gray(vals) = &fr.pixels {
+                buffers.push((*t, vals.clone()));
+            }
+        }
+        let refs: Vec<(f64, &[f32])> = buffers.iter().map(|(t, v)| (*t, v.as_slice())).collect();
+        let Some(maps) = compute_breast_dce_pixel_maps(w, h, &refs, self.guided.breast_enh_thresh_pct, 0.05) else {
+            self.guided.breast_dce_status = Some(
+                l("Could not compute kinetic map on active slice.", "No se pudo calcular el mapa cinético en el corte activo.").to_string(),
+            );
+            return;
+        };
+
+        // Composite 6-colour kinetic RGBA over baseline grayscale anatomy for immediate visual review.
+        let base = &buffers[0].1;
+        let max_v = base.iter().copied().fold(1.0f32, f32::max);
+        let mut rgba = vec![0u8; w * h * 4];
+        for i in 0..(w * h) {
+            let g = ((base[i].max(0.0) / max_v).clamp(0.0, 1.0) * 255.0) as u8;
+            let k = &maps.kinetic_rgba[i * 4..i * 4 + 4];
+            let a = k[3] as f32 / 255.0;
+            let r = (g as f32 * (1.0 - a) + k[0] as f32 * a).round() as u8;
+            let gg = (g as f32 * (1.0 - a) + k[1] as f32 * a).round() as u8;
+            let b = (g as f32 * (1.0 - a) + k[2] as f32 * a).round() as u8;
+            rgba[i * 4..i * 4 + 4].copy_from_slice(&[r, gg, b, 255]);
+        }
+        let ci = egui::ColorImage::from_rgba_unmultiplied([w, h], &rgba);
+        self.guided.breast_dce_tex = Some(ctx.load_texture(
+            "guided_breast_dce_kinetic",
+            ci,
+            egui::TextureOptions::LINEAR,
+        ));
+        self.guided.breast_dce_status = Some(crate::i18n::lf(
+            "Computed 6-colour kinetic map across {n} phases ({w}×{h}).",
+            "Mapa cinético de 6 colores calculado en {n} fases ({w}×{h}).",
+            &[("n", &refs.len()), ("w", &w), ("h", &h)],
+        ));
+        self.guided.breast_dce_map = Some(maps);
     }
 }

@@ -1384,3 +1384,106 @@ Spine/Rib sequence complete	Urutan tulang belakang/rusuk selesai
 ✦ Spine / Rib Auto-Stamp…	✦ Stempel Tulang Belakang / Rusuk…
 Stamped '{label}' — sequence complete.	'{label}' ditandai — urutan selesai.
 Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' ditandai di ({v0}, {v1}, {v2}) mm
+DICOM Print received from {ae}: saved {name}	Cetak DICOM diterima dari {ae}: disimpan sebagai {name}
+Sent {n} image(s) to DICOM printer.	{n} gambar dikirim ke printer DICOM.
+DICOM Print failed: {e}	Cetak DICOM gagal: {e}
+Film Sheet Composer (PDF & DICOM Print)	Penyusun Lembar Film (PDF & Cetak DICOM)
+Printing…	Mencetak…
+Send to DICOM Printer	Kirim ke Printer DICOM
+DICOM Printer (SCU) & Print Receiver (SCP)	Printer DICOM (SCU) & Penerima Cetak (SCP)
+Printer AE:	AE Printer:
+Host:	Host:
+Color	Warna
+Copies:	Salinan:
+Print Receiver AE:	AE Penerima Cetak:
+Stop Print Receiver	Hentikan Penerima Cetak
+Start Print Receiver	Mulai Penerima Cetak
+Sending film sheet to DICOM printer…	Mengirim lembar film ke printer DICOM…
+DICOM Print Receiver stopped.	Penerima Cetak DICOM dihentikan.
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	Penerima Cetak DICOM aktif di port {p} (AE {ae}) → {dir}
+Could not start Print Receiver: {e}	Tidak dapat memulai Penerima Cetak: {e}
+Ellipsoid Volume & CTR	Volume Elipsoid & CTR
+Ortho (LLD · HKA · Böhler)	Ortopedi (LLD · HKA · Böhler)
+Coronary Calcium (CAC-DRS)	Kalsium Koroner (CAC-DRS)
+Cath-Lab QCA	QCA Kateterisasi
+Prostate PI-RADS v2.1	Prostat PI-RADS v2.1
+Lung Nodule (Lung-RADS)	Nodul Paru (Lung-RADS)
+SUV normalization:	Normalisasi SUV:
+Sex / Weight / Height:	Jenis Kelamin / Berat / Tinggi:
+Blood glucose (mg/dL):	Glukosa darah (mg/dL):
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	Hitung Peta Kinetik 6-Warna (Studi Dinamis Aktif)
+Enhancement ≥	Peningkatan ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	Volume Elipsoid 3-Sumbu & Rasio Kardiotoraks (CTR)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	Volume Elipsoid 3-Sumbu (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	Isi dari 3 ROI Panjang terakhir
+Cardiothoracic Ratio (CTR)	Rasio Kardiotoraks (CTR)
+Fill from last 2 Length ROIs	Isi dari 2 ROI Panjang terakhir
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	Ortopedi: LLD, Sumbu Mekanik HKA & Sudut Böhler
+Leg-Length Discrepancy (LLD)	Perbedaan Panjang Tungkai (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	Sumbu Mekanik Pinggul-Lutut-Pergelangan (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	Sudut Kalkaneus Böhler (Normal 20°–40°)
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	Kalsium Arteri Koroner per Pembuluh (Agatston · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	Gambar ROI tertutup di sekitar plak kalsifikasi (≥ 130 HU) pada CT jantung non-kontras 3 mm lalu tambahkan skor Agatston ke LM, LAD, LCx, atau RCA, atau masukkan langsung.
+Active slice ROI Agatston:	Agatston ROI irisan aktif:
+No calcified ROI (≥ 130 HU) on active slice.	Tidak ada ROI terkalsifikasi (≥ 130 HU) di irisan aktif.
+Reset All	Atur Ulang Semua
+Total Agatston:	Total Agatston:
+vessel(s)	pembuluh
+Cath-Lab QCA (Quantitative Coronary Angiography)	QCA Kateterisasi (Angiografi Koroner Kuantitatif)
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	Tip: kalibrasi angiogram terlebih dahulu via Klik kanan → Kalibrasi dari panjang terakhir (preset kateter 5F–8F), lalu ukur Prox/Dist RVD, MLD, dan panjang lesi.
+Fill RVD/MLD from last 3 Length ROIs	Isi RVD/MLD dari 3 ROI Panjang terakhir
+ACC/AHA length class	Kelas panjang ACC/AHA
+Prostate MRI — PI-RADS v2.1	MRI Prostat — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	Isi dimensi kelenjar dari 3 ROI Panjang terakhir
+Zone:	Zona:
+Side & Level:	Sisi & Tingkat:
+T2W score (1–5):	Skor T2W (1–5):
+DWI / ADC score (1–5):	Skor DWI / ADC (1–5):
+DCE (focal early enhancement):	DCE (peningkatan awal fokal):
+Negative (-)	Negatif (-)
+Positive (+)	Positif (+)
+Lesion max diameter (mm):	Diameter maks. lesi (mm):
+Definite EPE / invasion	EPE / invasi pasti
+Gland W × H × L (mm):	Kelenjar L × T × P (mm):
+Serum PSA (ng/mL):	PSA serum (ng/mL):
+ (upgraded by secondary sequence)	 (dinaikkan oleh sekuens sekunder)
+Prostate volume	Volume prostat
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	Evaluasi Nodul Paru (Fleischner 2017 · ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	Isi Panjang × Pendek dari 2 ROI Panjang terakhir
+Guideline:	Pedoman:
+Attenuation:	Atenuasi:
+Long × Short axis (mm):	Sumbu panjang × pendek (mm):
+Solid component (mm):	Komponen padat (mm):
+Modifiers:	Pengubah:
+High risk	Risiko tinggi
+Multiple	Multipel
+Suspicious (4X)	Mencurigakan (4X)
+Prior diameter / interval (VDT):	Diameter sebelumnya / interval (VDT):
+Open a dynamic Breast MRI study first.	Buka studi MRI Payudara dinamis terlebih dahulu.
+Need at least 3 dynamic phases with matching dimensions.	Diperlukan minimal 3 fase dinamis dengan dimensi yang sama.
+Could not compute kinetic map on active slice.	Tidak dapat menghitung peta kinetik pada irisan aktif.
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	Peta kinetik 6-warna dihitung pada {n} fase ({w}×{h}).
+Overlays	Lapisan Info
+No multi-frame runs found in this study.	Tidak ditemukan seri multi-frame dalam studi ini.
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	Ikhtisar Grid Seri: memutar {n} seri dalam tata letak {r}×{c}.
+Presets:	Preset:
+Direct Modality Receive:	Terima Langsung dari Modalitas:
+Copy Setup	Salin Pengaturan
+Copied Direct Modality Receive settings to clipboard.	Pengaturan Terima Langsung Modalitas disalin ke papan klip.
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	Masukkan AE Title, IP, dan Port ini sebagai tujuan DICOM Send di pemindai CT, MR, atau US Anda, lalu klik Mulai Pendengar di atas.
+Inserted 3D lesion volume into Report Editor.	Volume lesi 3D dimasukkan ke Editor Laporan.
+Insert Volumes into Report	Masukkan Volume ke Laporan
+Insert all currently visible AI-segmented structure volumes into the Report Editor	Masukkan semua volume struktur segmentasi AI yang terlihat ke Editor Laporan
+Inserted AI organ volumes into Report Editor.	Volume organ AI dimasukkan ke Editor Laporan.
+Quick-Start & Keyboard Shortcuts (F1)	Panduan Cepat & Pintasan Keyboard (F1)
+Open Study from URL (Ctrl+Shift+U)	Buka Studi dari URL (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	Tempel tautan langsung .zip / .dcm, atau tautan bersama Google Drive / Dropbox.
+Downloading study…	Mengunduh studi…
+Download & Open	Unduh & Buka
+Close	Tutup
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	Pilih 3D → MPR melompat ke ({v0}, {v1}, {v2}) mm ({hu} HU)
+Open Study from URL (Ctrl+Shift+U)…	Buka Studi dari URL (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	Unduh dan buka DICOM .zip atau .dcm langsung dari tautan web, Google Drive, atau Dropbox
+Bounce (ping-pong) cine playback	Pemutaran cine bolak-balik (pantul)
+Runs	Seri
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Ikhtisar Grid Seri: susun seri angiogram / USG multi-frame berdampingan dan putar bersamaan

@@ -1384,3 +1384,106 @@ Spine/Rib sequence complete	脊柱/肋骨标注序列已完成
 ✦ Spine / Rib Auto-Stamp…	✦ 脊柱 / 肋骨自动编号…
 Stamped '{label}' — sequence complete.	已标注 '{label}' — 序列已完成。
 Stamped '{label}' at ({v0}, {v1}, {v2}) mm	已在 ({v0}, {v1}, {v2}) mm 标注 '{label}'
+DICOM Print received from {ae}: saved {name}	已收到来自 {ae} 的 DICOM 打印：已保存为 {name}
+Sent {n} image(s) to DICOM printer.	已向 DICOM 打印机发送 {n} 张图像。
+DICOM Print failed: {e}	DICOM 打印失败：{e}
+Film Sheet Composer (PDF & DICOM Print)	胶片排版器（PDF 与 DICOM 打印）
+Printing…	正在打印…
+Send to DICOM Printer	发送到 DICOM 打印机
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM 打印机（SCU）与打印接收器（SCP）
+Printer AE:	打印机 AE：
+Host:	主机：
+Color	彩色
+Copies:	份数：
+Print Receiver AE:	打印接收器 AE：
+Stop Print Receiver	停止打印接收器
+Start Print Receiver	启动打印接收器
+Sending film sheet to DICOM printer…	正在发送胶片到 DICOM 打印机…
+DICOM Print Receiver stopped.	DICOM 打印接收器已停止。
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	DICOM 打印接收器正在监听端口 {p}（AE {ae}）→ {dir}
+Could not start Print Receiver: {e}	无法启动打印接收器：{e}
+Ellipsoid Volume & CTR	椭球体积与心胸比
+Ortho (LLD · HKA · Böhler)	骨科（LLD · HKA · Böhler）
+Coronary Calcium (CAC-DRS)	冠脉钙化积分 (CAC-DRS)
+Cath-Lab QCA	导管室 QCA
+Prostate PI-RADS v2.1	前列腺 PI-RADS v2.1
+Lung Nodule (Lung-RADS)	肺结节 (Lung-RADS)
+SUV normalization:	SUV 归一化：
+Sex / Weight / Height:	性别 / 体重 / 身高：
+Blood glucose (mg/dL):	血糖（mg/dL）：
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	计算 6 色动力学图（当前动态研究）
+Enhancement ≥	强化 ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	三轴椭球体积与心胸比 (CTR)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	三轴椭球体积 (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	从最近 3 条长度 ROI 填充
+Cardiothoracic Ratio (CTR)	心胸比 (CTR)
+Fill from last 2 Length ROIs	从最近 2 条长度 ROI 填充
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	骨科：双下肢长度差 (LLD)、HKA 机械轴与 Böhler 角
+Leg-Length Discrepancy (LLD)	双下肢不等长 (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	髋-膝-踝机械轴 (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	跟骨 Böhler 角（正常 20°–40°）
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	分血管冠状动脉钙化积分 (Agatston · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	在 3 mm 平扫心脏 CT 上勾画钙化斑块（≥ 130 HU）封闭 ROI，将各层 Agatston 积分累加至 LM、LAD、LCx 或 RCA，或直接输入分值。
+Active slice ROI Agatston:	当前层 ROI Agatston 积分：
+No calcified ROI (≥ 130 HU) on active slice.	当前层没有钙化 ROI（≥ 130 HU）。
+Reset All	全部重置
+Total Agatston:	总 Agatston 积分：
+vessel(s)	支血管
+Cath-Lab QCA (Quantitative Coronary Angiography)	导管室 QCA（定量冠状动脉造影）
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	提示：先通过右键 → 按最近长度校准（5F/6F/7F/8F 导管预设）校准未校准的造影图，再测量近端/远端 RVD、MLD 与病变长度。
+Fill RVD/MLD from last 3 Length ROIs	从最近 3 条长度 ROI 填充 RVD/MLD
+ACC/AHA length class	ACC/AHA 病变长度分级
+Prostate MRI — PI-RADS v2.1	前列腺 MRI — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	从最近 3 条长度 ROI 填充前列腺三径
+Zone:	分区：
+Side & Level:	侧别与层面：
+T2W score (1–5):	T2W 评分 (1–5)：
+DWI / ADC score (1–5):	DWI / ADC 评分 (1–5)：
+DCE (focal early enhancement):	DCE（局灶早期强化）：
+Negative (-)	阴性 (-)
+Positive (+)	阳性 (+)
+Lesion max diameter (mm):	病灶最大径 (mm)：
+Definite EPE / invasion	明确包膜外侵犯 (EPE)
+Gland W × H × L (mm):	前列腺 宽 × 高 × 长 (mm)：
+Serum PSA (ng/mL):	血清 PSA (ng/mL)：
+ (upgraded by secondary sequence)	（经次要序列升级）
+Prostate volume	前列腺体积
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	肺结节评估（Fleischner 2017 · ACR Lung-RADS v2022）
+Fill Long × Short from last 2 Length ROIs	从最近 2 条长度 ROI 填充长径 × 短径
+Guideline:	指南：
+Attenuation:	密度类型：
+Long × Short axis (mm):	长径 × 短径 (mm)：
+Solid component (mm):	实性成分 (mm)：
+Modifiers:	修饰因素：
+High risk	高危
+Multiple	多发
+Suspicious (4X)	可疑特征 (4X)
+Prior diameter / interval (VDT):	既往直径 / 间隔 (VDT)：
+Open a dynamic Breast MRI study first.	请先打开乳腺动态增强 MRI 研究。
+Need at least 3 dynamic phases with matching dimensions.	需要至少 3 个尺寸一致的动态期相。
+Could not compute kinetic map on active slice.	无法计算当前层的动力学图。
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	已在 {n} 个期相上计算 6 色动力学图（{w}×{h}）。
+Overlays	叠加信息
+No multi-frame runs found in this study.	此研究中未找到多帧动态序列。
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	动态网格总览：正以 {r}×{c} 布局播放 {n} 个序列。
+Presets:	预设：
+Direct Modality Receive:	设备直连接收：
+Copy Setup	复制配置
+Copied Direct Modality Receive settings to clipboard.	已将设备直连接收设置复制到剪贴板。
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	在 CT、MRI 或超声设备上将此 AE Title、IP 和端口设为 DICOM 发送目标，然后点击上方的启动监听。
+Inserted 3D lesion volume into Report Editor.	已将 3D 病灶体积插入报告编辑器。
+Insert Volumes into Report	将体积插入报告
+Insert all currently visible AI-segmented structure volumes into the Report Editor	将当前所有可见的 AI 分割结构体积插入报告编辑器
+Inserted AI organ volumes into Report Editor.	已将 AI 器官体积插入报告编辑器。
+Quick-Start & Keyboard Shortcuts (F1)	快速入门与快捷键 (F1)
+Open Study from URL (Ctrl+Shift+U)	从 URL 打开研究 (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	粘贴直接的 .zip / .dcm 链接，或 Google 云端硬盘 / Dropbox 共享链接。
+Downloading study…	正在下载研究…
+Download & Open	下载并打开
+Close	关闭
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D 拾取 → MPR 已跳转至 ({v0}, {v1}, {v2}) mm ({hu} HU)
+Open Study from URL (Ctrl+Shift+U)…	从 URL 打开研究 (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	直接从网页链接、Google 云端硬盘或 Dropbox 下载并打开 DICOM .zip 或 .dcm
+Bounce (ping-pong) cine playback	往返（乒乓）电影播放
+Runs	动态序列
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	动态网格总览：将多帧造影 / 超声序列并排平铺并同步播放

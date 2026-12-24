@@ -1384,3 +1384,106 @@ Spine/Rib sequence complete	रीढ़/पसली क्रम पूर्�
 ✦ Spine / Rib Auto-Stamp…	✦ रीढ़ / पसली ऑटो-स्टैम्प…
 Stamped '{label}' — sequence complete.	'{label}' स्टैम्प किया गया — क्रम पूर्ण।
 Stamped '{label}' at ({v0}, {v1}, {v2}) mm	({v0}, {v1}, {v2}) मिमी पर '{label}' स्टैम्प किया गया
+DICOM Print received from {ae}: saved {name}	{ae} से DICOM प्रिंट प्राप्त हुआ: {name} सहेजा गया
+Sent {n} image(s) to DICOM printer.	DICOM प्रिंटर को {n} छवि(याँ) भेजी गईं।
+DICOM Print failed: {e}	DICOM प्रिंट विफल: {e}
+Film Sheet Composer (PDF & DICOM Print)	फिल्म शीट कंपोज़र (PDF और DICOM प्रिंट)
+Printing…	प्रिंट हो रहा है…
+Send to DICOM Printer	DICOM प्रिंटर पर भेजें
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM प्रिंटर (SCU) और प्रिंट रिसीवर (SCP)
+Printer AE:	प्रिंटर AE:
+Host:	होस्ट:
+Color	रंगीन
+Copies:	प्रतियाँ:
+Print Receiver AE:	प्रिंट रिसीवर AE:
+Stop Print Receiver	प्रिंट रिसीवर रोकें
+Start Print Receiver	प्रिंट रिसीवर शुरू करें
+Sending film sheet to DICOM printer…	DICOM प्रिंटर को फिल्म शीट भेजी जा रही है…
+DICOM Print Receiver stopped.	DICOM प्रिंट रिसीवर बंद हो गया।
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	DICOM प्रिंट रिसीवर पोर्ट {p} (AE {ae}) पर सक्रिय → {dir}
+Could not start Print Receiver: {e}	प्रिंट रिसीवर शुरू नहीं हो सका: {e}
+Ellipsoid Volume & CTR	एलिप्सॉइड आयतन व CTR
+Ortho (LLD · HKA · Böhler)	ऑर्थो (LLD · HKA · Böhler)
+Coronary Calcium (CAC-DRS)	कोरोनरी कैल्शियम (CAC-DRS)
+Cath-Lab QCA	कैथ-लैब QCA
+Prostate PI-RADS v2.1	प्रोस्टेट PI-RADS v2.1
+Lung Nodule (Lung-RADS)	फेफड़े की गांठ (Lung-RADS)
+SUV normalization:	SUV सामान्यीकरण:
+Sex / Weight / Height:	लिंग / वज़न / ऊँचाई:
+Blood glucose (mg/dL):	रक्त शर्करा (mg/dL):
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	6-रंग काइनेटिक मैप की गणना करें (सक्रिय डायनामिक अध्ययन)
+Enhancement ≥	वृद्धि ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	3-अक्ष एलिप्सॉइड आयतन और कार्डियोथोरेसिक अनुपात (CTR)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	3-अक्ष एलिप्सॉइड आयतन (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	अंतिम 3 लंबाई ROI से भरें
+Cardiothoracic Ratio (CTR)	कार्डियोथोरेसिक अनुपात (CTR)
+Fill from last 2 Length ROIs	अंतिम 2 लंबाई ROI से भरें
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	ऑर्थोपेडिक्स: LLD, HKA यांत्रिक अक्ष और Böhler कोण
+Leg-Length Discrepancy (LLD)	पैर की लंबाई में अंतर (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	हिप-नी-एंकल (HKA) यांत्रिक अक्ष
+Böhler's Calcaneal Angle (Normal 20°–40°)	Böhler कैल्केनियल कोण (सामान्य 20°–40°)
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	प्रति-वाहिका कोरोनरी कैल्शियम (Agatston · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	3 मिमी नॉन-कंट्रास्ट कार्डियक CT पर कैल्सीफाइड प्लाक (≥ 130 HU) के चारों ओर बंद ROI बनाएं और प्रत्येक स्लाइस का Agatston स्कोर LM, LAD, LCx या RCA में जोड़ें, या सीधे दर्ज करें।
+Active slice ROI Agatston:	सक्रिय स्लाइस ROI Agatston:
+No calcified ROI (≥ 130 HU) on active slice.	सक्रिय स्लाइस पर कोई कैल्सीफाइड ROI (≥ 130 HU) नहीं है।
+Reset All	सभी रीसेट करें
+Total Agatston:	कुल Agatston:
+vessel(s)	वाहिका(एँ)
+Cath-Lab QCA (Quantitative Coronary Angiography)	कैथ-लैब QCA (मात्रात्मक कोरोनरी एंजियोग्राफी)
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	सुझाव: पहले राइट-क्लिक → अंतिम लंबाई से कैलिब्रेट करें (5F–8F कैथेटर प्रीसेट) द्वारा एंजियोग्राम कैलिब्रेट करें, फिर Prox/Dist RVD, MLD और लंबाई मापें।
+Fill RVD/MLD from last 3 Length ROIs	अंतिम 3 लंबाई ROI से RVD/MLD भरें
+ACC/AHA length class	ACC/AHA लंबाई वर्ग
+Prostate MRI — PI-RADS v2.1	प्रोस्टेट MRI — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	अंतिम 3 लंबाई ROI से ग्रंथि के आयाम भरें
+Zone:	क्षेत्र:
+Side & Level:	पक्ष और स्तर:
+T2W score (1–5):	T2W स्कोर (1–5):
+DWI / ADC score (1–5):	DWI / ADC स्कोर (1–5):
+DCE (focal early enhancement):	DCE (प्रारंभिक फोकल वृद्धि):
+Negative (-)	नकारात्मक (-)
+Positive (+)	सकारात्मक (+)
+Lesion max diameter (mm):	घाव का अधिकतम व्यास (मिमी):
+Definite EPE / invasion	निश्चित EPE / आक्रमण
+Gland W × H × L (mm):	ग्रंथि W × H × L (मिमी):
+Serum PSA (ng/mL):	सीरम PSA (ng/mL):
+ (upgraded by secondary sequence)	 (द्वितीयक अनुक्रम द्वारा अपग्रेड)
+Prostate volume	प्रोस्टेट आयतन
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	फेफड़े की गांठ मूल्यांकन (Fleischner 2017 · ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	अंतिम 2 लंबाई ROI से लंबा × छोटा भरें
+Guideline:	दिशानिर्देश:
+Attenuation:	क्षीणन:
+Long × Short axis (mm):	लंबा × छोटा अक्ष (मिमी):
+Solid component (mm):	ठोस घटक (मिमी):
+Modifiers:	संशोधक:
+High risk	उच्च जोखिम
+Multiple	बहुसंख्यक
+Suspicious (4X)	संदिग्ध (4X)
+Prior diameter / interval (VDT):	पूर्व व्यास / अंतराल (VDT):
+Open a dynamic Breast MRI study first.	पहले एक डायनामिक ब्रेस्ट MRI अध्ययन खोलें।
+Need at least 3 dynamic phases with matching dimensions.	समान आयामों वाले कम से कम 3 डायनामिक चरण आवश्यक हैं।
+Could not compute kinetic map on active slice.	सक्रिय स्लाइस पर काइनेटिक मैप की गणना नहीं की जा सकी।
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	{n} चरणों ({w}×{h}) में 6-रंग काइनेटिक मैप की गणना की गई।
+Overlays	ओवरले
+No multi-frame runs found in this study.	इस अध्ययन में कोई मल्टी-फ्रेम रन नहीं मिला।
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	रन्स ग्रिड ओवरव्यू: {r}×{c} लेआउट में {n} सीरीज़ चल रही हैं।
+Presets:	प्रीसेट:
+Direct Modality Receive:	सीधा मोडैलिटी रिसीव:
+Copy Setup	सेटअप कॉपी करें
+Copied Direct Modality Receive settings to clipboard.	सीधे मोडैलिटी रिसीव की सेटिंग्स क्लिपबोर्ड पर कॉपी की गईं।
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	अपने CT, MR या US स्कैनर पर इस AE Title, IP और पोर्ट को DICOM Send गंतव्य के रूप में दर्ज करें, फिर ऊपर Start Listener पर क्लिक करें।
+Inserted 3D lesion volume into Report Editor.	रिपोर्ट संपादक में 3D घाव का आयतन डाला गया।
+Insert Volumes into Report	रिपोर्ट में आयतन डालें
+Insert all currently visible AI-segmented structure volumes into the Report Editor	सभी दृश्यमान AI-विभाजित संरचना आयतनों को रिपोर्ट संपादक में डालें
+Inserted AI organ volumes into Report Editor.	रिपोर्ट संपादक में AI अंग आयतन डाले गए।
+Quick-Start & Keyboard Shortcuts (F1)	त्वरित प्रारंभ और कीबोर्ड शॉर्टकट (F1)
+Open Study from URL (Ctrl+Shift+U)	URL से अध्ययन खोलें (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	सीधा .zip / .dcm लिंक, या साझा किया गया Google Drive या Dropbox लिंक पेस्ट करें।
+Downloading study…	अध्ययन डाउनलोड हो रहा है…
+Download & Open	डाउनलोड करें और खोलें
+Close	बंद करें
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D पिक → MPR ({v0}, {v1}, {v2}) मिमी ({hu} HU) पर गया
+Open Study from URL (Ctrl+Shift+U)…	URL से अध्ययन खोलें (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	वेब लिंक, Google Drive या Dropbox से सीधे DICOM .zip या .dcm डाउनलोड करें और खोलें
+Bounce (ping-pong) cine playback	बाउंस (पिंग-पोंग) सिने प्लेबैक
+Runs	रन्स
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	रन्स ग्रिड ओवरव्यू: मल्टी-फ्रेम एंजियोग्राम / अल्ट्रासाउंड रन को साथ-साथ रखकर एक साथ चलाएं

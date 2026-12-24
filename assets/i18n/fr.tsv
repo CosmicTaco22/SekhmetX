@@ -1384,3 +1384,106 @@ Spine/Rib sequence complete	Séquence rachis/côtes terminée
 ✦ Spine / Rib Auto-Stamp…	✦ Tampon auto rachis / côtes…
 Stamped '{label}' — sequence complete.	'{label}' marqué — séquence terminée.
 Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' marqué à ({v0}, {v1}, {v2}) mm
+DICOM Print received from {ae}: saved {name}	Impression DICOM reçue de {ae} : enregistrée sous {name}
+Sent {n} image(s) to DICOM printer.	{n} image(s) envoyée(s) à l'imprimante DICOM.
+DICOM Print failed: {e}	Échec de l'impression DICOM : {e}
+Film Sheet Composer (PDF & DICOM Print)	Compositeur de films (PDF et impression DICOM)
+Printing…	Impression…
+Send to DICOM Printer	Envoyer à l'imprimante DICOM
+DICOM Printer (SCU) & Print Receiver (SCP)	Imprimante DICOM (SCU) et récepteur d'impression (SCP)
+Printer AE:	AE imprimante :
+Host:	Hôte :
+Color	Couleur
+Copies:	Copies :
+Print Receiver AE:	AE récepteur d'impression :
+Stop Print Receiver	Arrêter le récepteur d'impression
+Start Print Receiver	Démarrer le récepteur d'impression
+Sending film sheet to DICOM printer…	Envoi du film vers l'imprimante DICOM…
+DICOM Print Receiver stopped.	Récepteur d'impression DICOM arrêté.
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	Récepteur d'impression DICOM à l'écoute sur le port {p} (AE {ae}) → {dir}
+Could not start Print Receiver: {e}	Impossible de démarrer le récepteur d'impression : {e}
+Ellipsoid Volume & CTR	Volume ellipsoïde et ICT
+Ortho (LLD · HKA · Böhler)	Ortho (LLD · HKA · Böhler)
+Coronary Calcium (CAC-DRS)	Calcium coronaire (CAC-DRS)
+Cath-Lab QCA	QCA Coronarographie
+Prostate PI-RADS v2.1	Prostate PI-RADS v2.1
+Lung Nodule (Lung-RADS)	Nodule pulmonaire (Lung-RADS)
+SUV normalization:	Normalisation SUV :
+Sex / Weight / Height:	Sexe / Poids / Taille :
+Blood glucose (mg/dL):	Glycémie (mg/dL) :
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	Calculer la carte cinétique 6 couleurs (étude dynamique active)
+Enhancement ≥	Rehaussement ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	Volume ellipsoïde (3 axes) et index cardiothoracique (ICT)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	Volume ellipsoïde (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	Remplir depuis les 3 dernières longueurs
+Cardiothoracic Ratio (CTR)	Index cardiothoracique (ICT)
+Fill from last 2 Length ROIs	Remplir depuis les 2 dernières longueurs
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	Orthopédie : LLD, axe mécanique HKA et angle de Böhler
+Leg-Length Discrepancy (LLD)	Inégalité de longueur des membres inférieurs (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	Axe mécanique hanche-genou-cheville (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	Angle calcanéen de Böhler (Normal 20°–40°)
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	Calcium coronaire par vaisseau (Agatston · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	Tracez des ROI fermées autour des plaques calcifiées (≥ 130 HU) sur un scanner cardiaque sans injection de 3 mm et ajoutez le score d'Agatston à LM, LAD, LCx ou RCA, ou saisissez les valeurs.
+Active slice ROI Agatston:	Agatston de la ROI (coupe active) :
+No calcified ROI (≥ 130 HU) on active slice.	Aucune ROI calcifiée (≥ 130 HU) sur la coupe active.
+Reset All	Tout réinitialiser
+Total Agatston:	Agatston total :
+vessel(s)	vaisseau(x)
+Cath-Lab QCA (Quantitative Coronary Angiography)	QCA (Angiographie coronaire quantitative)
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	Astuce : calibrez d'abord les angiogrammes non calibrés via Clic droit → Calibrer depuis la dernière longueur (cathéters 5F–8F), puis mesurez RVD prox/dist, MLD et longueur.
+Fill RVD/MLD from last 3 Length ROIs	Remplir RVD/MLD depuis les 3 dernières longueurs
+ACC/AHA length class	Classe de longueur ACC/AHA
+Prostate MRI — PI-RADS v2.1	IRM de la prostate — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	Remplir L/H/P de la glande depuis 3 longueurs
+Zone:	Zone :
+Side & Level:	Côté et niveau :
+T2W score (1–5):	Score T2 (1–5) :
+DWI / ADC score (1–5):	Score DWI / ADC (1–5) :
+DCE (focal early enhancement):	DCE (rehaussement précoce focal) :
+Negative (-)	Négatif (-)
+Positive (+)	Positif (+)
+Lesion max diameter (mm):	Diamètre max. lésion (mm) :
+Definite EPE / invasion	EPE / invasion avérée
+Gland W × H × L (mm):	Glande L × H × P (mm) :
+Serum PSA (ng/mL):	PSA sérique (ng/mL) :
+ (upgraded by secondary sequence)	 (reclassé par séquence secondaire)
+Prostate volume	Volume prostatique
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	Bilan de nodule pulmonaire (Fleischner 2017 · ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	Remplir Long × Court depuis 2 longueurs
+Guideline:	Recommandation :
+Attenuation:	Densité :
+Long × Short axis (mm):	Grand × petit axe (mm) :
+Solid component (mm):	Composante solide (mm) :
+Modifiers:	Modificateurs :
+High risk	Haut risque
+Multiple	Multiples
+Suspicious (4X)	Suspect (4X)
+Prior diameter / interval (VDT):	Diamètre antérieur / intervalle (VDT) :
+Open a dynamic Breast MRI study first.	Ouvrez d'abord une IRM mammaire dynamique.
+Need at least 3 dynamic phases with matching dimensions.	Au moins 3 phases dynamiques de mêmes dimensions sont requises.
+Could not compute kinetic map on active slice.	Impossible de calculer la carte cinétique sur la coupe active.
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	Carte cinétique 6 couleurs calculée sur {n} phases ({w}×{h}).
+Overlays	Annotations
+No multi-frame runs found in this study.	Aucune séquence dynamique trouvée dans cette étude.
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	Grille des séquences : lecture de {n} série(s) en {r}×{c}.
+Presets:	Préréglages :
+Direct Modality Receive:	Réception directe de modalité :
+Copy Setup	Copier config.
+Copied Direct Modality Receive settings to clipboard.	Paramètres de réception directe copiés dans le presse-papiers.
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	Saisissez cet AE Title, IP et port comme destination DICOM sur votre scanner, IRM ou échographe, puis cliquez sur Démarrer l'écoute ci-dessus.
+Inserted 3D lesion volume into Report Editor.	Volume 3D de la lésion inséré dans le rapport.
+Insert Volumes into Report	Insérer les volumes dans le rapport
+Insert all currently visible AI-segmented structure volumes into the Report Editor	Insérer tous les volumes des structures IA visibles dans le rapport
+Inserted AI organ volumes into Report Editor.	Volumes d'organes IA insérés dans le rapport.
+Quick-Start & Keyboard Shortcuts (F1)	Démarrage rapide et raccourcis clavier (F1)
+Open Study from URL (Ctrl+Shift+U)	Ouvrir une étude depuis une URL (Ctrl+Maj+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	Collez un lien direct .zip / .dcm, ou un lien partagé Google Drive ou Dropbox.
+Downloading study…	Téléchargement de l'étude…
+Download & Open	Télécharger et ouvrir
+Close	Fermer
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	Pointage 3D → MPR centré sur ({v0}, {v1}, {v2}) mm ({hu} HU)
+Open Study from URL (Ctrl+Shift+U)…	Ouvrir une étude depuis une URL (Ctrl+Maj+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	Télécharger et ouvrir un .zip ou .dcm DICOM depuis un lien web, Google Drive ou Dropbox
+Bounce (ping-pong) cine playback	Lecture ciné aller-retour (ping-pong)
+Runs	Séquences
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Vue grille des séquences : affiche et lit ensemble toutes les séries dynamiques côte à côte

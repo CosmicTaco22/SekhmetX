@@ -30,9 +30,17 @@
   - **AI Findings → 1-Click Insert into Report** for both 3D Lesion Volumetry and AI-segmented anatomy structures (`src/app/modals.rs`).
   - **Specialty Measurements Pack** (expanding Guided Clinical Measurements to **18** calculators in `src/imaging/specialty_measurements.rs` & `src/app/guided_view.rs`): 3-axis Ellipsoid Volume (mL + PSA density) & Cardiothoracic Ratio (CTR), Orthopaedics Suite (LLD, HKA bowing angle, Böhler's angle), Per-Vessel Coronary Calcium (`LM/LAD/LCx/RCA` Agatston + SCCT `CAC-DRS` with 1-click slice scoring), and Cath-Lab QCA (`RVD/MLD`, `%DS/%AS`, ACC/AHA lesion length, bifurcation angle).
   - **Advanced Cath-Lab / Echo Cine Controls:** Bounce (ping-pong) cine (`⇄`) and simultaneous **Runs Grid Overview** (`Runs`) (`src/app/mod.rs`, `src/ui/toolbar.rs`).
+  - **Phase 4 Gap Closures & Audit:**
+    - **IsiX upstream sync (`c8f06a8d`):** Ported `DatabaseRefreshPlan::movie_order` 4D phase-preservation rule + tests (`src/net/retrieve.rs`), `porting/reports/2026-12-24-isix-review.md`, `PORTING_MAP.md` (6,398/6,398 files mapped).
+    - **PET SUL (PERCIST 1.0 Janmahasatian/James) & Glucose-Corrected `SUVglc`** (`src/imaging/suv.rs`, `src/imaging/pet_burden.rs`, `src/app/guided_view.rs`).
+    - **Pixel-Wise Breast DCE-MRI 6-Colour Kinetic Map & MR Perfusion/DTI Maps** (`compute_breast_dce_pixel_maps` with live preview in `src/app/guided_view.rs`; pixel-wise `rCBV/MTT/rCBF/Tmax` & Jacobi `FA/MD/DEC-FA` RGB in `src/imaging/mr_quant.rs`).
+    - **Prostate PI-RADS v2.1 & Pulmonary Nodule Workup (Fleischner 2017 / ACR Lung-RADS v2022)** (`src/imaging/pirads_lungrads.rs`, bringing Guided Clinical Measurements to **20** tools).
+    - **DICOM Basic Grayscale & Color Print Management SCU + Print SCP Receiver** (`src/net/dicom_print.rs`, wired into Film Sheet Composer `src/app/film_view.rs` with end-to-end loopback test).
+    - **Nuclear Medicine ANT/POST Geometric Mean Image Synthesis & Multi-Frame NM Grouping** (`src/imaging/nuclear_medicine.rs`).
+    - **100% i18n Coverage** across all 11 interface languages (`1460/1460` strings).
 
 ## Next / Optional future items
 
 - Optional package manager push secrets (if owner wants automated external publishing): `CHOCOLATEY_API_KEY` (Chocolatey Community) and `WINGET_TOKEN` (GitHub PAT for `microsoft/winget-pkgs` PRs). Homebrew tap (`HOMEBREW_TAP_TOKEN`) is already live and automated.
-- Future IsiX sync when new commits land (last review point `a62f0a30`), and dictation integration once its licence is ready.
-- Wait for owner testing feedback on `v0.9.50` / `v0.9.51` and any new clinical feature requests.
+- Future IsiX sync when new commits land (last review point `c8f06a8d`), and dictation integration once its licence is ready.
+- Wait for owner testing feedback on `v0.9.50` / `v0.9.51` and priority call on optional larger items (Dental CBCT/Panoramic suite, Couinaud liver segments, Reviewable AI Findings panel, local ONNX models like SynthSeg/MedSAM2, or browser web viewer).

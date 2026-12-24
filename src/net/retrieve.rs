@@ -421,6 +421,56 @@ impl RetrieveInventoryStore {
     }
 }
 
+/// Ported from IsiX `Modules/IsiXImaging/Sources/ViewerSeriesList/DatabaseRefreshPlan.swift`
+/// (`DatabaseRefreshPlan.movieOrder`, commit `c8f06a8d`).
+///
+/// Refresh a 4D movie only when it has strictly grown, every proposed phase has the same
+/// frame count, frames are unique across phases, and every originally displayed phase is
+/// still identifiable by its frames. Preserves the operator's phase order even if newly
+/// arrived files sort ahead of existing ones, appending newly completed phases at the end.
+pub fn movie_order<F: Eq + std::hash::Hash>(displayed: &[Vec<F>], proposed: &[Vec<F>]) -> Option<Vec<usize>> {
+    if displayed.len() <= 1 || proposed.len() < displayed.len() {
+        return None;
+    }
+    let length = proposed.first()?.len();
+    if length == 0 || !proposed.iter().all(|p| p.len() == length) {
+        return None;
+    }
+    let displayed_total: usize = displayed.iter().map(Vec::len).sum();
+    if proposed.len() * length <= displayed_total {
+        return None;
+    }
+
+    let mut phase_of: std::collections::HashMap<&F, usize> = std::collections::HashMap::new();
+    for (idx, frames) in proposed.iter().enumerate() {
+        for frame in frames {
+            if phase_of.insert(frame, idx).is_some() {
+                return None;
+            }
+        }
+    }
+
+    let mut order = Vec::with_capacity(proposed.len());
+    let mut matched = HashSet::with_capacity(displayed.len());
+    for frames in displayed {
+        let first = frames.first()?;
+        let phase = *phase_of.get(first)?;
+        if !matched.insert(phase) {
+            return None;
+        }
+        if !frames.iter().all(|f| phase_of.remove(f) == Some(phase)) {
+            return None;
+        }
+        order.push(phase);
+    }
+    for idx in 0..proposed.len() {
+        if !matched.contains(&idx) {
+            order.push(idx);
+        }
+    }
+    Some(order)
+}
+
 fn now_epoch_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -431,6 +481,30 @@ fn now_epoch_secs() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn late_or_partial_movie_update_keeps_current_movie() {
+        let displayed = vec![vec![1, 2], vec![3, 4]];
+        assert_eq!(movie_order(&displayed, &displayed), None);
+        assert_eq!(movie_order(&displayed, &[vec![1, 2, 5], vec![3, 4]]), None);
+        assert_eq!(movie_order(&displayed, &[vec![1, 2, 3, 4, 5]]), None);
+        assert_eq!(movie_order(&displayed, &[vec![1, 2, 5], vec![3, 6, 7]]), None);
+        assert_eq!(movie_order(&displayed, &[vec![1, 3, 5], vec![2, 4, 6]]), None);
+        assert_eq!(movie_order(&displayed, &[vec![1, 2, 5], vec![3, 4, 5]]), None);
+    }
+
+    #[test]
+    fn movie_growth_preserves_phase_identity_and_appends_new_times() {
+        let displayed = vec![vec![3, 4], vec![1, 2]];
+        assert_eq!(
+            movie_order(&displayed, &[vec![1, 5, 2], vec![6, 3, 4]]),
+            Some(vec![1, 0])
+        );
+        assert_eq!(
+            movie_order(&displayed, &[vec![5, 6], vec![3, 4], vec![1, 2]]),
+            Some(vec![1, 2, 0])
+        );
+    }
 
     #[test]
     fn retrieve_operations_under_way_prevents_concurrent_duplicate_on_same_node() {

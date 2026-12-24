@@ -77,6 +77,8 @@ pub struct PetBurdenConfig {
     pub relative_pct: f64,
     /// Minimum connected lesion volume in mL (cm³) to exclude isolated noise voxels.
     pub min_lesion_ml: f64,
+    /// Optional multiplier applied on top of standard SUVbw (e.g. LBM/BW for SUL, or Glc/100 for SUVglc).
+    pub suv_multiplier: f64,
 }
 
 impl Default for PetBurdenConfig {
@@ -89,6 +91,7 @@ impl Default for PetBurdenConfig {
             liver_suv_sd: 0.35,
             relative_pct: 41.0,
             min_lesion_ml: 0.2,
+            suv_multiplier: 1.0,
         }
     }
 }
@@ -204,7 +207,12 @@ pub fn compute_pet_burden_from_volume(
     }
 
     let suv_calibrated = volume.suv_factor.is_some_and(|f| f > 0.0 && f.is_finite());
-    let suv_scale = volume.suv_factor.filter(|&f| f > 0.0 && f.is_finite()).unwrap_or(1.0);
+    let norm_mul = if cfg.suv_multiplier.is_finite() && cfg.suv_multiplier > 0.0 {
+        cfg.suv_multiplier
+    } else {
+        1.0
+    };
+    let suv_scale = volume.suv_factor.filter(|&f| f > 0.0 && f.is_finite()).unwrap_or(1.0) * norm_mul;
 
     // Pass 1: find global max SUV (needed for RelativeMaxPct and fast early exit)
     let mut global_max = 0.0f64;

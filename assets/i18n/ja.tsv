@@ -1384,3 +1384,106 @@ Spine/Rib sequence complete	脊椎・肋骨シーケンス完了
 ✦ Spine / Rib Auto-Stamp…	✦ 脊椎・肋骨自動スタンプ…
 Stamped '{label}' — sequence complete.	'{label}' を配置 — シーケンス完了。
 Stamped '{label}' at ({v0}, {v1}, {v2}) mm	({v0}, {v1}, {v2}) mm に '{label}' を配置
+DICOM Print received from {ae}: saved {name}	{ae} から DICOM 印刷を受信：{name} に保存しました
+Sent {n} image(s) to DICOM printer.	DICOM プリンターに {n} 枚の画像を送信しました。
+DICOM Print failed: {e}	DICOM 印刷に失敗しました：{e}
+Film Sheet Composer (PDF & DICOM Print)	フィルムシート作成（PDF・DICOM印刷）
+Printing…	印刷中…
+Send to DICOM Printer	DICOM プリンターに送信
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM プリンター (SCU) および印刷受信 (SCP)
+Printer AE:	プリンター AE：
+Host:	ホスト：
+Color	カラー
+Copies:	部数：
+Print Receiver AE:	印刷受信 AE：
+Stop Print Receiver	印刷受信を停止
+Start Print Receiver	印刷受信を開始
+Sending film sheet to DICOM printer…	DICOM プリンターにフィルムを送信中…
+DICOM Print Receiver stopped.	DICOM 印刷受信を停止しました。
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	DICOM 印刷受信がポート {p} (AE {ae}) で待機中 → {dir}
+Could not start Print Receiver: {e}	印刷受信を開始できませんでした：{e}
+Ellipsoid Volume & CTR	楕円体体積・心胸郭比
+Ortho (LLD · HKA · Böhler)	整形外科 (LLD・HKA・Böhler)
+Coronary Calcium (CAC-DRS)	冠動脈カルシウム (CAC-DRS)
+Cath-Lab QCA	カテ室 QCA
+Prostate PI-RADS v2.1	前立腺 PI-RADS v2.1
+Lung Nodule (Lung-RADS)	肺結節 (Lung-RADS)
+SUV normalization:	SUV 正規化：
+Sex / Weight / Height:	性別 / 体重 / 身長：
+Blood glucose (mg/dL):	血糖値 (mg/dL)：
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	6色キネティックマップを計算（現在の動的検査）
+Enhancement ≥	造影増強 ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	3軸楕円体体積および心胸郭比 (CTR)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	3軸楕円体体積 (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	直近3つの長さROIから入力
+Cardiothoracic Ratio (CTR)	心胸郭比 (CTR)
+Fill from last 2 Length ROIs	直近2つの長さROIから入力
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	整形外科：脚長差 (LLD)・HKA 機械軸・Böhler 角
+Leg-Length Discrepancy (LLD)	脚長差 (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	股関節-膝-足関節機械軸 (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	踵骨 Böhler 角（正常 20°–40°）
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	血管別冠動脈カルシウムスコア (Agatston・CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	3mm 単純心臓 CT で石灰化プラーク (≥130 HU) に閉 ROI を描き、各スライスの Agatston スコアを LM/LAD/LCx/RCA に加算するか直接入力してください。
+Active slice ROI Agatston:	現在スライス ROI Agatston：
+No calcified ROI (≥ 130 HU) on active slice.	現在のスライスに石灰化 ROI (≥130 HU) がありません。
+Reset All	すべてリセット
+Total Agatston:	合計 Agatston：
+vessel(s)	枝
+Cath-Lab QCA (Quantitative Coronary Angiography)	カテ室 QCA（定量的冠動脈造影）
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	ヒント：未校正の血管造影は右クリック → 直近の長さで校正（5F–8F カテーテルプリセット）を行ってから、近位/遠位 RVD・MLD・病変長を測定してください。
+Fill RVD/MLD from last 3 Length ROIs	直近3つの長さROIから RVD/MLD を入力
+ACC/AHA length class	ACC/AHA 病変長分類
+Prostate MRI — PI-RADS v2.1	前立腺 MRI — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	直近3つの長さROIから前立腺径を入力
+Zone:	領域：
+Side & Level:	左右・レベル：
+T2W score (1–5):	T2W スコア (1–5)：
+DWI / ADC score (1–5):	DWI / ADC スコア (1–5)：
+DCE (focal early enhancement):	DCE（局所早期造影）：
+Negative (-)	陰性 (-)
+Positive (+)	陽性 (+)
+Lesion max diameter (mm):	病変最大径 (mm)：
+Definite EPE / invasion	明らかな被膜外浸潤 (EPE)
+Gland W × H × L (mm):	前立腺 幅 × 高 × 長 (mm)：
+Serum PSA (ng/mL):	血清 PSA (ng/mL)：
+ (upgraded by secondary sequence)	（副シーケンスによりアップグレード）
+Prostate volume	前立腺体積
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	肺結節評価 (Fleischner 2017・ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	直近2つの長さROIから長径×短径を入力
+Guideline:	ガイドライン：
+Attenuation:	吸収値分類：
+Long × Short axis (mm):	長径 × 短径 (mm)：
+Solid component (mm):	充実成分 (mm)：
+Modifiers:	修飾因子：
+High risk	高リスク
+Multiple	多発
+Suspicious (4X)	悪性疑い (4X)
+Prior diameter / interval (VDT):	前回径 / 間隔 (VDT)：
+Open a dynamic Breast MRI study first.	先に動的乳腺 MRI 検査を開いてください。
+Need at least 3 dynamic phases with matching dimensions.	同じサイズの動的位相が3つ以上必要です。
+Could not compute kinetic map on active slice.	現在のスライスでキネティックマップを計算できませんでした。
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	{n} 位相から6色キネティックマップを計算しました ({w}×{h})。
+Overlays	オーバーレイ
+No multi-frame runs found in this study.	この検査にマルチフレーム動画が見つかりません。
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	ラン一覧グリッド：{r}×{c} で {n} シリーズを同時再生中。
+Presets:	プリセット：
+Direct Modality Receive:	モダリティ直接受信：
+Copy Setup	設定をコピー
+Copied Direct Modality Receive settings to clipboard.	モダリティ直接受信設定をクリップボードにコピーしました。
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	CT・MR・超音波装置の DICOM 送信先にこの AE Title・IP・ポートを入力し、上の「リスナー開始」を押してください。
+Inserted 3D lesion volume into Report Editor.	3D 病変体積をレポートエディタに挿入しました。
+Insert Volumes into Report	体積をレポートに挿入
+Insert all currently visible AI-segmented structure volumes into the Report Editor	表示中の AI 分割構造の体積をすべてレポートに挿入
+Inserted AI organ volumes into Report Editor.	AI 臓器体積をレポートエディタに挿入しました。
+Quick-Start & Keyboard Shortcuts (F1)	クイックスタートとショートカット (F1)
+Open Study from URL (Ctrl+Shift+U)	URL から検査を開く (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	.zip / .dcm の直接リンク、または Google ドライブ / Dropbox の共有リンクを貼り付けてください。
+Downloading study…	検査をダウンロード中…
+Download & Open	ダウンロードして開く
+Close	閉じる
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D ピック → MPR を ({v0}, {v1}, {v2}) mm ({hu} HU) へ移動
+Open Study from URL (Ctrl+Shift+U)…	URL から検査を開く (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	Web リンク・Google ドライブ・Dropbox から DICOM (.zip/.dcm) を直接ダウンロードして開く
+Bounce (ping-pong) cine playback	往復（ピンポン）シネ再生
+Runs	ラン一覧
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	ラン一覧グリッド：複数の動画シリーズを並べて同時再生

@@ -332,6 +332,150 @@ pub fn compute_breast_mr_kinetics(input: &BreastMrInput) -> Option<BreastMrResul
     })
 }
 
+/// Pixel-wise Breast DCE-MRI kinetic parametric maps for one 2D slice.
+///
+/// Follows the standard 6-colour kinetic colour map convention (CADstream style):
+/// - **Washout (Type III):** Bright Red (Fast >100%) / Dark Red (Medium 50–100%)
+/// - **Plateau (Type II):** Bright Yellow (Fast) / Amber-Gold (Medium)
+/// - **Persistent (Type I):** Bright Blue (Fast) / Cyan-Blue (Medium)
+/// - Sub-threshold or background pixels are fully transparent (`alpha = 0`).
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct BreastDcePixelMaps {
+    pub width: usize,
+    pub height: usize,
+    /// Straight-alpha RGBA (`width * height * 4`) 6-colour kinetic map.
+    pub kinetic_rgba: Vec<u8>,
+    /// Pixel-wise Signal Enhancement Ratio (`(S_early - S0) / (S_delayed - S0)`).
+    pub ser_map: Vec<f32>,
+    /// Pixel-wise Peak Enhancement Index (`%` above baseline `S0`).
+    pub pei_map: Vec<f32>,
+    /// Pixel-wise Maximum Slope of Increase (`%/min`).
+    pub msi_map: Vec<f32>,
+    pub washout_pixels: usize,
+    pub plateau_pixels: usize,
+    pub persistent_pixels: usize,
+}
+
+impl BreastDcePixelMaps {
+    /// Total enhancing pixels (`washout + plateau + persistent`), proportional to angiovolume.
+    pub fn enhancing_pixels(&self) -> usize {
+        self.washout_pixels + self.plateau_pixels + self.persistent_pixels
+    }
+}
+
+/// Computes pixel-wise 6-colour kinetic RGBA overlay, SER, PEI (%), and MSI (%/min) maps
+/// across `phases` (`(time_min, slice_pixels)` sorted by time; requires ≥ 3 phases of size `width * height`).
+///
+/// - `enh_threshold_pct`: minimum early enhancement (%) to colour a pixel (typically 50%).
+/// - `noise_floor_frac`: minimum baseline intensity relative to baseline max to suppress air noise (typically 0.05).
+pub fn compute_breast_dce_pixel_maps(
+    width: usize,
+    height: usize,
+    phases: &[(f64, &[f32])],
+    enh_threshold_pct: f32,
+    noise_floor_frac: f32,
+) -> Option<BreastDcePixelMaps> {
+    let n_px = width.checked_mul(height)?;
+    if n_px == 0 || phases.len() < 3 || phases.iter().any(|(_, p)| p.len() != n_px) {
+        return None;
+    }
+    let mut order: Vec<usize> = (0..phases.len()).collect();
+    order.sort_by(|&a, &b| phases[a].0.total_cmp(&phases[b].0));
+
+    let t0 = phases[order[0]].0;
+    let s0_slice = phases[order[0]].1;
+    let max_s0 = s0_slice.iter().copied().fold(0.0f32, f32::max);
+    let noise_floor = (max_s0 * noise_floor_frac.clamp(0.0, 0.5)).max(1e-3);
+
+    // Choose early post-contrast phase (first phase <= 3 min, or phase 1).
+    let early_pos = order[1..order.len() - 1]
+        .iter()
+        .copied()
+        .find(|&idx| (phases[idx].0 - t0) <= 3.0)
+        .unwrap_or(order[1]);
+    let delayed_pos = *order.last()?;
+
+    let mut kinetic_rgba = vec![0u8; n_px * 4];
+    let mut ser_map = vec![0.0f32; n_px];
+    let mut pei_map = vec![0.0f32; n_px];
+    let mut msi_map = vec![0.0f32; n_px];
+    let mut washout_pixels = 0usize;
+    let mut plateau_pixels = 0usize;
+    let mut persistent_pixels = 0usize;
+    let min_enh = enh_threshold_pct.max(10.0);
+
+    for i in 0..n_px {
+        let s0 = s0_slice[i];
+        if !s0.is_finite() || s0 < noise_floor {
+            continue;
+        }
+        let s_early = phases[early_pos].1[i];
+        let s_delayed = phases[delayed_pos].1[i];
+        if !s_early.is_finite() || !s_delayed.is_finite() {
+            continue;
+        }
+
+        // Peak enhancement & maximum upslope across phases
+        let mut peak = s_early;
+        let mut max_slope = 0.0f32;
+        for w in order.windows(2) {
+            let (ta, sa) = (phases[w[0]].0, phases[w[0]].1[i]);
+            let (tb, sb) = (phases[w[1]].0, phases[w[1]].1[i]);
+            if sb > peak {
+                peak = sb;
+            }
+            let dt = (tb - ta) as f32;
+            if dt > 1e-4 {
+                let slope = (((sb - sa) / s0) * 100.0) / dt;
+                if slope > max_slope {
+                    max_slope = slope;
+                }
+            }
+        }
+
+        let initial_enh_pct = ((s_early - s0) / s0) * 100.0;
+        let pei = ((peak - s0) / s0) * 100.0;
+        pei_map[i] = pei.max(0.0);
+        msi_map[i] = max_slope.max(0.0);
+
+        let denom = s_delayed - s0;
+        if denom.abs() > 1e-3 && (s_early - s0) > 0.0 {
+            ser_map[i] = ((s_early - s0) / denom).clamp(0.0, 10.0);
+        }
+
+        if initial_enh_pct < min_enh {
+            continue;
+        }
+
+        let fast = initial_enh_pct > 100.0;
+        let delayed_change_pct = ((s_delayed - s_early) / s_early.max(1e-5)) * 100.0;
+        let rgba: [u8; 4] = if delayed_change_pct < -10.0 {
+            washout_pixels += 1;
+            if fast { [235, 38, 42, 220] } else { [175, 28, 38, 200] }
+        } else if delayed_change_pct > 10.0 {
+            persistent_pixels += 1;
+            if fast { [38, 128, 240, 210] } else { [54, 182, 215, 190] }
+        } else {
+            plateau_pixels += 1;
+            if fast { [248, 215, 38, 215] } else { [215, 165, 32, 195] }
+        };
+        kinetic_rgba[i * 4..i * 4 + 4].copy_from_slice(&rgba);
+    }
+
+    Some(BreastDcePixelMaps {
+        width,
+        height,
+        kinetic_rgba,
+        ser_map,
+        pei_map,
+        msi_map,
+        washout_pixels,
+        plateau_pixels,
+        persistent_pixels,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -373,5 +517,31 @@ mod tests {
         let r2 = compute_breast_mr_kinetics(&plateau).unwrap();
         assert_eq!(r2.curve_type, KineticCurveType::Plateau);
         assert_eq!(r2.flag, ClinicalFlag::Borderline);
+    }
+
+    #[test]
+    fn pixel_wise_kinetic_map_separates_washout_plateau_persistent_and_background() {
+        // 4 pixels: [background, washout, plateau, persistent]
+        let p0 = [0.0f32, 100.0, 100.0, 100.0];
+        let p1 = [0.0f32, 260.0, 220.0, 165.0];
+        let p2 = [0.0f32, 195.0, 218.0, 210.0];
+        let maps = compute_breast_dce_pixel_maps(
+            4,
+            1,
+            &[(0.0, &p0), (1.5, &p1), (5.0, &p2)],
+            50.0,
+            0.05,
+        )
+        .unwrap();
+        assert_eq!(maps.washout_pixels, 1);
+        assert_eq!(maps.plateau_pixels, 1);
+        assert_eq!(maps.persistent_pixels, 1);
+        assert_eq!(maps.enhancing_pixels(), 3);
+        // Background transparent; washout red; plateau yellow; persistent blue
+        assert_eq!(maps.kinetic_rgba[3], 0);
+        assert!(maps.kinetic_rgba[4] > 200 && maps.kinetic_rgba[5] < 60);
+        assert!(maps.kinetic_rgba[8] > 200 && maps.kinetic_rgba[9] > 190);
+        assert!(maps.kinetic_rgba[14] > 180);
+        assert!(maps.ser_map[1] > 1.5);
     }
 }

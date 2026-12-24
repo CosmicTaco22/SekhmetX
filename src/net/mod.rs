@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod dicom_print;
 pub mod dicomweb;
 pub mod dimse;
 pub mod auto_query;

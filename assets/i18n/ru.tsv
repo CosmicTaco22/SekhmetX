@@ -1384,3 +1384,106 @@ Spine/Rib sequence complete	Разметка позвонков/рёбер за�
 ✦ Spine / Rib Auto-Stamp…	✦ Автонумерация позвонков / рёбер…
 Stamped '{label}' — sequence complete.	Отмечено '{label}' — последовательность завершена.
 Stamped '{label}' at ({v0}, {v1}, {v2}) mm	Отмечено '{label}' в ({v0}, {v1}, {v2}) мм
+DICOM Print received from {ae}: saved {name}	Получена DICOM-печать от {ae}: сохранено в {name}
+Sent {n} image(s) to DICOM printer.	Отправлено изображений на DICOM-принтер: {n}.
+DICOM Print failed: {e}	Ошибка DICOM-печати: {e}
+Film Sheet Composer (PDF & DICOM Print)	Компоновщик плёнки (PDF и DICOM-печать)
+Printing…	Печать…
+Send to DICOM Printer	Отправить на DICOM-принтер
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM-принтер (SCU) и приёмник печати (SCP)
+Printer AE:	AE принтера:
+Host:	Хост:
+Color	Цвет
+Copies:	Копии:
+Print Receiver AE:	AE приёмника печати:
+Stop Print Receiver	Остановить приёмник печати
+Start Print Receiver	Запустить приёмник печати
+Sending film sheet to DICOM printer…	Отправка плёнки на DICOM-принтер…
+DICOM Print Receiver stopped.	Приёмник DICOM-печати остановлен.
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	Приёмник DICOM-печати слушает порт {p} (AE {ae}) → {dir}
+Could not start Print Receiver: {e}	Не удалось запустить приёмник печати: {e}
+Ellipsoid Volume & CTR	Объём эллипсоида и КТИ
+Ortho (LLD · HKA · Böhler)	Ортопедия (LLD · HKA · Бёлер)
+Coronary Calcium (CAC-DRS)	Коронарный кальций (CAC-DRS)
+Cath-Lab QCA	QCA ангиография
+Prostate PI-RADS v2.1	Простата PI-RADS v2.1
+Lung Nodule (Lung-RADS)	Лёгочный узел (Lung-RADS)
+SUV normalization:	Нормализация SUV:
+Sex / Weight / Height:	Пол / Вес / Рост:
+Blood glucose (mg/dL):	Глюкоза крови (мг/дл):
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	Построить 6-цветную кинетическую карту (активное динамич. исследование)
+Enhancement ≥	Усиление ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	Объём эллипсоида (3 оси) и кардиоторакальный индекс (КТИ)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	Объём эллипсоида (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	Заполнить из последних 3 отрезков
+Cardiothoracic Ratio (CTR)	Кардиоторакальный индекс (КТИ)
+Fill from last 2 Length ROIs	Заполнить из последних 2 отрезков
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	Ортопедия: разность длины ног (LLD), ось HKA и угол Бёлера
+Leg-Length Discrepancy (LLD)	Разность длины нижних конечностей (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	Механическая ось бедро-колено-голеностоп (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	Угол Бёлера пяточной кости (норма 20°–40°)
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	Коронарный кальций по сосудам (Агатстон · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	Обведите кальцинированные бляшки (≥ 130 HU) на нативной КТ сердца 3 мм и добавьте индекс Агатстона в LM, LAD, LCx или RCA, либо введите значения вручную.
+Active slice ROI Agatston:	Агатстон ROI активного среза:
+No calcified ROI (≥ 130 HU) on active slice.	Нет кальцинированной ROI (≥ 130 HU) на активном срезе.
+Reset All	Сбросить всё
+Total Agatston:	Общий Агатстон:
+vessel(s)	сосуд(ов)
+Cath-Lab QCA (Quantitative Coronary Angiography)	QCA (Количественная коронарная ангиография)
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	Совет: сначала откалибруйте ангиограмму (ПКМ → Калибровка по последней длине, пресеты катетеров 5F–8F), затем измерьте прокс./дист. RVD, MLD и длину.
+Fill RVD/MLD from last 3 Length ROIs	Заполнить RVD/MLD из последних 3 отрезков
+ACC/AHA length class	Класс длины ACC/AHA
+Prostate MRI — PI-RADS v2.1	МРТ простаты — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	Заполнить размеры железы из последних 3 отрезков
+Zone:	Зона:
+Side & Level:	Сторона и уровень:
+T2W score (1–5):	Оценка T2 (1–5):
+DWI / ADC score (1–5):	Оценка DWI / ADC (1–5):
+DCE (focal early enhancement):	DCE (очаговое раннее усиление):
+Negative (-)	Отрицательно (-)
+Positive (+)	Положительно (+)
+Lesion max diameter (mm):	Макс. диаметр очага (мм):
+Definite EPE / invasion	Достоверная EPE / инвазия
+Gland W × H × L (mm):	Железа Ш × В × Д (мм):
+Serum PSA (ng/mL):	ПСА сыворотки (нг/мл):
+ (upgraded by secondary sequence)	 (повышено по вторичной последовательности)
+Prostate volume	Объём простаты
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	Оценка лёгочного узла (Fleischner 2017 · ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	Заполнить Дл. × Кор. из последних 2 отрезков
+Guideline:	Руководство:
+Attenuation:	Плотность:
+Long × Short axis (mm):	Длинная × короткая ось (мм):
+Solid component (mm):	Солидный компонент (мм):
+Modifiers:	Модификаторы:
+High risk	Высокий риск
+Multiple	Множественные
+Suspicious (4X)	Подозрительный (4X)
+Prior diameter / interval (VDT):	Предыдущий диаметр / интервал (VDT):
+Open a dynamic Breast MRI study first.	Сначала откройте динамическую МРТ молочных желез.
+Need at least 3 dynamic phases with matching dimensions.	Требуется не менее 3 динамических фаз одинакового размера.
+Could not compute kinetic map on active slice.	Не удалось построить кинетическую карту для активного среза.
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	6-цветная кинетическая карта построена по {n} фазам ({w}×{h}).
+Overlays	Аннотации
+No multi-frame runs found in this study.	В исследовании не найдено многокадровых серий.
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	Сетка серий: воспроизведение {n} серий в сетке {r}×{c}.
+Presets:	Пресеты:
+Direct Modality Receive:	Прямой приём с модальности:
+Copy Setup	Копировать параметры
+Copied Direct Modality Receive settings to clipboard.	Параметры прямого приёма скопированы в буфер обмена.
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	Введите этот AE Title, IP и порт как назначение DICOM на аппарате КТ, МРТ или УЗИ, затем нажмите «Запустить приёмник» выше.
+Inserted 3D lesion volume into Report Editor.	3D-объём очага вставлен в редактор протокола.
+Insert Volumes into Report	Вставить объёмы в протокол
+Insert all currently visible AI-segmented structure volumes into the Report Editor	Вставить объёмы всех видимых ИИ-структур в редактор протокола
+Inserted AI organ volumes into Report Editor.	Объёмы органов ИИ вставлены в редактор протокола.
+Quick-Start & Keyboard Shortcuts (F1)	Быстрый старт и горячие клавиши (F1)
+Open Study from URL (Ctrl+Shift+U)	Открыть исследование по URL (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	Вставьте прямую ссылку .zip / .dcm или общую ссылку Google Диска или Dropbox.
+Downloading study…	Загрузка исследования…
+Download & Open	Скачать и открыть
+Close	Закрыть
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D-выбор → MPR переведён в ({v0}, {v1}, {v2}) мм ({hu} HU)
+Open Study from URL (Ctrl+Shift+U)…	Открыть исследование по URL (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	Скачать и открыть DICOM .zip или .dcm по веб-ссылке, из Google Диска или Dropbox
+Bounce (ping-pong) cine playback	Маятниковое (туда-обратно) воспроизведение кино
+Runs	Серии
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Сетка серий: разместить все многокадровые ангиограммы / УЗИ рядом и воспроизводить вместе

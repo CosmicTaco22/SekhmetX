@@ -31,6 +31,7 @@ pub mod mr_quant;
 pub mod nuclear_medicine;
 pub mod pet_burden;
 pub mod photometry;
+pub mod pirads_lungrads;
 pub mod presets;
 pub mod radiograph_spacing;
 pub mod rtstruct;
