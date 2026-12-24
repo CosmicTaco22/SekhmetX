@@ -22,6 +22,7 @@ pub mod fusion;
 pub mod grow_seeds;
 pub mod guided_measurements;
 pub mod lesion_followup;
+pub mod mammo_hanging;
 pub mod mesh_io;
 pub mod horos_vr_presets;
 pub mod mr_maps;

@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	Menambahkan {n} gambar viewport ke le
 No Key Images marked in the active study.	Tidak ada Gambar Kunci yang ditandai dalam studi aktif.
 Added {n} Key Image(s) to film sheet.	Menambahkan {n} Gambar Kunci ke lembar film.
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Ekspor Permukaan 3D (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Hanging Mamografi 4-Tampilan (2D)
+Tomosynthesis 4-View Hanging (DBT)	Hanging Tomosintesis 4-Tampilan (DBT)
+Estimate Breast Density (ACR A–D)	Estimasi Densitas Payudara (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Menerapkan hanging mamografi {kind} {r}×{c} (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Densitas Payudara: {pct}% fibroglandular · {desc}
+Could not estimate breast density on this image.	Tidak dapat memperkirakan densitas payudara pada gambar ini.

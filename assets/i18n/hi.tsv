@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	फिल्म शीट में {
 No Key Images marked in the active study.	सक्रिय अध्ययन में कोई मुख्य छवि चिह्नित नहीं है।
 Added {n} Key Image(s) to film sheet.	फिल्म शीट में {n} मुख्य छवि(याँ) जोड़ी गईं।
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D सतह निर्यात करें (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	मैमोग्राफी 4-व्यू हैंगिंग (2D)
+Tomosynthesis 4-View Hanging (DBT)	टोमोसिंथेसिस 4-व्यू हैंगिंग (DBT)
+Estimate Breast Density (ACR A–D)	स्तन घनत्व अनुमान (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} मैमोग्राफी हैंगिंग लागू (RCC/LCC/RMLO/LMLO)।
+Breast Density: {pct}% fibroglandular · {desc}	स्तन घनत्व: {pct}% फाइब्रोग्लैंडुलर · {desc}
+Could not estimate breast density on this image.	इस छवि पर स्तन घनत्व का अनुमान नहीं लगाया जा सका।

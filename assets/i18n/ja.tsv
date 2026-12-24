@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	ビューポート画像を{n}枚フ�
 No Key Images marked in the active study.	アクティブな検査にマークされたキー画像がありません。
 Added {n} Key Image(s) to film sheet.	キー画像を{n}枚フィルムシートに追加しました。
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3Dサーフェスを書き出し (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	マンモグラフィ 4面ハンギング (2D)
+Tomosynthesis 4-View Hanging (DBT)	トモシンセシス 4面ハンギング (DBT)
+Estimate Breast Density (ACR A–D)	乳腺密度を推定 (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} マンモグラフィハンギングを適用しました (RCC/LCC/RMLO/LMLO)。
+Breast Density: {pct}% fibroglandular · {desc}	乳腺密度: {pct}% 乳腺組織 · {desc}
+Could not estimate breast density on this image.	この画像では乳腺密度を推定できませんでした。

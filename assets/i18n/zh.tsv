@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	已向胶片添加 {n} 张视口图�
 No Key Images marked in the active study.	当前检查中没有标记的关键图像。
 Added {n} Key Image(s) to film sheet.	已向胶片添加 {n} 张关键图像。
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	导出 3D 表面 (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	乳腺摄影 4 视图挂片 (2D)
+Tomosynthesis 4-View Hanging (DBT)	数字乳腺断层 4 视图挂片 (DBT)
+Estimate Breast Density (ACR A–D)	估算乳腺密度 (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	已应用 {kind} {r}×{c} 乳腺挂片 (RCC/LCC/RMLO/LMLO)。
+Breast Density: {pct}% fibroglandular · {desc}	乳腺密度：{pct}% 纤维腺体 · {desc}
+Could not estimate breast density on this image.	无法在此图像上估算乳腺密度。

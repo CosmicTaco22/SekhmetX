@@ -4276,6 +4276,9 @@ impl ViewerApp {
             .find(|p| p.modality.eq_ignore_ascii_case(&modality))
             .cloned()
         else {
+            if modality.eq_ignore_ascii_case("MG") || modality.eq_ignore_ascii_case("BTO") {
+                return self.apply_mammography_hanging_for_study(si, false);
+            }
             return false;
         };
 
@@ -4294,6 +4297,80 @@ impl ViewerApp {
             }
         }
         true
+    }
+
+    /// Applies ACR/BI-RADS back-to-back Mammography / Tomosynthesis hanging (`RCC | LCC` over
+    /// `RMLO | LMLO`) to study `si`.
+    pub(crate) fn apply_mammography_hanging_for_study(
+        &mut self,
+        si: usize,
+        prefer_tomo: bool,
+    ) -> bool {
+        let Some(plan) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(|st| crate::imaging::mammo_hanging::plan_mammography_hanging(st, prefer_tomo))
+        else {
+            return false;
+        };
+        self.tiling = ViewportTiling::new(plan.rows, plan.cols);
+        self.active_viewport = 0;
+        for (vp_idx, cell) in plan.cells.iter().enumerate() {
+            if let Some((ri, _slot)) = cell {
+                self.assign_series_to_viewport(vp_idx, Some((si, *ri)));
+                self.viewports[vp_idx].mpr_enabled = false;
+                self.viewports[vp_idx].mpr_auto_applied = true;
+            } else {
+                self.assign_series_to_viewport(vp_idx, None);
+            }
+        }
+        let kind = if prefer_tomo { "DBT" } else { "MG" };
+        self.message = Some(crate::i18n::lf(
+            "Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).",
+            "Colgamiento mamográfico {kind} {r}×{c} aplicado (RCC/LCC/RMLO/LMLO).",
+            &[("kind", &kind), ("r", &plan.rows), ("c", &plan.cols)],
+        ));
+        true
+    }
+
+    /// Estimates ACR BI-RADS breast density (A–D) from the active mammogram frame.
+    pub(crate) fn estimate_active_breast_density(&mut self) {
+        let vp_idx = self.active_viewport;
+        let Some(frame) = self.viewport_frame(vp_idx).cloned() else {
+            return;
+        };
+        let mono1 = frame.inverts;
+        let pixels: Vec<f32> = match &frame.pixels {
+            crate::frame::Pixels::Gray(v) => v.clone(),
+            crate::frame::Pixels::Rgba(rgba) => rgba
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|c| 0.299 * c[0] as f32 + 0.587 * c[1] as f32 + 0.114 * c[2] as f32)
+                .collect(),
+        };
+        match crate::imaging::mammo_hanging::estimate_breast_density(&pixels, mono1) {
+            Some(est) => {
+                let es = self.lang == crate::i18n::Lang::Es;
+                let desc = est.description(es);
+                let pct = format!("{:.1}", est.dense_percent);
+                self.message = Some(crate::i18n::lf(
+                    "Breast Density: {pct}% fibroglandular · {desc}",
+                    "Densidad mamaria: {pct}% fibroglandular · {desc}",
+                    &[("pct", &pct), ("desc", &desc)],
+                ));
+            }
+            None => {
+                self.message = Some(
+                    crate::i18n::l(
+                        "Could not estimate breast density on this image.",
+                        "No se pudo estimar la densidad mamaria en esta imagen.",
+                    )
+                    .to_string(),
+                );
+            }
+        }
     }
 
     /// Computes total 3D volume (cm³) of closed ROIs drawn across slices of the active series.

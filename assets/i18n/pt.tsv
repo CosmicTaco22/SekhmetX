@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	{n} imagem(ns) de visor adicionada(s)
 No Key Images marked in the active study.	Nenhuma imagem-chave marcada no estudo ativo.
 Added {n} Key Image(s) to film sheet.	{n} imagem(ns)-chave adicionada(s) à placa.
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Exportar Superfície 3D (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Disposição Mamografia 4 Vistas (2D)
+Tomosynthesis 4-View Hanging (DBT)	Disposição Tomossíntese 4 Vistas (DBT)
+Estimate Breast Density (ACR A–D)	Estimar Densidade Mamária (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Disposição mamográfica {kind} {r}×{c} aplicada (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Densidade Mamária: {pct}% fibroglandular · {desc}
+Could not estimate breast density on this image.	Não foi possível estimar a densidade mamária nesta imagem.

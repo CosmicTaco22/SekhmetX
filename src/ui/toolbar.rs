@@ -1234,6 +1234,44 @@ impl ViewerApp {
                             ui.close();
                         }
                     }
+                    if let Some((si, _)) = self.active_cell().selected
+                        && self.viewport_series(self.active_viewport).is_some_and(|s| {
+                            s.modality.eq_ignore_ascii_case("MG")
+                                || s.modality.eq_ignore_ascii_case("BTO")
+                        })
+                    {
+                        ui.separator();
+                        if ui
+                            .button(crate::i18n::l(
+                                "Mammography 4-View Hanging (2D)",
+                                "Colgamiento Mamográfico 4 Vistas (2D)",
+                            ))
+                            .clicked()
+                        {
+                            self.apply_mammography_hanging_for_study(si, false);
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Tomosynthesis 4-View Hanging (DBT)",
+                                "Colgamiento Tomosíntesis 4 Vistas (DBT)",
+                            ))
+                            .clicked()
+                        {
+                            self.apply_mammography_hanging_for_study(si, true);
+                            ui.close();
+                        }
+                        if ui
+                            .button(crate::i18n::l(
+                                "Estimate Breast Density (ACR A–D)",
+                                "Estimar Densidad Mamaria (ACR A–D)",
+                            ))
+                            .clicked()
+                        {
+                            self.estimate_active_breast_density();
+                            ui.close();
+                        }
+                    }
                     ui.separator();
                     let pacs_lbl = crate::i18n::l("PACS / DICOMweb Query & Retrieve…", "Consultar y Descargar PACS / DICOMweb…");
                     if ui.button(pacs_lbl).clicked() {

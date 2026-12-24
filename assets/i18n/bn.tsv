@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	ফিল্ম শিটে {n}ট�
 No Key Images marked in the active study.	সক্রিয় অধ্যয়নে কোনো মূল ছবি চিহ্নিত নেই।
 Added {n} Key Image(s) to film sheet.	ফিল্ম শিটে {n}টি মূল ছবি যোগ করা হয়েছে।
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	3D সারফেস রপ্তানি (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	ম্যামোগ্রাফি ৪-ভিউ হ্যাঙ্গিং (2D)
+Tomosynthesis 4-View Hanging (DBT)	টোমোসিন্থেসিস ৪-ভিউ হ্যাঙ্গিং (DBT)
+Estimate Breast Density (ACR A–D)	স্তনের ঘনত্ব অনুমান (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	{kind} {r}×{c} ম্যামোগ্রাফি হ্যাঙ্গিং প্রয়োগ করা হয়েছে (RCC/LCC/RMLO/LMLO)।
+Breast Density: {pct}% fibroglandular · {desc}	স্তনের ঘনত্ব: {pct}% ফাইব্রোগ্ল্যান্ডুলার · {desc}
+Could not estimate breast density on this image.	এই ছবিতে স্তনের ঘনত্ব অনুমান করা যায়নি।

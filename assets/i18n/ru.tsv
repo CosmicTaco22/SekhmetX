@@ -1312,3 +1312,9 @@ Added {n} viewport image(s) to film sheet.	Добавлено изображен
 No Key Images marked in the active study.	В активном исследовании нет отмеченных ключевых снимков.
 Added {n} Key Image(s) to film sheet.	Добавлено ключевых снимков: {n}.
 Export 3D Surface (.stl, .3mf, .glb, .obj, .ply)	Экспорт 3D-поверхности (.stl, .3mf, .glb, .obj, .ply)
+Mammography 4-View Hanging (2D)	Развеска маммографии 4 проекции (2D)
+Tomosynthesis 4-View Hanging (DBT)	Развеска томосинтеза 4 проекции (DBT)
+Estimate Breast Density (ACR A–D)	Оценка плотности молочной железы (ACR A–D)
+Applied {kind} {r}×{c} mammography hanging (RCC/LCC/RMLO/LMLO).	Применена маммографическая развеска {kind} {r}×{c} (RCC/LCC/RMLO/LMLO).
+Breast Density: {pct}% fibroglandular · {desc}	Плотность молочной железы: {pct}% фиброгландулярной ткани · {desc}
+Could not estimate breast density on this image.	Не удалось оценить плотность молочной железы на этом снимке.
