@@ -1347,3 +1347,9 @@ Set Study Deadline	Atur Tenggat Studi
 Due date / time (e.g. 2026-12-24 18:00):	Tanggal / waktu tenggat (mis. 2026-12-24 18:00):
 Attached PDF: {label}	PDF dilampirkan: {label}
 Attached PDF file no longer exists on disk.	File PDF yang dilampirkan tidak ada lagi di disk.
+Mosaic (Lightbox)	Mosaik (Lightbox)
+Off (1×1)	Mati (1×1)
+2×2 (4 slices)	2×2 (4 irisan)
+3×3 (9 slices)	3×3 (9 irisan)
+4×4 (16 slices)	4×4 (16 irisan)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaik {g}×{g} · Klik ganda irisan untuk memperbesar

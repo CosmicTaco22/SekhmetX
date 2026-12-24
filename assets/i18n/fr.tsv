@@ -1347,3 +1347,9 @@ Set Study Deadline	Définir l'échéance de l'étude
 Due date / time (e.g. 2026-12-24 18:00):	Date / heure limite (ex. 2026-12-24 18:00) :
 Attached PDF: {label}	PDF joint : {label}
 Attached PDF file no longer exists on disk.	Le fichier PDF joint n'existe plus sur le disque.
+Mosaic (Lightbox)	Mosaïque (Négatoscope)
+Off (1×1)	Désactivé (1×1)
+2×2 (4 slices)	2×2 (4 coupes)
+3×3 (9 slices)	3×3 (9 coupes)
+4×4 (16 slices)	4×4 (16 coupes)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaïque {g}×{g} · Double-clic sur une coupe pour agrandir

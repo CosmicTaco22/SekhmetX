@@ -1347,3 +1347,9 @@ Set Study Deadline	Definir Prazo do Estudo
 Due date / time (e.g. 2026-12-24 18:00):	Data / hora limite (ex. 2026-12-24 18:00):
 Attached PDF: {label}	PDF anexado: {label}
 Attached PDF file no longer exists on disk.	O arquivo PDF anexado não existe mais no disco.
+Mosaic (Lightbox)	Mosaico (Negatoscópio)
+Off (1×1)	Desligado (1×1)
+2×2 (4 slices)	2×2 (4 cortes)
+3×3 (9 slices)	3×3 (9 cortes)
+4×4 (16 slices)	4×4 (16 cortes)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaico {g}×{g} · Duplo clique em um corte para ampliar

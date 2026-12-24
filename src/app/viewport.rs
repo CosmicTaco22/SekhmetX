@@ -181,6 +181,14 @@ impl ViewerApp {
             return;
         }
 
+        if self.viewports[vp_idx].mosaic_grid > 1
+            && slice_count > 1
+            && !self.viewports[vp_idx].mpr_enabled
+        {
+            self.render_mosaic_viewport(ui, &painter, vp_idx, view, &response, slice_count);
+            return;
+        }
+
         let mut gpu_mpr = self.mpr_gpu_target(vp_idx);
         let mpr_pair = if gpu_mpr.is_none() {
             self.ensure_mpr_frame(vp_idx)
@@ -2073,11 +2081,40 @@ impl ViewerApp {
                 let mut ortho_on = self.ortho_mpr_active;
                 if ui.toggle_value(&mut ortho_on, tr.ortho_mpr).changed() {
                     if ortho_on {
+                        self.viewports[vp_idx].mosaic_grid = 1;
                         self.request_mpr_mode(vp_idx, true);
                     } else {
                         self.toggle_orthogonal_mpr();
                     }
                     ui.close();
+                }
+                if self.viewport_slice_count(vp_idx) > 1 {
+                    ui.menu_button(
+                        crate::i18n::l("Mosaic (Lightbox)", "Mosaico (Negatoscopio)"),
+                        |ui| {
+                            let cur_g = self.viewports[vp_idx].mosaic_grid;
+                            for (g, lbl) in [
+                                (1u8, crate::i18n::l("Off (1×1)", "Desactivado (1×1)")),
+                                (2u8, crate::i18n::l("2×2 (4 slices)", "2×2 (4 cortes)")),
+                                (3u8, crate::i18n::l("3×3 (9 slices)", "3×3 (9 cortes)")),
+                                (4u8, crate::i18n::l("4×4 (16 slices)", "4×4 (16 cortes)")),
+                            ] {
+                                let text = if cur_g == g {
+                                    format!("✓ {lbl}")
+                                } else {
+                                    lbl.to_string()
+                                };
+                                if ui.button(text).clicked() {
+                                    self.viewports[vp_idx].mosaic_grid = g;
+                                    if g > 1 {
+                                        self.disable_viewport_mpr(vp_idx);
+                                        self.viewports[vp_idx].vr_enabled = false;
+                                    }
+                                    ui.close();
+                                }
+                            }
+                        },
+                    );
                 }
                 ui.separator();
             }
@@ -2560,11 +2597,186 @@ impl ViewerApp {
         vp.last_gpu = None;
     }
 
+    /// Renders an in-viewport `N×N` (`2×2`, `3×3`, or `4×4`) slice mosaic / lightbox page
+    /// inside a single viewport cell using dedicated per-tile GPU slots.
+    fn render_mosaic_viewport(
+        &mut self,
+        ui: &mut egui::Ui,
+        painter: &egui::Painter,
+        vp_idx: usize,
+        view: Rect,
+        response: &egui::Response,
+        slice_count: usize,
+    ) {
+        const MOSAIC_GPU_SLOT_BASE: usize = 2000;
+        let g = self.viewports[vp_idx].mosaic_grid.clamp(2, 4) as usize;
+        let per_page = g * g;
+        let active_slice = self.viewports[vp_idx].slice.min(slice_count.saturating_sub(1));
+        let page_start = (active_slice / per_page) * per_page;
+
+        let Some((si, ri)) = self.viewports[vp_idx].selected else {
+            return;
+        };
+        let header_h = 18.0f32;
+        let grid_rect = Rect::from_min_max(
+            pos2(view.min.x, view.min.y + header_h),
+            pos2(view.max.x, (view.max.y - 26.0).max(view.min.y + header_h + 20.0)),
+        );
+        let cell_w = grid_rect.width() / g as f32;
+        let cell_h = grid_rect.height() / g as f32;
+
+        // Top lightbox banner.
+        let page_num = active_slice / per_page + 1;
+        let total_pages = slice_count.div_ceil(per_page);
+        let banner = format!(
+            "{} · {} {}/{}",
+            crate::i18n::lf(
+                "Mosaic {g}×{g} · Double-click a slice to zoom",
+                "Mosaico {g}×{g} · Doble clic en un corte para ampliar",
+                &[("g", &g)],
+            ),
+            crate::i18n::l("Page:", "Página:"),
+            page_num,
+            total_pages
+        );
+        painter.text(
+            pos2(view.min.x + 8.0, view.min.y + 3.0),
+            Align2::LEFT_TOP,
+            banner,
+            FontId::proportional(11.0),
+            crate::ui::theme::accent_bright(),
+        );
+
+        let mut click_slice: Option<usize> = None;
+        let mut dbl_click_slice: Option<usize> = None;
+        let mut jobs: Vec<Job> = Vec::new();
+        let interact_pos = response.interact_pointer_pos();
+        let clicked = response.clicked();
+        let dbl_clicked = response.double_clicked();
+
+        for slot in 0..per_page {
+            let sl_idx = page_start + slot;
+            let r = slot / g;
+            let c = slot % g;
+            let tile_rect = Rect::from_min_size(
+                pos2(
+                    grid_rect.min.x + c as f32 * cell_w,
+                    grid_rect.min.y + r as f32 * cell_h,
+                ),
+                vec2(cell_w, cell_h),
+            )
+            .shrink(1.5);
+            painter.rect_filled(tile_rect, 0.0, Color32::BLACK);
+
+            if sl_idx < slice_count {
+                let key = SliceKey {
+                    scan_gen: self.scan_gen,
+                    study: si,
+                    series: ri,
+                    slice: sl_idx,
+                };
+                if let Some(frame) = self.cache.get(&key).cloned() {
+                    let (rs, cs) = frame.spacing.unwrap_or((1.0, 1.0));
+                    let m = rs.min(cs).max(1e-6);
+                    let w_img = frame.width as f32 * (cs / m) as f32;
+                    let h_img = frame.height as f32 * (rs / m) as f32;
+                    let fit = (tile_rect.width() / w_img.max(1.0))
+                        .min(tile_rect.height() / h_img.max(1.0));
+                    let fit_r = Rect::from_center_size(
+                        tile_rect.center(),
+                        vec2(w_img * fit, h_img * fit),
+                    );
+                    let win = self.effective_window(vp_idx, &frame);
+                    let mut cb = self.gpu_callback(ui, vp_idx, frame, key, fit_r, win);
+                    cb.viewport_id = MOSAIC_GPU_SLOT_BASE + vp_idx * 16 + slot;
+                    painter.add(cb.into_shape(tile_rect));
+                } else {
+                    if !self.failed.contains_key(&key)
+                        && !self.loader.is_pending(key)
+                        && let Some(sl) = self
+                            .viewport_series(vp_idx)
+                            .and_then(|s| s.slices.get(sl_idx))
+                    {
+                        jobs.push(Job {
+                            key,
+                            path: sl.path.clone(),
+                            frame: sl.frame,
+                            urgent: sl_idx == active_slice,
+                            distance: slot,
+                        });
+                    }
+                    painter.text(
+                        tile_rect.center(),
+                        Align2::CENTER_CENTER,
+                        "…",
+                        FontId::proportional(13.0),
+                        Color32::from_gray(110),
+                    );
+                }
+
+                let is_key = self
+                    .viewport_series(vp_idx)
+                    .and_then(|s| s.slices.get(sl_idx))
+                    .is_some_and(|sl| self.key_images.contains(&(sl.path.clone(), sl.frame)));
+                let badge = if is_key {
+                    format!("★ {}/{}", sl_idx + 1, slice_count)
+                } else {
+                    format!("{}/{}", sl_idx + 1, slice_count)
+                };
+                painter.text(
+                    pos2(tile_rect.min.x + 4.0, tile_rect.min.y + 2.0),
+                    Align2::LEFT_TOP,
+                    badge,
+                    FontId::proportional(10.0),
+                    if sl_idx == active_slice {
+                        crate::ui::theme::accent_bright()
+                    } else {
+                        Color32::from_rgba_unmultiplied(230, 235, 240, 210)
+                    },
+                );
+
+                if let Some(p) = interact_pos
+                    && tile_rect.contains(p)
+                {
+                    if dbl_clicked {
+                        dbl_click_slice = Some(sl_idx);
+                    } else if clicked {
+                        click_slice = Some(sl_idx);
+                    }
+                }
+            }
+
+            let stroke = if sl_idx == active_slice {
+                Stroke::new(1.5, crate::ui::theme::accent_bright())
+            } else {
+                Stroke::new(0.6, Color32::from_gray(55))
+            };
+            painter.rect_stroke(tile_rect, 0.0, stroke, egui::StrokeKind::Inside);
+        }
+
+        for job in jobs {
+            self.loader.request(job);
+        }
+
+        if let Some(sl) = dbl_click_slice {
+            self.set_viewport_slice(vp_idx, sl as isize, false);
+            self.viewports[vp_idx].mosaic_grid = 1;
+        } else if let Some(sl) = click_slice {
+            self.set_viewport_slice(vp_idx, sl as isize, false);
+        }
+
+        self.viewport_context_menu(response, vp_idx);
+        self.draw_scrubber_bar(ui, painter, vp_idx, view);
+        self.draw_viewport_border(painter, vp_idx, view);
+        self.handle_series_drop(ui, painter, vp_idx, view);
+    }
+
     fn handle_wheel(&mut self, ui: &egui::Ui, vp_idx: usize, response: &egui::Response) {
         if !response.hovered() {
             return;
         }
         let mut wheel_solo = false;
+        let mut wheel_shift = false;
         let events = ui.input(|i| i.events.clone());
         for event in events {
             if let egui::Event::MouseWheel {
@@ -2586,6 +2798,9 @@ impl ViewerApp {
                     if modifiers.alt {
                         wheel_solo = true;
                     }
+                    if modifiers.shift {
+                        wheel_shift = true;
+                    }
                     self.viewports[vp_idx].wheel_accum += lines;
                 }
             }
@@ -2598,7 +2813,13 @@ impl ViewerApp {
             if wheel_solo {
                 self.solo_adjust = true;
             }
-            self.step_viewport_slice(vp_idx, -steps as isize);
+            let mosaic_g = self.viewports[vp_idx].mosaic_grid;
+            let mult = if mosaic_g > 1 && !wheel_shift {
+                (mosaic_g as isize) * (mosaic_g as isize)
+            } else {
+                1
+            };
+            self.step_viewport_slice(vp_idx, -steps as isize * mult);
             if wheel_solo {
                 self.solo_adjust = prev_solo;
                 if self.link_cut {

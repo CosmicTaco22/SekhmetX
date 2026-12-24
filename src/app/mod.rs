@@ -592,6 +592,8 @@ pub(crate) struct ViewportCell {
     pub(crate) vr_bg_color: [f32; 3],
     pub(crate) link_group: u8,
     pub(crate) fusion: FusionOverlayState,
+    /// In-viewport slice mosaic / lightbox grid (`1` = single slice, `2` = 2×2, `3` = 3×3, `4` = 4×4).
+    pub(crate) mosaic_grid: u8,
     mpr_seq: usize,
     texture: Option<TextureHandle>,
     rendered: Option<RenderKey>,
@@ -641,6 +643,7 @@ impl ViewportCell {
             vr_bg_color: [0.02, 0.02, 0.03],
             link_group: 0,
             fusion: FusionOverlayState::default(),
+            mosaic_grid: 1,
             mpr_seq: 0,
             texture: None,
             rendered: None,
@@ -656,6 +659,7 @@ impl ViewportCell {
         self.y_flipped = false;
         self.vr_yaw = 0.55;
         self.vr_pitch = -0.25;
+        self.mosaic_grid = 1;
     }
 
     fn reset_series_state(&mut self, sel: Option<(usize, usize)>) {

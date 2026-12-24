@@ -1347,3 +1347,9 @@ Set Study Deadline	Studienfrist festlegen
 Due date / time (e.g. 2026-12-24 18:00):	Fälligkeitsdatum / -zeit (z. B. 2026-12-24 18:00):
 Attached PDF: {label}	PDF angehängt: {label}
 Attached PDF file no longer exists on disk.	Die angehängte PDF-Datei existiert nicht mehr auf dem Datenträger.
+Mosaic (Lightbox)	Mosaik (Leuchtkasten)
+Off (1×1)	Aus (1×1)
+2×2 (4 slices)	2×2 (4 Schichten)
+3×3 (9 slices)	3×3 (9 Schichten)
+4×4 (16 slices)	4×4 (16 Schichten)
+Mosaic {g}×{g} · Double-click a slice to zoom	Mosaik {g}×{g} · Doppelklick auf Schicht zum Vergrößern

@@ -1347,3 +1347,9 @@ Set Study Deadline	検査期限を設定
 Due date / time (e.g. 2026-12-24 18:00):	期限日時 (例: 2026-12-24 18:00):
 Attached PDF: {label}	PDFを添付しました: {label}
 Attached PDF file no longer exists on disk.	添付されたPDFファイルがディスク上に見つかりません。
+Mosaic (Lightbox)	モザイク (ライトボックス)
+Off (1×1)	オフ (1×1)
+2×2 (4 slices)	2×2 (4スライス)
+3×3 (9 slices)	3×3 (9スライス)
+4×4 (16 slices)	4×4 (16スライス)
+Mosaic {g}×{g} · Double-click a slice to zoom	モザイク {g}×{g} · ダブルクリックで単一表示

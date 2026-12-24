@@ -1347,3 +1347,9 @@ Set Study Deadline	অধ্যয়নের সময়সীমা নি�
 Due date / time (e.g. 2026-12-24 18:00):	নির্ধারিত তারিখ / সময় (যেমন 2026-12-24 18:00):
 Attached PDF: {label}	PDF সংযুক্ত: {label}
 Attached PDF file no longer exists on disk.	সংযুক্ত PDF ফাইলটি ডিস্কে আর নেই।
+Mosaic (Lightbox)	মোজাইক (লাইটবক্স)
+Off (1×1)	বন্ধ (1×1)
+2×2 (4 slices)	2×2 (৪টি স্লাইস)
+3×3 (9 slices)	3×3 (৯টি স্লাইস)
+4×4 (16 slices)	4×4 (১৬টি স্লাইস)
+Mosaic {g}×{g} · Double-click a slice to zoom	মোজাইক {g}×{g} · জুম করতে স্লাইসে ডাবল-ক্লিক করুন

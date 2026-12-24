@@ -1347,3 +1347,9 @@ Set Study Deadline	设置检查截止时间
 Due date / time (e.g. 2026-12-24 18:00):	截止日期/时间（如 2026-12-24 18:00）：
 Attached PDF: {label}	已附加 PDF：{label}
 Attached PDF file no longer exists on disk.	附加的 PDF 文件在磁盘上已不存在。
+Mosaic (Lightbox)	拼图模式（阅片灯箱）
+Off (1×1)	关闭 (1×1)
+2×2 (4 slices)	2×2（4 层）
+3×3 (9 slices)	3×3（9 层）
+4×4 (16 slices)	4×4（16 层）
+Mosaic {g}×{g} · Double-click a slice to zoom	拼图 {g}×{g} · 双击单层放大

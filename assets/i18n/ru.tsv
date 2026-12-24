@@ -1347,3 +1347,9 @@ Set Study Deadline	Задать срок исследования
 Due date / time (e.g. 2026-12-24 18:00):	Срок (например, 2026-12-24 18:00):
 Attached PDF: {label}	PDF прикреплён: {label}
 Attached PDF file no longer exists on disk.	Прикреплённый PDF-файл больше не найден на диске.
+Mosaic (Lightbox)	Мозаика (негатоскоп)
+Off (1×1)	Выкл (1×1)
+2×2 (4 slices)	2×2 (4 среза)
+3×3 (9 slices)	3×3 (9 срезов)
+4×4 (16 slices)	4×4 (16 срезов)
+Mosaic {g}×{g} · Double-click a slice to zoom	Мозаика {g}×{g} · Двойной клик для увеличения среза
