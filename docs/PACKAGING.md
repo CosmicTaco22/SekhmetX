@@ -42,14 +42,15 @@ The Cask's `postflight` step automatically runs `xattr -cr /Applications/Sekhmet
 
 ## 2. Winget (Windows x64 & ARM64)
 
-1. For the **very first** submission to `microsoft/winget-pkgs`, download the
-   `package-winget` artifact from a release run (it contains the three YAML files
-   under `manifests/c/CosmicTaco22/SekhmetX/<version>/`) and open a Pull Request
-   to [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs).
-2. To automate every future release, create a GitHub Personal Access Token with
-   `public_repo` permission and save it as the repository secret **`WINGET_TOKEN`**.
-   The workflow will automatically open a version-bump PR to `microsoft/winget-pkgs`
-   on every tag.
+1. Create a classic GitHub Personal Access Token with **`public_repo`** permission
+   and save it as the repository secret **`WINGET_TOKEN`** in
+   `CosmicTaco22/SekhmetX`.
+2. On the **very first** release after `WINGET_TOKEN` is added, the workflow
+   automatically forks `microsoft/winget-pkgs`, commits the generated Winget
+   v1.10.0 manifests (`manifests/c/CosmicTaco22/SekhmetX/<version>/`), and opens
+   the initial Pull Request to [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs).
+3. On every subsequent release, the workflow automatically opens a version-bump
+   PR to `microsoft/winget-pkgs`.
 
 Once merged into `microsoft/winget-pkgs`, users install and update with:
 
@@ -80,3 +81,12 @@ Once approved by Chocolatey moderation, users install and update with:
 choco install sekhmetx
 choco upgrade sekhmetx
 ```
+
+---
+
+## 4. Publishing Winget / Chocolatey for an Already-Tagged Release
+
+If you add `WINGET_TOKEN` or `CHOCOLATEY_API_KEY` *after* a release was already
+tagged, open **GitHub → Actions → Publish Package Managers (Winget & Chocolatey) → Run workflow**,
+enter the existing tag (e.g. `v0.9.51`), and it will publish to Winget and Chocolatey
+in ~1 minute without rebuilding any binaries.

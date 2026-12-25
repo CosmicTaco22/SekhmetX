@@ -1,6 +1,6 @@
 (() => {
   const REPO = "CosmicTaco22/SekhmetX";
-  const FALLBACK_VERSION = "0.9.50";
+  const FALLBACK_VERSION = "0.9.51";
   const RELEASES_BASE = `https://github.com/${REPO}/releases`;
 
   let currentPublishedAt = null;

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.51] - 2026-12-24
+
+### Added
+- **Unified Local AI Models Manager & Clinical Analyzers** (`src/imaging/ai_models.rs`, `src/app/modals.rs`, `src/app/mod.rs`): optional on-demand local Python/ONNX model packs installed into isolated folders (keeping the core installer lightweight and working offline once installed) for **TotalSegmentator**, **SynthSeg (Brain)**, **MedSAM2 (Point-Prompt 3D)**, **autoPET (PET-CT Tumour)**, **BraTS (Brain Tumour)**, plus **Custom Local AI Models (ONNX / CLI)**. Includes pure-Rust volumetric post-processors (working on live runs and imported NIfTI masks) for **SynthSeg** brain volumetrics (TIV, BPF, lateral ventricles, VBR, hippocampal L/R & asymmetry), **BraTS** RANO 2.0 subregions (`ET`, `TC`, `WT` + 3D diameters), and **autoPET** 3D 6-connected lesion count & total MTV.
+- **Reviewable AI Findings Panel & Library AI Badges (`✦` / `⚙`)** (`src/imaging/ai_review.rs`, `src/app/modals.rs`, `src/app/browser.rs`): explicitly **Confirm (`✓`)**, **Correct (`✎`)** inline, or **Discard (`✕`)** each AI finding before inserting confirmed findings into the report; Study Browser shows `⚙` while AI is running and `✦` when results are ready/reviewed.
+- **22 Guided Clinical Calculators & Direct Visual Map Overlays** (`src/imaging/{specialty_measurements,pirads_lungrads,couinaud,dental_cbct,mammo_hanging,breast_mr,mr_quant,nuclear_medicine,suv}.rs`, `src/app/guided_view.rs`):
+  - **Prostate PI-RADS v2.1** (PZ/TZ/DWI/DCE scoring, gland ellipsoid volume, PSA density) and **Pulmonary Nodule Workup** (Fleischner 2017 & ACR Lung-RADS v2022).
+  - **Couinaud Liver Segment Labelling (I–VIII)** with venous/portal landmark auto-selection, focal lesion list with optional ACR LI-RADS, and 1-click report insertion.
+  - **Dental CBCT / Panoramic (OPG) Suite** with curved dental-arch panoramic projection, perpendicular transaxial cross-sections, Metal Artifact Reduction (MAR), ISO 3950 / FDI tooth numbering (`11–48` & `51–85`), and IAN canal / sinus safety clearance.
+  - **Specialty Measurements Pack:** 3-axis Ellipsoid Volume & Cardiothoracic Ratio (CTR), Orthopaedics Suite (LLD, HKA bowing angle, Böhler's angle), Per-Vessel Coronary Calcium (`LM/LAD/LCx/RCA` Agatston + SCCT `CAC-DRS`), and Cath-Lab QCA (`RVD/MLD`, `%DS/%AS`, ACC/AHA lesion length, bifurcation angle).
+  - **PET `SUL` (PERCIST 1.0 Janmahasatian/James lean body mass) & `SUVglc`**, plus live visual previews for **Mammography ACR Fibroglandular Density Mask**, **Nuclear Medicine ANT/POST Geometric Mean**, **Breast DCE-MRI 6-Colour Kinetic Map**, and **Pixel-Wise MR DSC Perfusion (`rCBV`) & DTI (`FA/MD/DEC-FA`)**.
+- **Saved Study Reading Sessions ("Reopen where you left off")** (`src/db.rs`, `src/app/mod.rs`, `src/app/browser.rs`): automatically saves and restores layout, active viewport, series, slice, W/L, invert, colour map, and zoom per study (plus manual Save / Restore in the Study Browser menu).
+- **Pixel-Verified Lossless Archive Recompression (DICOM RLE)** (`src/imaging/archive_compress.rs`, `src/app/browser.rs`, `src/app/modals.rs`): right-click any study to recompress uncompressed DICOM files to standard DICOM RLE Lossless (`1.2.840.10008.1.2.5`) with bit-for-bit pixel read-back verification and a copyable audit report.
+- **DICOM Basic Grayscale & Color Print Management SCU + SCP** (`src/net/dicom_print.rs`, `src/app/film_view.rs`): print Film Sheets directly to hospital DICOM film printers or test against the built-in Print SCP receiver.
+- **Workstation Ergonomics & Teaching Tools** (`src/imaging/spine_stamp.rs`, `src/imaging/vr_presets.rs`, `src/sculpt.rs`, `src/net/url_fetch.rs`, `src/app/modals.rs`):
+  - **Spine & Rib Auto-Numbering Stamp** (`C2→C7`, `T1→T12`, `L1→S1`, `Rib 1→12`).
+  - **3D Pick (`Shift+Click` on 3D VR / 3D MIP)** jumping MPR crosshairs directly to the clicked 3D surface.
+  - **3 Extra CT 3D VR Presets:** Airways (Bronchial Tree), Renal Calculi, and Dental / Maxillofacial.
+  - **Open Study from URL** (`Ctrl/Cmd+Shift+U`, auto-rewriting Google Drive & Dropbox share links).
+  - **Bounce Cine (`⇄`) & Runs Grid Overview (`Runs`)**, **5F–8F Catheter & 25/100 mm Calibration Presets**, **Guided Direct Modality Receive LAN Card**, and **`F1` Quick-Start & Keyboard Shortcuts Guide**.
+- **Upstream Sync & Packaging Improvements** (`src/net/retrieve.rs`, `.github/workflows/{release,publish-packages}.yml`, `packaging/chocolatey/sekhmetx.nuspec`): synced IsiX upstream commit `c8f06a8d` (`DatabaseRefreshPlan::movie_order` 4D phase order), added first-time + incremental `microsoft/winget-pkgs` PR automation, standalone `Publish Package Managers` workflow, and pinned jsDelivr CDN icon URL for Chocolatey moderation compliance.
+
 ## [0.9.50] - 2026-12-24
 
 ### Added

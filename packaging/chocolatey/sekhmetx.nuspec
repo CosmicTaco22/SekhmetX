@@ -8,7 +8,7 @@
     <title>SekhmetX DICOM Viewer</title>
     <authors>SekhmetX contributors</authors>
     <projectUrl>https://github.com/CosmicTaco22/SekhmetX</projectUrl>
-    <iconUrl>https://raw.githubusercontent.com/CosmicTaco22/SekhmetX/master/assets/icon/sekhmetx-256.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/CosmicTaco22/SekhmetX@v__VERSION__/assets/icon/sekhmetx-256.png</iconUrl>
     <copyright>SekhmetX contributors</copyright>
     <licenseUrl>https://github.com/CosmicTaco22/SekhmetX/blob/master/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>

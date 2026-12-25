@@ -21,7 +21,7 @@
       <a class="brand" href="#top" aria-label="SekhmetX home">
         <img src="assets/sekhmetx-256.png" alt="SekhmetX emblem" width="32" height="32">
         <span>SekhmetX</span>
-        <span class="brand-version" data-release-version>v0.9.50</span>
+        <span class="brand-version" data-release-version>v0.9.51</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
@@ -80,11 +80,11 @@
             </a>
             <a class="btn btn-secondary" href="#download" data-i18n="hero_all_platforms">All platforms &amp; packages</a>
             <a id="release-notes-link" class="btn btn-secondary" href="https://github.com/CosmicTaco22/SekhmetX/releases/latest" target="_blank" rel="noopener">
-              <span><span data-i18n="hero_release_notes">Release notes</span> (<span data-release-version>v0.9.50</span>)</span>
+              <span><span data-i18n="hero_release_notes">Release notes</span> (<span data-release-version>v0.9.51</span>)</span>
             </a>
           </div>
           <div class="hero-meta">
-            <span><span data-i18n="hero_latest">Latest:</span> <strong data-release-version>v0.9.50</strong><span id="release-date"></span></span>
+            <span><span data-i18n="hero_latest">Latest:</span> <strong data-release-version>v0.9.51</strong><span id="release-date"></span></span>
             <span>·</span>
             <span data-i18n="hero_oss">Free &amp; open source (LGPL-3.0-or-later)</span>
             <span>·</span>
@@ -196,7 +196,7 @@
           <article class="pillar-card">
             <div class="pillar-index" data-i18n="p4_idx">04 · QUANTIFICATION</div>
             <h3 data-i18n="p4_title">Honest &amp; guided measurements</h3>
-            <p data-i18n="p4_body">2D &amp; 3D ROIs, Brush masks, Repulsor, 14 guided clinical tools (VDT/RECIST, PET MTV/TLG, Breast MR, Nuclear Med, DWI/DTI/DSC, MRPI, L3, liver PDFF/R2*, CT emphysema), BI-RADS/LI-RADS/TI-RADS, DICOM SR, SEG &amp; PDF.</p>
+            <p data-i18n="p4_body">2D &amp; 3D ROIs, Brush masks, Repulsor, Spine/Rib stamp, 22 guided clinical tools (PI-RADS v2.1, Lung-RADS, Couinaud liver, Dental CBCT OPG, Coronary CAC-DRS, Cath-Lab QCA, Orthopaedics, PET MTV/TLG/SUL, Breast MR, Nuclear Med, DWI/DTI/DSC), BI-RADS/LI-RADS/TI-RADS, Film Composer &amp; DICOM Print.</p>
           </article>
           <article class="pillar-card">
             <div class="pillar-index" data-i18n="p5_idx">05 · NETWORKING</div>
@@ -232,7 +232,7 @@
             </button>
             <button id="ftab-roi" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-roi">
               <span class="feature-tab-title" data-i18n="ftab_roi_t">ROIs, Guided Tools &amp; SEG</span>
-              <span class="feature-tab-sub" data-i18n="ftab_roi_s">Brush, 9 calculators, SR &amp; SEG</span>
+              <span class="feature-tab-sub" data-i18n="ftab_roi_s">Brush, 22 calculators, SR &amp; SEG</span>
             </button>
             <button id="ftab-pacs" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-pacs">
               <span class="feature-tab-title" data-i18n="ftab_pacs_t">PACS &amp; DICOMweb</span>
@@ -244,7 +244,7 @@
             </button>
             <button id="ftab-ai" class="feature-tab" role="tab" aria-selected="false" aria-controls="fpanel-ai">
               <span class="feature-tab-title" data-i18n="ftab_ai_t">AI &amp; Study Mode</span>
-              <span class="feature-tab-sub" data-i18n="ftab_ai_s">TotalSegmentator, MCP server</span>
+              <span class="feature-tab-sub" data-i18n="ftab_ai_s">Local AI Packs, Review, MCP</span>
             </button>
           </div>
 
@@ -255,7 +255,7 @@
               <ul class="feature-list">
                 <li data-i18n-html="fr_1"><strong>Modern DICOM codecs</strong>Uncompressed, RLE, baseline/12-bit/lossless JPEG, JPEG 2000, HTJ2K, JPEG-LS, and JPEG XL — plus on-the-fly repair for malformed scan headers and streaming ZIP64 up to 32 GB.</li>
                 <li data-i18n-html="fr_2"><strong>Smart series grouping</strong>Automatically nests scanner-generated axial/coronal/sagittal reconstructions under thin-slice MPR cards, separates incompatible kernels, and flags <code>RX</code> and <code>DOC</code> series.</li>
-                <li data-i18n-html="fr_3"><strong>Library &amp; Worklist</strong>SQLite library with multi-monitor layout memory, extra storage folders, study status, STAT/Urgent priority &amp; deadlines, delete protection, prior-studies bar, attached PDFs, Smart Albums, watch folders, and non-destructive Horos import.</li>
+                <li data-i18n-html="fr_3"><strong>Library, Saved Sessions &amp; Lossless RLE</strong>SQLite library with auto-saved reading sessions (reopen where you left off), Open Study from URL, pixel-verified lossless DICOM RLE compression, AI status badges (✦/⚙), multi-monitor memory, worklist priority, and non-destructive Horos import.</li>
                 <li data-i18n-html="fr_4"><strong>2D reading, Mosaic &amp; Mammography</strong>GPU window/level, Horos presets (<code>1–9</code>), 31 CLUTs, 22 filters, GPU 2×2–4×4 Mosaic Lightbox, Mammography 4-view hanging with ACR density, 2D stack motion correction, and prior-study framing.</li>
                 <li data-i18n-html="fr_5"><strong>Ultrasound &amp; Cine</strong>Recorded-order ultrasound loop list, simultaneous multi-tile playback, trimmable cardiac-cycle loops, anatomical M-mode strips, and automatic ultrasound region calibration.</li>
                 <li data-i18n-html="fr_6"><strong>PET-CT Fusion &amp; Hanging Protocols</strong>3D patient-space multi-modality fusion on any plane with six alpha curves, calibrated SUV readouts, inline DICOM tag editing, and customizable per-modality Hanging Protocols.</li>
@@ -266,7 +266,7 @@
               <h3 data-i18n="fp_mpr_h">MPR, Vessel Stenosis &amp; 3D</h3>
               <p class="feature-panel-intro" data-i18n="fp_mpr_intro">Interactive multi-planar reformatting, vascular quantification, and GPU volume rendering without needing a separate workstation.</p>
               <ul class="feature-list">
-                <li data-i18n-html="fm_1"><strong>Three-plane &amp; Smooth Thick-Slab MPR</strong>In-place and 3-pane Ax·Cor·Sag views with linked crosshairs, native pixel preservation, two-stage thick-slab MIP/MinIP/Mean past 50 mm with stripe-free cubic peak reconstruction, gantry-tilt support, and 3D rotate.</li>
+                <li data-i18n-html="fm_1"><strong>Three-Plane MPR, 3D Pick &amp; Dental CBCT OPG</strong>Linked Ax·Cor·Sag views, Shift+Click 3D Pick from VR/MIP, smooth thick-slab MIP past 50 mm, Dental CBCT curved panoramic (OPG) with MAR &amp; IAN clearance, gantry-tilt support, and 3D rotate.</li>
                 <li data-i18n-html="fm_2"><strong>Curved MPR &amp; Vessel Stenosis</strong>Trace any vessel or spine to straighten it, inspect perpendicular cross-sections, fly through virtual endoscopy, and run Carotid distal NASCET or Coronary interpolated stenosis with calcium &amp; stent-strut exclusion, minimum Feret diameter, and plaque HU bands.</li>
                 <li data-i18n-html="fm_3"><strong>Progressive Cinematic 3D</strong>High-density GPU volume rendering (up to 1,536 steps, smooth cubic Z &amp; cortical surface refinement for stripe-free skull and torso bones, ~0% idle GPU), 3D Slicer &amp; 29 Horos presets, Transfer Function Shift, crevice shading, and progressive volumetric shadows.</li>
                 <li data-i18n-html="fm_4"><strong>Sculpting &amp; CT Bone Removal</strong>Draggable 3D Crop Box face handles directly on the volume, 3D scissors with 1-click Keep Largest Island (table removal), and undoable 1-click planar-margin CT Bone Removal synced across 2D, MPR, and 3D.</li>
@@ -277,14 +277,14 @@
 
             <div id="fpanel-roi" class="feature-panel" role="tabpanel" aria-labelledby="ftab-roi" hidden>
               <h3 data-i18n="fp_roi_h">ROIs, Guided Clinical Tools &amp; DICOM SEG</h3>
-              <p class="feature-panel-intro" data-i18n="fp_roi_intro">Precision 2D/3D quantification from unfiltered pixels with 14+ guided clinical calculators and standards-compliant DICOM interoperability.</p>
+              <p class="feature-panel-intro" data-i18n="fp_roi_intro">Precision 2D/3D quantification from unfiltered pixels with 22 guided clinical calculators, direct visual maps, and standards-compliant DICOM interoperability.</p>
               <ul class="feature-list">
                 <li data-i18n-html="fo_1"><strong>2D &amp; cross-slice 3D ROIs</strong>Length, open polygon, angle, Cobb angle, arrow, oval, rectangle, polygon, pencil, and point — including cross-slice 3D paths, horizontal mirroring, cross-viewport cloning, live two-length ratios, and 4× pointer magnifier.</li>
                 <li data-i18n-html="fo_2"><strong>Painted Brush &amp; Repulsor</strong>Paint and erase (<code>Alt</code>) pixel masks with morphology filters (dilate/erode/open/close), merge, polygon conversion, multi-slice 3D volume &amp; diameters, and Repulsor contour pushing.</li>
-                <li data-i18n-html="fo_3"><strong>14+ Guided Clinical Measurements</strong>Literature-backed calculators for MRPI / MRPI 2.0, Evans &amp; Callosal Angle, L3 Body Composition, MR Liver Fat (PDFF) &amp; Iron (R2*), CT Emphysema, Genant Spine, Aortic Diameters, Cervical Lymph Nodes, Nasopharynx A/N, Lesion Follow-Up / VDT / RECIST 1.1, PET Tumour Burden (MTV/TLG/SUVpeak), Breast MRI Kinetics, Nuclear Medicine (incl. Parathyroid MIBI &amp; Salivary), and MR DWI/IVIM, DTI, DSC &amp; Extended Tofts DCE-MRI.</li>
+                <li data-i18n-html="fo_3"><strong>22 Guided Clinical Measurements &amp; Visual Maps</strong>Calculators for PI-RADS v2.1, Fleischner/Lung-RADS, Couinaud Liver (I–VIII + LI-RADS), Dental CBCT OPG, Per-Vessel Coronary Calcium (CAC-DRS), Cath-Lab QCA, Orthopaedics (LLD/HKA/Böhler), Ellipsoid/CTR, MRPI 2.0, Evans/Callosal, L3, Liver PDFF/R2*, CT Emphysema, Genant, Aorta, Nodes, VDT/RECIST, PET MTV/TLG/SUL/SUVglc, Breast MR kinetic map, Nuclear Med geometric mean, and MR DWI/DTI/DSC/Tofts.</li>
                 <li data-i18n-html="fo_4"><strong>Spacing-aware Copy/Paste &amp; Calibration</strong>Copy and paste ROIs across series preserving physical mm (<code>Ctrl+Shift+C/V</code>) with atomic undo/redo (<code>Ctrl+Z/Y</code>), plus honest detector-plane (<code>†</code>), unstated spacing (<code>?</code>), and magnification (<code>≈</code>) markers.</li>
                 <li data-i18n-html="fo_5"><strong>DICOM SEG, RTSTRUCT &amp; Mask Exchange</strong>Read and write standard DICOM Segmentation Storage (<code>.dcm</code> — BINARY, FRACTIONAL, LABELMAP) and DICOM <code>RTSTRUCT</code> contour sets, export painted Brush ROIs, and import/export NIfTI (<code>.nii.gz</code>) and 3D Slicer NRRD (<code>.nrrd</code>).</li>
-                <li data-i18n-html="fo_6"><strong>DICOM SR, RADS Pickers &amp; DICOM PDF Reports</strong>Save TID 1500 measurement reports, apply GSPS states, use 434 RSNA RadReport templates with ACR BI-RADS / LI-RADS / TI-RADS pickers, compose multi-page PDF Film Sheets, and export reports as PDF or DICOM Encapsulated PDF (<code>.dcm</code>).</li>
+                <li data-i18n-html="fo_6"><strong>DICOM SR, RADS Pickers, Film &amp; DICOM Print</strong>Save TID 1500 measurement reports, apply GSPS states, use 434 RSNA RadReport templates with ACR BI-RADS / LI-RADS / TI-RADS pickers, print Film Sheets via DICOM Basic Print SCU/SCP, and export PDF or DICOM Encapsulated PDF (<code>.dcm</code>).</li>
               </ul>
             </div>
 
@@ -318,8 +318,8 @@
               <h3 data-i18n="fp_ai_h">AI Study Mode &amp; Automation</h3>
               <p class="feature-panel-intro" data-i18n="fp_ai_intro">Optional local AI anatomy tools and a native Model Context Protocol server for scriptable workflows.</p>
               <ul class="feature-list">
-                <li data-i18n-html="fa_1"><strong>TotalSegmentator Study Mode</strong>Run TotalSegmentator inside an isolated local Python environment with live progress and automatic GPU acceleration (NVIDIA CUDA, AMD ROCm, Intel Arc XPU, Apple Metal, or CPU).</li>
-                <li data-i18n-html="fa_2"><strong>Live cursor anatomy hover</strong>Overlay semi-transparent colour-coded organ masks on 2D and MPR slices and see the exact anatomical structure under your cursor in real time.</li>
+                <li data-i18n-html="fa_1"><strong>Unified Local AI Models Manager (Offline)</strong>Download only the optional local Python/ONNX packs you want — TotalSegmentator (117+ organs), SynthSeg (33 brain regions + TIV/VBR/hippocampi), MedSAM2 (Point-ROI 3D), autoPET (lesion count &amp; MTV), BraTS (ET/TC/WT + RANO 3D diameters), and Custom Local Models.</li>
+                <li data-i18n-html="fa_2"><strong>Reviewable AI Findings &amp; Study Mode</strong>Confirm (✓), Correct (✎), or Discard (✕) every AI finding before inserting confirmed results into your report, with live cursor anatomy hover and Study Browser AI badges (✦/⚙).</li>
                 <li data-i18n-html="fa_3"><strong>3D Seeded Lesion Volumetry</strong>Grow a 3D lesion volume from a single Point ROI to get volume in <code>cm³</code>, Mean/Min/Max HU, and 3D bounding dimensions — exportable as DICOM SEG, NIfTI, or NRRD.</li>
                 <li data-i18n-html="fa_4"><strong>Built-in MCP Server (<code>--mcp</code>)</strong>Stdio JSON-RPC 2.0 Model Context Protocol server exposing <code>list_studies</code>, <code>render_slice</code>, <code>dicom_metadata</code>, <code>pacs_echo</code>, and <code>anonymize_study</code> for AI assistants.</li>
                 <li data-i18n-html="fa_5"><strong>CLI inspection &amp; verification</strong>Batch-check archives (<code>--check</code>), list studies (<code>--list</code>), headless-render PNGs (<code>--render</code>), and verify ROI statistics (<code>--roi</code>) from the command line.</li>
@@ -335,7 +335,7 @@
       <div class="container">
         <div class="section-head">
           <p class="section-label" data-i18n="dl_label">Download</p>
-          <h2><span data-i18n="dl_heading">Install SekhmetX</span> <span data-release-version>v0.9.50</span>.</h2>
+          <h2><span data-i18n="dl_heading">Install SekhmetX</span> <span data-release-version>v0.9.51</span>.</h2>
           <p data-i18n="dl_sub">Download directly from GitHub Releases (automatically synced with the latest build) or install via your platform's package manager.</p>
         </div>
 
@@ -565,7 +565,7 @@ brew install --cask --force sekhmetx</pre>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div><span data-i18n="footer_tagline">Made by a radiologist, for people who read images.</span> · <span data-release-version>v0.9.50</span></div>
+      <div><span data-i18n="footer_tagline">Made by a radiologist, for people who read images.</span> · <span data-release-version>v0.9.51</span></div>
       <nav class="footer-links" aria-label="Footer links">
         <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_changelog">Changelog</a>
         <a href="https://github.com/CosmicTaco22/SekhmetX/blob/master/PORTING_MAP.md" target="_blank" rel="noopener" data-i18n="foot_porting">Porting Map</a>

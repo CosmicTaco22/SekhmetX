@@ -360,20 +360,61 @@ jobs:
           name: package-winget
           path: dist/winget/
 
-      - name: Check WINGET_TOKEN
+      - name: Check WINGET_TOKEN and package status
         id: winget-token
         env:
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
           if [ -n "$WINGET_TOKEN" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+              -H "Authorization: Bearer ${WINGET_TOKEN}" \
+              "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/c/CosmicTaco22/SekhmetX")
+            if [ "$STATUS" = "200" ]; then
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "WINGET_TOKEN secret not set; skipping automatic PR to microsoft/winget-pkgs."
           fi
 
-      - name: Submit PR to microsoft/winget-pkgs
-        if: steps.winget-token.outputs.configured == 'true'
+      - name: Submit initial PR to microsoft/winget-pkgs (first-time registration)
+        if: steps.winget-token.outputs.configured == 'true' && steps.winget-token.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          VER: ${{ needs.publish-release.outputs.version }}
+        run: |
+          gh repo fork microsoft/winget-pkgs --clone=false --default-branch-only || true
+          OWNER=$(gh api user --jq '.login')
+          for i in $(seq 1 12); do
+            if gh api "repos/${OWNER}/winget-pkgs" >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          git clone --depth 1 --filter=blob:none --sparse "https://x-access-token:${GH_TOKEN}@github.com/${OWNER}/winget-pkgs.git" winget-fork
+          cd winget-fork
+          git remote add upstream https://github.com/microsoft/winget-pkgs.git
+          git fetch --depth 1 upstream master
+          BRANCH="sekhmetx-${VER}"
+          git checkout -B "${BRANCH}" upstream/master
+          mkdir -p "manifests/c/CosmicTaco22/SekhmetX/${VER}"
+          cp -r "../dist/winget/manifests/c/CosmicTaco22/SekhmetX/${VER}/." "manifests/c/CosmicTaco22/SekhmetX/${VER}/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "manifests/c/CosmicTaco22/SekhmetX/${VER}"
+          git commit -m "New package: CosmicTaco22.SekhmetX version ${VER}"
+          git push -f origin "${BRANCH}"
+          gh pr create \
+            --repo microsoft/winget-pkgs \
+            --head "${OWNER}:${BRANCH}" \
+            --base master \
+            --title "New package: CosmicTaco22.SekhmetX version ${VER}" \
+            --body "Automated initial Winget v1.10.0 manifest submission for SekhmetX ${VER} (https://github.com/CosmicTaco22/SekhmetX/releases/tag/v${VER})."
+
+      - name: Update PR in microsoft/winget-pkgs (subsequent releases)
+        if: steps.winget-token.outputs.configured == 'true' && steps.winget-token.outputs.exists == 'true'
         uses: vedantmgoyal9/winget-releaser@v2
         with:
           identifier: CosmicTaco22.SekhmetX
