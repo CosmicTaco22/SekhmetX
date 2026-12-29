@@ -1258,6 +1258,14 @@ impl ThemeMode {
         }
     }
 
+    pub(crate) fn system_theme(self) -> egui::SystemTheme {
+        match self {
+            Self::Dark | Self::Oled => egui::SystemTheme::Dark,
+            Self::Light => egui::SystemTheme::Light,
+            Self::System => egui::SystemTheme::SystemDefault,
+        }
+    }
+
     pub(crate) fn apply(self, ctx: &egui::Context) {
         crate::ui::theme::set_oled(ctx, self == Self::Oled);
         let pref = match self {
@@ -1266,6 +1274,13 @@ impl ThemeMode {
             Self::System => egui::ThemePreference::System,
         };
         ctx.set_theme(pref);
+        let sys_theme = self.system_theme();
+        ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(sys_theme));
+        ctx.send_viewport_cmd_to(
+            egui::ViewportId::from_hash_of("sekhmetx_detached_library"),
+            egui::ViewportCommand::SetTheme(sys_theme),
+        );
+        crate::ui::theme::request_titlebar_sync();
     }
 }
 
@@ -8002,24 +8017,29 @@ impl eframe::App for ViewerApp {
             ctx.request_repaint();
         }
 
+        crate::ui::theme::sync_native_titlebar(&ctx);
         let chrome = crate::ui::theme::chrome_fill(&ctx);
         let divider = crate::ui::theme::hairline(ui);
-        egui::Panel::top("toolbar")
+        let tb_resp = egui::Panel::top("toolbar")
             .frame(
                 egui::Frame::new()
                     .fill(chrome)
-                    .stroke(Stroke::new(0.5, divider))
+                    .stroke(Stroke::NONE)
                     .inner_margin(egui::Margin::symmetric(8, 4)),
             )
             .show(ui, |ui| self.toolbar(ui));
-        egui::Panel::bottom("status")
+        let tb_r = tb_resp.response.rect;
+        ui.painter().hline(tb_r.x_range(), tb_r.max.y, Stroke::new(1.0, divider));
+        let sb_resp = egui::Panel::bottom("status")
             .frame(
                 egui::Frame::new()
                     .fill(chrome)
-                    .stroke(Stroke::new(0.5, divider))
+                    .stroke(Stroke::NONE)
                     .inner_margin(egui::Margin::symmetric(8, 3)),
             )
             .show(ui, |ui| self.status_bar(ui));
+        let sb_r = sb_resp.response.rect;
+        ui.painter().hline(sb_r.x_range(), sb_r.min.y, Stroke::new(1.0, divider));
         if self.show_database_view {
             egui::CentralPanel::default().show(ui, |ui| self.database_view(ui));
         } else {
@@ -8108,12 +8128,14 @@ impl eframe::App for ViewerApp {
 
         if self.show_detached_library {
             let mut keep_open = true;
+            let sys_theme = self.theme_mode.system_theme();
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("sekhmetx_detached_library"),
                 egui::ViewportBuilder::default()
                     .with_title(crate::i18n::l("SekhmetX — Library (Multi-Monitor)", "SekhmetX — Biblioteca (Multi-Monitor)"))
                     .with_inner_size([1080.0, 680.0]),
                 |vp_ui, _class| {
+                    vp_ui.ctx().send_viewport_cmd(egui::ViewportCommand::SetTheme(sys_theme));
                     if vp_ui.ctx().input(|i| i.viewport().close_requested()) {
                         keep_open = false;
                     }

@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Bounce Cine (`⇄`) & Runs Grid Overview (`Runs`)**, **5F–8F Catheter & 25/100 mm Calibration Presets**, **Guided Direct Modality Receive LAN Card**, and **`F1` Quick-Start & Keyboard Shortcuts Guide**.
 - **Upstream Sync & Packaging Improvements** (`src/net/retrieve.rs`, `.github/workflows/{release,publish-packages}.yml`, `packaging/chocolatey/sekhmetx.nuspec`): synced IsiX upstream commit `c8f06a8d` (`DatabaseRefreshPlan::movie_order` 4D phase order), added first-time + incremental `microsoft/winget-pkgs` PR automation, standalone `Publish Package Managers` workflow, and pinned jsDelivr CDN icon URL for Chocolatey moderation compliance.
 
+### Fixed
+- **Windows 11 Seamless Native Title Bar & Uniform Chrome** (`src/ui/theme.rs`, `src/app/mod.rs`): synced the native OS window theme (`ViewportCommand::SetTheme`) and Windows 11 DWM title bar attributes (`DWMWA_USE_IMMERSIVE_DARK_MODE`, `DWMWA_CAPTION_COLOR`, `DWMWA_TEXT_COLOR`, `DWMWA_BORDER_COLOR`) directly to SekhmetX's active toolbar chrome colour (Dark, OLED black, Light, or accent-tinted chrome) across both the main window and the detached Library window, and removed the top toolbar border seam so the header is completely uniform.
+
 ## [0.9.50] - 2026-12-24
 
 ### Added
