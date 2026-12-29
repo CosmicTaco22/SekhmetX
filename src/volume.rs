@@ -359,12 +359,27 @@ impl Volume3D {
             (normal, fallback_dz)
         };
 
+        // A volume has one SUV factor, that of its middle slice. PET without
+        // decay correction has one for each bed position, so the values of the
+        // other slices are brought to that of the middle one.
+        let ref_factor = frames[d / 2].suv_factor;
+        let suv_factor = ref_factor.filter(|_| frames.iter().all(|f| f.suv_factor.is_some()));
+        let value_unit = match frames.iter().find(|f| f.suv_factor.is_none()) {
+            Some(f) if ref_factor.is_some() => f.value_unit,
+            _ => frames[d / 2].value_unit,
+        };
+        let to_ref = |f: &Frame| match (f.suv_factor, suv_factor) {
+            (Some(own), Some(reference)) if own != reference => (own / reference) as f32,
+            _ => 1.0,
+        };
+
         let slice_len = w * h;
         let mut min_val = f32::INFINITY;
         let mut max_val = f32::NEG_INFINITY;
         for f in frames {
-            let fw_min = f.full_window.level - 0.5 * f.full_window.width;
-            let fw_max = f.full_window.level + 0.5 * f.full_window.width;
+            let k = to_ref(f);
+            let fw_min = (f.full_window.level - 0.5 * f.full_window.width) * k;
+            let fw_max = (f.full_window.level + 0.5 * f.full_window.width) * k;
             if fw_min < min_val {
                 min_val = fw_min;
             }
@@ -381,6 +396,7 @@ impl Volume3D {
         // as integers (standard CT HU); otherwise quantize uniformly into [-32767, 32767].
         let fits_exact_i16 = min_val >= -32767.0
             && max_val <= 32767.0
+            && frames.iter().all(|f| to_ref(f) == 1.0)
             && frames.iter().all(|f| match &f.pixels {
                 Pixels::Gray(src) => src
                     .iter()
@@ -406,8 +422,9 @@ impl Volume3D {
                             *d_px = s_px.round().clamp(-32767.0, 32767.0) as i16;
                         }
                     } else {
+                        let k = to_ref(f);
                         for (d_px, &s_px) in dst.iter_mut().zip(src.iter()) {
-                            *d_px = ((s_px - voxel_offset) * inv_scale)
+                            *d_px = ((s_px * k - voxel_offset) * inv_scale)
                                 .round()
                                 .clamp(-32767.0, 32767.0) as i16;
                         }
@@ -531,8 +548,8 @@ impl Volume3D {
             inverts: ref_frame.inverts,
             slope: ref_frame.slope,
             frame_of_reference_uid: series.frame_of_reference_uid.clone(),
-            value_unit: ref_frame.value_unit,
-            suv_factor: ref_frame.suv_factor,
+            value_unit,
+            suv_factor,
             foreground_threshold: fg_thresh,
             foreground_points,
             foreground_cell_mm,
@@ -3323,6 +3340,68 @@ mod tests {
             let err = ((got[0] - exp[0]).powi(2) + (got[1] - exp[1]).powi(2) + (got[2] - exp[2]).powi(2)).sqrt();
             assert!(err < 1.0, "registration error {err:.3} mm for {test_p:?}");
         }
+    }
+
+    /// Three beds of a body with SUV 1, each with its own values and factor:
+    /// the volume reads 1 everywhere, and has no SUV when a slice has none.
+    #[test]
+    fn slices_with_their_own_suv_factor_share_that_of_the_volume() {
+        let build = |factors: [Option<f64>; 3]| {
+            let mut frames = Vec::new();
+            let mut slices = Vec::new();
+            for (z, factor) in factors.into_iter().enumerate() {
+                let orig = [0.0, 0.0, z as f64 * 3.0];
+                // The body, and air in the first pixel.
+                let body = [4000.0_f32, 3600.0, 3200.0][z];
+                let mut values = vec![body; 16];
+                values[0] = 0.0;
+                let mut f = crate::frame::test_frame(4, 4, values);
+                f.full_window = Window { level: body / 2.0, width: body };
+                f.origin = Some(orig);
+                f.is_3d_plane = true;
+                f.suv_factor = factor;
+                f.value_unit = if factor.is_some() { "SUV" } else { "Bq/mL" };
+                slices.push(crate::dicom_index::SliceRef {
+                    path: std::path::PathBuf::from(format!("pt_{z}.dcm")),
+                    frame: 0,
+                    instance: z as i64 + 1,
+                    position: Some(orig),
+                    orientation: f.orientation,
+                    is_3d_plane: true,
+                    spacing: Some((1.0, 1.0)),
+                    slice_location: None,
+                    frame_of_reference_uid: None,
+                });
+                frames.push(Arc::new(f));
+            }
+            let series = Series {
+                uid: "1".into(),
+                number: 1,
+                description: String::new(),
+                modality: "PT".into(),
+                rows: 4,
+                columns: 4,
+                normal: None,
+                dominant_plane: crate::dicom_index::DominantPlane::Axial,
+                frame_of_reference_uid: None,
+                acquisition_time_secs: None,
+                acquisition_number: None,
+                convolution_kernel: None,
+                window_center: None,
+                window_width: None,
+                mpr_group_id: None,
+                slices,
+            };
+            Volume3D::from_series(&series, &frames).unwrap()
+        };
+        let vol = build([Some(1.0 / 4000.0), Some(1.0 / 3600.0), Some(1.0 / 3200.0)]);
+        for z in 0..3 {
+            let suv = vol.voxel_at(z * 16 + 5) as f64 * vol.suv_factor.unwrap();
+            assert!((suv - 1.0).abs() < 1e-3, "slice {z}: {suv}");
+        }
+        assert_eq!(vol.value_unit, "SUV");
+        let vol = build([None, Some(1.0 / 3600.0), Some(1.0 / 3200.0)]);
+        assert_eq!((vol.suv_factor, vol.value_unit), (None, "Bq/mL"));
     }
 
     #[test]
