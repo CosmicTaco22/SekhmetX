@@ -26,6 +26,8 @@ pub struct SuvParameters {
     pub acquisition_datetime: Option<String>,
     /// Philips' own SUV scale factor `(7053,1000)`.
     pub philips_factor: f32,
+    /// How long the image was measured, in seconds (0 when it does not say).
+    pub frame_duration: f32,
 }
 
 impl Default for SuvParameters {
@@ -40,6 +42,7 @@ impl Default for SuvParameters {
             radiopharmaceutical_start_datetime: None,
             acquisition_datetime: None,
             philips_factor: 0.0,
+            frame_duration: 0.0,
         }
     }
 }
@@ -127,7 +130,13 @@ impl SuvParameters {
             inj_sec,
             acq_sec,
         );
-        let decay_factor = df_override.unwrap_or(self.decay_factor);
+        // Values without decay correction are the mean activity over the frame,
+        // which is lower than the activity at its start.
+        let decay_factor = if self.decay_correction.as_deref() == Some("NONE") {
+            SuvComputation::mean_decay_during_frame(self.halflife, self.frame_duration)
+        } else {
+            df_override.unwrap_or(self.decay_factor)
+        };
 
         if !PetSuvConversion::can_convert(
             is_rgb,
@@ -192,8 +201,8 @@ pub fn parse_dicom_dt_seconds(dt: &str) -> Option<f64> {
 }
 
 /// What deciding whether an image has SUV found: whether it has, and whether
-/// the dose correction has to run first (`ADMIN` and `NONE`, which need no
-/// acquisition time).
+/// the dose correction has to run first (`ADMIN`, which needs no acquisition
+/// time).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SuvAvailability {
     pub has_suv: bool,
@@ -207,9 +216,11 @@ pub struct SuvComputation;
 impl SuvComputation {
     /// The dose and decay factor after correction.
     ///
-    /// `ADMIN` and `NONE` mean the pixel values were not decay corrected back to
-    /// the injection time, so the dose applies as injected, with a factor of one;
-    /// `None` `decay_factor` means it is left as it is. Otherwise the dose decays
+    /// `ADMIN` means the pixel values were decay corrected to the injection, so
+    /// the dose applies as injected, with a factor of one; `None` `decay_factor`
+    /// means it is left as it is. `NONE` means they were not corrected, so the
+    /// dose decays to the time of that image, which is what `acquisition_secs`
+    /// must be then; for `START` it is the start of the scan. The dose decays
     /// over the time from injection to acquisition; without a half-life or with
     /// an acquisition before the injection there is no usable correction, and
     /// the dose is zero, which callers read as "no SUV".
@@ -221,7 +232,7 @@ impl SuvComputation {
         acquisition_secs: Option<f64>,
     ) -> (f32, Option<f32>) {
         if let Some(dc) = decay_correction
-            && (dc == "ADMIN" || dc == "NONE")
+            && dc == "ADMIN"
         {
             return (dose, Some(1.0));
         }
@@ -232,6 +243,16 @@ impl SuvComputation {
             return (((dose as f64) * exp_arg.exp()) as f32, None);
         }
         (0.0, None)
+    }
+
+    /// The mean activity over a frame of `duration` seconds, relative to the
+    /// activity at its start: `(1 - exp(-λt)) / λt`.
+    pub fn mean_decay_during_frame(halflife: f32, duration: f32) -> f32 {
+        if !(halflife > 0.0 && duration > 0.0) {
+            return 1.0;
+        }
+        let lt = std::f64::consts::LN_2 * duration as f64 / halflife as f64;
+        (-(-lt).exp_m1() / lt) as f32
     }
 
     /// An image has SUV when its values are activity concentrations (`BQML`, or
@@ -264,8 +285,10 @@ impl SuvComputation {
         if !matches!(dc, "START" | "NONE" | "ADMIN") {
             return none;
         }
-        let corrects = dc == "NONE" || dc == "ADMIN";
-        if !corrects && (decay_factor == 0.0 || halflife <= 0.0 || !has_injection_and_acquisition) {
+        let corrects = dc == "ADMIN";
+        // Philips' factor converts counts without the dose or any time.
+        let needs_no_times = corrects || (dc == "NONE" && units == Some("CNTS"));
+        if !needs_no_times && (decay_factor == 0.0 || halflife <= 0.0 || !has_injection_and_acquisition) {
             return none;
         }
         SuvAvailability {
@@ -656,6 +679,7 @@ mod tests {
             radiopharmaceutical_start_datetime: Some("20261118090000.000000".to_string()),
             acquisition_datetime: Some("20261118100000.000000".to_string()),
             philips_factor: 0.0,
+            frame_duration: 0.0,
         };
         let factor = params.compute_factor(false).expect("valid FDG SUV factor");
         // Decayed dose = 370e6 * exp(-3600 * ln(2) / 6586.2) ≈ 253.40e6 Bq
@@ -675,8 +699,69 @@ mod tests {
             radiopharmaceutical_start_datetime: None,
             acquisition_datetime: None,
             philips_factor: 0.0,
+            frame_duration: 0.0,
         };
         let factor = params.compute_factor(false).expect("ADMIN SUV factor");
         assert!((factor - 80_000.0 / 400_000_000.0).abs() < 1e-9);
+    }
+
+    /// 70 kg, 370 MBq of F-18 injected one hour before a scan of a uniform
+    /// body with SUV 1: 5285.71 Bq/ml when corrected to the injection, and
+    /// 3618.77 Bq/ml at the scan (half-life 6586.2 s).
+    fn uniform_body(decay_correction: &str, units: &str, philips_factor: f32) -> SuvParameters {
+        SuvParameters {
+            patients_weight: 70.0,
+            units: Some(units.to_string()),
+            decay_correction: Some(decay_correction.to_string()),
+            decay_factor: 1.0,
+            radionuclide_total_dose: 370_000_000.0,
+            halflife: 6586.2,
+            radiopharmaceutical_start_datetime: Some("20261118090000".to_string()),
+            acquisition_datetime: Some("20261118100000".to_string()),
+            philips_factor,
+            frame_duration: 0.0,
+        }
+    }
+
+    #[test]
+    fn suv_of_a_uniform_body_is_one_for_every_decay_correction() {
+        for (dc, bqml) in [("START", 3618.77), ("ADMIN", 5285.71), ("NONE", 3618.77)] {
+            let factor = uniform_body(dc, "BQML", 0.0).compute_factor(false).unwrap();
+            assert!((bqml * factor - 1.0).abs() < 1e-4, "{dc}: {}", bqml * factor);
+        }
+    }
+
+    /// A frame as long as the half-life measures 1 / (2 ln 2) = 0.7213 of the
+    /// activity at its start.
+    #[test]
+    fn values_without_decay_correction_are_the_mean_over_the_frame() {
+        assert!((SuvComputation::mean_decay_during_frame(76.4, 76.4) - 0.721_347_5).abs() < 1e-6);
+        assert_eq!(SuvComputation::mean_decay_during_frame(6586.2, 0.0), 1.0);
+        let mut p = uniform_body("NONE", "BQML", 0.0);
+        p.frame_duration = 6586.2;
+        let suv = 3618.77 * 0.721_347_5 * p.compute_factor(false).unwrap();
+        assert!((suv - 1.0).abs() < 1e-4, "got {suv}");
+        // Values corrected to the start already allow for it.
+        p.decay_correction = Some("START".to_string());
+        assert_eq!(p.compute_factor(false), uniform_body("START", "BQML", 0.0).compute_factor(false));
+    }
+
+    #[test]
+    fn values_without_decay_correction_need_half_life_and_times() {
+        let mut p = uniform_body("NONE", "BQML", 0.0);
+        p.halflife = 0.0;
+        assert_eq!(p.compute_factor(false), None);
+        let mut p = uniform_body("NONE", "BQML", 0.0);
+        p.acquisition_datetime = None;
+        assert_eq!(p.compute_factor(false), None);
+        // An acquisition before the injection is a wrong time.
+        let mut p = uniform_body("NONE", "BQML", 0.0);
+        p.acquisition_datetime = Some("20261118080000".to_string());
+        assert_eq!(p.compute_factor(false), None);
+        // Philips' own factor needs neither.
+        let mut p = uniform_body("NONE", "CNTS", 0.5);
+        p.halflife = 0.0;
+        p.acquisition_datetime = None;
+        assert_eq!(p.compute_factor(false), Some(0.5));
     }
 }

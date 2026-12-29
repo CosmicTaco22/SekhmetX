@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **SUV of PET without decay correction** (`src/imaging/suv.rs`, `src/frame.rs`, `src/volume.rs`): images with Decay Correction `NONE` were divided by the full injected dose, which read about 32 % too low for F-18 one hour after injection. The dose now decays to the acquisition time of each image, with the decay during the frame. Without a half-life or a sure time there is no SUV. Volumes bring slices with different SUV factors to one, also for Philips `CNTS`.
+
 ## [0.9.50] - 2026-12-24
 
 ### Added

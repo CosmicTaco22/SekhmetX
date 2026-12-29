@@ -393,17 +393,62 @@ fn read_suv_parameters(obj: &DefaultDicomObject) -> Option<SuvParameters> {
             .filter(|s| !s.is_empty());
 
         if let (Some(d), Some(t)) = (&preferred_date, &preferred_time) {
-            if let Some(full_inj) = inj_dt {
-                params.radiopharmaceutical_start_datetime = Some(full_inj);
+            if let Some(full_inj) = &inj_dt {
+                params.radiopharmaceutical_start_datetime = Some(full_inj.clone());
                 params.acquisition_datetime = Some(format!("{d}{t}"));
-            } else if let Some(it) = inj_time {
+            } else if let Some(it) = &inj_time {
                 params.radiopharmaceutical_start_datetime = Some(format!("{d}{it}"));
                 params.acquisition_datetime = Some(format!("{d}{t}"));
             }
         }
+
+        // Without decay correction each image has its own reference: its own
+        // acquisition, not the start of the series.
+        if params.decay_correction.as_deref() == Some("NONE") {
+            read_uncorrected_times(obj, inj_dt.as_deref(), inj_time.as_deref(), &mut params);
+        }
     }
 
     Some(params)
+}
+
+/// The injection and the acquisition of an image whose values were not decay
+/// corrected (Decay Correction `NONE`), and how long it was measured. There are
+/// none, and so no SUV, when the image does not say when it was acquired, when
+/// it holds several frames, or when the injection has a UTC offset that is not
+/// known to be that of the acquisition.
+fn read_uncorrected_times(
+    obj: &DefaultDicomObject,
+    inj_dt: Option<&str>,
+    inj_time: Option<&str>,
+    params: &mut SuvParameters,
+) {
+    params.radiopharmaceutical_start_datetime = None;
+    params.acquisition_datetime = None;
+    params.frame_duration =
+        get_f64(obj, tags::ACTUAL_FRAME_DURATION).unwrap_or(0.0).max(0.0) as f32 / 1000.0;
+
+    if get_int(obj, tags::NUMBER_OF_FRAMES).unwrap_or(1) > 1 {
+        return;
+    }
+    let text = |tag| get_str(obj, tag).filter(|s| !s.is_empty());
+    let (Some(date), Some(time)) = (text(tags::ACQUISITION_DATE), text(tags::ACQUISITION_TIME)) else {
+        return;
+    };
+    let injection = match (inj_dt, inj_time) {
+        (Some(dt), _) => {
+            if let Some(i) = dt.find(['+', '-'])
+                && text(tags::TIMEZONE_OFFSET_FROM_UTC).as_deref() != Some(&dt[i..])
+            {
+                return;
+            }
+            dt.to_string()
+        }
+        (None, Some(t)) => format!("{date}{t}"),
+        (None, None) => return,
+    };
+    params.radiopharmaceutical_start_datetime = Some(injection);
+    params.acquisition_datetime = Some(format!("{date}{time}"));
 }
 
 /// The first item of the VOI LUT Sequence as a table, if there is one usable.
@@ -748,6 +793,114 @@ mod tests {
         assert_eq!(on.scale_basis, crate::scale_basis::ScaleBasis::MagnificationEstimated);
         assert!((on.spacing.unwrap().0 - 0.1 / 1.1).abs() < 1e-9, "{:?}", on.spacing);
     }
+
+    /// A 2×2 PET image of 1000 Bq/ml without decay correction: 370 MBq of F-18
+    /// injected at 09:00 into 70 kg, series started at 10:00.
+    fn uncorrected_pet(
+        acquired: &str,
+        edit: impl FnOnce(&mut dicom_object::InMemDicomObject),
+    ) -> Frame {
+        use dicom_core::value::DataSetSequence;
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        use dicom_dictionary_std::uids;
+        use dicom_object::{FileMetaTableBuilder, InMemDicomObject};
+        let s = |o: &mut InMemDicomObject, t, vr, v: &str| o.put(DataElement::new(t, vr, PrimitiveValue::from(v)));
+        let mut item = InMemDicomObject::new_empty();
+        s(&mut item, tags::RADIOPHARMACEUTICAL_START_TIME, VR::TM, "090000");
+        s(&mut item, tags::RADIONUCLIDE_TOTAL_DOSE, VR::DS, "370000000");
+        s(&mut item, tags::RADIONUCLIDE_HALF_LIFE, VR::DS, "6586.2");
+        let mut o = InMemDicomObject::new_empty();
+        for (t, vr, v) in [
+            (tags::MODALITY, VR::CS, "PT"),
+            (tags::SOP_CLASS_UID, VR::UI, uids::POSITRON_EMISSION_TOMOGRAPHY_IMAGE_STORAGE),
+            (tags::SOP_INSTANCE_UID, VR::UI, "2.25.42"),
+            (tags::PHOTOMETRIC_INTERPRETATION, VR::CS, "MONOCHROME2"),
+            (tags::SERIES_DATE, VR::DA, "20261118"),
+            (tags::SERIES_TIME, VR::TM, "100000"),
+            (tags::ACQUISITION_DATE, VR::DA, "20261118"),
+            (tags::ACQUISITION_TIME, VR::TM, acquired),
+            (tags::PATIENT_WEIGHT, VR::DS, "70"),
+            (tags::UNITS, VR::CS, "BQML"),
+            (tags::DECAY_CORRECTION, VR::CS, "NONE"),
+        ] {
+            s(&mut o, t, vr, v);
+        }
+        for (t, v) in [(tags::ROWS, 2u16), (tags::COLUMNS, 2), (tags::BITS_ALLOCATED, 16), (tags::BITS_STORED, 16), (tags::HIGH_BIT, 15), (tags::PIXEL_REPRESENTATION, 0), (tags::SAMPLES_PER_PIXEL, 1)] {
+            o.put(DataElement::new(t, VR::US, PrimitiveValue::from(v)));
+        }
+        o.put(DataElement::new(tags::PIXEL_DATA, VR::OW, PrimitiveValue::from([1000u16; 4])));
+        o.put(DataElement::new(
+            tags::RADIOPHARMACEUTICAL_INFORMATION_SEQUENCE,
+            VR::SQ,
+            DataSetSequence::from(vec![item]),
+        ));
+        edit(&mut o);
+        // Its own folder: `open_dicom_cached` keeps multi-frame files by path.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pt.dcm");
+        o.with_meta(
+            FileMetaTableBuilder::new()
+                .transfer_syntax(uids::EXPLICIT_VR_LITTLE_ENDIAN)
+                .media_storage_sop_class_uid(uids::POSITRON_EMISSION_TOMOGRAPHY_IMAGE_STORAGE)
+                .media_storage_sop_instance_uid("2.25.42"),
+        )
+        .unwrap()
+        .write_to_file(&path)
+        .unwrap();
+        load_frame(&path, 0).unwrap()
+    }
+
+    /// Each bed of a scan without decay correction has the dose left at its own
+    /// acquisition: 253.314 MBq at 10:00 and 223.261 MBq at 10:20.
+    #[test]
+    fn uncorrected_pet_uses_the_time_of_each_image() {
+        for (acquired, dose) in [("100000", 253.314e6), ("102000", 223.261e6)] {
+            let f = uncorrected_pet(acquired, |_| ()).suv_factor.unwrap();
+            assert!((f * dose / 70_000.0 - 1.0).abs() < 1e-4, "{acquired}: {f}");
+        }
+    }
+
+    #[test]
+    fn uncorrected_pet_without_a_sure_time_has_no_suv() {
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        let start = |o: &mut dicom_object::InMemDicomObject, v: &str| {
+            let mut item = o
+                .element(tags::RADIOPHARMACEUTICAL_INFORMATION_SEQUENCE)
+                .unwrap()
+                .items()
+                .unwrap()[0]
+                .clone();
+            item.put(DataElement::new(tags::RADIOPHARMACEUTICAL_START_DATE_TIME, VR::DT, PrimitiveValue::from(v)));
+            o.put(DataElement::new(
+                tags::RADIOPHARMACEUTICAL_INFORMATION_SEQUENCE,
+                VR::SQ,
+                dicom_core::value::DataSetSequence::from(vec![item]),
+            ));
+        };
+        // The Series Time does not stand in for a missing Acquisition Time.
+        let f = uncorrected_pet("100000", |o| {
+            o.remove_element(tags::ACQUISITION_TIME);
+        });
+        assert_eq!((f.suv_factor, f.value_unit), (None, "Bq/mL"));
+        // Several frames in one file do not say when each was acquired.
+        let f = uncorrected_pet("100000", |o| {
+            o.put(DataElement::new(tags::NUMBER_OF_FRAMES, VR::IS, PrimitiveValue::from("2")));
+            o.put(DataElement::new(tags::PIXEL_DATA, VR::OW, PrimitiveValue::from([1000u16; 8])));
+        });
+        assert_eq!(f.suv_factor, None);
+        // A time of day after that of the acquisition may be a wrong clock.
+        let f = uncorrected_pet("003000", |_| ());
+        assert_eq!(f.suv_factor, None);
+        // 09:00 at UTC+1, with and without the offset of the other times.
+        let f = uncorrected_pet("100000", |o| start(o, "20261118090000+0100"));
+        assert_eq!(f.suv_factor, None);
+        let f = uncorrected_pet("100000", |o| {
+            start(o, "20261118090000+0100");
+            o.put(DataElement::new(tags::TIMEZONE_OFFSET_FROM_UTC, VR::SH, PrimitiveValue::from("+0100")));
+        });
+        assert!((f.suv_factor.unwrap() * 253.314e6 / 70_000.0 - 1.0).abs() < 1e-4);
+    }
+
     use crate::imaging::convolution::FACTORY_CONVOLUTIONS;
 
     #[test]
