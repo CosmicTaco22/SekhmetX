@@ -1073,6 +1073,14 @@ pub(crate) struct ViewerApp {
             >,
         >,
     >,
+    /// Automatic CTA / MRA Angio Mode options, target view, and background worker.
+    pub(crate) angio_opts: crate::imaging::angio::AngioOptions,
+    pub(crate) angio_display_mode: crate::imaging::angio::AngioDisplayMode,
+    #[allow(clippy::type_complexity)]
+    pub(crate) angio_rx:
+        Option<std::sync::mpsc::Receiver<(usize, Option<crate::imaging::angio::AngioResult>)>>,
+    pub(crate) angio_last_notice: Option<String>,
+    pub(crate) angio_last_series: Option<(usize, usize)>,
     check_updates_on_startup: bool,
     crash_report_opt_in: bool,
     pub(crate) copy_policy: crate::db::CopyToLibraryPolicy,
@@ -1673,6 +1681,11 @@ impl ViewerApp {
             bone_undo: Vec::new(),
             bone_redo: Vec::new(),
             bone_removal_rx: None,
+            angio_opts: crate::imaging::angio::AngioOptions::default(),
+            angio_display_mode: crate::imaging::angio::AngioDisplayMode::Mip3D,
+            angio_rx: None,
+            angio_last_notice: None,
+            angio_last_series: None,
             check_updates_on_startup: saved_startup_updates,
             crash_report_opt_in: saved_crash_opt_in,
             copy_policy: saved_copy_policy,
@@ -2935,6 +2948,206 @@ impl ViewerApp {
             }
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                 self.bone_removal_rx = None;
+            }
+        }
+    }
+
+    /// Auto-selects the best default Angio profile whenever the active viewport switches series.
+    pub(crate) fn sync_angio_suggested_profile(&mut self, vp_idx: usize) {
+        let Some((si, ri)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        if self.angio_last_series == Some((si, ri)) {
+            return;
+        }
+        self.angio_last_series = Some((si, ri));
+        if let Some(st) = self.study_at(si)
+            && let Some(se) = st.series.get(ri)
+        {
+            let text = format!("{} {}", st.description, se.description);
+            self.angio_opts.profile = crate::imaging::angio::AngioProfile::suggest(&se.modality, &text);
+            self.angio_last_notice = None;
+        }
+    }
+
+    /// Launches background automatic CTA bone removal or MRA vessel isolation on `vp_idx`.
+    pub(crate) fn start_angio_mode(&mut self, vp_idx: usize) {
+        if self.angio_rx.is_some() || self.bone_removal_rx.is_some() {
+            return;
+        }
+        let Some((si, ri)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        let (study_uid, series_uid, modality, desc) = {
+            let Some(study) = self.study_at(si) else {
+                return;
+            };
+            let Some(series) = study.series.get(ri) else {
+                return;
+            };
+            (
+                study.uid.clone(),
+                series.uid.clone(),
+                series.modality.trim().to_ascii_uppercase(),
+                format!("{} {}", study.description, series.description),
+            )
+        };
+        if (self.angio_opts.profile.is_ct() && modality == "MR")
+            || (self.angio_opts.profile.is_mr() && modality == "CT")
+        {
+            self.angio_opts.profile = crate::imaging::angio::AngioProfile::suggest(&modality, &desc);
+        }
+        let Some(vol) = self.volumes.get(&(si, ri)).cloned() else {
+            self.message = Some(
+                crate::i18n::l(
+                    "Angio Mode needs a 3D volume — wait a moment for slices to finish loading.",
+                    "El Modo Angio necesita un volumen 3D — espera a que terminen de cargar los cortes.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+
+        let opts = self.angio_opts;
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.angio_rx = Some(rx);
+        self.angio_last_notice = None;
+        self.message = Some(
+            crate::i18n::l(
+                "Running Angio Mode (isolating arterial vessels)…",
+                "Ejecutando Modo Angio (aislando estructuras arteriales)…",
+            )
+            .to_string(),
+        );
+        std::thread::spawn(move || {
+            let res = crate::imaging::angio::compute_angio_mode(&vol, study_uid, series_uid, opts);
+            let _ = tx.send((vp_idx, res));
+        });
+    }
+
+    /// Switches `vp_idx` to the chosen Angio display mode (`3D MIP`, `3D VR`, or `Thick-Slab MPR MIP`).
+    pub(crate) fn apply_angio_view_mode(
+        &mut self,
+        vp_idx: usize,
+        mode: crate::imaging::angio::AngioDisplayMode,
+        profile: crate::imaging::angio::AngioProfile,
+        window: Window,
+    ) {
+        if vp_idx >= self.viewports.len() {
+            return;
+        }
+        match mode {
+            crate::imaging::angio::AngioDisplayMode::Mip3D => {
+                self.disable_viewport_mpr(vp_idx);
+                let vp = &mut self.viewports[vp_idx];
+                vp.vr_enabled = true;
+                vp.vr_mip = true;
+                vp.vr_preset = profile.default_vr_preset();
+                vp.vr_horos = None;
+                vp.vr_shift = 0.0;
+                vp.vr_custom_stops.clear();
+                vp.window = Some(window);
+                vp.rendered = None;
+                vp.last_gpu = None;
+            }
+            crate::imaging::angio::AngioDisplayMode::Vr3D => {
+                self.disable_viewport_mpr(vp_idx);
+                let vp = &mut self.viewports[vp_idx];
+                vp.vr_enabled = true;
+                vp.vr_mip = false;
+                vp.vr_preset = profile.default_vr_preset();
+                vp.vr_horos = None;
+                vp.vr_shift = 0.0;
+                vp.vr_custom_stops.clear();
+                vp.window = Some(window);
+                vp.rendered = None;
+                vp.last_gpu = None;
+            }
+            crate::imaging::angio::AngioDisplayMode::ThickSlabMprMip => {
+                self.viewports[vp_idx].vr_enabled = false;
+                if let Some(vol) = self.viewport_volume(vp_idx).cloned() {
+                    let mut plane = MprPlane3D::from_volume_native(&vol);
+                    plane.slab_mode = SlabMode::Mip;
+                    plane.slab_thickness_mm = profile.default_slab_mm();
+                    self.viewports[vp_idx].mpr_enabled = true;
+                    self.set_viewport_mpr_plane(vp_idx, plane, true);
+                } else {
+                    self.request_mpr_mode(vp_idx, false);
+                }
+                self.viewports[vp_idx].window = Some(window);
+                self.viewports[vp_idx].rendered = None;
+                self.viewports[vp_idx].last_gpu = None;
+            }
+            crate::imaging::angio::AngioDisplayMode::KeepView => {
+                self.viewports[vp_idx].window = Some(window);
+                self.viewports[vp_idx].rendered = None;
+                self.viewports[vp_idx].last_gpu = None;
+            }
+        }
+    }
+
+    /// Polls any background Angio Mode worker and applies the undoable mask + display preset.
+    pub(crate) fn poll_angio_mode(&mut self, ctx: &egui::Context) {
+        let Some(ref rx) = self.angio_rx else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok((vp_idx, Some(res))) => {
+                self.angio_rx = None;
+                let es = self.lang == crate::i18n::Lang::Es;
+                let prof_lbl = res.profile.label(es);
+                let removed_cm3 = format!("{:.1}", res.removed_cm3);
+                let peak = format!("{:.0}", res.peak_arterial_signal);
+                let has_edit = !res.edit.slices.is_empty();
+                if has_edit {
+                    self.apply_bone_removal_edit(&res.edit, true);
+                    self.bone_undo.push(res.edit);
+                    self.bone_redo.clear();
+                }
+                self.apply_angio_view_mode(
+                    vp_idx,
+                    self.angio_display_mode,
+                    res.profile,
+                    res.recommended_window,
+                );
+                let summary = if res.profile.is_mr() {
+                    crate::i18n::lf(
+                        "Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).",
+                        "Angio ({prof}) listo · vasos aislados (pico {peak} · Deshacer restaura original).",
+                        &[("prof", &prof_lbl), ("peak", &peak)],
+                    )
+                } else if res.contrast_detected {
+                    crate::i18n::lf(
+                        "Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).",
+                        "Angio ({prof}) listo · hueso eliminado {vol} cm³ · pico arterial ~{peak} UH (deshacible).",
+                        &[("prof", &prof_lbl), ("vol", &removed_cm3), ("peak", &peak)],
+                    )
+                } else {
+                    crate::i18n::lf(
+                        "Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).",
+                        "Angio ({prof}): hueso eliminado {vol} cm³, pero se detectó bajo contraste (pico {peak} UH — verificar fase arterial).",
+                        &[("prof", &prof_lbl), ("vol", &removed_cm3), ("peak", &peak)],
+                    )
+                };
+                self.angio_last_notice = Some(summary.clone());
+                self.message = Some(summary);
+                ctx.request_repaint();
+            }
+            Ok((_, None)) => {
+                self.angio_rx = None;
+                self.message = Some(
+                    crate::i18n::l(
+                        "Could not run Angio Mode on this series.",
+                        "No se pudo ejecutar el Modo Angio en esta serie.",
+                    )
+                    .to_string(),
+                );
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(50));
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.angio_rx = None;
             }
         }
     }
@@ -5673,6 +5886,7 @@ impl ViewerApp {
         }
 
         self.poll_bone_removal(ctx);
+        self.poll_angio_mode(ctx);
 
         for (key, result) in self.loader.poll() {
             if key.scan_gen != self.scan_gen {

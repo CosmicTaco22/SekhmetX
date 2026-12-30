@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	স্থানীয় AI প্যাক
 Running {name} on active series…	সক্রিয় সিরিজে {name} চালানো হচ্ছে…
 AI Models	AI মডেল
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	স্থানীয় AI মডেল (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) ও অ্যানাটমি স্টাডি মোড
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	অ্যাঞ্জিও মোডের জন্য 3D ভলিউম প্রয়োজন — স্লাইস লোড হওয়া শেষ হওয়া পর্যন্ত অপেক্ষা করুন।
+Running Angio Mode (isolating arterial vessels)…	অ্যাঞ্জিও মোড চলছে (ধমনী রক্তনালী পৃথক করা হচ্ছে)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	অ্যাঞ্জিও ({prof}) প্রস্তুত · রক্তনালী পৃথক হয়েছে (পিক {peak} · আনডু মূল ছবি ফিরিয়ে আনে)।
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	অ্যাঞ্জিও ({prof}) প্রস্তুত · {vol} cm³ হাড় অপসারণ · ধমনী পিক ~{peak} HU (আনডুযোগ্য)।
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	অ্যাঞ্জিও ({prof}): {vol} cm³ হাড় অপসারণ করা হয়েছে, তবে কম কনট্রাস্ট শনাক্ত হয়েছে (পিক {peak} HU — ধমনী ফেজ যাচাই করুন)।
+Could not run Angio Mode on this series.	এই সিরিজে অ্যাঞ্জিও মোড চালানো যায়নি।
+Angio	অ্যাঞ্জিও
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	অ্যাঞ্জিও মোড: কনট্রাস্ট CTA (মস্তিষ্ক, ঘাড়, পেট/পেলভিস, সাধারণ)-এর জন্য স্বয়ংক্রিয় হাড় অপসারণ এবং MRA (TOF / CE-MRA)-এর জন্য রক্তনালী পৃথকীকরণ
+Angio Mode (CTA & MRA)	অ্যাঞ্জিও মোড (CTA ও MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	কনট্রাস্ট CT-তে হাড় বা MRI-তে চর্বি/ব্যাকগ্রাউন্ড সরিয়ে 3D MIP, 3D VR এবং MPR-এ ধমনী স্পষ্ট দেখায়।
+Anatomical Region / Mode:	অ্যানাটমিক্যাল অঞ্চল / মোড:
+Display:	প্রদর্শন:
+Cleanup:	পরিচ্ছন্নতা:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 রক্ষণশীল (অতিরিক্ত রক্তনালী সুরক্ষা) · 0.0 স্ট্যান্ডার্ড · +1.0 আক্রমণাত্মক হাড়/ব্যাকগ্রাউন্ড অপসারণ
+Preserve small arterial calcifications	ছোট ধমনী ক্যালসিফিকেশন সংরক্ষণ করুন
+Strip outer scalp / subcutaneous fat rind	বাইরের স্ক্যাল্প / সাবকিউটেনিয়াস ফ্যাট স্তর সরান
+Isolating vessels…	রক্তনালী পৃথক হচ্ছে…
+Apply Angio Mode	অ্যাঞ্জিও মোড প্রয়োগ করুন
+Restore Bone / Undo	হাড় পুনরুদ্ধার / আনডু
+Processing 3D volume…	3D ভলিউম প্রক্রিয়াকরণ হচ্ছে…
+Quick view:	দ্রুত ভিউ:
+Thick MIP	থিক MIP

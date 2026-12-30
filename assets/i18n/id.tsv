@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	Memasang paket AI lokal ({name})…
 Running {name} on active series…	Menjalankan {name} pada seri aktif…
 AI Models	Model AI
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Model AI Lokal (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Mode Studi Anatomi
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	Mode Angio memerlukan volume 3D — tunggu sebentar hingga irisan selesai dimuat.
+Running Angio Mode (isolating arterial vessels)…	Menjalankan Mode Angio (memisahkan pembuluh arteri)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	Angio ({prof}) siap · pembuluh terisolasi (puncak {peak} · Urungkan memulihkan asli).
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	Angio ({prof}) siap · tulang {vol} cm³ dihapus · puncak arteri ~{peak} HU (dapat diurungkan).
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	Angio ({prof}): tulang {vol} cm³ dihapus, namun kontras rendah terdeteksi (puncak {peak} HU — periksa fase arteri).
+Could not run Angio Mode on this series.	Tidak dapat menjalankan Mode Angio pada seri ini.
+Angio	Angio
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Mode Angio: penghapusan tulang otomatis untuk CTA kontras (Otak, Leher, Abdomen/Pelvis, Umum) dan isolasi pembuluh untuk MRA (TOF / CE-MRA)
+Angio Mode (CTA & MRA)	Mode Angio (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	Menghapus tulang pada CT kontras atau lemak/latar pada MRI agar pembuluh arteri jelas di 3D MIP, 3D VR, dan MPR.
+Anatomical Region / Mode:	Wilayah Anatomi / Mode:
+Display:	Tampilan:
+Cleanup:	Pembersihan:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 Konservatif (perlindungan pembuluh ekstra) · 0.0 Standar · +1.0 Pembersihan tulang/latar agresif
+Preserve small arterial calcifications	Pertahankan kalsifikasi arteri kecil
+Strip outer scalp / subcutaneous fat rind	Hapus lapisan lemak kulit kepala / subkutan luar
+Isolating vessels…	Mengisolasi pembuluh…
+Apply Angio Mode	Terapkan Mode Angio
+Restore Bone / Undo	Pulihkan Tulang / Urungkan
+Processing 3D volume…	Memproses volume 3D…
+Quick view:	Tampilan cepat:
+Thick MIP	MIP Tebal

@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	正在安装本地 AI 模型包 ({name})…
 Running {name} on active series…	正在对当前序列运行 {name}…
 AI Models	AI 模型
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	本地 AI 模型 (TotalSegmentator、SynthSeg、MedSAM2、autoPET、BraTS) 与解剖学习模式
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	血管造影模式需要 3D 容积 — 请等待层面加载完成。
+Running Angio Mode (isolating arterial vessels)…	正在运行血管造影模式（分离动脉血管）…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	血管造影 ({prof}) 就绪 · 已分离血管（峰值 {peak} · 撤销可恢复原图）。
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	血管造影 ({prof}) 就绪 · 已去除骨骼 {vol} cm³ · 动脉峰值约 {peak} HU（可撤销）。
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	血管造影 ({prof})：已去除骨骼 {vol} cm³，但检测到强化偏低（峰值 {peak} HU — 请确认是否为动脉期）。
+Could not run Angio Mode on this series.	无法在此序列上运行血管造影模式。
+Angio	血管造影
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	血管造影模式：增强 CTA 自动去骨（脑部、颈部、腹盆部、通用）与 MRA 血管分离（TOF / CE-MRA）
+Angio Mode (CTA & MRA)	血管造影模式 (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	去除增强 CT 中的骨骼或 MRI 中的脂肪/背景，在 3D MIP、3D VR 和 MPR 中清晰显示动脉血管。
+Anatomical Region / Mode:	解剖区域 / 模式：
+Display:	显示方式：
+Cleanup:	清理强度：
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 保守（更强血管保护）· 0.0 标准 · +1.0 强力去骨/去背景
+Preserve small arterial calcifications	保留小型动脉钙化斑块
+Strip outer scalp / subcutaneous fat rind	去除外层头皮 / 皮下脂肪层
+Isolating vessels…	正在分离血管…
+Apply Angio Mode	应用血管造影模式
+Restore Bone / Undo	恢复骨骼 / 撤销
+Processing 3D volume…	正在处理 3D 容积…
+Quick view:	快速视图：
+Thick MIP	厚层 MIP

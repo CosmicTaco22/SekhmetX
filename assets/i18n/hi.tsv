@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	स्थानीय AI पैक इं�
 Running {name} on active series…	सक्रिय श्रृंखला पर {name} चलाया जा रहा है…
 AI Models	AI मॉडल
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	स्थानीय AI मॉडल (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) और शारीरिक अध्ययन मोड
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	एंजियो मोड के लिए 3D वॉल्यूम आवश्यक है — कृपया स्लाइस लोड होने तक प्रतीक्षा करें।
+Running Angio Mode (isolating arterial vessels)…	एंजियो मोड चल रहा है (धमनी वाहिकाओं को अलग किया जा रहा है)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	एंजियो ({prof}) तैयार · वाहिकाएँ अलग की गईं (शीर्ष {peak} · पूर्ववत मूल पुनर्स्थापित करता है)।
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	एंजियो ({prof}) तैयार · {vol} cm³ हड्डी हटाई गई · धमनी शीर्ष ~{peak} HU (पूर्ववत संभव)।
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	एंजियो ({prof}): {vol} cm³ हड्डी हटाई गई, लेकिन कम कंट्रास्ट मिला (शीर्ष {peak} HU — धमनी चरण जाँचें)।
+Could not run Angio Mode on this series.	इस श्रृंखला पर एंजियो मोड नहीं चलाया जा सका।
+Angio	एंजियो
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	एंजियो मोड: कंट्रास्ट CTA (मस्तिष्क, गर्दन, उदर/श्रोणि, सामान्य) के लिए स्वचालित अस्थि निष्कासन और MRA (TOF / CE-MRA) के लिए वाहिका पृथक्करण
+Angio Mode (CTA & MRA)	एंजियो मोड (CTA और MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	कंट्रास्ट CT पर हड्डी या MRI पर वसा/पृष्ठभूमि हटाता है, जिससे 3D MIP, 3D VR और MPR में धमनियाँ स्पष्ट दिखती हैं।
+Anatomical Region / Mode:	शारीरिक क्षेत्र / मोड:
+Display:	प्रदर्शन:
+Cleanup:	सफाई:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 रूढ़िवादी (अतिरिक्त वाहिका सुरक्षा) · 0.0 मानक · +1.0 आक्रामक अस्थि/पृष्ठभूमि सफाई
+Preserve small arterial calcifications	छोटे धमनी कैल्सीफिकेशन सुरक्षित रखें
+Strip outer scalp / subcutaneous fat rind	बाहरी स्कैल्प / सबक्यूटेनियस वसा परत हटाएँ
+Isolating vessels…	वाहिकाएँ अलग की जा रही हैं…
+Apply Angio Mode	एंजियो मोड लागू करें
+Restore Bone / Undo	हड्डी बहाल करें / पूर्ववत
+Processing 3D volume…	3D वॉल्यूम संसाधित हो रहा है…
+Quick view:	त्वरित दृश्य:
+Thick MIP	थिक MIP

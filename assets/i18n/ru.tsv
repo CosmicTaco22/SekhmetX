@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	Установка локального И�
 Running {name} on active series…	Запуск {name} для активной серии…
 AI Models	ИИ-модели
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Локальные ИИ-модели (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) и режим изучения анатомии
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	Для режима Ангио требуется 3D-объём — дождитесь завершения загрузки срезов.
+Running Angio Mode (isolating arterial vessels)…	Выполняется режим Ангио (выделение артериальных сосудов)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	Ангио ({prof}) готово · сосуды выделены (пик {peak} · Отмена восстанавливает оригинал).
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	Ангио ({prof}) готово · удалено кости {vol} см³ · артериальный пик ~{peak} HU (можно отменить).
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	Ангио ({prof}): удалено кости {vol} см³, но выявлен низкий контраст (пик {peak} HU — проверьте артериальную фазу).
+Could not run Angio Mode on this series.	Не удалось запустить режим Ангио для этой серии.
+Angio	Ангио
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Режим Ангио: автоматическое удаление костей для КТ-ангиографии (Голова, Шея, Живот/Таз, Общий) и выделение сосудов для МР-ангиографии (TOF / CE-MRA)
+Angio Mode (CTA & MRA)	Режим Ангио (КТА и МРА)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	Удаляет кости на КТ с контрастом или жир/фон на МРТ, оставляя артерии чёткими в 3D MIP, 3D VR и MPR.
+Anatomical Region / Mode:	Анатомическая область / Режим:
+Display:	Отображение:
+Cleanup:	Очистка:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 Консервативно (макс. защита сосудов) · 0.0 Стандарт · +1.0 Агрессивная очистка костей/фона
+Preserve small arterial calcifications	Сохранять мелкие кальцинаты артерий
+Strip outer scalp / subcutaneous fat rind	Удалять наружный слой подкожного жира / скальпа
+Isolating vessels…	Выделение сосудов…
+Apply Angio Mode	Применить режим Ангио
+Restore Bone / Undo	Вернуть кости / Отменить
+Processing 3D volume…	Обработка 3D-объёма…
+Quick view:	Быстрый вид:
+Thick MIP	Толстый MIP

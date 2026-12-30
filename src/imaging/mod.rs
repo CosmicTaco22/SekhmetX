@@ -7,6 +7,7 @@
 
 pub mod ai_models;
 pub mod ai_review;
+pub mod angio;
 pub mod archive_compress;
 pub mod bone_removal;
 pub mod breast_mr;

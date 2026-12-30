@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	Installation du pack IA local ({name})…
 Running {name} on active series…	Exécution de {name} sur la série active…
 AI Models	Modèles IA
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Modèles IA locaux (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) et Mode Étude Anatomique
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	Le mode Angio nécessite un volume 3D — veuillez attendre le chargement complet des coupes.
+Running Angio Mode (isolating arterial vessels)…	Exécution du mode Angio (isolement des vaisseaux artériels)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	Angio ({prof}) prêt · vaisseaux isolés (pic {peak} · Annuler restaure l'original).
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	Angio ({prof}) prêt · {vol} cm³ d'os supprimés · pic artériel ~{peak} UH (annulable).
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	Angio ({prof}) : {vol} cm³ d'os supprimés, mais faible contraste détecté (pic {peak} UH — vérifiez la phase artérielle).
+Could not run Angio Mode on this series.	Impossible d'exécuter le mode Angio sur cette série.
+Angio	Angio
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Mode Angio : suppression osseuse automatique pour angio-TDM injecté (Cerveau, Cou, Abdomen/Pelvis, Général) et isolement vasculaire pour angio-IRM (TOF / CE-MRA)
+Angio Mode (CTA & MRA)	Mode Angio (Angio-TDM & Angio-IRM)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	Supprime l'os en TDM injecté ou la graisse/le fond en IRM, laissant les artères nettes en MIP 3D, VR 3D et MPR.
+Anatomical Region / Mode:	Région anatomique / Mode :
+Display:	Affichage :
+Cleanup:	Nettoyage :
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1,0 Conservateur (sécurité vasculaire accrue) · 0,0 Standard · +1,0 Nettoyage agressif os/fond
+Preserve small arterial calcifications	Préserver les petites calcifications artérielles
+Strip outer scalp / subcutaneous fat rind	Supprimer la graisse sous-cutanée / du cuir chevelu
+Isolating vessels…	Isolement des vaisseaux…
+Apply Angio Mode	Appliquer le mode Angio
+Restore Bone / Undo	Restaurer l'os / Annuler
+Processing 3D volume…	Traitement du volume 3D…
+Quick view:	Vue rapide :
+Thick MIP	MIP épais

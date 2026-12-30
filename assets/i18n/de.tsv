@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	Lokales KI-Paket wird installiert ({name})�
 Running {name} on active series…	{name} wird auf der aktiven Serie ausgeführt…
 AI Models	KI-Modelle
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Lokale KI-Modelle (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomie-Studienmodus
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	Der Angio-Modus benötigt ein 3D-Volumen — bitte warten Sie, bis alle Schichten geladen sind.
+Running Angio Mode (isolating arterial vessels)…	Angio-Modus läuft (Arterien werden isoliert)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	Angio ({prof}) bereit · Gefäße isoliert (Peak {peak} · Rückgängig stellt Original wieder her).
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	Angio ({prof}) bereit · {vol} cm³ Knochen entfernt · arterieller Peak ~{peak} HU (rückgängig machbar).
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	Angio ({prof}): {vol} cm³ Knochen entfernt, jedoch schwacher Kontrast erkannt (Peak {peak} HU — arterielle Phase prüfen).
+Could not run Angio Mode on this series.	Der Angio-Modus konnte auf dieser Serie nicht ausgeführt werden.
+Angio	Angio
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Angio-Modus: automatische Knochenentfernung für Kontrast-CTA (Hirn, Hals, Abdomen/Becken, Allgemein) und Gefäßisolierung für MRA (TOF / CE-MRA)
+Angio Mode (CTA & MRA)	Angio-Modus (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	Entfernt Knochen im Kontrast-CT oder Fett/Hintergrund im MRT für freie Gefäßdarstellung in 3D-MIP, 3D-VR und MPR.
+Anatomical Region / Mode:	Anatomische Region / Modus:
+Display:	Ansicht:
+Cleanup:	Bereinigung:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1,0 Konservativ (mehr Gefäßschutz) · 0,0 Standard · +1,0 Aggressive Knochen-/Hintergrundentfernung
+Preserve small arterial calcifications	Kleine arterielle Verkalkungen erhalten
+Strip outer scalp / subcutaneous fat rind	Äußeren Kopfhaut-/Unterhautfettsaum entfernen
+Isolating vessels…	Gefäße werden isoliert…
+Apply Angio Mode	Angio-Modus anwenden
+Restore Bone / Undo	Knochen wiederherstellen / Rückgängig
+Processing 3D volume…	3D-Volumen wird verarbeitet…
+Quick view:	Schnellansicht:
+Thick MIP	Dicke MIP

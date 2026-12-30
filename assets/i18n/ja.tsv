@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	ローカル AI パックをインストー
 Running {name} on active series…	アクティブなシリーズで {name} を実行中…
 AI Models	AI モデル
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	ローカル AI モデル (TotalSegmentator、SynthSeg、MedSAM2、autoPET、BraTS) ＆解剖スタディモード
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	アンギオモードには 3D ボリュームが必要です — スライスの読み込み完了をお待ちください。
+Running Angio Mode (isolating arterial vessels)…	アンギオモードを実行中（動脈血管を分離中）…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	アンギオ ({prof}) 完了 · 血管を分離（ピーク {peak} · 元に戻すで復元）。
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	アンギオ ({prof}) 完了 · 骨 {vol} cm³ を除去 · 動脈ピーク約 {peak} HU（元に戻せます）。
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	アンギオ ({prof}): 骨 {vol} cm³ を除去しましたが造影増強が低いようです（ピーク {peak} HU — 動脈相を確認してください）。
+Could not run Angio Mode on this series.	このシリーズではアンギオモードを実行できませんでした。
+Angio	アンギオ
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	アンギオモード：造影 CTA の自動骨除去（脳・頸部・腹部/骨盤・汎用）および MRA（TOF / CE-MRA）の血管分離
+Angio Mode (CTA & MRA)	アンギオモード (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	造影 CT の骨や MRI の脂肪・背景を除去し、3D MIP・3D VR・MPR で動脈を鮮明に表示します。
+Anatomical Region / Mode:	解剖部位 / モード:
+Display:	表示:
+Cleanup:	除去強度:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 保守的（血管保護優先）· 0.0 標準 · +1.0 強めの骨/背景除去
+Preserve small arterial calcifications	小さな動脈石灰化を保持
+Strip outer scalp / subcutaneous fat rind	外周の頭皮・皮下脂肪層を除去
+Isolating vessels…	血管を分離中…
+Apply Angio Mode	アンギオモードを適用
+Restore Bone / Undo	骨を復元 / 元に戻す
+Processing 3D volume…	3D ボリュームを処理中…
+Quick view:	クイック表示:
+Thick MIP	厚層 MIP

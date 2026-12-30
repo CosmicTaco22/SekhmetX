@@ -1577,3 +1577,25 @@ Installing local AI pack ({name})…	Instalando pacote de IA local ({name})…
 Running {name} on active series…	Executando {name} na série ativa…
 AI Models	Modelos IA
 Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Modelos IA Locais (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) e Modo Estudo Anatômico
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	O Modo Angio precisa de um volume 3D — aguarde os cortes terminarem de carregar.
+Running Angio Mode (isolating arterial vessels)…	Executando Modo Angio (isolando vasos arteriais)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	Angio ({prof}) pronto · vasos isolados (pico {peak} · Desfazer restaura o original).
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	Angio ({prof}) pronto · {vol} cm³ de osso removido · pico arterial ~{peak} UH (reversível).
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	Angio ({prof}): {vol} cm³ de osso removido, mas baixo contraste detectado (pico {peak} UH — verifique a fase arterial).
+Could not run Angio Mode on this series.	Não foi possível executar o Modo Angio nesta série.
+Angio	Angio
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Modo Angio: remoção óssea automática para AngioTC com contraste (Cérebro, Pescoço, Abdome/Pelve, Geral) e isolamento vascular para AngioRM (TOF / CE-MRA)
+Angio Mode (CTA & MRA)	Modo Angio (AngioTC e AngioRM)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	Remove osso na TC com contraste ou gordura/fundo na RM, deixando as artérias nítidas em MIP 3D, VR 3D e MPR.
+Anatomical Region / Mode:	Região Anatômica / Modo:
+Display:	Visualização:
+Cleanup:	Limpeza:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 Conservador (mais segurança vascular) · 0.0 Padrão · +1.0 Limpeza agressiva de osso/fundo
+Preserve small arterial calcifications	Preservar pequenas calcificações arteriais
+Strip outer scalp / subcutaneous fat rind	Remover camada externa de gordura subcutânea / couro cabeludo
+Isolating vessels…	Isolando vasos…
+Apply Angio Mode	Aplicar Modo Angio
+Restore Bone / Undo	Restaurar Osso / Desfazer
+Processing 3D volume…	Processando volume 3D…
+Quick view:	Vista rápida:
+Thick MIP	MIP Espesso
