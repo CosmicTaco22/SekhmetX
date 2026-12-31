@@ -62,13 +62,13 @@ Linked three-plane MPR, smooth thick slabs beyond 50 mm, curved MPR with NASCET 
 <td valign="top">
 
 **📏 Honest & guided measurements**<br>
-2D & 3D ROIs (with mirror & clone), Brush masks, Repulsor, **22 guided clinical calculators** (MRPI, Evans, L3, liver PDFF/R2*, Couinaud I–VIII, Dental CBCT OPG, PI-RADS v2.1, Fleischner/Lung-RADS, Coronary Calcium CAC-DRS, Cath-Lab QCA, Orthopaedics, Ellipsoid/CTR, CT emphysema, Genant, aorta, nodes, A/N, VDT/RECIST, PET MTV/TLG/SUL, Breast MR, Nuclear Med, DWI/DTI/DSC/Tofts), BI-RADS/LI-RADS/TI-RADS, Film Composer & DICOM Print, DICOM SR, SEG & PDF.
+2D & 3D ROIs (with mirror & clone), Brush masks, Repulsor, **23 guided clinical calculators** (Dual-Energy / Spectral CT, MRPI, Evans, L3, liver PDFF/R2*, Couinaud I–VIII, Dental CBCT OPG, PI-RADS v2.1, Fleischner/Lung-RADS, Coronary Calcium CAC-DRS, Cath-Lab QCA, Orthopaedics, Ellipsoid/CTR, CT emphysema, Genant, aorta, nodes, A/N, VDT/RECIST, PET MTV/TLG/SUL, Breast MR, Nuclear Med, DWI/DTI/DSC/Tofts), BI-RADS/LI-RADS/TI-RADS, Film Composer & DICOM Print, DICOM SR, SEG & PDF.
 
 </td>
 <td valign="top">
 
 **🌐 PACS and DICOMweb**<br>
-Search, retrieve, retryable send (with DICOM TLS, JPEG XL & HTJ2K), worklist, autorouting, RIS links, Guided Direct Modality Receive, Open Study from URL, DICOM Print SCU/SCP and a TLS-capable receiver, with errors in plain words.
+Search, retrieve, **automatic prior-study prefetch**, retryable send (with DICOM TLS, JPEG XL & HTJ2K), worklist, autorouting, RIS links, Guided Direct Modality Receive, Open Study from URL, DICOM Print SCU/SCP and a TLS-capable receiver, with errors in plain words.
 
 </td>
 <td valign="top">
@@ -155,12 +155,13 @@ Click a group to open it.
 - Patient age shown beside the date of birth.
 - **PET-CT / multi-modality fusion and SUV/SUL:** fusion overlay aligned in 3D patient space across different matrix sizes and fields of view, on axial, coronal, sagittal and turned planes, with opacity slider, six alpha curves and PET colour tables; calibrated `SUVbw`, **PERCIST 1.0 `SUL`** (Janmahasatian / James lean body mass), and glucose-corrected **`SUVglc`** readouts under the cursor and in ROI statistics.
 - A DICOM metadata inspector beside the image with inline tag editing.
-- Customizable per-modality Hanging Protocols, custom W/L presets, structured report templates, and custom keyboard shortcuts.
+- **Customizable Mouse Buttons & Hospital PACS Profiles:** 1-click workstation presets (**SekhmetX / Horos**, **Philips IntelliSpace**, **Sectra**, **Carestream / Vue**, and **GE Centricity**), per-button drag assignment (Left, Right, Middle, Side Back/Forward), configurable scroll wheel, and auto-switch back to **Scroll** whenever opening a new study.
+- **Smart Hanging Protocols & Per-Modality Rules:** automatically arranges Multi-Phase CT (`Non-Contrast → Arterial → Venous → Delayed`), Brain/Body MR (`T1 / T2 / FLAIR / DWI+ADC / T1+C / SWI`), and Multi-Kernel CT (`Soft Tissue | Lung | Bone`) with linked slices, alongside custom per-modality hanging rules, W/L presets, report templates, and keyboard shortcuts.
 
 </details>
 
 <details>
-<summary><b>🧊 MPR and 3D</b> &nbsp;·&nbsp; three-plane MPR, >50 mm smooth MIP, 3D Pick, curved MPR &amp; stenosis, Cinematic 3D, Dental CBCT OPG</summary>
+<summary><b>🧊 MPR and 3D</b> &nbsp;·&nbsp; three-plane MPR, >50 mm smooth MIP, 3D Pick, Angio &amp; 3D Subtraction CTA, curved MPR &amp; stenosis, Cinematic 3D</summary>
 
 - In-place 3D MPR and a three-pane Ax·Cor·Sag view with linked crosshairs, plus **3D Pick (`Shift+Click` on 3D VR / 3D MIP)** to jump MPR crosshairs straight to any clicked 3D surface point.
 - Native planes return the original pixels unchanged; when the scanner already
@@ -169,7 +170,7 @@ Click a group to open it.
 - **Smooth thick-slab MIP, MinIP and Mean beyond 50 mm:** two-stage thickness slider with a marked **50 mm main stop** and extra stops up to full volume thickness, sub-voxel ray stepping with Catmull-Rom peak reconstruction to keep curved ribs and scapula stripe-free, oblique planes with a 3D rotate tool, gantry-tilt support and slice-spacing checks.
 - Curved MPR: click along the spine or a vessel and see it straightened, turn
   the cut about the path, inspect perpendicular cross-sections & virtual endoscopy fly-through, measure on it, and run **Vessel Stenosis** analysis (**Carotid** distal NASCET or **Coronary** proximal/distal interpolated reference with calcium & stent-strut exclusion, minimum Feret diameter, outer-wall plaque HU composition bands, live lumen contour overlay, and copyable summary).
-- **Automatic CTA & MRA Angio Mode (Beta):** 1-click toolbar **Angio (Beta)** mode with regional profiles for **CT Brain (Circle of Willis)**, **CT Neck & Carotids**, **CT Abdomen & Pelvis**, **CT General / Runoff**, **MR Brain (TOF / CE-MRA)**, and **MR Neck & Body (CE-MRA)** — automatically removes cortical/trabecular bone on contrast CT (preserving arterial vessels and small calcified plaques, with non-contrast warning) or strips scalp/subcutaneous fat rinds and isolates vessel trees on MRI, switching straight into **3D MIP**, **3D VR Angio**, or **Thick-Slab MPR MIP** with 1-click **Restore Bone / Undo**.
+- **Automatic CTA & MRA Angio Mode & True 3D Digital Subtraction CTA (Beta):** 1-click toolbar **Angio (Beta)** mode with regional profiles for **CT Brain (Circle of Willis)**, **CT Neck & Carotids**, **CT Abdomen & Pelvis**, **CT General / Runoff**, **MR Brain (TOF / CE-MRA)**, and **MR Neck & Body (CE-MRA)** — automatically removes cortical/trabecular bone on contrast CT or runs **3D Digital Subtraction CTA (`Pre-Contrast − Post-Contrast`)** via 3D rigid registration to erase skull base, spine, ribs, pelvis, and calcifications while preserving contrast arteries; on MRI, strips scalp/subcutaneous fat rinds and isolates vessel trees, switching straight into **3D MIP**, **3D VR Angio**, or **Thick-Slab MPR MIP** with 1-click **Restore Bone / Undo**.
 - **Dental CBCT / Panoramic (OPG) Suite:** curved dental-arch panoramic thick-slab projection, perpendicular transaxial cross-section scrubber, Metal Artifact Reduction (MAR), ISO 3950 / FDI tooth numbering (`11–48` & `51–85`), and IAN canal / sinus safety clearance calculator.
 - **Unified Local AI Models Manager & Study Mode:** install and run optional offline Python/ONNX model packs on demand — **TotalSegmentator** (117+ organs), **SynthSeg (Brain)** (33 regions + TIV/BPF/VBR/hippocampal asymmetry), **MedSAM2** (Point-ROI prompted 3D segmentation), **autoPET** (PET-CT lesion count & MTV), **BraTS** (RANO 2.0 `ET`/`TC`/`WT` + 3D diameters), and **Custom Local AI Models (ONNX / CLI)** — with automatic GPU acceleration (**NVIDIA CUDA**, **AMD ROCm**, **Intel Arc XPU**, **Apple Metal**, or CPU), 3D Seeded Lesion Volumetry, **Reviewable AI Findings (Confirm / Correct / Discard)**, and standard **DICOM SEG**, **DICOM RTSTRUCT**, NIfTI, and 3D Slicer NRRD import/export.
 - **3D-Linked Landmarks (Markups):** right-click any 2D or MPR slice to place persistent named 3D landmarks visible simultaneously across 2D slices, Orthogonal/Oblique MPR, and orbiting 3D Volume Rendering, with one-click Jump across all open viewports.
@@ -187,7 +188,7 @@ Click a group to open it.
 </details>
 
 <details>
-<summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; 22 guided calculators, Brush masks, Spine stamp, Film Composer &amp; DICOM Print</summary>
+<summary><b>📏 Measurements, key images and reports</b> &nbsp;·&nbsp; 23 guided calculators, Dual-Energy CT, Brush masks, Spine stamp, Film Composer &amp; DICOM Print</summary>
 
 - Length, open polygon (length along a path), angle, Cobb angle, arrow with text, oval, rectangle, polygon, pencil, painted **Brush** mask (with erase, morphology filters, merge, polygon conversion, and multi-slice 3D volume & diameters), **Repulsor** contour pusher, **Spine & Rib Auto-Numbering Stamp** (`C2→C7`, `T1→T12`, `L1→S1`, `Rib 1→12`),
   and point, with area, mean, SD, minimum and maximum from the unfiltered
@@ -211,7 +212,7 @@ Click a group to open it.
   included), filter a series to its key images, compose multi-page `1×1`–`3×4` dark-film or white-paper sheets in the **Film Sheet Composer** (with direct **DICOM Basic Grayscale & Color Print SCU** output), and export a case report: an
   HTML page with the images, their measurement values and a findings box, ready
   to print or save as PDF, anonymized.
-- **22 Guided Clinical Measurements** (ROI menu → **Guided Measurements…**) with reference ranges, **Copy Summary**, direct visual map previews, and one-click **Insert into Report**: **MRPI & MRPI 2.0**, **Evans Index & Callosal Angle**, **L3 Body Composition**, **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)**, **CT Emphysema** (whole-lung & per-lobe LAA-950% / Perc15), **Genant** vertebral fracture grading, **Aortic diameters**, **Cervical lymph-node levels I–VII**, **Nasopharynx A/N ratio**, **Lesion Follow-Up, VDT & RECIST 1.1**, **PET Tumour Burden** (FDG / PSMA / DOTA MTV, TLG, `SUL`, `SUVglc` & 1-cm³ SUVpeak), **Breast MRI DCE Kinetics, 6-Colour Map & Landmarks**, **Nuclear Medicine Scintigraphy** (Renogram, Tc-99m Gastric Emptying, HIDA GBEF, DMSA, Thyroid RAIU, Parathyroid MIBI, Salivary Gland & ANT/POST Geometric Mean image synthesis), **MR Diffusion / IVIM, DTI (`FA/MD/DEC-FA`), DSC Perfusion (`rCBV` colour map) & Extended Tofts DCE-MRI**, **Ellipsoid Volume & CTR**, **Orthopaedics (LLD / HKA / Böhler)**, **Per-Vessel Coronary Calcium (`CAC-DRS`)**, **Cath-Lab QCA**, **Prostate PI-RADS v2.1**, **Pulmonary Nodule Workup (Fleischner 2017 / ACR Lung-RADS v2022)**, **Couinaud Liver Segments (I–VIII + LI-RADS)**, and **Dental CBCT / Panoramic (OPG) Suite**.
+- **23 Guided Clinical Measurements** (ROI menu → **Guided Measurements…**) with reference ranges, **Copy Summary**, direct visual map previews, and one-click **Insert into Report**: **Dual-Energy / Spectral CT (Beta)** (VMI `40–190 keV`, VNC, quantitative Iodine map `mg/mL`, Uric Acid vs. Calcium differentiation), **MRPI & MRPI 2.0**, **Evans Index & Callosal Angle**, **L3 Body Composition**, **MR Liver Fat (PDFF) & Iron ($R_2^*$ / LIC)**, **CT Emphysema** (whole-lung & per-lobe LAA-950% / Perc15), **Genant** vertebral fracture grading, **Aortic diameters**, **Cervical lymph-node levels I–VII**, **Nasopharynx A/N ratio**, **Lesion Follow-Up, VDT & RECIST 1.1**, **PET Tumour Burden** (FDG / PSMA / DOTA MTV, TLG, `SUL`, `SUVglc` & 1-cm³ SUVpeak), **Breast MRI DCE Kinetics, 6-Colour Map & Landmarks**, **Nuclear Medicine Scintigraphy** (Renogram, Tc-99m Gastric Emptying, HIDA GBEF, DMSA, Thyroid RAIU, Parathyroid MIBI, Salivary Gland & ANT/POST Geometric Mean image synthesis), **MR Diffusion / IVIM, DTI (`FA/MD/DEC-FA`), DSC Perfusion (`rCBV` colour map) & Extended Tofts DCE-MRI**, **Ellipsoid Volume & CTR**, **Orthopaedics (LLD / HKA / Böhler)**, **Per-Vessel Coronary Calcium (`CAC-DRS`)**, **Cath-Lab QCA**, **Prostate PI-RADS v2.1**, **Pulmonary Nodule Workup (Fleischner 2017 / ACR Lung-RADS v2022)**, **Couinaud Liver Segments (I–VIII + LI-RADS)**, and **Dental CBCT / Panoramic (OPG) Suite**.
 - **Report editor:** write a report from built-in starter templates, all **434 bundled RSNA RadReport structured templates** (radreport.org, across 16 languages with search by title, specialty, or ID), or your own templates — with study details filled in, key images added, reviewable AI findings, and collapsible **ACR BI-RADS · LI-RADS · TI-RADS** structured scoring pickers — then save as **PDF**, **DICOM Encapsulated PDF (`.dcm`)** carrying the study's UID for PACS, or copy text. Word (`.docx`), RTF and text files can be imported as your own templates; your templates are listed first.
 - **4-level viewport overlays:** cycle or jump between **Full**, **Minimal**, **Anonymized (no PHI)** (hides patient identity while keeping scan parameters for tumour boards and teaching), and **Off** from the toolbar, View menu, or viewport right-click menu.
 
@@ -245,9 +246,10 @@ Click a group to open it.
 </details>
 
 <details>
-<summary><b>🌐 PACS and DICOMweb</b> &nbsp;·&nbsp; DICOM TLS, DICOM Print, Guided Modality Receive, search, retrieve inventory, retryable send, RIS links</summary>
+<summary><b>🌐 PACS and DICOMweb</b> &nbsp;·&nbsp; auto prior prefetch, DICOM TLS, DICOM Print, Guided Modality Receive, search, retryable send, RIS links</summary>
 
 - **DICOMweb & WADO:** QIDO-RS study search, WADO-RS retrieve and open (with DICOM payload verification and credential hygiene), STOW-RS send, and **Open Study from URL** (`Ctrl/Cmd+Shift+U`).
+- **Automatic Prior-Study Prefetch:** automatically queries configured PACS / DICOMweb servers for the active patient's prior studies, surfacing 1-click download chips in the Library Priors bar (or downloading automatically in the background).
 - **Classic PACS (DIMSE & DICOM TLS):** echo, study and series search, retrieve by C-GET or
   C-MOVE (with duplicate-retrieve protection and persistent retrieve manifests), retryable C-STORE send with conversion (`No retry`, `5×`, `1 h`, `12 h`), modality worklist, **DICOM Basic Grayscale & Color Print SCU + Print SCP**, and storage commitment — over both plain TCP and encrypted **DICOM TLS** (with fail-closed peer verification and custom hospital CA PEM support).
 - Network and TLS certificate problems explained in plain words.

@@ -72,7 +72,7 @@ pub struct MprGroup {
 }
 
 /// One displayable image: a file, plus a frame number for multi-frame files.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct SliceRef {
     pub path: PathBuf,
     pub frame: u32,

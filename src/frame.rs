@@ -324,19 +324,51 @@ pub(crate) fn read_us_regions(obj: &DefaultDicomObject) -> Vec<UsRegion> {
         .collect()
 }
 
-/// Reads PET SUV parameters from a DICOM object, following IsiX `SUVParameters.swift`.
+/// Combines a DICOM `DA` (`YYYYMMDD`) and `TM` (`HHMMSS[.FFFFFF]`) into a `DT` string.
+fn combine_dicom_date_time(date: Option<&str>, time: Option<&str>) -> Option<String> {
+    let d = date?.trim();
+    let t = time?.trim();
+    if d.len() < 8 || t.len() < 6 {
+        return None;
+    }
+    Some(format!("{d}{t}"))
+}
+
+/// Reads PET SUV parameters from a DICOM object (PS 3.3 C.8.9.1 / QIBA FDG-PET Profile).
 fn read_suv_parameters(obj: &DefaultDicomObject) -> Option<SuvParameters> {
+    let decay_correction = get_str(obj, tags::DECAY_CORRECTION).map(|s| s.trim().to_string());
+    let num_frames = get_f64(obj, tags::NUMBER_OF_FRAMES).unwrap_or(1.0) as u32;
+    let philips_factor = obj
+        .element_opt(Tag(0x7053, 0x1000))
+        .ok()
+        .flatten()
+        .and_then(|e| e.to_float64().ok())
+        .unwrap_or(0.0) as f32;
+    let units = get_str(obj, tags::UNITS).map(|s| s.trim().to_string());
+
+    // Multi-frame PET objects store per-frame timing inside Functional Groups rather than
+    // top-level tags; do not apply top-level AcquisitionTime to DecayCorrection=NONE multi-frame files.
+    if num_frames > 1
+        && decay_correction.as_deref() == Some("NONE")
+        && !(units.as_deref() == Some("CNTS") && philips_factor > 0.0)
+    {
+        return None;
+    }
+
+    let frame_duration_ms = get_f64(obj, tags::ACTUAL_FRAME_DURATION).unwrap_or(0.0);
     let mut params = SuvParameters {
         patients_weight: get_f64(obj, tags::PATIENT_WEIGHT).unwrap_or(0.0) as f32,
-        units: get_str(obj, tags::UNITS),
-        decay_correction: get_str(obj, tags::DECAY_CORRECTION),
+        units,
+        decay_correction: decay_correction.clone(),
         decay_factor: 1.0,
-        philips_factor: obj
-            .element_opt(Tag(0x7053, 0x1000))
-            .ok()
-            .flatten()
-            .and_then(|e| e.to_float64().ok())
-            .unwrap_or(0.0) as f32,
+        timezone_offset_from_utc: get_str(obj, tags::TIMEZONE_OFFSET_FROM_UTC)
+            .filter(|s| !s.trim().is_empty()),
+        frame_duration_secs: if frame_duration_ms > 0.0 {
+            frame_duration_ms / 1000.0
+        } else {
+            0.0
+        },
+        philips_factor,
         ..Default::default()
     };
 
@@ -359,25 +391,63 @@ fn read_suv_parameters(obj: &DefaultDicomObject) -> Option<SuvParameters> {
             .and_then(|e| e.to_float64().ok())
             .unwrap_or(0.0) as f32;
 
-        // Date/time priority 0 (Horos default): Series -> Acquisition -> Content -> Study.
-        let date_tags = [
-            tags::SERIES_DATE,
-            tags::ACQUISITION_DATE,
-            tags::CONTENT_DATE,
-            tags::STUDY_DATE,
-        ];
-        let time_tags = [
-            tags::SERIES_TIME,
-            tags::ACQUISITION_TIME,
-            tags::CONTENT_TIME,
-            tags::STUDY_TIME,
-        ];
-        let preferred_date = date_tags
-            .iter()
-            .find_map(|&t| get_str(obj, t).filter(|s| !s.is_empty()));
-        let preferred_time = time_tags
-            .iter()
-            .find_map(|&t| get_str(obj, t).filter(|s| !s.is_empty()));
+        let series_date = get_str(obj, tags::SERIES_DATE);
+        let series_time = get_str(obj, tags::SERIES_TIME);
+        let acq_date = get_str(obj, tags::ACQUISITION_DATE);
+        let acq_time = get_str(obj, tags::ACQUISITION_TIME);
+        let content_date = get_str(obj, tags::CONTENT_DATE);
+        let content_time = get_str(obj, tags::CONTENT_TIME);
+        let study_date = get_str(obj, tags::STUDY_DATE);
+        let study_time = get_str(obj, tags::STUDY_TIME);
+        let acq_dt_tag = get_str(obj, tags::ACQUISITION_DATE_TIME)
+            .filter(|s| !s.trim().is_empty());
+
+        let fallback_date = acq_date
+            .as_deref()
+            .or(series_date.as_deref())
+            .or(study_date.as_deref())
+            .or(content_date.as_deref());
+
+        let acq_dt = acq_dt_tag.or_else(|| {
+            combine_dicom_date_time(
+                acq_date.as_deref().or(fallback_date),
+                acq_time.as_deref(),
+            )
+        });
+        let series_dt = combine_dicom_date_time(
+            series_date.as_deref().or(fallback_date),
+            series_time.as_deref(),
+        );
+        let content_dt = combine_dicom_date_time(
+            content_date.as_deref().or(fallback_date),
+            content_time.as_deref(),
+        );
+        let study_dt = combine_dicom_date_time(
+            study_date.as_deref().or(fallback_date),
+            study_time.as_deref(),
+        );
+
+        let chosen_ref_dt: Option<String> = if decay_correction.as_deref() == Some("NONE") {
+            // Undecayed PET: each bed/slice must use its own Acquisition timestamp (never SeriesTime).
+            acq_dt
+        } else {
+            // DecayCorrection=START (or fallback): use SeriesTime when it is <= AcquisitionTime
+            // (scan start across multiple beds), but prefer AcquisitionTime when SeriesTime is
+            // later (derived or re-reconstructed series created after acquisition).
+            match (series_dt, acq_dt) {
+                (Some(s_dt), Some(a_dt)) => {
+                    let s_sec = crate::imaging::suv::parse_dicom_dt_seconds(&s_dt);
+                    let a_sec = crate::imaging::suv::parse_dicom_dt_seconds(&a_dt);
+                    match (s_sec, a_sec) {
+                        (Some(ss), Some(aa)) if ss > aa => Some(a_dt),
+                        _ => Some(s_dt),
+                    }
+                }
+                (Some(s_dt), None) => Some(s_dt),
+                (None, Some(a_dt)) => Some(a_dt),
+                (None, None) => content_dt.or(study_dt),
+            }
+        };
 
         let inj_dt = item
             .element_opt(tags::RADIOPHARMACEUTICAL_START_DATE_TIME)
@@ -392,13 +462,14 @@ fn read_suv_parameters(obj: &DefaultDicomObject) -> Option<SuvParameters> {
             .and_then(|e| e.to_str().ok().map(|s| s.trim().to_string()))
             .filter(|s| !s.is_empty());
 
-        if let (Some(d), Some(t)) = (&preferred_date, &preferred_time) {
+        if let Some(ref_dt) = chosen_ref_dt {
+            let ref_date = ref_dt.get(0..8);
             if let Some(full_inj) = inj_dt {
                 params.radiopharmaceutical_start_datetime = Some(full_inj);
-                params.acquisition_datetime = Some(format!("{d}{t}"));
-            } else if let Some(it) = inj_time {
+                params.acquisition_datetime = Some(ref_dt);
+            } else if let (Some(d), Some(it)) = (ref_date, inj_time) {
                 params.radiopharmaceutical_start_datetime = Some(format!("{d}{it}"));
-                params.acquisition_datetime = Some(format!("{d}{t}"));
+                params.acquisition_datetime = Some(ref_dt);
             }
         }
     }
@@ -913,5 +984,64 @@ mod tests {
         for (i, v) in px.iter().enumerate() {
             assert!((*v - i as f32 * 15.0).abs() <= 2.0, "pixel {i}: {v}");
         }
+    }
+
+    #[test]
+    fn read_suv_parameters_handles_none_frame_duration_and_derived_series_time() {
+        use dicom_core::{DataElement, PrimitiveValue, VR};
+        use dicom_dictionary_std::uids;
+        use dicom_object::mem::InMemDicomObject;
+        use dicom_object::FileMetaTableBuilder;
+
+        let make_pet_obj = |dc: &str, series_time: &str, acq_time: &str, dur_ms: Option<&str>| {
+            let mut obj = InMemDicomObject::new_empty();
+            obj.put(DataElement::new(tags::MODALITY, VR::CS, PrimitiveValue::from("PT")));
+            obj.put(DataElement::new(tags::UNITS, VR::CS, PrimitiveValue::from("BQML")));
+            obj.put(DataElement::new(tags::DECAY_CORRECTION, VR::CS, PrimitiveValue::from(dc)));
+            obj.put(DataElement::new(tags::PATIENT_WEIGHT, VR::DS, PrimitiveValue::from("70")));
+            obj.put(DataElement::new(tags::SERIES_DATE, VR::DA, PrimitiveValue::from("20261201")));
+            obj.put(DataElement::new(tags::SERIES_TIME, VR::TM, PrimitiveValue::from(series_time)));
+            obj.put(DataElement::new(tags::ACQUISITION_DATE, VR::DA, PrimitiveValue::from("20261201")));
+            obj.put(DataElement::new(tags::ACQUISITION_TIME, VR::TM, PrimitiveValue::from(acq_time)));
+            if let Some(ms) = dur_ms {
+                obj.put(DataElement::new(tags::ACTUAL_FRAME_DURATION, VR::IS, PrimitiveValue::from(ms)));
+            }
+            let mut rp = InMemDicomObject::new_empty();
+            rp.put(DataElement::new(tags::RADIONUCLIDE_TOTAL_DOSE, VR::DS, PrimitiveValue::from("370000000")));
+            rp.put(DataElement::new(tags::RADIONUCLIDE_HALF_LIFE, VR::DS, PrimitiveValue::from("6586.2")));
+            rp.put(DataElement::new(tags::RADIOPHARMACEUTICAL_START_TIME, VR::TM, PrimitiveValue::from("090000")));
+            obj.put(DataElement::new(
+                tags::RADIOPHARMACEUTICAL_INFORMATION_SEQUENCE,
+                VR::SQ,
+                dicom_core::value::DataSetSequence::from(vec![rp]),
+            ));
+            obj.with_meta(
+                FileMetaTableBuilder::new()
+                    .transfer_syntax(uids::EXPLICIT_VR_LITTLE_ENDIAN)
+                    .media_storage_sop_class_uid(uids::POSITRON_EMISSION_TOMOGRAPHY_IMAGE_STORAGE)
+                    .media_storage_sop_instance_uid("2.25.99"),
+            )
+            .unwrap()
+        };
+
+        // 1) Derived START series reconstructed 30 min after acquisition (SeriesTime 10:30 > AcqTime 10:00)
+        // must use AcquisitionTime (10:00), NOT SeriesTime (10:30)!
+        let derived = make_pet_obj("START", "103000", "100000", None);
+        let p_derived = read_suv_parameters(&derived).unwrap();
+        assert_eq!(p_derived.acquisition_datetime.as_deref(), Some("20261201100000"));
+        let f_derived = p_derived.compute_factor(false).unwrap();
+        assert!((f_derived - 0.00027624).abs() < 1e-6, "got {f_derived}");
+
+        // 2) Primary multi-bed START series (SeriesTime 10:00 <= AcqTime 10:12) keeps SeriesTime (scan start).
+        let primary = make_pet_obj("START", "100000", "101200", None);
+        let p_primary = read_suv_parameters(&primary).unwrap();
+        assert_eq!(p_primary.acquisition_datetime.as_deref(), Some("20261201100000"));
+
+        // 3) DecayCorrection=NONE uses per-bed AcquisitionTime (10:12) + ActualFrameDuration (180_000 ms = 180 s).
+        let none_bed = make_pet_obj("NONE", "100000", "101200", Some("180000"));
+        let p_none = read_suv_parameters(&none_bed).unwrap();
+        assert_eq!(p_none.acquisition_datetime.as_deref(), Some("20261201101200"));
+        assert!((p_none.frame_duration_secs - 180.0).abs() < 1e-6);
+        assert!(p_none.compute_factor(false).unwrap() > f_derived);
     }
 }

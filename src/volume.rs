@@ -359,12 +359,41 @@ impl Volume3D {
             (normal, fallback_dz)
         };
 
+        // Normalize multi-bed PET slices (e.g. DecayCorrection=NONE or per-slice Philips CNTS)
+        // onto a single reference SUV factor so 3D MPR/MIP/PET-burden readings stay uniform.
+        let ref_suv = frames[d / 2]
+            .suv_factor
+            .filter(|&f| f.is_finite() && f > 0.0);
+        let all_slices_have_suv = ref_suv.is_some()
+            && frames
+                .iter()
+                .all(|f| f.suv_factor.is_some_and(|v| v.is_finite() && v > 0.0));
+        let vol_suv_factor = if all_slices_have_suv { ref_suv } else { None };
+        let vol_value_unit = if vol_suv_factor.is_some() {
+            frames[d / 2].value_unit
+        } else {
+            frames
+                .iter()
+                .find(|f| f.suv_factor.is_none())
+                .map(|f| f.value_unit)
+                .unwrap_or(frames[d / 2].value_unit)
+        };
+        let slice_suv_scale = |f: &Frame| -> f32 {
+            match (f.suv_factor, vol_suv_factor) {
+                (Some(own), Some(r)) if (own - r).abs() > 1e-12 * r.abs().max(1.0) => {
+                    (own / r) as f32
+                }
+                _ => 1.0,
+            }
+        };
+
         let slice_len = w * h;
         let mut min_val = f32::INFINITY;
         let mut max_val = f32::NEG_INFINITY;
         for f in frames {
-            let fw_min = f.full_window.level - 0.5 * f.full_window.width;
-            let fw_max = f.full_window.level + 0.5 * f.full_window.width;
+            let s_scale = slice_suv_scale(f);
+            let fw_min = (f.full_window.level - 0.5 * f.full_window.width) * s_scale;
+            let fw_max = (f.full_window.level + 0.5 * f.full_window.width) * s_scale;
             if fw_min < min_val {
                 min_val = fw_min;
             }
@@ -381,6 +410,7 @@ impl Volume3D {
         // as integers (standard CT HU); otherwise quantize uniformly into [-32767, 32767].
         let fits_exact_i16 = min_val >= -32767.0
             && max_val <= 32767.0
+            && frames.iter().all(|f| slice_suv_scale(f) == 1.0)
             && frames.iter().all(|f| match &f.pixels {
                 Pixels::Gray(src) => src
                     .iter()
@@ -399,6 +429,7 @@ impl Volume3D {
         let mut voxels = vec![0i16; slice_len * d];
         for (z, f) in frames.iter().enumerate() {
             let dst = &mut voxels[z * slice_len..(z + 1) * slice_len];
+            let s_scale = slice_suv_scale(f);
             match &f.pixels {
                 Pixels::Gray(src) => {
                     if fits_exact_i16 {
@@ -407,7 +438,7 @@ impl Volume3D {
                         }
                     } else {
                         for (d_px, &s_px) in dst.iter_mut().zip(src.iter()) {
-                            *d_px = ((s_px - voxel_offset) * inv_scale)
+                            *d_px = ((s_px * s_scale - voxel_offset) * inv_scale)
                                 .round()
                                 .clamp(-32767.0, 32767.0) as i16;
                         }
@@ -531,8 +562,8 @@ impl Volume3D {
             inverts: ref_frame.inverts,
             slope: ref_frame.slope,
             frame_of_reference_uid: series.frame_of_reference_uid.clone(),
-            value_unit: ref_frame.value_unit,
-            suv_factor: ref_frame.suv_factor,
+            value_unit: vol_value_unit,
+            suv_factor: vol_suv_factor,
             foreground_threshold: fg_thresh,
             foreground_points,
             foreground_cell_mm,
@@ -3679,5 +3710,59 @@ mod tests {
             min_peak > 900.0 && (max_peak - min_peak) < 85.0,
             "expected smooth stripe-free cortical peak across 50 mm MIP, got range {min_peak:.1}..{max_peak:.1}"
         );
+    }
+
+    #[test]
+    fn volume_normalizes_per_slice_pet_suv_factors() {
+        let make_pet_vol = |factors: [Option<f64>; 3]| {
+            let mut frames = Vec::new();
+            let mut slices = Vec::new();
+            for (z, f_opt) in factors.into_iter().enumerate() {
+                let bqml = [4200.0_f32, 3600.0, 3000.0][z];
+                let mut pix = vec![bqml; 16];
+                pix[0] = 0.0;
+                let mut fr = crate::frame::test_frame(4, 4, pix);
+                fr.full_window = Window::new(bqml * 0.5, bqml);
+                fr.origin = Some([0.0, 0.0, z as f64 * 3.0]);
+                fr.is_3d_plane = true;
+                fr.suv_factor = f_opt;
+                fr.value_unit = if f_opt.is_some() { "SUV" } else { "Bq/mL" };
+                slices.push(crate::dicom_index::SliceRef {
+                    path: std::path::PathBuf::from(format!("pet_bed_{z}.dcm")),
+                    frame: 0,
+                    instance: z as i64 + 1,
+                    position: fr.origin,
+                    orientation: fr.orientation,
+                    is_3d_plane: true,
+                    spacing: Some((1.0, 1.0)),
+                    slice_location: None,
+                    frame_of_reference_uid: None,
+                });
+                frames.push(Arc::new(fr));
+            }
+            let series = Series {
+                uid: "1.2.3.pet".into(),
+                modality: "PT".into(),
+                rows: 4,
+                columns: 4,
+                dominant_plane: crate::dicom_index::DominantPlane::Axial,
+                slices,
+                ..Default::default()
+            };
+            Volume3D::from_series(&series, &frames).expect("PET 3D volume")
+        };
+
+        let vol = make_pet_vol([Some(1.0 / 4200.0), Some(1.0 / 3600.0), Some(1.0 / 3000.0)]);
+        assert_eq!(vol.value_unit, "SUV");
+        let f = vol.suv_factor.expect("uniform volume SUV factor");
+        for z in 0..3 {
+            let suv = vol.voxel_at(z * 16 + 5) as f64 * f;
+            assert!((suv - 1.0).abs() < 1e-3, "bed {z} SUV={suv}");
+        }
+
+        // If any slice lacks an SUV factor, the volume drops SUV and falls back to Bq/mL.
+        let partial = make_pet_vol([None, Some(1.0 / 3600.0), Some(1.0 / 3000.0)]);
+        assert_eq!(partial.suv_factor, None);
+        assert_eq!(partial.value_unit, "Bq/mL");
     }
 }

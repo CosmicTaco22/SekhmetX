@@ -1601,3 +1601,79 @@ Quick view:	Tampilan cepat:
 Thick MIP	MIP Tebal
 Angio (Beta)	Angio (Beta)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Mode Angio (Beta): penghapusan tulang otomatis untuk CTA kontras (Otak, Leher, Abdomen/Pelvis, Umum) dan isolasi pembuluh untuk MRA (TOF / CE-MRA)
+Download this prior study from PACS into the local library	Unduh studi sebelumnya ini dari PACS ke pustaka lokal
+☁ Check PACS Priors	☁ Cek Studi Lama PACS
+Dual-Energy / Spectral CT (Beta)	CT Energi Ganda / Spektral (Beta)
+Dual-Energy / Spectral CT Toolkit (Beta)	Perangkat CT Energi Ganda / Spektral (Beta)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	Dekomposisi CT spektral dua material dari seri berpasangan kVp rendah dan kVp tinggi: Monoenergetik Virtual (40–190 keV), Non-Kontras Virtual (VNC), konsentrasi Yodium (mg/mL), dan diferensiasi Asam Urat vs. Kalsium.
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	Buka studi CT Energi Ganda dengan minimal dua seri CT (kVp Rendah + kVp Tinggi) untuk menjalankan dekomposisi spektral.
+Select series…	Pilih seri…
+Low kVp series:	Seri kVp rendah:
+High kVp series:	Seri kVp tinggi:
+Photon energy:	Energi foton:
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	Mengurangi kontras yodium positif sambil mempertahankan HU dasar jaringan lunak dan lemak.
+Iodine threshold:	Ambang yodium:
+Max scale:	Skala maks.:
+Density threshold:	Ambang densitas:
+Uric Acid / Calcium cutoff:	Batas Asam Urat / Kalsium:
+■ Magenta = Uric Acid	■ Magenta = Asam Urat
+■ Cyan = Calcium	■ Sian = Kalsium
+Window L / W:	Jendela L / W:
+Compute Spectral Map on Active Slice	Hitung Peta Spektral pada Irisan Aktif
+Open a Dual-Energy CT study first.	Buka studi CT Energi Ganda terlebih dahulu.
+Select both Low-kVp and High-kVp CT series.	Pilih kedua seri CT kVp Rendah dan kVp Tinggi.
+Choose two different CT series (Low kVp and High kVp).	Pilih dua seri CT yang berbeda (kVp Rendah dan kVp Tinggi).
+Could not decode one of the paired CT slices.	Tidak dapat mendekode salah satu irisan CT berpasangan.
+Dual-Energy CT requires grayscale HU slices.	CT Energi Ganda memerlukan irisan HU skala abu-abu.
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	Ukuran matriks tidak cocok ({w1}×{h1} vs {w2}×{h2}) — pilih seri yang teregistrasi bersama.
+Computed {mode} ({w}×{h}).	{mode} telah dihitung ({w}×{h}).
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	CTA Subtraksi 3D memerlukan volume kontras yang sudah dimuat — tunggu sebentar lalu coba lagi.
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	Menjalankan CTA Subtraksi Digital 3D (registrasi volume Pra − Pasca)…
+Smart Hanging ({kind}): {slots}	Hanging Cerdas ({kind}): {slots}
+PACS Prefetch: found {n} remote prior study(ies).	Prefetch PACS: ditemukan {n} studi sebelumnya di server.
+Prefetched prior study ({count} files) added to library.	Studi sebelumnya hasil prefetch ({count} berkas) ditambahkan ke pustaka.
+Prior prefetch failed: {e}	Prefetch studi sebelumnya gagal: {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	Hanging Cerdas: atur otomatis CT multifase, MR Otak, & kernel CT
+Mouse Buttons & PACS Profiles	Tombol Mouse & Profil PACS
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	Sesuaikan tombol mouse agar sama dengan workstation PACS rumah sakit Anda. Alat gambar ROI selalu menggunakan seret kiri.
+Left drag:	Seret kiri:
+Right drag:	Seret kanan:
+Middle drag:	Seret tengah:
+Side Back (Btn 4):	Samping Kembali (Tmb 4):
+Side Forward (Btn 5):	Samping Maju (Tmb 5):
+Scroll wheel:	Roda gulir:
+Invert scroll wheel direction	Balikkan arah roda gulir
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	Prefetch Otomatis Studi Sebelumnya (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	Saat membuka studi, secara otomatis memeriksa server PACS / DICOMweb yang dikonfigurasi untuk pemeriksaan sebelumnya pasien ini.
+Auto-query PACS / DICOMweb for prior studies	Kueri otomatis PACS / DICOMweb untuk studi sebelumnya
+Automatically retrieve priors into local library	Unduh otomatis studi sebelumnya ke pustaka lokal
+Match same modality only (e.g. CT with CT)	Cocokkan hanya modalitas yang sama (mis. CT dengan CT)
+Max priors to prefetch:	Maks. studi sebelumnya:
+Virtual Monoenergetic (VMI)	Monoenergetik Virtual (VMI)
+Virtual Non-Contrast (VNC)	Non-Kontras Virtual (VNC)
+Iodine Map (mg/mL)	Peta Yodium (mg/mL)
+Uric Acid vs. Calcium	Asam Urat vs. Kalsium
+Multi-Phase CT	CT Multifase
+Multi-Sequence MR	MR Multisekuens
+Multi-Kernel CT	CT Multi-Kernel
+Active Toolbar Tool	Alat Bilah Alat Aktif
+Window / Level	Jendela / Level
+Scroll Slices	Gulir Irisan
+Pan (Move)	Geser (Pan)
+Rotate 2D / 3D	Putar 2D / 3D
+Disabled	Nonaktif
+Window Level	Level Jendela
+3D Digital Subtraction CTA (Pre − Post)	CTA Subtraksi Digital 3D (Pra − Pasca)
+Select pre-contrast…	Pilih seri pra-kontras…
+Run 3D Subtraction (Pre − Post)	Jalankan Subtraksi 3D (Pra − Pasca)
+Smart Hanging (Auto-Arrange Phases / Sequences)	Hanging Cerdas (Atur Otomatis Fase / Sekuens)
+This patient also has a prior/other study locally. Which study do you want to remove?	Pasien ini juga memiliki studi sebelumnya/lainnya secara lokal. Studi mana yang ingin Anda hapus?
+Only this study	Hanya studi ini
+Both studies (this + prior)	Kedua studi (ini + sebelumnya)
+Only the prior/other study	Hanya studi sebelumnya/lainnya
+ (selected)	 (dipilih)
+ (prior/other)	 (sebelumnya/lainnya)
+This patient has {n} studies locally. Select which ones to remove:	Pasien ini memiliki {n} studi secara lokal. Pilih mana yang akan dihapus:
+Select all	Pilih semua
+Only priors	Hanya studi sebelumnya
+Select at least one study to remove.	Pilih setidaknya satu studi untuk dihapus.

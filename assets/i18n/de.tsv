@@ -1601,3 +1601,79 @@ Quick view:	Schnellansicht:
 Thick MIP	Dicke MIP
 Angio (Beta)	Angio (Beta)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Angio-Modus (Beta): automatische Knochenentfernung für Kontrast-CTA (Hirn, Hals, Abdomen/Becken, Allgemein) und Gefäßisolierung für MRA (TOF / CE-MRA)
+Download this prior study from PACS into the local library	Diese Voruntersuchung vom PACS in die lokale Bibliothek herunterladen
+☁ Check PACS Priors	☁ PACS-Voraufnahmen prüfen
+Dual-Energy / Spectral CT (Beta)	Dual-Energy- / Spektral-CT (Beta)
+Dual-Energy / Spectral CT Toolkit (Beta)	Dual-Energy- / Spektral-CT-Werkzeugsatz (Beta)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	Zwei-Materialien-Spektral-CT-Zerlegung aus gepaarten Niedrig-/Hoch-kVp-Serien: Virtuell monoenergetisch (40–190 keV), Virtuell nativ (VNC), Jodkonzentration (mg/mL) sowie Harnsäure- vs. Kalzium-Differenzierung.
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	Öffnen Sie eine Dual-Energy-CT-Untersuchung mit mindestens zwei CT-Serien (Niedrig-kVp + Hoch-kVp) für die spektrale Zerlegung.
+Select series…	Serie auswählen…
+Low kVp series:	Niedrig-kVp-Serie:
+High kVp series:	Hoch-kVp-Serie:
+Photon energy:	Photonenenergie:
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	Subtrahiert positives Jodkontrastmittel und erhält die Basis-HU von Weichteilen und Fett.
+Iodine threshold:	Jod-Schwellenwert:
+Max scale:	Max. Skala:
+Density threshold:	Dichteschwelle:
+Uric Acid / Calcium cutoff:	Harnsäure-/Kalzium-Grenze:
+■ Magenta = Uric Acid	■ Magenta = Harnsäure
+■ Cyan = Calcium	■ Cyan = Kalzium
+Window L / W:	Fenster L / W:
+Compute Spectral Map on Active Slice	Spektralkarte für aktuelle Schicht berechnen
+Open a Dual-Energy CT study first.	Öffnen Sie zuerst eine Dual-Energy-CT-Untersuchung.
+Select both Low-kVp and High-kVp CT series.	Wählen Sie sowohl die Niedrig-kVp- als auch die Hoch-kVp-CT-Serie aus.
+Choose two different CT series (Low kVp and High kVp).	Wählen Sie zwei unterschiedliche CT-Serien (Niedrig-kVp und Hoch-kVp).
+Could not decode one of the paired CT slices.	Eine der gepaarten CT-Schichten konnte nicht dekodiert werden.
+Dual-Energy CT requires grayscale HU slices.	Dual-Energy-CT erfordert Graustufen-HU-Schichten.
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	Matrixgröße weicht ab ({w1}×{h1} vs {w2}×{h2}) — wählen Sie koregistrierte Serien.
+Computed {mode} ({w}×{h}).	{mode} berechnet ({w}×{h}).
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	Für die 3D-Subtraktions-CTA muss das Kontrastvolumen geladen sein — kurz warten und erneut versuchen.
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	3D-Digitale Subtraktions-CTA läuft (Registrierung Prä − Post)…
+Smart Hanging ({kind}): {slots}	Intelligentes Hanging ({kind}): {slots}
+PACS Prefetch: found {n} remote prior study(ies).	PACS-Vorabruf: {n} entfernte Voruntersuchung(en) gefunden.
+Prefetched prior study ({count} files) added to library.	Vorabgerufene Voruntersuchung ({count} Dateien) zur Bibliothek hinzugefügt.
+Prior prefetch failed: {e}	Vorabruf fehlgeschlagen: {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	Smart Hanging: Mehrphasen-CT, Hirn-MRT & CT-Kernel automatisch anordnen
+Mouse Buttons & PACS Profiles	Maustasten & PACS-Profile
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	Passen Sie die Maustasten an Ihre Klinik-PACS-Workstation an. ROI-Zeichenwerkzeuge behalten immer Links-Ziehen.
+Left drag:	Links ziehen:
+Right drag:	Rechts ziehen:
+Middle drag:	Mitte ziehen:
+Side Back (Btn 4):	Seitentaste Zurück (Taste 4):
+Side Forward (Btn 5):	Seitentaste Vorwärts (Taste 5):
+Scroll wheel:	Mausrad:
+Invert scroll wheel direction	Mausradrichtung umkehren
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	Automatischer Vorabruf von Voruntersuchungen (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	Prüft beim Öffnen einer Untersuchung automatisch konfigurierte PACS-/DICOMweb-Server auf Voruntersuchungen dieses Patienten.
+Auto-query PACS / DICOMweb for prior studies	PACS / DICOMweb automatisch nach Voruntersuchungen abfragen
+Automatically retrieve priors into local library	Voruntersuchungen automatisch in lokale Bibliothek laden
+Match same modality only (e.g. CT with CT)	Nur gleiche Modalität abgleichen (z. B. CT mit CT)
+Max priors to prefetch:	Max. Voruntersuchungen:
+Virtual Monoenergetic (VMI)	Virtuell monoenergetisch (VMI)
+Virtual Non-Contrast (VNC)	Virtuell nativ (VNC)
+Iodine Map (mg/mL)	Jodkarte (mg/mL)
+Uric Acid vs. Calcium	Harnsäure vs. Kalzium
+Multi-Phase CT	Mehrphasen-CT
+Multi-Sequence MR	Mehrsequenz-MRT
+Multi-Kernel CT	Multi-Kernel-CT
+Active Toolbar Tool	Aktives Werkzeug
+Window / Level	Fenster / Level
+Scroll Slices	Schichten scrollen
+Pan (Move)	Verschieben (Pan)
+Rotate 2D / 3D	2D / 3D drehen
+Disabled	Deaktiviert
+Window Level	Fensterlevel
+3D Digital Subtraction CTA (Pre − Post)	3D-Digitale Subtraktions-CTA (Prä − Post)
+Select pre-contrast…	Nativserie wählen…
+Run 3D Subtraction (Pre − Post)	3D-Subtraktion starten (Prä − Post)
+Smart Hanging (Auto-Arrange Phases / Sequences)	Smart Hanging (Phasen / Sequenzen automatisch anordnen)
+This patient also has a prior/other study locally. Which study do you want to remove?	Dieser Patient hat lokal noch eine weitere/frühere Untersuchung. Welche möchten Sie entfernen?
+Only this study	Nur diese Untersuchung
+Both studies (this + prior)	Beide Untersuchungen (diese + vorherige)
+Only the prior/other study	Nur die vorherige/andere Untersuchung
+ (selected)	 (ausgewählt)
+ (prior/other)	 (vorherige/andere)
+This patient has {n} studies locally. Select which ones to remove:	Dieser Patient hat {n} lokale Untersuchungen. Wählen Sie aus, welche entfernt werden sollen:
+Select all	Alle auswählen
+Only priors	Nur Voraufnahmen
+Select at least one study to remove.	Wählen Sie mindestens eine Untersuchung zum Entfernen aus.

@@ -1601,3 +1601,79 @@ Quick view:	त्वरित दृश्य:
 Thick MIP	थिक MIP
 Angio (Beta)	एंजियो (बीटा)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	एंजियो मोड (बीटा): कंट्रास्ट CTA (मस्तिष्क, गर्दन, उदर/श्रोणि, सामान्य) के लिए स्वचालित अस्थि निष्कासन और MRA (TOF / CE-MRA) के लिए वाहिका पृथक्करण
+Download this prior study from PACS into the local library	इस पिछले अध्ययन को PACS से स्थानीय लाइब्रेरी में डाउनलोड करें
+☁ Check PACS Priors	☁ PACS पिछले अध्ययन जाँचें
+Dual-Energy / Spectral CT (Beta)	डुअल-एनर्जी / स्पेक्ट्रल सीटी (बीटा)
+Dual-Energy / Spectral CT Toolkit (Beta)	डुअल-एनर्जी / स्पेक्ट्रल सीटी टूलकिट (बीटा)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	युग्मित निम्न-kVp और उच्च-kVp सीरीज़ से द्वि-पदार्थ स्पेक्ट्रल सीटी अपघटन: वर्चुअल मोनोएनर्जेटिक (40–190 keV), वर्चुअल नॉन-कंट्रास्ट (VNC), आयोडीन सांद्रता (mg/mL), और यूरिक एसिड बनाम कैल्शियम विभेदन।
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	स्पेक्ट्रल अपघटन चलाने के लिए कम से कम दो सीटी सीरीज़ (निम्न kVp + उच्च kVp) वाला डुअल-एनर्जी सीटी अध्ययन खोलें।
+Select series…	सीरीज़ चुनें…
+Low kVp series:	निम्न kVp सीरीज़:
+High kVp series:	उच्च kVp सीरीज़:
+Photon energy:	फोटॉन ऊर्जा:
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	मूल नरम ऊतक और वसा के HU को सुरक्षित रखते हुए धनात्मक आयोडीन कंट्रास्ट को घटाता है।
+Iodine threshold:	आयोडीन सीमा:
+Max scale:	अधिकतम पैमाना:
+Density threshold:	घनत्व सीमा:
+Uric Acid / Calcium cutoff:	यूरिक एसिड / कैल्शियम कटऑफ़:
+■ Magenta = Uric Acid	■ मैजेंटा = यूरिक एसिड
+■ Cyan = Calcium	■ सियान = कैल्शियम
+Window L / W:	विंडो L / W:
+Compute Spectral Map on Active Slice	सक्रिय स्लाइस पर स्पेक्ट्रल मैप गणना करें
+Open a Dual-Energy CT study first.	पहले एक डुअल-एनर्जी सीटी अध्ययन खोलें।
+Select both Low-kVp and High-kVp CT series.	निम्न-kVp और उच्च-kVp दोनों सीटी सीरीज़ चुनें।
+Choose two different CT series (Low kVp and High kVp).	दो अलग-अलग सीटी सीरीज़ चुनें (निम्न kVp और उच्च kVp)।
+Could not decode one of the paired CT slices.	युग्मित सीटी स्लाइस में से एक को डिकोड नहीं किया जा सका।
+Dual-Energy CT requires grayscale HU slices.	डुअल-एनर्जी सीटी के लिए ग्रेस्केल HU स्लाइस आवश्यक हैं।
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	मैट्रिक्स आकार मेल नहीं खाता ({w1}×{h1} बनाम {w2}×{h2}) — सह-पंजीकृत सीरीज़ चुनें।
+Computed {mode} ({w}×{h}).	{mode} की गणना पूरी हुई ({w}×{h})।
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	3D सब्ट्रैक्शन CTA के लिए कंट्रास्ट वॉल्यूम लोड होना आवश्यक है — थोड़ी प्रतीक्षा करें और पुनः प्रयास करें।
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	3D डिजिटल सब्ट्रैक्शन CTA चल रहा है (प्री − पोस्ट वॉल्यूम पंजीकरण)…
+Smart Hanging ({kind}): {slots}	स्मार्ट हैंगिंग ({kind}): {slots}
+PACS Prefetch: found {n} remote prior study(ies).	PACS प्रीफ़ेच: {n} दूरस्थ पिछला अध्ययन मिला।
+Prefetched prior study ({count} files) added to library.	प्रीफ़ेच किया गया पिछला अध्ययन ({count} फ़ाइलें) लाइब्रेरी में जोड़ा गया।
+Prior prefetch failed: {e}	पिछला अध्ययन प्रीफ़ेच विफल: {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	स्मार्ट हैंगिंग: मल्टी-फ़ेज़ सीटी, ब्रेन एमआर और सीटी कर्नेल स्वतः व्यवस्थित करें
+Mouse Buttons & PACS Profiles	माउस बटन और PACS प्रोफ़ाइल
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	अपनी अस्पताल PACS वर्कस्टेशन से मेल खाने के लिए माउस बटन बदलें। ROI ड्रॉइंग टूल हमेशा बायाँ-ड्रैग रखते हैं।
+Left drag:	बायाँ ड्रैग:
+Right drag:	दायाँ ड्रैग:
+Middle drag:	मध्य ड्रैग:
+Side Back (Btn 4):	साइड बैक (बटन 4):
+Side Forward (Btn 5):	साइड फ़ॉरवर्ड (बटन 5):
+Scroll wheel:	स्क्रॉल व्हील:
+Invert scroll wheel direction	स्क्रॉल व्हील की दिशा उलटें
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	स्वचालित पिछले अध्ययन प्रीफ़ेच (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	अध्ययन खोलने पर, इस रोगी के पिछले परीक्षणों के लिए कॉन्फ़िगर किए गए PACS / DICOMweb सर्वर की स्वतः जाँच करें।
+Auto-query PACS / DICOMweb for prior studies	पिछले अध्ययनों के लिए PACS / DICOMweb पर स्वतः क्वेरी करें
+Automatically retrieve priors into local library	पिछले अध्ययनों को स्थानीय लाइब्रेरी में स्वतः डाउनलोड करें
+Match same modality only (e.g. CT with CT)	केवल समान मोडैलिटी से मिलान करें (जैसे CT के साथ CT)
+Max priors to prefetch:	प्रीफ़ेच करने के लिए अधिकतम पिछले अध्ययन:
+Virtual Monoenergetic (VMI)	वर्चुअल मोनोएनर्जेटिक (VMI)
+Virtual Non-Contrast (VNC)	वर्चुअल नॉन-कंट्रास्ट (VNC)
+Iodine Map (mg/mL)	आयोडीन मैप (mg/mL)
+Uric Acid vs. Calcium	यूरिक एसिड बनाम कैल्शियम
+Multi-Phase CT	मल्टी-फ़ेज़ सीटी
+Multi-Sequence MR	मल्टी-सीक्वेंस एमआर
+Multi-Kernel CT	मल्टी-कर्नेल सीटी
+Active Toolbar Tool	सक्रिय टूलबार टूल
+Window / Level	विंडो / लेवल
+Scroll Slices	स्लाइस स्क्रॉल करें
+Pan (Move)	पैन (स्थानांतरण)
+Rotate 2D / 3D	2D / 3D घुमाएँ
+Disabled	अक्षम
+Window Level	विंडो लेवल
+3D Digital Subtraction CTA (Pre − Post)	3D डिजिटल सब्ट्रैक्शन CTA (प्री − पोस्ट)
+Select pre-contrast…	प्री-कंट्रास्ट चुनें…
+Run 3D Subtraction (Pre − Post)	3D सब्ट्रैक्शन चलाएँ (प्री − पोस्ट)
+Smart Hanging (Auto-Arrange Phases / Sequences)	स्मार्ट हैंगिंग (फ़ेज़ / सीक्वेंस स्वतः व्यवस्थित करें)
+This patient also has a prior/other study locally. Which study do you want to remove?	इस रोगी का एक और स्थानीय पिछला अध्ययन भी मौजूद है। आप कौन सा अध्ययन हटाना चाहते हैं?
+Only this study	केवल यह अध्ययन
+Both studies (this + prior)	दोनों अध्ययन (यह + पिछला)
+Only the prior/other study	केवल पिछला/अन्य अध्ययन
+ (selected)	 (चयनित)
+ (prior/other)	 (पिछला/अन्य)
+This patient has {n} studies locally. Select which ones to remove:	इस रोगी के स्थानीय रूप से {n} अध्ययन हैं। हटाने के लिए चुनें:
+Select all	सभी चुनें
+Only priors	केवल पिछले अध्ययन
+Select at least one study to remove.	हटाने के लिए कम से कम एक अध्ययन चुनें।

@@ -1601,3 +1601,79 @@ Quick view:	快速视图：
 Thick MIP	厚层 MIP
 Angio (Beta)	血管造影 (Beta)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	血管造影模式 (Beta)：增强 CTA 自动去骨（脑部、颈部、腹盆部、通用）与 MRA 血管分离（TOF / CE-MRA）
+Download this prior study from PACS into the local library	从 PACS 下载此历史检查到本地库
+☁ Check PACS Priors	☁ 检查 PACS 历史检查
+Dual-Energy / Spectral CT (Beta)	双能量 / 能谱 CT（测试版）
+Dual-Energy / Spectral CT Toolkit (Beta)	双能量 / 能谱 CT 工具包（测试版）
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	基于成对低/高 kVp 序列的双物质能谱 CT 分解：虚拟单能量成像（40–190 keV）、虚拟平扫（VNC）、碘浓度图（mg/mL）及尿酸与钙质鉴别。
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	请先打开包含至少两个 CT 序列（低 kVp + 高 kVp）的双能量 CT 检查以运行能谱分解。
+Select series…	选择序列…
+Low kVp series:	低 kVp 序列：
+High kVp series:	高 kVp 序列：
+Photon energy:	光子能量：
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	减去阳性碘对比剂衰减，同时保留软组织和脂肪的基线 HU 值。
+Iodine threshold:	碘阈值：
+Max scale:	最大刻度：
+Density threshold:	密度阈值：
+Uric Acid / Calcium cutoff:	尿酸 / 钙分界比值：
+■ Magenta = Uric Acid	■ 品红 = 尿酸
+■ Cyan = Calcium	■ 青色 = 钙质
+Window L / W:	窗位 L / 窗宽 W：
+Compute Spectral Map on Active Slice	在当前切片上计算能谱图
+Open a Dual-Energy CT study first.	请先打开双能量 CT 检查。
+Select both Low-kVp and High-kVp CT series.	请同时选择低 kVp 和高 kVp CT 序列。
+Choose two different CT series (Low kVp and High kVp).	请选择两个不同的 CT 序列（低 kVp 与高 kVp）。
+Could not decode one of the paired CT slices.	无法解码成对 CT 切片之一。
+Dual-Energy CT requires grayscale HU slices.	双能量 CT 需要灰度 HU 切片。
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	矩阵尺寸不匹配（{w1}×{h1} 与 {w2}×{h2}）— 请选择已配准序列。
+Computed {mode} ({w}×{h}).	已计算 {mode}（{w}×{h}）。
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	3D 减影 CTA 需要先加载增强容积 — 请稍候重试。
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	正在运行 3D 数字减影 CTA（配准平扫与增强容积）…
+Smart Hanging ({kind}): {slots}	智能排片（{kind}）：{slots}
+PACS Prefetch: found {n} remote prior study(ies).	PACS 预取：找到 {n} 项远程历史检查。
+Prefetched prior study ({count} files) added to library.	预取的历史检查（{count} 个文件）已添加到库。
+Prior prefetch failed: {e}	历史检查预取失败：{e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	智能排片：自动排列多期相 CT、颅脑 MR 和 CT 重建核
+Mouse Buttons & PACS Profiles	鼠标按键与 PACS 预设
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	切换鼠标按键映射以匹配医院 PACS 工作站。ROI 绘制工具始终保留左键拖动。
+Left drag:	左键拖动：
+Right drag:	右键拖动：
+Middle drag:	中键拖动：
+Side Back (Btn 4):	侧键后退（按键 4）：
+Side Forward (Btn 5):	侧键前进（按键 5）：
+Scroll wheel:	滚轮：
+Invert scroll wheel direction	反转鼠标滚轮方向
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	自动预取历史检查（PACS / DICOMweb）
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	打开检查时，自动在已配置的 PACS / DICOMweb 服务器上查找该患者的历史检查。
+Auto-query PACS / DICOMweb for prior studies	自动向 PACS / DICOMweb 查询历史检查
+Automatically retrieve priors into local library	自动将历史检查下载到本地库
+Match same modality only (e.g. CT with CT)	仅匹配相同模态（例如 CT 匹配 CT）
+Max priors to prefetch:	最多预取历史检查数：
+Virtual Monoenergetic (VMI)	虚拟单能量（VMI）
+Virtual Non-Contrast (VNC)	虚拟平扫（VNC）
+Iodine Map (mg/mL)	碘浓度图（mg/mL）
+Uric Acid vs. Calcium	尿酸 vs 钙质
+Multi-Phase CT	多期相 CT
+Multi-Sequence MR	多序列 MR
+Multi-Kernel CT	多重建核 CT
+Active Toolbar Tool	当前工具栏工具
+Window / Level	窗宽 / 窗位
+Scroll Slices	滚动切片
+Pan (Move)	平移（移动）
+Rotate 2D / 3D	旋转 2D / 3D
+Disabled	禁用
+Window Level	窗位
+3D Digital Subtraction CTA (Pre − Post)	3D 数字减影 CTA（平扫 − 增强）
+Select pre-contrast…	选择平扫序列…
+Run 3D Subtraction (Pre − Post)	运行 3D 减影（平扫 − 增强）
+Smart Hanging (Auto-Arrange Phases / Sequences)	智能排片（自动排列期相 / 序列）
+This patient also has a prior/other study locally. Which study do you want to remove?	该患者在本地还有另一项历史检查。您想删除哪一项？
+Only this study	仅此检查
+Both studies (this + prior)	两项检查（此项 + 历史项）
+Only the prior/other study	仅历史/另一项检查
+ (selected)	（已选）
+ (prior/other)	（历史/其他）
+This patient has {n} studies locally. Select which ones to remove:	该患者在本地有 {n} 项检查。请选择要删除的项目：
+Select all	全选
+Only priors	仅历史检查
+Select at least one study to remove.	请至少选择一项要删除的检查。

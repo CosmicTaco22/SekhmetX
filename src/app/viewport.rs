@@ -2893,17 +2893,44 @@ impl ViewerApp {
                     egui::MouseWheelUnit::Point => delta.y / 40.0,
                     egui::MouseWheelUnit::Page => delta.y * 10.0,
                 };
+                let sign = if self.mouse_bindings.invert_wheel {
+                    -1.0
+                } else {
+                    1.0
+                };
                 if modifiers.ctrl || modifiers.command {
                     let z = &mut self.viewports[vp_idx].zoom;
-                    *z = (*z * (1.0 + 0.1 * lines)).clamp(0.05, 50.0);
+                    *z = (*z * (1.0 + 0.1 * lines * sign)).clamp(0.05, 50.0);
                 } else {
-                    if modifiers.alt {
-                        wheel_solo = true;
+                    match self.mouse_bindings.wheel {
+                        crate::settings::ScrollWheelAction::ScrollSlices => {
+                            if modifiers.alt {
+                                wheel_solo = true;
+                            }
+                            if modifiers.shift {
+                                wheel_shift = true;
+                            }
+                            self.viewports[vp_idx].wheel_accum += lines * sign;
+                        }
+                        crate::settings::ScrollWheelAction::Zoom => {
+                            let factor = (1.0 + 0.1 * lines * sign).clamp(0.5, 2.0);
+                            let z = &mut self.viewports[vp_idx].zoom;
+                            *z = (*z * factor).clamp(0.05, 50.0);
+                            self.sync_zoom_from(vp_idx, factor);
+                        }
+                        crate::settings::ScrollWheelAction::WindowLevel => {
+                            if let Some(frame) = self.viewport_frame(vp_idx) {
+                                let prev = self.effective_window(vp_idx, frame);
+                                let step = (prev.width.abs() * 0.04).max(1.0) * (lines * sign);
+                                let next = crate::imaging::Window {
+                                    level: prev.level + step,
+                                    width: prev.width,
+                                };
+                                self.viewports[vp_idx].window = Some(next);
+                                self.sync_window_delta(vp_idx, step, 0.0);
+                            }
+                        }
                     }
-                    if modifiers.shift {
-                        wheel_shift = true;
-                    }
-                    self.viewports[vp_idx].wheel_accum += lines;
                 }
             }
         }
@@ -2926,6 +2953,144 @@ impl ViewerApp {
                 self.solo_adjust = prev_solo;
                 if self.link_cut {
                     self.pending_relock = Some(vp_idx);
+                }
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn apply_mouse_drag_action(
+        &mut self,
+        vp_idx: usize,
+        action: crate::settings::MouseButtonAction,
+        delta: egui::Vec2,
+        response: &egui::Response,
+        view: Rect,
+        img: Rect,
+        frame: &Frame,
+    ) {
+        use crate::settings::MouseButtonAction;
+        match action {
+            MouseButtonAction::None | MouseButtonAction::ActiveTool => {}
+            MouseButtonAction::Pan => {
+                self.viewports[vp_idx].pan += delta;
+                if !response.ctx.input(|i| i.modifiers.alt) {
+                    self.sync_pan_from(vp_idx, delta);
+                }
+            }
+            MouseButtonAction::Zoom => {
+                let zoom_scale = if self.precise_mouse_for_zoom {
+                    self.precise_mouse_factor
+                } else {
+                    1.0
+                };
+                let factor = (-delta.y * zoom_scale / 200.0).exp();
+                let z = &mut self.viewports[vp_idx].zoom;
+                *z = (*z * factor).clamp(0.05, 50.0);
+                self.sync_zoom_from(vp_idx, factor);
+            }
+            MouseButtonAction::WindowLevel => {
+                if response.drag_started()
+                    || self.wl_drag.map(|(id, _, _)| id) != Some(vp_idx)
+                {
+                    let origin = response.ctx.input(|i| i.pointer.press_origin());
+                    if let Some(start) = origin.or(response.interact_pointer_pos()) {
+                        let from = self.effective_window(vp_idx, frame);
+                        self.wl_drag =
+                            Some((vp_idx, start, drag::Drag::new(drag::Variant::Image, from)));
+                    }
+                }
+                if let (Some((id, start, d)), Some(now)) =
+                    (self.wl_drag, response.interact_pointer_pos())
+                    && id == vp_idx
+                {
+                    let prev_w = self.effective_window(vp_idx, frame);
+                    let dx = (now.x - start.x) as f64;
+                    let dy = (start.y - now.y) as f64;
+                    let next_w = d.window(dx, dy, None, 0, frame.slope);
+                    self.viewports[vp_idx].window = Some(next_w);
+                    let d_level = next_w.level - prev_w.level;
+                    let d_width = next_w.width - prev_w.width;
+                    if d_level.abs() > 1e-6 || d_width.abs() > 1e-6 {
+                        self.sync_window_delta(vp_idx, d_level, d_width);
+                    }
+                }
+                if response.drag_stopped() {
+                    self.wl_drag = None;
+                }
+            }
+            MouseButtonAction::ScrollSlices => {
+                if response.drag_started()
+                    || self.scroll_drag.map(|(id, _, _)| id) != Some(vp_idx)
+                {
+                    let origin = response.ctx.input(|i| i.pointer.press_origin());
+                    if let Some(start) = origin.or(response.interact_pointer_pos()) {
+                        self.scroll_drag = Some((vp_idx, start.y, self.viewports[vp_idx].slice));
+                    }
+                }
+                if let (Some((id, start_y, start_slice)), Some(now)) =
+                    (self.scroll_drag, response.interact_pointer_pos())
+                    && id == vp_idx
+                {
+                    let n = self.viewport_slice_count(vp_idx);
+                    if n > 1 {
+                        let px_per_slice = (view.height() * 0.75 / n as f32).clamp(2.5, 14.0);
+                        let delta_slices = ((now.y - start_y) / px_per_slice).round() as isize;
+                        self.set_viewport_slice(
+                            vp_idx,
+                            start_slice as isize + delta_slices,
+                            true,
+                        );
+                    }
+                }
+                if response.drag_stopped() {
+                    self.scroll_drag = None;
+                }
+            }
+            MouseButtonAction::Rotate => {
+                let center = img.center();
+                if response.drag_started()
+                    || self.rot_drag.map(|(id, _, _)| id) != Some(vp_idx)
+                {
+                    let origin = response.ctx.input(|i| i.pointer.press_origin());
+                    if let Some(start) = origin.or(response.interact_pointer_pos()) {
+                        let a0 = (start.y - center.y).atan2(start.x - center.x).to_degrees();
+                        self.rot_drag = Some((vp_idx, a0, self.viewports[vp_idx].rotation));
+                    }
+                }
+                if let (Some((id, last_a, init_rot)), Some(now)) =
+                    (self.rot_drag, response.interact_pointer_pos())
+                    && id == vp_idx
+                {
+                    let a1 = (now.y - center.y).atan2(now.x - center.x).to_degrees();
+                    let alone = response
+                        .ctx
+                        .input(|i| i.modifiers.command || i.modifiers.ctrl || i.modifiers.alt);
+                    if alone
+                        && self.viewports[vp_idx].mpr_enabled
+                        && let Some(mut plane) = self.effective_mpr_plane(vp_idx)
+                    {
+                        let step_deg = (a1 - last_a + 540.0).rem_euclid(360.0) - 180.0;
+                        if step_deg.abs() > 1e-4 {
+                            plane.orbit_3d(0.0, 0.0, -(step_deg as f64));
+                            self.set_viewport_mpr_plane(vp_idx, plane, true);
+                            if self.link_cut {
+                                self.pending_relock = Some(vp_idx);
+                            }
+                        }
+                        self.rot_drag = Some((vp_idx, a1, init_rot));
+                    } else {
+                        let next_rot = (init_rot + (a1 - last_a)).rem_euclid(360.0);
+                        let prev_rot = self.viewports[vp_idx].rotation;
+                        self.viewports[vp_idx].rotation = next_rot;
+                        if !alone {
+                            let step = (next_rot - prev_rot + 540.0).rem_euclid(360.0) - 180.0;
+                            self.sync_rotation_from(vp_idx, step);
+                        }
+                    }
+                }
+                if response.drag_stopped() {
+                    self.rot_drag = None;
                 }
             }
         }
@@ -3012,28 +3177,37 @@ impl ViewerApp {
             .map(|p| self.screen_to_pixel(vp_idx, img, frame, p));
 
         if response.dragged_by(egui::PointerButton::Middle) {
-            self.viewports[vp_idx].pan += delta;
-            if !response.ctx.input(|i| i.modifiers.alt) {
-                self.sync_pan_from(vp_idx, delta);
+            let act = self.mouse_bindings.middle_drag;
+            if act != crate::settings::MouseButtonAction::ActiveTool {
+                self.apply_mouse_drag_action(vp_idx, act, delta, response, view, img, frame);
+                return;
             }
-            return;
+        }
+        if response.dragged_by(egui::PointerButton::Extra1) {
+            let act = self.mouse_bindings.side_back_drag;
+            if act != crate::settings::MouseButtonAction::ActiveTool {
+                self.apply_mouse_drag_action(vp_idx, act, delta, response, view, img, frame);
+                return;
+            }
+        }
+        if response.dragged_by(egui::PointerButton::Extra2) {
+            let act = self.mouse_bindings.side_forward_drag;
+            if act != crate::settings::MouseButtonAction::ActiveTool {
+                self.apply_mouse_drag_action(vp_idx, act, delta, response, view, img, frame);
+                return;
+            }
         }
         // On macOS, Ctrl+Left-Drag is translated by AppKit to Secondary button;
-        // let Ctrl+Rotate / Ctrl+Orbit3D route to the rotation tool instead of Zoom.
+        // let Ctrl+Rotate / Ctrl+Orbit3D route to the rotation tool instead of Right-drag action.
         let ctrl_rotate_secondary = matches!(self.tool, Tool::Rotate | Tool::Orbit3D)
             && response.ctx.input(|i| i.modifiers.ctrl)
             && response.dragged_by(egui::PointerButton::Secondary);
         if response.dragged_by(egui::PointerButton::Secondary) && !ctrl_rotate_secondary {
-            let zoom_scale = if self.precise_mouse_for_zoom {
-                self.precise_mouse_factor
-            } else {
-                1.0
-            };
-            let factor = (-delta.y * zoom_scale / 200.0).exp();
-            let z = &mut self.viewports[vp_idx].zoom;
-            *z = (*z * factor).clamp(0.05, 50.0);
-            self.sync_zoom_from(vp_idx, factor);
-            return;
+            let act = self.mouse_bindings.right_drag;
+            if act != crate::settings::MouseButtonAction::ActiveTool {
+                self.apply_mouse_drag_action(vp_idx, act, delta, response, view, img, frame);
+                return;
+            }
         }
 
         let is_drag = response.dragged_by(egui::PointerButton::Primary)
@@ -3042,6 +3216,14 @@ impl ViewerApp {
         let is_click = response.clicked();
         if !is_drag && !is_click {
             return;
+        }
+        if response.drag_stopped() {
+            // Clear any transient drag states started by non-primary buttons.
+            if !response.dragged_by(egui::PointerButton::Primary) {
+                self.wl_drag = None;
+                self.scroll_drag = None;
+                self.rot_drag = None;
+            }
         }
 
         let frame_plane = crate::roi::patient_space::RoiImagePlane::from_frame_geometry(frame);
@@ -3362,6 +3544,26 @@ impl ViewerApp {
             && let Some(px) = pointer_px.or(self.hover_px)
         {
             self.stamp_spine_landmark_at(vp_idx, frame, px);
+            return;
+        }
+
+        if is_drag
+            && !ctrl_rotate_secondary
+            && self.mouse_bindings.left_drag != crate::settings::MouseButtonAction::ActiveTool
+            && matches!(
+                self.tool,
+                Tool::WindowLevel | Tool::Scroll | Tool::Pan | Tool::Zoom | Tool::Rotate
+            )
+        {
+            self.apply_mouse_drag_action(
+                vp_idx,
+                self.mouse_bindings.left_drag,
+                delta,
+                response,
+                view,
+                img,
+                frame,
+            );
             return;
         }
 

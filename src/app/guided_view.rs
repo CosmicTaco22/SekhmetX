@@ -79,10 +79,11 @@ pub(crate) enum GuidedToolTab {
     LungNodule,
     CouinaudLiver,
     DentalCbct,
+    DualEnergy,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 22] = [
+    pub const ALL: [Self; 23] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -105,6 +106,7 @@ impl GuidedToolTab {
         Self::LungNodule,
         Self::CouinaudLiver,
         Self::DentalCbct,
+        Self::DualEnergy,
     ];
 
     pub fn label(self) -> &'static str {
@@ -131,6 +133,7 @@ impl GuidedToolTab {
             Self::LungNodule => l("Lung Nodule (Lung-RADS)", "Nódulo pulmonar (Lung-RADS)"),
             Self::CouinaudLiver => l("Couinaud Liver Segments", "Segmentos hepáticos Couinaud"),
             Self::DentalCbct => l("Dental CBCT & Panoramic", "CBCT dental y Panorámica"),
+            Self::DualEnergy => l("Dual-Energy / Spectral CT (Beta)", "TC Dual / Espectral (Beta)"),
         }
     }
 }
@@ -333,6 +336,14 @@ pub(crate) struct GuidedMeasurementsState {
     pub dental_opg_tex: Option<egui::TextureHandle>,
     pub dental_xs_tex: Option<egui::TextureHandle>,
     pub dental_status: Option<String>,
+    // 23. Dual-Energy / Spectral CT (Beta)
+    pub de_mode: crate::imaging::dual_energy::SpectralMapMode,
+    pub de_cfg: crate::imaging::dual_energy::DualEnergyConfig,
+    pub de_low_series: Option<usize>,
+    pub de_high_series: Option<usize>,
+    pub de_tex: Option<egui::TextureHandle>,
+    pub de_last_result: Option<crate::imaging::dual_energy::DualEnergySliceResult>,
+    pub de_status: Option<String>,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -533,6 +544,13 @@ impl Default for GuidedMeasurementsState {
             dental_opg_tex: None,
             dental_xs_tex: None,
             dental_status: None,
+            de_mode: crate::imaging::dual_energy::SpectralMapMode::VirtualMonoenergetic,
+            de_cfg: crate::imaging::dual_energy::DualEnergyConfig::default(),
+            de_low_series: None,
+            de_high_series: None,
+            de_tex: None,
+            de_last_result: None,
+            de_status: None,
         }
     }
 }
@@ -562,6 +580,7 @@ impl ViewerApp {
         let mut run_nm_geomean = false;
         let mut run_mr_perf_map = false;
         let mut run_dental_opg = false;
+        let mut run_dual_energy = false;
 
         let es = self.lang == crate::i18n::Lang::Es;
 
@@ -582,7 +601,7 @@ impl ViewerApp {
                 ui.separator();
 
                 ui.horizontal_top(|ui| {
-                    // Left selector column (scrollable across all 22 calculators)
+                    // Left selector column (scrollable across all 23 calculators)
                     egui::ScrollArea::vertical()
                         .id_salt("guided_tabs_scroll")
                         .max_height(460.0)
@@ -626,6 +645,7 @@ impl ViewerApp {
                             GuidedToolTab::LungNodule => self.draw_guided_lung_nodule(ui, es),
                             GuidedToolTab::CouinaudLiver => self.draw_guided_couinaud(ui, es),
                             GuidedToolTab::DentalCbct => self.draw_guided_dental(ui, es, &mut run_dental_opg),
+                            GuidedToolTab::DualEnergy => self.draw_guided_dual_energy(ui, &mut run_dual_energy),
                         };
 
                         if let Some(text) = summary {
@@ -672,6 +692,9 @@ impl ViewerApp {
         }
         if run_dental_opg {
             self.compute_active_dental_opg(ctx);
+        }
+        if run_dual_energy {
+            self.compute_active_dual_energy(ctx);
         }
         if let Some(text) = summary_to_copy {
             ctx.copy_text(text);
@@ -3584,5 +3607,423 @@ impl ViewerApp {
             "Panorámica curva OPG ({w}×{h}) + corte transversal generados.",
             &[("w", &opg.width), ("h", &opg.height)],
         ));
+    }
+
+    fn draw_guided_dual_energy(
+        &mut self,
+        ui: &mut egui::Ui,
+        run_dual_energy: &mut bool,
+    ) -> Option<String> {
+        use crate::imaging::dual_energy::{
+            SpectralMapMode, detect_dual_energy_pair, format_spectral_report,
+        };
+
+        ui.heading(l(
+            "Dual-Energy / Spectral CT Toolkit (Beta)",
+            "Kit TC Dual / Espectral (Beta)",
+        ));
+        ui.small(l(
+            "Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.",
+            "Descomposición espectral TC de dos materiales a partir de series emparejadas de bajo y alto kVp: Monoenergética virtual (40–190 keV), Sin contraste virtual (VNC), concentración de Yodo (mg/mL) y diferenciación Ácido Úrico vs. Calcio.",
+        ));
+        ui.add_space(6.0);
+
+        // Gather CT series in the active study.
+        let ct_series: Vec<(usize, String, usize)> = self
+            .viewports[self.active_viewport]
+            .selected
+            .and_then(|(si, _)| self.study_at(si))
+            .map(|st| {
+                // Auto-detect pair once if nothing selected yet.
+                let detected = detect_dual_energy_pair(st);
+                let list: Vec<(usize, String, usize)> = st
+                    .series
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, s)| s.modality.eq_ignore_ascii_case("CT") && !s.slices.is_empty())
+                    .map(|(ri, s)| {
+                        (
+                            ri,
+                            format!(
+                                "#{} {} ({} sl)",
+                                s.number,
+                                if s.description.is_empty() {
+                                    "CT"
+                                } else {
+                                    &s.description
+                                },
+                                s.slices.len()
+                            ),
+                            s.slices.len(),
+                        )
+                    })
+                    .collect();
+                (detected, list)
+            })
+            .map(|(detected, list)| {
+                if self.guided.de_low_series.is_none() && self.guided.de_high_series.is_none() {
+                    if let Some(pair) = detected {
+                        self.guided.de_low_series = Some(pair.low_series_idx);
+                        self.guided.de_high_series = Some(pair.high_series_idx);
+                        self.guided.de_cfg.low_kvp = pair.low_kvp;
+                        self.guided.de_cfg.high_kvp = pair.high_kvp;
+                    } else if list.len() >= 2 {
+                        self.guided.de_low_series = Some(list[0].0);
+                        self.guided.de_high_series = Some(list[1].0);
+                    }
+                }
+                list
+            })
+            .unwrap_or_default();
+
+        let mut recompute = false;
+        if ct_series.len() < 2 {
+            ui.colored_label(
+                theme::warn_color(ui),
+                l(
+                    "Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.",
+                    "Abra un estudio de TC Dual con al menos dos series TC (bajo kVp + alto kVp) para ejecutar la descomposición espectral.",
+                ),
+            );
+        } else {
+            let label_for = |sel: Option<usize>| -> String {
+                sel.and_then(|ri| ct_series.iter().find(|(i, _, _)| *i == ri))
+                    .map(|(_, lbl, _)| lbl.clone())
+                    .unwrap_or_else(|| l("Select series…", "Seleccionar serie…").to_string())
+            };
+            ui.horizontal(|ui| {
+                ui.label(l("Low kVp series:", "Serie bajo kVp:"));
+                egui::ComboBox::from_id_salt("de_low_series")
+                    .selected_text(label_for(self.guided.de_low_series))
+                    .width(210.0)
+                    .show_ui(ui, |ui| {
+                        for (ri, lbl, _) in &ct_series {
+                            if ui
+                                .selectable_value(&mut self.guided.de_low_series, Some(*ri), lbl)
+                                .changed()
+                            {
+                                recompute = true;
+                            }
+                        }
+                    });
+                ui.add(
+                    egui::DragValue::new(&mut self.guided.de_cfg.low_kvp)
+                        .range(60.0..=110.0)
+                        .suffix(" kVp"),
+                );
+            });
+            ui.horizontal(|ui| {
+                ui.label(l("High kVp series:", "Serie alto kVp:"));
+                egui::ComboBox::from_id_salt("de_high_series")
+                    .selected_text(label_for(self.guided.de_high_series))
+                    .width(210.0)
+                    .show_ui(ui, |ui| {
+                        for (ri, lbl, _) in &ct_series {
+                            if ui
+                                .selectable_value(&mut self.guided.de_high_series, Some(*ri), lbl)
+                                .changed()
+                            {
+                                recompute = true;
+                            }
+                        }
+                    });
+                ui.add(
+                    egui::DragValue::new(&mut self.guided.de_cfg.high_kvp)
+                        .range(120.0..=160.0)
+                        .suffix(" kVp"),
+                );
+            });
+        }
+
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            for mode in SpectralMapMode::ALL {
+                if ui
+                    .selectable_label(self.guided.de_mode == mode, mode.label())
+                    .clicked()
+                {
+                    self.guided.de_mode = mode;
+                    recompute = true;
+                }
+            }
+        });
+
+        ui.add_space(4.0);
+        match self.guided.de_mode {
+            SpectralMapMode::VirtualMonoenergetic => {
+                ui.horizontal(|ui| {
+                    ui.label(l("Photon energy:", "Energía fotónica:"));
+                    if ui
+                        .add(
+                            egui::Slider::new(&mut self.guided.de_cfg.vmi_kev, 40.0..=190.0)
+                                .suffix(" keV"),
+                        )
+                        .changed()
+                    {
+                        recompute = true;
+                    }
+                });
+                ui.horizontal(|ui| {
+                    for (lbl, kev) in [
+                        ("45 keV (Angio+)", 45.0),
+                        ("55 keV (Contrast)", 55.0),
+                        ("70 keV (120 kVp eq)", 70.0),
+                        ("120 keV (MAR)", 120.0),
+                        ("160 keV (Metal)", 160.0),
+                    ] {
+                        if ui.small_button(lbl).clicked() {
+                            self.guided.de_cfg.vmi_kev = kev;
+                            recompute = true;
+                        }
+                    }
+                });
+            }
+            SpectralMapMode::VirtualNonContrast => {
+                ui.small(l(
+                    "Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.",
+                    "Sustrae el contraste yodado positivo conservando las UH basales de tejido blando y grasa.",
+                ));
+            }
+            SpectralMapMode::IodineOverlay => {
+                ui.horizontal(|ui| {
+                    ui.label(l("Iodine threshold:", "Umbral de yodo:"));
+                    if ui
+                        .add(
+                            egui::Slider::new(
+                                &mut self.guided.de_cfg.iodine_threshold_mg_ml,
+                                0.2..=4.0,
+                            )
+                            .suffix(" mg/mL"),
+                        )
+                        .changed()
+                    {
+                        recompute = true;
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.label(l("Max scale:", "Escala máx.:"));
+                    if ui
+                        .add(
+                            egui::Slider::new(
+                                &mut self.guided.de_cfg.iodine_max_mg_ml,
+                                3.0..=25.0,
+                            )
+                            .suffix(" mg/mL"),
+                        )
+                        .changed()
+                    {
+                        recompute = true;
+                    }
+                });
+            }
+            SpectralMapMode::StoneGoutDiff => {
+                ui.horizontal(|ui| {
+                    ui.label(l("Density threshold:", "Umbral densidad:"));
+                    if ui
+                        .add(
+                            egui::Slider::new(
+                                &mut self.guided.de_cfg.stone_threshold_hu,
+                                100.0..=400.0,
+                            )
+                            .suffix(" HU"),
+                        )
+                        .changed()
+                    {
+                        recompute = true;
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.label(l("Uric Acid / Calcium cutoff:", "Corte Ácido Úrico / Calcio:"));
+                    if ui
+                        .add(egui::Slider::new(
+                            &mut self.guided.de_cfg.uric_acid_ratio_cutoff,
+                            1.05..=1.45,
+                        ))
+                        .changed()
+                    {
+                        recompute = true;
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.colored_label(
+                        egui::Color32::from_rgb(245, 55, 130),
+                        l("■ Magenta = Uric Acid", "■ Magenta = Ácido Úrico"),
+                    );
+                    ui.colored_label(
+                        egui::Color32::from_rgb(45, 195, 255),
+                        l("■ Cyan = Calcium", "■ Cian = Calcio"),
+                    );
+                });
+            }
+        }
+
+        ui.horizontal(|ui| {
+            ui.label(l("Window L / W:", "Ventana L / W:"));
+            recompute |= ui
+                .add(egui::DragValue::new(&mut self.guided.de_cfg.window_level).prefix("L "))
+                .changed();
+            recompute |= ui
+                .add(
+                    egui::DragValue::new(&mut self.guided.de_cfg.window_width)
+                        .range(10.0..=4000.0)
+                        .prefix("W "),
+                )
+                .changed();
+            if ui
+                .button(l(
+                    "Compute Spectral Map on Active Slice",
+                    "Calcular Mapa Espectral en Corte Activo",
+                ))
+                .clicked()
+            {
+                recompute = true;
+            }
+        });
+
+        if recompute && ct_series.len() >= 2 {
+            *run_dual_energy = true;
+        }
+
+        if let Some(ref st) = self.guided.de_status {
+            ui.small(st);
+        }
+        if let Some(ref tex) = self.guided.de_tex {
+            ui.add_space(4.0);
+            let max_side = 320.0;
+            let sz = tex.size_vec2();
+            let scale = (max_side / sz.x.max(sz.y).max(1.0)).min(1.0);
+            ui.image((tex.id(), sz * scale));
+        }
+
+        if let Some(ref res) = self.guided.de_last_result {
+            ui.add_space(6.0);
+            ui.label(format!(
+                "VMI ({:.0} keV): {:.1} HU  ·  VNC: {:.1} HU",
+                self.guided.de_cfg.vmi_kev, res.mean_vmi_hu, res.mean_vnc_hu
+            ));
+            ui.label(format!(
+                "Iodine: mean {:.2} mg/mL · peak {:.2} mg/mL ({} px)",
+                res.mean_iodine_mg_ml, res.max_iodine_mg_ml, res.iodine_pixel_count
+            ));
+            if let Some(r) = res.mean_stone_de_ratio {
+                ui.label(format!(
+                    "Dense structures: DE ratio {:.2} · Uric acid {} px · Calcium {} px",
+                    r, res.uric_acid_pixels, res.calcium_pixels
+                ));
+            }
+            return Some(format_spectral_report(&self.guided.de_cfg, res));
+        }
+        None
+    }
+
+    fn compute_active_dual_energy(&mut self, ctx: &egui::Context) {
+        let Some((si, active_ri)) = self.viewports[self.active_viewport].selected else {
+            self.guided.de_status = Some(
+                l("Open a Dual-Energy CT study first.", "Abra primero un estudio de TC Dual.")
+                    .to_string(),
+            );
+            return;
+        };
+        let (Some(low_ri), Some(high_ri)) =
+            (self.guided.de_low_series, self.guided.de_high_series)
+        else {
+            self.guided.de_status = Some(
+                l(
+                    "Select both Low-kVp and High-kVp CT series.",
+                    "Seleccione las series TC de bajo y alto kVp.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        if low_ri == high_ri {
+            self.guided.de_status = Some(
+                l(
+                    "Choose two different CT series (Low kVp and High kVp).",
+                    "Elija dos series TC diferentes (bajo kVp y alto kVp).",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let Some((low_slice_ref, high_slice_ref)) = self.study_at(si).and_then(|st| {
+            let low_s = st.series.get(low_ri)?;
+            let high_s = st.series.get(high_ri)?;
+            if low_s.slices.is_empty() || high_s.slices.is_empty() {
+                return None;
+            }
+            let active_len = st
+                .series
+                .get(active_ri)
+                .map(|s| s.slices.len().max(1))
+                .unwrap_or(1);
+            let frac = (self.viewports[self.active_viewport].slice as f64)
+                / (active_len.saturating_sub(1).max(1) as f64);
+            let low_idx = ((frac * (low_s.slices.len().saturating_sub(1) as f64)).round() as usize)
+                .min(low_s.slices.len() - 1);
+            let high_idx = ((frac * (high_s.slices.len().saturating_sub(1) as f64)).round()
+                as usize)
+                .min(high_s.slices.len() - 1);
+            Some((low_s.slices[low_idx].clone(), high_s.slices[high_idx].clone()))
+        }) else {
+            return;
+        };
+
+        let (Ok(fr_low), Ok(fr_high)) = (
+            crate::frame::load_frame(&low_slice_ref.path, low_slice_ref.frame),
+            crate::frame::load_frame(&high_slice_ref.path, high_slice_ref.frame),
+        ) else {
+            self.guided.de_status = Some(
+                l(
+                    "Could not decode one of the paired CT slices.",
+                    "No se pudo decodificar uno de los cortes TC emparejados.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let (Pixels::Gray(vals_low), Pixels::Gray(vals_high)) = (&fr_low.pixels, &fr_high.pixels)
+        else {
+            self.guided.de_status = Some(
+                l(
+                    "Dual-Energy CT requires grayscale HU slices.",
+                    "La TC Dual requiere cortes en escala de grises (UH).",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        if fr_low.width != fr_high.width || fr_low.height != fr_high.height {
+            self.guided.de_status = Some(crate::i18n::lf(
+                "Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.",
+                "Tamaño de matriz distinto ({w1}×{h1} vs {w2}×{h2}): seleccione series co-registradas.",
+                &[
+                    ("w1", &fr_low.width),
+                    ("h1", &fr_low.height),
+                    ("w2", &fr_high.width),
+                    ("h2", &fr_high.height),
+                ],
+            ));
+            return;
+        }
+        let w = fr_low.width as usize;
+        let h = fr_low.height as usize;
+        let res = crate::imaging::dual_energy::compute_dual_energy_slice(
+            vals_low,
+            vals_high,
+            w,
+            h,
+            self.guided.de_mode,
+            &self.guided.de_cfg,
+        );
+        let ci = egui::ColorImage::from_rgba_unmultiplied([res.width, res.height], &res.rgba);
+        self.guided.de_tex =
+            Some(ctx.load_texture("guided_dual_energy", ci, egui::TextureOptions::LINEAR));
+        self.guided.de_status = Some(crate::i18n::lf(
+            "Computed {mode} ({w}×{h}).",
+            "{mode} calculado ({w}×{h}).",
+            &[("mode", &self.guided.de_mode.label()), ("w", &w), ("h", &h)],
+        ));
+        self.guided.de_last_result = Some(res);
     }
 }

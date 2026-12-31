@@ -12,6 +12,7 @@ pub mod dicomweb;
 pub mod dimse;
 pub mod auto_query;
 pub mod pacs_ops;
+pub mod prefetch;
 pub mod qr_scp;
 pub mod query_window;
 pub mod retrieve;

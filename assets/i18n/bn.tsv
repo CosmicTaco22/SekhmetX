@@ -1601,3 +1601,79 @@ Quick view:	দ্রুত ভিউ:
 Thick MIP	থিক MIP
 Angio (Beta)	অ্যাঞ্জিও (বিটা)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	অ্যাঞ্জিও মোড (বিটা): কনট্রাস্ট CTA (মস্তিষ্ক, ঘাড়, পেট/পেলভিস, সাধারণ)-এর জন্য স্বয়ংক্রিয় হাড় অপসারণ এবং MRA (TOF / CE-MRA)-এর জন্য রক্তনালী পৃথকীকরণ
+Download this prior study from PACS into the local library	এই পূর্ববর্তী স্টাডিটি PACS থেকে লোকাল লাইব্রেরিতে ডাউনলোড করুন
+☁ Check PACS Priors	☁ PACS পূর্ববর্তী স্টাডি দেখুন
+Dual-Energy / Spectral CT (Beta)	ডুয়াল-এনার্জি / স্পেকট্রাল সিটি (বিটা)
+Dual-Energy / Spectral CT Toolkit (Beta)	ডুয়াল-এনার্জি / স্পেকট্রাল সিটি টুলকিট (বিটা)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	জোড়া লো-kVp এবং হাই-kVp সিরিজ থেকে দুই-উপাদান স্পেকট্রাল সিটি বিশ্লেষণ: ভার্চুয়াল মনোএনার্জেটিক (40–190 keV), ভার্চুয়াল নন-কনট্রাস্ট (VNC), আয়োডিন ঘনত্ব (mg/mL), এবং ইউরিক অ্যাসিড বনাম ক্যালসিয়াম পার্থক্য।
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	স্পেকট্রাল বিশ্লেষণ চালাতে অন্তত দুটি সিটি সিরিজ (লো kVp + হাই kVp) সহ একটি ডুয়াল-এনার্জি সিটি স্টাডি খুলুন।
+Select series…	সিরিজ নির্বাচন করুন…
+Low kVp series:	লো kVp সিরিজ:
+High kVp series:	হাই kVp সিরিজ:
+Photon energy:	ফোটন শক্তি:
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	মূল নরম টিস্যু ও ফ্যাটের HU অক্ষুণ্ণ রেখে ধনাত্মক আয়োডিন কনট্রাস্ট বিয়োগ করে।
+Iodine threshold:	আয়োডিন থ্রেশহোল্ড:
+Max scale:	সর্বোচ্চ স্কেল:
+Density threshold:	ঘনত্ব থ্রেশহোল্ড:
+Uric Acid / Calcium cutoff:	ইউরিক অ্যাসিড / ক্যালসিয়াম সীমা:
+■ Magenta = Uric Acid	■ ম্যাজেন্টা = ইউরিক অ্যাসিড
+■ Cyan = Calcium	■ সায়ান = ক্যালসিয়াম
+Window L / W:	উইন্ডো L / W:
+Compute Spectral Map on Active Slice	সক্রিয় স্লাইসে স্পেকট্রাল ম্যাপ গণনা করুন
+Open a Dual-Energy CT study first.	প্রথমে একটি ডুয়াল-এনার্জি সিটি স্টাডি খুলুন।
+Select both Low-kVp and High-kVp CT series.	লো-kVp এবং হাই-kVp উভয় সিটি সিরিজ নির্বাচন করুন।
+Choose two different CT series (Low kVp and High kVp).	দুটি ভিন্ন সিটি সিরিজ বেছে নিন (লো kVp এবং হাই kVp)।
+Could not decode one of the paired CT slices.	জোড়া সিটি স্লাইসগুলোর একটি ডিকোড করা যায়নি।
+Dual-Energy CT requires grayscale HU slices.	ডুয়াল-এনার্জি সিটির জন্য গ্রেস্কেল HU স্লাইস প্রয়োজন।
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	ম্যাট্রিক্স সাইজ মিলছে না ({w1}×{h1} বনাম {w2}×{h2}) — সহ-নিবন্ধিত সিরিজ নির্বাচন করুন।
+Computed {mode} ({w}×{h}).	{mode} গণনা করা হয়েছে ({w}×{h})।
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	3D সাবট্রাকশন CTA-এর জন্য কনট্রাস্ট ভলিউম লোড থাকা প্রয়োজন — একটু অপেক্ষা করে আবার চেষ্টা করুন।
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	3D ডিজিটাল সাবট্রাকশন CTA চলছে (প্রি − পোস্ট ভলিউম রেজিস্ট্রেশন)…
+Smart Hanging ({kind}): {slots}	স্মার্ট হ্যাংগিং ({kind}): {slots}
+PACS Prefetch: found {n} remote prior study(ies).	PACS প্রিফেচ: {n}টি দূরবর্তী পূর্ববর্তী স্টাডি পাওয়া গেছে।
+Prefetched prior study ({count} files) added to library.	প্রিফেচ করা পূর্ববর্তী স্টাডি ({count}টি ফাইল) লাইব্রেরিতে যোগ করা হয়েছে।
+Prior prefetch failed: {e}	পূর্ববর্তী স্টাডি প্রিফেচ ব্যর্থ: {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	স্মার্ট হ্যাংগিং: মাল্টি-ফেজ সিটি, ব্রেন এমআর এবং সিটি কার্নেল স্বয়ংক্রিয়ভাবে সাজান
+Mouse Buttons & PACS Profiles	মাউস বাটন ও PACS প্রোফাইল
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	আপনার হাসপাতালের PACS ওয়ার্কস্টেশনের সাথে মিলিয়ে মাউস বাটন পরিবর্তন করুন। ROI আঁকার টুল সবসময় বাম-ড্র্যাগ রাখে।
+Left drag:	বাম ড্র্যাগ:
+Right drag:	ডান ড্র্যাগ:
+Middle drag:	মধ্য ড্র্যাগ:
+Side Back (Btn 4):	সাইড ব্যাক (বাটন ৪):
+Side Forward (Btn 5):	সাইড ফরওয়ার্ড (বাটন ৫):
+Scroll wheel:	স্ক্রল হুইল:
+Invert scroll wheel direction	স্ক্রল হুইলের দিক উল্টে দিন
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	স্বয়ংক্রিয় পূর্ববর্তী স্টাডি প্রিফেচ (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	কোনো স্টাডি খোলার সময়, কনফিগার করা PACS / DICOMweb সার্ভারে এই রোগীর পূর্ববর্তী পরীক্ষা স্বয়ংক্রিয়ভাবে খুঁজুন।
+Auto-query PACS / DICOMweb for prior studies	পূর্ববর্তী স্টাডির জন্য PACS / DICOMweb স্বয়ংক্রিয়ভাবে অনুসন্ধান করুন
+Automatically retrieve priors into local library	পূর্ববর্তী স্টাডিগুলো স্বয়ংক্রিয়ভাবে লোকাল লাইব্রেরিতে ডাউনলোড করুন
+Match same modality only (e.g. CT with CT)	শুধুমাত্র একই মডালিটি মেলান (যেমন CT-এর সাথে CT)
+Max priors to prefetch:	সর্বোচ্চ প্রিফেচ স্টাডি সংখ্যা:
+Virtual Monoenergetic (VMI)	ভার্চুয়াল মনোএনার্জেটিক (VMI)
+Virtual Non-Contrast (VNC)	ভার্চুয়াল নন-কনট্রাস্ট (VNC)
+Iodine Map (mg/mL)	আয়োডিন ম্যাপ (mg/mL)
+Uric Acid vs. Calcium	ইউরিক অ্যাসিড বনাম ক্যালসিয়াম
+Multi-Phase CT	মাল্টি-ফেজ সিটি
+Multi-Sequence MR	মাল্টি-সিকোয়েন্স এমআর
+Multi-Kernel CT	মাল্টি-কার্নেল সিটি
+Active Toolbar Tool	সক্রিয় টুলবার টুল
+Window / Level	উইন্ডো / লেভেল
+Scroll Slices	স্লাইস স্ক্রল করুন
+Pan (Move)	প্যান (সরান)
+Rotate 2D / 3D	2D / 3D ঘোরান
+Disabled	নিষ্ক্রিয়
+Window Level	উইন্ডো লেভেল
+3D Digital Subtraction CTA (Pre − Post)	3D ডিজিটাল সাবট্রাকশন CTA (প্রি − পোস্ট)
+Select pre-contrast…	প্রি-কনট্রাস্ট নির্বাচন করুন…
+Run 3D Subtraction (Pre − Post)	3D সাবট্রাকশন চালান (প্রি − পোস্ট)
+Smart Hanging (Auto-Arrange Phases / Sequences)	স্মার্ট হ্যাংগিং (ফেজ / সিকোয়েন্স স্বয়ংক্রিয়ভাবে সাজান)
+This patient also has a prior/other study locally. Which study do you want to remove?	এই রোগীর লোকাল লাইব্রেরিতে আরও একটি পূর্ববর্তী স্টাডি আছে। আপনি কোন স্টাডিটি মুছে ফেলতে চান?
+Only this study	শুধুমাত্র এই স্টাডিটি
+Both studies (this + prior)	উভয় স্টাডি (এটি + পূর্ববর্তী)
+Only the prior/other study	শুধুমাত্র পূর্ববর্তী/অন্য স্টাডিটি
+ (selected)	 (নির্বাচিত)
+ (prior/other)	 (পূর্ববর্তী/অন্য)
+This patient has {n} studies locally. Select which ones to remove:	এই রোগীর লোকাল লাইব্রেরিতে {n}টি স্টাডি আছে। কোনগুলো মুছে ফেলবেন তা নির্বাচন করুন:
+Select all	সব নির্বাচন করুন
+Only priors	শুধুমাত্র পূর্ববর্তীগুলো
+Select at least one study to remove.	মুছে ফেলার জন্য অন্তত একটি স্টাডি নির্বাচন করুন।

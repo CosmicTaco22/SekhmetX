@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.52] - 2026-12-31
+
+### Added
+- **Customizable Mouse Buttons & Hospital PACS Profiles** (`src/settings.rs`, `src/app/viewport.rs`, `src/app/modals.rs`): new **Settings → Mouse Buttons & PACS Profiles** panel with 1-click presets (**SekhmetX / Horos**, **Philips IntelliSpace**, **Sectra**, **Carestream / Vue**, and **GE Centricity**), per-button drag assignment (`Left`, `Right`, `Middle`, `Side Back / Btn 4`, `Side Forward / Btn 5`), configurable scroll wheel (`Scroll Slices`, `Zoom`, `Window Level`), and **Invert scroll wheel direction** — while preserving Left-drag for ROI drawing tools and macOS `Ctrl+Rotate`.
+- **Smart Hanging Protocols (Auto-Arrange by Phase, Sequence & Kernel)** (`src/imaging/smart_hanging.rs`, `src/app/mod.rs`, `src/ui/toolbar.rs`, `src/app/modals.rs`): automatically classifies and tiles studies with linked slices into clinical grids for **Multi-Phase CT** (`Non-Contrast → Arterial → Venous → Delayed`), **Multi-Sequence Brain/Body MR** (`T1 / T2 / FLAIR / DWI+ADC / T1+C / SWI`), and **Multi-Kernel CT** (`Soft Tissue | Lung | Bone` with matching default W/L presets); runs automatically on open (toggleable in Settings) and is available 1-click in the toolbar.
+- **Automatic Prior-Study Prefetch from PACS / DICOMweb** (`src/net/prefetch.rs`, `src/app/mod.rs`, `src/app/browser.rs`, `src/app/modals.rs`): non-blocking background query across configured DIMSE PACS nodes and DICOMweb servers for the active patient's remote prior exams, deduplicated against already-local studies and surfaced as 1-click `☁ ↓` retrieve buttons right inside the Library **Priors** bar (plus an on-demand **☁ Check PACS Priors** button and optional automatic background download in Settings).
+- **Dual-Energy / Spectral CT Toolkit (Beta)** (`src/imaging/dual_energy.rs`, tab #23 in `src/app/guided_view.rs`): pure-Rust two-material (Water / Iodine) Alvarez-Macovski spectral decomposition from paired Low-kVp and High-kVp CT series (auto-detected or manually picked) offering **Virtual Monoenergetic Images (`40–190 keV`)** with clinical quick presets, **Virtual Non-Contrast (`VNC`)**, quantitative **Iodine Concentration Overlay (`mg/mL`)**, **Uric Acid vs. Calcium Differentiation** (renal calculi & gout tophi), and 1-click **Insert into Report**.
+- **True 3D Digital Subtraction CTA (`Pre-Contrast − Post-Contrast`, Beta)** (`src/imaging/angio.rs`, `src/app/mod.rs`, `src/ui/toolbar.rs`): added directly inside the **Angio (Beta)** popover — auto-detects the pre-contrast CT series in the same study, runs 3D rigid registration (`RigidTransform3D::register`) + parallel trilinear resampling + motion-tolerant 3×3×3 subtraction bone masking to erase skull base, spine, ribs, pelvis, and calcifications while preserving contrast-filled arteries (`petrous/cavernous ICA`, vertebrals), with 1-click bit-exact **Restore Bone / Undo**.
+- **Smart Same-Patient Prior Study Delete Dialog** (`src/app/browser.rs`, `src/app/modals.rs`, `src/app/mod.rs`): when deleting a study for a patient who also has other unprotected local studies (e.g., downloaded prior exams for comparison), asks whether to remove **Only this study**, **Both studies (this + prior)**, or **Only the prior/other study** when 2 studies exist — or presents an interactive multi-study checklist (**Only this study** / **Select all** / **Only priors**) when 3+ studies exist.
+
+### Fixed
+- **PET SUV Computation Accuracy (GitHub Issue #3)** (`src/imaging/suv.rs`, `src/frame.rs`, `src/volume.rs`):
+  - Fixed `Units = BQML` with `DecayCorrection = NONE`: now decays the injected dose to each slice's `AcquisitionDateTime` / `AcquisitionTime` and accounts for mean decay over `ActualFrameDuration (0018,1242)` (`(1 − e^(−λT)) / (λT)`), while guarding multi-frame `NONE` files lacking per-frame timing and preserving Philips `CNTS` scale factors.
+  - Fixed derived / re-reconstructed `START` PET series where `SeriesTime > AcquisitionTime` (which previously inflated F-18 SUV by ~21% per 30 min): now selects the earlier of `SeriesTime` and `AcquisitionTime`.
+  - Fixed DICOM `DT` UTC timezone offsets (`+HHMM`/`-HHMM`/`Z` and `TimezoneOffsetFromUTC (0008,0201)`): reconciles offsets cleanly and rejects ambiguous mixed-clock timestamp pairs instead of reporting inaccurate SUVs.
+  - Normalized per-bed slice `suv_factor` values inside `Volume3D::from_series_checked` so 3D MPR, MIP, and PET Tumour Burden SUV readouts stay consistent across all bed positions.
+- **Auto-Switch to Scroll Tool on Study Open** (`src/app/mod.rs`, `src/app/mpr_sync.rs`): opening or switching to a different study automatically resets the active tool to **Scroll** (and clears any unfinished drawing/stamp state) so you never carry a measurement tool into the next patient's exam by accident.
+
 ## [0.9.51] - 2026-12-31
 
 ### Added
