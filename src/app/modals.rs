@@ -671,6 +671,20 @@ impl ViewerApp {
                             .set_hanging_protocols(&self.hanging_protocols);
                     }
                 }
+                if ui
+                    .checkbox(
+                        &mut self.smart_hanging_enabled,
+                        crate::i18n::l(
+                            "Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels",
+                            "Colgamiento Inteligente: auto-ordenar TC multifase, RM cerebro y filtros TC",
+                        ),
+                    )
+                    .changed()
+                    && let Some(ref db) = self.db
+                {
+                    crate::settings::AppSettings::new(db)
+                        .set_smart_hanging_enabled(self.smart_hanging_enabled);
+                }
 
                 let es_s = self.lang == crate::i18n::Lang::Es;
                 ui.collapsing(
@@ -751,6 +765,206 @@ impl ViewerApp {
                         {
                             crate::settings::AppSettings::new(db)
                                 .set_custom_shortcuts(&self.custom_shortcuts);
+                        }
+                    },
+                );
+
+                ui.collapsing(
+                    crate::i18n::l(
+                        "Mouse Buttons & PACS Profiles",
+                        "Botones del ratón y perfiles PACS",
+                    ),
+                    |ui| {
+                        ui.small(crate::i18n::l(
+                            "Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.",
+                            "Cambia los botones del ratón para igualar tu estación PACS. Las herramientas de ROI siempre mantienen el arrastre izquierdo.",
+                        ));
+                        let mut mouse_changed = false;
+                        ui.horizontal_wrapped(|ui| {
+                            for preset in crate::settings::MousePreset::BUILTIN {
+                                if crate::ui::icons::choice(
+                                    ui,
+                                    self.mouse_bindings.preset == preset,
+                                    preset.label(),
+                                )
+                                .clicked()
+                                {
+                                    let inv = self.mouse_bindings.invert_wheel;
+                                    self.mouse_bindings =
+                                        crate::settings::MouseBindings::from_preset(preset);
+                                    self.mouse_bindings.invert_wheel = inv;
+                                    mouse_changed = true;
+                                }
+                            }
+                        });
+                        ui.add_space(4.0);
+                        let mut draw_btn_combo =
+                            |ui: &mut egui::Ui,
+                             id_salt: &str,
+                             label: &str,
+                             val: &mut crate::settings::MouseButtonAction| {
+                                ui.horizontal(|ui| {
+                                    ui.label(label);
+                                    let before = *val;
+                                    egui::ComboBox::from_id_salt(id_salt)
+                                        .selected_text(val.label())
+                                        .width(170.0)
+                                        .show_ui(ui, |ui| {
+                                            for opt in crate::settings::MouseButtonAction::ALL {
+                                                ui.selectable_value(val, opt, opt.label());
+                                            }
+                                        });
+                                    if *val != before {
+                                        mouse_changed = true;
+                                    }
+                                });
+                            };
+                        let mut left = self.mouse_bindings.left_drag;
+                        let mut right = self.mouse_bindings.right_drag;
+                        let mut middle = self.mouse_bindings.middle_drag;
+                        let mut side_back = self.mouse_bindings.side_back_drag;
+                        let mut side_fwd = self.mouse_bindings.side_forward_drag;
+                        draw_btn_combo(
+                            ui,
+                            "mouse_left_drag",
+                            crate::i18n::l("Left drag:", "Arrastre izq.:"),
+                            &mut left,
+                        );
+                        draw_btn_combo(
+                            ui,
+                            "mouse_right_drag",
+                            crate::i18n::l("Right drag:", "Arrastre der.:"),
+                            &mut right,
+                        );
+                        draw_btn_combo(
+                            ui,
+                            "mouse_middle_drag",
+                            crate::i18n::l("Middle drag:", "Arrastre central:"),
+                            &mut middle,
+                        );
+                        draw_btn_combo(
+                            ui,
+                            "mouse_side_back",
+                            crate::i18n::l("Side Back (Btn 4):", "Botón lateral atrás:"),
+                            &mut side_back,
+                        );
+                        draw_btn_combo(
+                            ui,
+                            "mouse_side_fwd",
+                            crate::i18n::l("Side Forward (Btn 5):", "Botón lateral adelante:"),
+                            &mut side_fwd,
+                        );
+                        if left != self.mouse_bindings.left_drag
+                            || right != self.mouse_bindings.right_drag
+                            || middle != self.mouse_bindings.middle_drag
+                            || side_back != self.mouse_bindings.side_back_drag
+                            || side_fwd != self.mouse_bindings.side_forward_drag
+                        {
+                            self.mouse_bindings.left_drag = left;
+                            self.mouse_bindings.right_drag = right;
+                            self.mouse_bindings.middle_drag = middle;
+                            self.mouse_bindings.side_back_drag = side_back;
+                            self.mouse_bindings.side_forward_drag = side_fwd;
+                            self.mouse_bindings.preset = crate::settings::MousePreset::Custom;
+                        }
+                        ui.horizontal(|ui| {
+                            ui.label(crate::i18n::l("Scroll wheel:", "Rueda del ratón:"));
+                            let before = self.mouse_bindings.wheel;
+                            egui::ComboBox::from_id_salt("mouse_wheel_act")
+                                .selected_text(self.mouse_bindings.wheel.label())
+                                .width(170.0)
+                                .show_ui(ui, |ui| {
+                                    for opt in crate::settings::ScrollWheelAction::ALL {
+                                        ui.selectable_value(
+                                            &mut self.mouse_bindings.wheel,
+                                            opt,
+                                            opt.label(),
+                                        );
+                                    }
+                                });
+                            if self.mouse_bindings.wheel != before {
+                                self.mouse_bindings.preset = crate::settings::MousePreset::Custom;
+                                mouse_changed = true;
+                            }
+                        });
+                        if ui
+                            .checkbox(
+                                &mut self.mouse_bindings.invert_wheel,
+                                crate::i18n::l(
+                                    "Invert scroll wheel direction",
+                                    "Invertir dirección de la rueda",
+                                ),
+                            )
+                            .changed()
+                        {
+                            mouse_changed = true;
+                        }
+                        if mouse_changed
+                            && let Some(ref db) = self.db
+                        {
+                            crate::settings::AppSettings::new(db)
+                                .set_mouse_bindings(&self.mouse_bindings);
+                        }
+                    },
+                );
+
+                ui.collapsing(
+                    crate::i18n::l(
+                        "Automatic Prior-Study Prefetch (PACS / DICOMweb)",
+                        "Precarga Automática de Estudios Previos (PACS / DICOMweb)",
+                    ),
+                    |ui| {
+                        ui.small(crate::i18n::l(
+                            "When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.",
+                            "Al abrir un estudio, busca automáticamente estudios previos del paciente en los servidores PACS / DICOMweb configurados.",
+                        ));
+                        let mut pf_changed = false;
+                        pf_changed |= ui
+                            .checkbox(
+                                &mut self.pacs_prefetch.enabled,
+                                crate::i18n::l(
+                                    "Auto-query PACS / DICOMweb for prior studies",
+                                    "Buscar automáticamente estudios previos en PACS / DICOMweb",
+                                ),
+                            )
+                            .changed();
+                        ui.add_enabled_ui(self.pacs_prefetch.enabled, |ui| {
+                            pf_changed |= ui
+                                .checkbox(
+                                    &mut self.pacs_prefetch.auto_retrieve,
+                                    crate::i18n::l(
+                                        "Automatically retrieve priors into local library",
+                                        "Descargar automáticamente previos a la biblioteca local",
+                                    ),
+                                )
+                                .changed();
+                            pf_changed |= ui
+                                .checkbox(
+                                    &mut self.pacs_prefetch.same_modality_only,
+                                    crate::i18n::l(
+                                        "Match same modality only (e.g. CT with CT)",
+                                        "Solo misma modalidad (p. ej. TC con TC)",
+                                    ),
+                                )
+                                .changed();
+                            ui.horizontal(|ui| {
+                                ui.label(crate::i18n::l(
+                                    "Max priors to prefetch:",
+                                    "Máx. estudios previos:",
+                                ));
+                                pf_changed |= ui
+                                    .add(
+                                        egui::DragValue::new(&mut self.pacs_prefetch.max_priors)
+                                            .range(1..=10),
+                                    )
+                                    .changed();
+                            });
+                        });
+                        if pf_changed
+                            && let Some(ref db) = self.db
+                        {
+                            crate::settings::AppSettings::new(db)
+                                .set_pacs_prefetch(&self.pacs_prefetch);
                         }
                     },
                 );

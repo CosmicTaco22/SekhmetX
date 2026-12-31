@@ -20,10 +20,15 @@ pub struct SuvParameters {
     pub decay_factor: f32,
     pub radionuclide_total_dose: f32,
     pub halflife: f32,
-    /// Injection as DICOM date-time (`YYYYMMDDHHMMSS.FFFFFF`).
+    /// Injection as DICOM date-time (`YYYYMMDDHHMMSS.FFFFFF[±HHMM]`).
     pub radiopharmaceutical_start_datetime: Option<String>,
-    /// Acquisition as DICOM date-time (`YYYYMMDDHHMMSS.FFFFFF`).
+    /// Acquisition/scan reference as DICOM date-time (`YYYYMMDDHHMMSS.FFFFFF[±HHMM]`).
     pub acquisition_datetime: Option<String>,
+    /// Optional dataset-level `TimezoneOffsetFromUTC (0008,0201)` (e.g. `"+0200"`, `"-0500"`).
+    pub timezone_offset_from_utc: Option<String>,
+    /// Actual frame duration in seconds (`ActualFrameDuration (0018,1242)` ÷ 1000), used when
+    /// `DecayCorrection == "NONE"` so undecayed pixel values are matched to mean frame decay.
+    pub frame_duration_secs: f64,
     /// Philips' own SUV scale factor `(7053,1000)`.
     pub philips_factor: f32,
 }
@@ -39,6 +44,8 @@ impl Default for SuvParameters {
             halflife: 0.0,
             radiopharmaceutical_start_datetime: None,
             acquisition_datetime: None,
+            timezone_offset_from_utc: None,
+            frame_duration_secs: 0.0,
             philips_factor: 0.0,
         }
     }
@@ -96,14 +103,20 @@ impl SuvParameters {
 
     /// Computes the PET-to-SUV multiplication factor if all required metadata is valid.
     pub fn compute_factor(&self, is_rgb: bool) -> Option<f64> {
-        let inj_sec = self
-            .radiopharmaceutical_start_datetime
+        let dataset_tz = self
+            .timezone_offset_from_utc
             .as_deref()
-            .and_then(parse_dicom_dt_seconds);
-        let acq_sec = self
-            .acquisition_datetime
-            .as_deref()
-            .and_then(parse_dicom_dt_seconds);
+            .and_then(parse_utc_offset_secs);
+        let (inj_sec, acq_sec) = match (
+            self.radiopharmaceutical_start_datetime.as_deref(),
+            self.acquisition_datetime.as_deref(),
+        ) {
+            (Some(inj), Some(acq)) => match parse_dicom_dt_pair(inj, acq, dataset_tz) {
+                Some((i, a)) => (Some(i), Some(a)),
+                None => (None, None),
+            },
+            _ => (None, None),
+        };
         let has_times = inj_sec.is_some() && acq_sec.is_some();
 
         let avail = SuvComputation::availability(
@@ -120,12 +133,13 @@ impl SuvParameters {
             return None;
         }
 
-        let (corrected_dose, df_override) = SuvComputation::corrected_dose(
+        let (corrected_dose, df_override) = SuvComputation::corrected_dose_with_duration(
             self.decay_correction.as_deref(),
             self.radionuclide_total_dose,
             self.halflife,
             inj_sec,
             acq_sec,
+            self.frame_duration_secs,
         );
         let decay_factor = df_override.unwrap_or(self.decay_factor);
 
@@ -155,9 +169,31 @@ impl SuvParameters {
     }
 }
 
-/// Parses a DICOM DT (`YYYYMMDDHHMMSS[.FFFFFF]`) into seconds since Unix epoch (approximate
-/// calendar days + exact time of day), suitable for elapsed-time differences.
-pub fn parse_dicom_dt_seconds(dt: &str) -> Option<f64> {
+/// Parses a DICOM UTC offset (`+HHMM`, `-HHMM`, or `Z`) into signed seconds east of UTC.
+pub fn parse_utc_offset_secs(raw: &str) -> Option<i32> {
+    let s = raw.trim();
+    if s.eq_ignore_ascii_case("Z") {
+        return Some(0);
+    }
+    if s.len() != 5 {
+        return None;
+    }
+    let sign = match s.as_bytes()[0] {
+        b'+' => 1,
+        b'-' => -1,
+        _ => return None,
+    };
+    let hh: i32 = s.get(1..3)?.parse().ok()?;
+    let mm: i32 = s.get(3..5)?.parse().ok()?;
+    if !(0..=23).contains(&hh) || !(0..=59).contains(&mm) {
+        return None;
+    }
+    Some(sign * (hh * 3600 + mm * 60))
+}
+
+/// Parses a DICOM DT (`YYYYMMDDHHMMSS[.FFFFFF][±HHMM]`) into `(seconds, optional_utc_offset_secs)`.
+/// When a UTC offset is present, `seconds` is already converted to UTC (`local - offset`).
+pub fn parse_dicom_dt(dt: &str) -> Option<(f64, Option<i32>)> {
     let s = dt.trim();
     if s.len() < 14 {
         return None;
@@ -167,15 +203,23 @@ pub fn parse_dicom_dt_seconds(dt: &str) -> Option<f64> {
     let day: i64 = s.get(6..8)?.parse().ok()?;
     let hour: i64 = s.get(8..10)?.parse().ok()?;
     let min: i64 = s.get(10..12)?.parse().ok()?;
-    // Seconds may include a fractional part (e.g. "30.125")
-    let sec_str = s.get(12..)?;
-    // Stop at timezone (+/-) if present
-    let sec_end = sec_str
-        .find(['+', '-'])
-        .unwrap_or(sec_str.len());
-    let sec: f64 = sec_str[..sec_end].parse().ok()?;
-
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+    if !(1..=12).contains(&month)
+        || !(1..=31).contains(&day)
+        || !(0..=23).contains(&hour)
+        || !(0..=59).contains(&min)
+    {
+        return None;
+    }
+    let tail = s.get(12..)?;
+    let (sec_str, tz_opt) = match tail.find(['+', '-', 'Z', 'z']) {
+        Some(idx) => {
+            let off = parse_utc_offset_secs(&tail[idx..])?;
+            (&tail[..idx], Some(off))
+        }
+        None => (tail, None),
+    };
+    let sec: f64 = sec_str.parse().ok()?;
+    if !sec.is_finite() || !(0.0..=60.999_999).contains(&sec) {
         return None;
     }
 
@@ -188,12 +232,50 @@ pub fn parse_dicom_dt_seconds(dt: &str) -> Option<f64> {
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     let days = era * 146_097 + doe - 719_468;
 
-    Some((days * 86_400 + hour * 3_600 + min * 60) as f64 + sec)
+    let mut secs = (days * 86_400 + hour * 3_600 + min * 60) as f64 + sec;
+    if let Some(off) = tz_opt {
+        secs -= off as f64;
+    }
+    Some((secs, tz_opt))
+}
+
+/// Parses a DICOM DT (`YYYYMMDDHHMMSS[.FFFFFF][±HHMM]`) into seconds since Unix epoch,
+/// applying any explicit UTC offset.
+pub fn parse_dicom_dt_seconds(dt: &str) -> Option<f64> {
+    parse_dicom_dt(dt).map(|(secs, _)| secs)
+}
+
+/// Parses an injection/acquisition timestamp pair on a consistent clock.
+///
+/// - If both carry UTC offsets, both are already normalized to UTC.
+/// - If neither carries a UTC offset, both share the scanner's local clock.
+/// - If only one carries a UTC offset, `dataset_tz_offset_secs` (`TimezoneOffsetFromUTC (0008,0201)`)
+///   is applied to the offset-less timestamp; if that tag is absent, returns `None` rather than
+///   computing an ambiguous multi-hour offset error.
+pub fn parse_dicom_dt_pair(
+    inj_dt: &str,
+    acq_dt: &str,
+    dataset_tz_offset_secs: Option<i32>,
+) -> Option<(f64, f64)> {
+    let (mut inj, inj_tz) = parse_dicom_dt(inj_dt)?;
+    let (mut acq, acq_tz) = parse_dicom_dt(acq_dt)?;
+    match (inj_tz, acq_tz) {
+        (Some(_), Some(_)) | (None, None) => Some((inj, acq)),
+        (Some(_), None) => {
+            let off = dataset_tz_offset_secs?;
+            acq -= off as f64;
+            Some((inj, acq))
+        }
+        (None, Some(_)) => {
+            let off = dataset_tz_offset_secs?;
+            inj -= off as f64;
+            Some((inj, acq))
+        }
+    }
 }
 
 /// What deciding whether an image has SUV found: whether it has, and whether
-/// the dose correction has to run first (`ADMIN` and `NONE`, which need no
-/// acquisition time).
+/// pixel values are already decay-corrected back to administration (`ADMIN`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SuvAvailability {
     pub has_suv: bool,
@@ -205,14 +287,28 @@ pub struct SuvAvailability {
 pub struct SuvComputation;
 
 impl SuvComputation {
-    /// The dose and decay factor after correction.
-    ///
-    /// `ADMIN` and `NONE` mean the pixel values were not decay corrected back to
-    /// the injection time, so the dose applies as injected, with a factor of one;
-    /// `None` `decay_factor` means it is left as it is. Otherwise the dose decays
-    /// over the time from injection to acquisition; without a half-life or with
-    /// an acquisition before the injection there is no usable correction, and
-    /// the dose is zero, which callers read as "no SUV".
+    /// Exact mean fraction of initial activity observed during an undecayed frame
+    /// of duration `frame_duration_secs`:
+    /// `(1 - exp(-lambda * T)) / (lambda * T)`, where `lambda = ln(2) / halflife`.
+    /// Returns `1.0` when `frame_duration_secs <= 0` or `halflife_secs <= 0`.
+    pub fn frame_mean_decay_fraction(halflife_secs: f64, frame_duration_secs: f64) -> f64 {
+        if !halflife_secs.is_finite()
+            || !frame_duration_secs.is_finite()
+            || halflife_secs <= 0.0
+            || frame_duration_secs <= 0.0
+        {
+            return 1.0;
+        }
+        let x = std::f64::consts::LN_2 * frame_duration_secs / halflife_secs;
+        if x < 1e-9 {
+            1.0 - 0.5 * x
+        } else {
+            -(-x).exp_m1() / x
+        }
+    }
+
+    /// Backwards-compatible wrapper for zero frame duration.
+    #[allow(dead_code)]
     pub fn corrected_dose(
         decay_correction: Option<&str>,
         dose: f32,
@@ -220,15 +316,51 @@ impl SuvComputation {
         injection_secs: Option<f64>,
         acquisition_secs: Option<f64>,
     ) -> (f32, Option<f32>) {
-        if let Some(dc) = decay_correction
-            && (dc == "ADMIN" || dc == "NONE")
-        {
+        Self::corrected_dose_with_duration(
+            decay_correction,
+            dose,
+            halflife,
+            injection_secs,
+            acquisition_secs,
+            0.0,
+        )
+    }
+
+    /// The dose and optional decay-factor override after decay correction.
+    ///
+    /// - `ADMIN`: pixel values were already decay-corrected back to injection time,
+    ///   so the full injected dose applies with factor `1.0`.
+    /// - `NONE`: pixel values were NOT decay-corrected, so each frame measures the
+    ///   mean activity over `[t_acq, t_acq + frame_duration]`. The dose therefore
+    ///   decays from injection to `t_acq` and is multiplied by
+    ///   [`Self::frame_mean_decay_fraction`], with decay-factor override `1.0`.
+    /// - `START`: pixel values were decay-corrected to scan start, so the dose decays
+    ///   from injection to scan start (`decay_factor` left as provided).
+    pub fn corrected_dose_with_duration(
+        decay_correction: Option<&str>,
+        dose: f32,
+        halflife: f32,
+        injection_secs: Option<f64>,
+        acquisition_secs: Option<f64>,
+        frame_duration_secs: f64,
+    ) -> (f32, Option<f32>) {
+        if let Some("ADMIN") = decay_correction {
             return (dose, Some(1.0));
         }
-        let elapsed = (-Self::interval(injection_secs, acquisition_secs)) as f32;
-        if halflife > 0.0 && elapsed > 0.0 {
-            // Float arithmetic in the exponent, exponential and product in double (matching IsiX).
-            let exp_arg = (-elapsed * 2.0_f32.ln() / halflife) as f64;
+        let elapsed = -Self::interval(injection_secs, acquisition_secs);
+        if decay_correction == Some("NONE") {
+            if halflife > 0.0 && elapsed.is_finite() && elapsed >= 0.0 {
+                let lambda = std::f64::consts::LN_2 / (halflife as f64);
+                let mean_frac =
+                    Self::frame_mean_decay_fraction(halflife as f64, frame_duration_secs);
+                let eff_dose = (dose as f64) * (-lambda * elapsed).exp() * mean_frac;
+                return (eff_dose as f32, Some(1.0));
+            }
+            return (0.0, Some(1.0));
+        }
+        let elapsed_f32 = elapsed as f32;
+        if halflife > 0.0 && elapsed_f32 > 0.0 {
+            let exp_arg = (-elapsed_f32 * 2.0_f32.ln() / halflife) as f64;
             return (((dose as f64) * exp_arg.exp()) as f32, None);
         }
         (0.0, None)
@@ -236,7 +368,7 @@ impl SuvComputation {
 
     /// An image has SUV when its values are activity concentrations (`BQML`, or
     /// Philips `CNTS` with a scale factor), its decay correction is one SUV can
-    /// undo, it has a dose, and it is not colour.
+    /// handle (`START`, `ADMIN`, or `NONE`), it has a valid dose/times, and it is not colour.
     #[allow(clippy::too_many_arguments)]
     pub fn availability(
         units: Option<&str>,
@@ -255,8 +387,15 @@ impl SuvComputation {
         if !matches!(units, Some("BQML") | Some("CNTS")) {
             return none;
         }
-        if units == Some("CNTS") && philips_factor == 0.0 {
-            return none;
+        if units == Some("CNTS") {
+            if philips_factor <= 0.0 || !philips_factor.is_finite() {
+                return none;
+            }
+            // Philips' private SUV scale factor (7053,1000) directly maps CNTS -> SUV.
+            return SuvAvailability {
+                has_suv: !is_rgb,
+                corrects_dose: false,
+            };
         }
         let Some(dc) = decay_correction else {
             return none;
@@ -264,13 +403,16 @@ impl SuvComputation {
         if !matches!(dc, "START" | "NONE" | "ADMIN") {
             return none;
         }
-        let corrects = dc == "NONE" || dc == "ADMIN";
-        if !corrects && (decay_factor == 0.0 || halflife <= 0.0 || !has_injection_and_acquisition) {
+        let is_admin = dc == "ADMIN";
+        if !is_admin && (halflife <= 0.0 || !has_injection_and_acquisition) {
+            return none;
+        }
+        if dc == "START" && decay_factor == 0.0 {
             return none;
         }
         SuvAvailability {
             has_suv: dose > 0.0 && !is_rgb,
-            corrects_dose: corrects,
+            corrects_dose: is_admin,
         }
     }
 
@@ -773,7 +915,7 @@ mod tests {
             halflife: 6586.2,
             radiopharmaceutical_start_datetime: Some("20261118090000.000000".to_string()),
             acquisition_datetime: Some("20261118100000.000000".to_string()),
-            philips_factor: 0.0,
+            ..Default::default()
         };
         let factor = params.compute_factor(false).expect("valid FDG SUV factor");
         // Decayed dose = 370e6 * exp(-3600 * ln(2) / 6586.2) ≈ 253.40e6 Bq
@@ -790,12 +932,83 @@ mod tests {
             decay_factor: 1.0,
             radionuclide_total_dose: 400_000_000.0,
             halflife: 6586.2,
-            radiopharmaceutical_start_datetime: None,
-            acquisition_datetime: None,
-            philips_factor: 0.0,
+            ..Default::default()
         };
         let factor = params.compute_factor(false).expect("ADMIN SUV factor");
         assert!((factor - 80_000.0 / 400_000_000.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn suv_decay_correction_none_decays_to_acquisition_and_frame_duration() {
+        // 70 kg patient, 370 MBq F-18 (T1/2 = 6586.2 s), 1 hour elapsed (3600 s).
+        // True concentration at 1h for SUV=1.0 is (370e6 / 70000) * 2^(-3600/6586.2) ≈ 3619.99 Bq/mL.
+        let conc_1h = (370_000_000.0 / 70_000.0) * (-3600.0 * std::f64::consts::LN_2 / 6586.2).exp();
+        let params = SuvParameters {
+            patients_weight: 70.0,
+            units: Some("BQML".to_string()),
+            decay_correction: Some("NONE".to_string()),
+            decay_factor: 1.0,
+            radionuclide_total_dose: 370_000_000.0,
+            halflife: 6586.2,
+            radiopharmaceutical_start_datetime: Some("20261118090000".to_string()),
+            acquisition_datetime: Some("20261118100000".to_string()),
+            frame_duration_secs: 0.0,
+            ..Default::default()
+        };
+        let f_none = params.compute_factor(false).expect("NONE SUV factor");
+        assert!((conc_1h * f_none - 1.0).abs() < 1e-4, "SUV={}", conc_1h * f_none);
+
+        // Over a frame equal to 1 half-life, mean observed activity is 1/(2 ln 2) ≈ 0.7213475 of start.
+        let mean_frac = SuvComputation::frame_mean_decay_fraction(6586.2, 6586.2);
+        assert!((mean_frac - 0.5 / std::f64::consts::LN_2).abs() < 1e-7);
+        let mut p_dur = params.clone();
+        p_dur.frame_duration_secs = 6586.2;
+        let f_dur = p_dur.compute_factor(false).expect("NONE + frame duration");
+        assert!((conc_1h * mean_frac * f_dur - 1.0).abs() < 1e-4);
+
+        // Missing half-life or inverted acquisition time -> None for BQML NONE.
+        let mut bad_hl = params.clone();
+        bad_hl.halflife = 0.0;
+        assert!(bad_hl.compute_factor(false).is_none());
+        let mut bad_time = params;
+        bad_time.acquisition_datetime = Some("20261118080000".to_string());
+        assert!(bad_time.compute_factor(false).is_none());
+
+        // Philips CNTS with explicit scale factor still works regardless of decay times.
+        let philips = SuvParameters {
+            units: Some("CNTS".to_string()),
+            decay_correction: Some("NONE".to_string()),
+            philips_factor: 0.25,
+            ..Default::default()
+        };
+        assert_eq!(philips.compute_factor(false), Some(0.25));
+    }
+
+    #[test]
+    fn suv_respects_utc_offsets_and_rejects_ambiguous_mixed_clocks() {
+        // 09:00:00+0200 == 07:00:00 UTC; 08:00:00+0000 == 08:00:00 UTC -> exactly 3600 s elapsed!
+        let mut params = SuvParameters {
+            patients_weight: 70.0,
+            units: Some("BQML".to_string()),
+            decay_correction: Some("START".to_string()),
+            decay_factor: 1.0,
+            radionuclide_total_dose: 370_000_000.0,
+            halflife: 6586.2,
+            radiopharmaceutical_start_datetime: Some("20261118090000+0200".to_string()),
+            acquisition_datetime: Some("20261118080000+0000".to_string()),
+            ..Default::default()
+        };
+        let f_both_tz = params.compute_factor(false).expect("both UTC offsets");
+        assert!((f_both_tz - 0.00027624).abs() < 1e-6, "got {f_both_tz}");
+
+        // Injection has +0200, acquisition has NO offset, and dataset TimezoneOffsetFromUTC is missing -> reject!
+        params.acquisition_datetime = Some("20261118100000".to_string());
+        assert!(params.compute_factor(false).is_none());
+
+        // Supplying dataset TimezoneOffsetFromUTC = +0200 resolves acquisition as 10:00:00+0200 (1h after 09:00:00+0200).
+        params.timezone_offset_from_utc = Some("+0200".to_string());
+        let f_dataset_tz = params.compute_factor(false).expect("dataset UTC offset");
+        assert!((f_dataset_tz - 0.00027624).abs() < 1e-6, "got {f_dataset_tz}");
     }
 
     #[test]

@@ -947,6 +947,185 @@ fn compute_mr_angio(
     }
 }
 
+/// Suggests the best pre-contrast / non-contrast CT series in `study` for 3D Digital
+/// Subtraction CTA against `active_ri`, or returns `None` if no suitable candidate exists.
+pub fn suggest_pre_contrast_series(
+    study: &crate::dicom_index::Study,
+    active_ri: usize,
+) -> Option<usize> {
+    let mut best: Option<(usize, i32, usize)> = None;
+    for (ri, s) in study.series.iter().enumerate() {
+        if ri == active_ri || !s.modality.eq_ignore_ascii_case("CT") || s.slices.len() < 8 {
+            continue;
+        }
+        let d = s.description.to_ascii_lowercase();
+        let is_aux = ["scout", "topo", "localiz", "dose", "surview", "mip", "3d"]
+            .iter()
+            .any(|k| d.contains(k));
+        if is_aux {
+            continue;
+        }
+        let score = if crate::imaging::smart_hanging::classify_ct_phase(s)
+            == Some(crate::imaging::smart_hanging::SmartSlot::CtNonContrast)
+        {
+            100
+        } else if ["arter", "angio", "cta", "ven", "portal", "delay", "post", "+c"]
+            .iter()
+            .any(|k| d.contains(k))
+        {
+            10
+        } else {
+            40
+        };
+        let replace = match best {
+            None => true,
+            Some((_, bs, bn)) => score > bs || (score == bs && s.slices.len() > bn),
+        };
+        if replace {
+            best = Some((ri, score, s.slices.len()));
+        }
+    }
+    best.map(|(ri, _, _)| ri)
+}
+
+/// Performs true **3D Digital Subtraction CTA (`Post-Contrast − Pre-Contrast`)**:
+///
+/// 1. Rigidly registers `pre_volume` onto `post_volume` in 3D patient (LPS) space via
+///    [`crate::volume::RigidTransform3D::register`].
+/// 2. Trilinearly resamples `pre_volume` onto every voxel of `post_volume` in parallel.
+/// 3. Computes a motion-tolerant 3×3×3 local-max of `pre_volume` to eliminate sub-voxel
+///    cortical edge ghosting around skull base, cervical spine, ribs, and pelvis.
+/// 4. Removes every voxel that was already high-density in `pre_volume` (cortical bone,
+///    trabecular bone, skull base, pre-existing calcifications) unless strong contrast
+///    enhancement (`post − pre_local_max >= vessel_delta_hu`) proves it is an active
+///    contrast-filled vessel (protecting petrous/cavernous ICA & vertebral arteries).
+/// 5. Returns a 100% undoable [`AngioResult`] (`BoneRemovalEdit`) ready for 3D MIP / 3D VR.
+pub fn compute_subtraction_cta(
+    post_volume: &Volume3D,
+    pre_volume: &Volume3D,
+    study_uid: String,
+    series_uid: String,
+    opts: AngioOptions,
+) -> Option<AngioResult> {
+    let w = post_volume.width;
+    let h = post_volume.height;
+    let d = post_volume.depth;
+    if w < 4 || h < 4 || d < 2 {
+        return None;
+    }
+    let plane = w * h;
+    let total = plane * d;
+    if post_volume.voxels.len() < total {
+        return None;
+    }
+
+    let reg = crate::volume::RigidTransform3D::register(post_volume, pre_volume);
+
+    // Resample pre-contrast volume onto post-contrast voxel grid in parallel.
+    let mut pre_resampled = vec![-1000.0f32; total];
+    pre_resampled
+        .par_chunks_mut(plane)
+        .enumerate()
+        .for_each(|(z, slice_out)| {
+            for y in 0..h {
+                for x in 0..w {
+                    let pt_post = post_volume.voxel_to_lps([x as f64, y as f64, z as f64]);
+                    let pt_pre = reg.transform_point(pt_post);
+                    slice_out[y * w + x] = pre_volume.sample_lps(pt_pre).unwrap_or(-1000.0);
+                }
+            }
+        });
+
+    let aggr = opts.aggressiveness.clamp(-1.0, 1.0);
+    // Bone HU threshold on the pre-contrast scan (catches both cortical & trabecular bone).
+    let pre_bone_hu = 140.0 - 30.0 * aggr;
+    // Minimum post-pre jump (HU) that proves contrast enhancement inside a vessel.
+    let vessel_delta_hu = 95.0 - 15.0 * aggr;
+    let fill_val = CtBoneRemoval::AIR;
+
+    let slice_patches: Vec<(Option<BoneRemovalSlice>, f32)> = (0..d)
+        .into_par_iter()
+        .map(|z| {
+            let base = z * plane;
+            let z0 = z.saturating_sub(1);
+            let z1 = (z + 1).min(d - 1);
+            let mut pix = vec![0.0f32; plane];
+            let mut rm_mask = vec![0u8; plane];
+            let mut peak_art = 0.0f32;
+
+            for y in 0..h {
+                let y0 = y.saturating_sub(1);
+                let y1 = (y + 1).min(h - 1);
+                for x in 0..w {
+                    let i = y * w + x;
+                    let post_v = post_volume.voxel_at(base + i);
+                    pix[i] = post_v;
+
+                    let pre_v = pre_resampled[base + i];
+                    // Compute 3×3×3 local max of pre-contrast scan for motion-tolerant bone edge masking.
+                    let x0 = x.saturating_sub(1);
+                    let x1 = (x + 1).min(w - 1);
+                    let mut pre_max = pre_v;
+                    for zz in z0..=z1 {
+                        let zb = zz * plane;
+                        for yy in y0..=y1 {
+                            let row = zb + yy * w;
+                            for xx in x0..=x1 {
+                                let pv = pre_resampled[row + xx];
+                                if pv > pre_max {
+                                    pre_max = pv;
+                                }
+                            }
+                        }
+                    }
+
+                    let enhancement = post_v - pre_max;
+                    let is_pre_bone = pre_v >= pre_bone_hu
+                        || (pre_max >= pre_bone_hu && post_v < 240.0 && enhancement < 55.0);
+                    let is_enhancing_vessel = enhancement >= vessel_delta_hu && post_v >= 140.0;
+
+                    if is_pre_bone && !is_enhancing_vessel {
+                        rm_mask[i] = 255;
+                    } else if post_v > peak_art && enhancement >= 70.0 && post_v < 1500.0 {
+                        peak_art = post_v;
+                    }
+                }
+            }
+            let patch = BoneRemovalSlice::from_mask(z, w, h, &pix, &rm_mask, fill_val);
+            (patch, peak_art)
+        })
+        .collect();
+
+    let mut slices = Vec::new();
+    let mut peak_arterial = 0.0f32;
+    for (patch, pk) in slice_patches {
+        if pk > peak_arterial {
+            peak_arterial = pk;
+        }
+        if let Some(sl) = patch {
+            slices.push(sl);
+        }
+    }
+
+    let voxel_cm3 = (post_volume.spacing[0] * post_volume.spacing[1] * post_volume.spacing[2])
+        .abs()
+        / 1000.0;
+    let edit = BoneRemovalEdit {
+        study_uid,
+        series_uid,
+        slices,
+    };
+    let removed_cm3 = edit.total_voxels() as f64 * voxel_cm3;
+    Some(AngioResult {
+        profile: opts.profile,
+        edit,
+        removed_cm3,
+        peak_arterial_signal: peak_arterial,
+        contrast_detected: peak_arterial >= 150.0,
+        recommended_window: opts.profile.default_window(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1143,5 +1322,84 @@ mod tests {
         assert_eq!(AngioProfile::suggest("CT", "Runoff Lower Extremity"), AngioProfile::CtGeneral);
         assert_eq!(AngioProfile::suggest("MR", "3D TOF MRA Brain"), AngioProfile::MrBrainTof);
         assert_eq!(AngioProfile::suggest("MR", "CE-MRA Renal Aorta"), AngioProfile::MrNeckBody);
+    }
+
+    #[test]
+    fn subtraction_cta_erases_bone_and_preserves_contrast_artery_with_exact_undo() {
+        // 24×24×10 synthetic Head CTA + Pre-contrast pair sharing FrameOfReferenceUID:
+        // - Skull base bone slab at x=4..10, y=8..16: 900 HU on BOTH pre and post
+        // - Petrous ICA immediately adjacent at x=12..14, y=10..13: 45 HU pre -> 360 HU post!
+        let mut pre = make_volume(24, 24, 10, [1.0, 1.0, 1.0], 35.0);
+        pre.frame_of_reference_uid = Some("1.2.3.FOR".into());
+        let mut post = pre.clone();
+
+        for z in 1..9 {
+            for y in 8..16 {
+                for x in 4..10 {
+                    let idx = (z * 24 + y) * 24 + x;
+                    pre.voxels[idx] = 900;
+                    post.voxels[idx] = 900;
+                }
+            }
+            for y in 10..13 {
+                for x in 12..15 {
+                    let idx = (z * 24 + y) * 24 + x;
+                    pre.voxels[idx] = 45;
+                    post.voxels[idx] = 360;
+                }
+            }
+        }
+
+        let res = compute_subtraction_cta(
+            &post,
+            &pre,
+            "st".into(),
+            "se".into(),
+            AngioOptions {
+                profile: AngioProfile::CtBrain,
+                ..Default::default()
+            },
+        )
+        .expect("subtraction CTA result");
+
+        assert!(res.contrast_detected);
+        assert!(res.peak_arterial_signal >= 350.0);
+        assert!(res.removed_cm3 > 0.2);
+
+        let orig = post.voxels.clone();
+        for sl in &res.edit.slices {
+            sl.write_to_volume(&mut post, true);
+        }
+        // Skull base bone erased to air (-1024 HU)
+        assert!(post.voxel_at((5 * 24 + 12) * 24 + 6) < -900.0);
+        // Contrast-filled ICA completely preserved at 360 HU!
+        assert_eq!(post.voxel_at((5 * 24 + 11) * 24 + 13), 360.0);
+
+        // 1-click Undo restores bit-exact post-contrast volume
+        for sl in &res.edit.slices {
+            sl.write_to_volume(&mut post, false);
+        }
+        assert_eq!(post.voxels, orig);
+    }
+
+    #[test]
+    fn suggest_pre_contrast_series_prefers_non_contrast_ct() {
+        use crate::dicom_index::{Series, SliceRef, Study};
+        let mk = |desc: &str| Series {
+            modality: "CT".into(),
+            description: desc.into(),
+            slices: (0..20).map(|_| SliceRef::default()).collect(),
+            ..Default::default()
+        };
+        let st = Study {
+            series: vec![
+                mk("Scout Topogram"),
+                mk("CTA Head Arterial"),
+                mk("Head Non-Contrast Basal"),
+                mk("Head Venous"),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(suggest_pre_contrast_series(&st, 1), Some(2));
     }
 }

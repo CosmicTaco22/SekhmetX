@@ -1059,6 +1059,103 @@ impl ViewerApp {
                             }
                         });
 
+                        if self.angio_opts.profile.is_ct()
+                            && let Some((si, active_ri)) = self.viewports[vp_idx].selected
+                        {
+                            let (suggested_pre, pre_candidates): (
+                                Option<usize>,
+                                Vec<(usize, String)>,
+                            ) = self
+                                .study_at(si)
+                                .map(|st| {
+                                    let suggested =
+                                        crate::imaging::angio::suggest_pre_contrast_series(
+                                            st, active_ri,
+                                        );
+                                    let list = st
+                                        .series
+                                        .iter()
+                                        .enumerate()
+                                        .filter(|&(ri, s)| {
+                                            ri != active_ri
+                                                && s.modality.eq_ignore_ascii_case("CT")
+                                                && s.slices.len() >= 8
+                                        })
+                                        .map(|(ri, s)| {
+                                            (
+                                                ri,
+                                                format!(
+                                                    "#{} {} ({} sl)",
+                                                    s.number,
+                                                    if s.description.is_empty() {
+                                                        "CT"
+                                                    } else {
+                                                        &s.description
+                                                    },
+                                                    s.slices.len()
+                                                ),
+                                            )
+                                        })
+                                        .collect();
+                                    (suggested, list)
+                                })
+                                .unwrap_or((None, Vec::new()));
+                            if self.angio_pre_series.is_none()
+                                || self.angio_pre_series == Some(active_ri)
+                            {
+                                self.angio_pre_series = suggested_pre;
+                            }
+                            if !pre_candidates.is_empty() {
+                                ui.separator();
+                                ui.label(
+                                    egui::RichText::new(crate::i18n::l(
+                                        "3D Digital Subtraction CTA (Pre − Post)",
+                                        "AngioTC por Sustracción Digital 3D (Pre − Post)",
+                                    ))
+                                    .small()
+                                    .strong(),
+                                );
+                                let sel_lbl = self
+                                    .angio_pre_series
+                                    .and_then(|pri| {
+                                        pre_candidates.iter().find(|(i, _)| *i == pri)
+                                    })
+                                    .map(|(_, l)| l.clone())
+                                    .unwrap_or_else(|| {
+                                        crate::i18n::l("Select pre-contrast…", "Elegir sin contraste…")
+                                            .to_string()
+                                    });
+                                egui::ComboBox::from_id_salt("angio_pre_series_combo")
+                                    .selected_text(sel_lbl)
+                                    .width(240.0)
+                                    .show_ui(ui, |ui| {
+                                        for (ri, lbl) in &pre_candidates {
+                                            ui.selectable_value(
+                                                &mut self.angio_pre_series,
+                                                Some(*ri),
+                                                lbl,
+                                            );
+                                        }
+                                    });
+                                if let Some(pre_ri) = self.angio_pre_series {
+                                    ui.add_enabled_ui(
+                                        !angio_busy && self.bone_removal_rx.is_none(),
+                                        |ui| {
+                                            if ui
+                                                .button(crate::i18n::l(
+                                                    "Run 3D Subtraction (Pre − Post)",
+                                                    "Ejecutar Sustracción 3D (Pre − Post)",
+                                                ))
+                                                .clicked()
+                                            {
+                                                self.start_subtraction_cta(vp_idx, pre_ri);
+                                            }
+                                        },
+                                    );
+                                }
+                            }
+                        }
+
                         if angio_busy {
                             ui.horizontal(|ui| {
                                 ui.spinner();
@@ -1504,6 +1601,25 @@ impl ViewerApp {
                         if ui.button(t2_lbl).clicked() {
                             self.generate_mr_map(si, ri, false);
                             ui.close();
+                        }
+                    }
+                    if let Some((si, _)) = self.active_cell().selected {
+                        let has_smart = self
+                            .study_at(si)
+                            .and_then(crate::imaging::smart_hanging::plan_smart_hanging)
+                            .is_some();
+                        if has_smart {
+                            ui.separator();
+                            if ui
+                                .button(crate::i18n::l(
+                                    "Smart Hanging (Auto-Arrange Phases / Sequences)",
+                                    "Colgamiento Inteligente (Auto-ordenar Fases / Secuencias)",
+                                ))
+                                .clicked()
+                            {
+                                self.apply_smart_hanging_for_study(si);
+                                ui.close();
+                            }
                         }
                     }
                     if let Some((si, _)) = self.active_cell().selected

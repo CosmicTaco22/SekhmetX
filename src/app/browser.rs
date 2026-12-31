@@ -1653,6 +1653,8 @@ impl ViewerApp {
         let mut open_series: Option<(usize, usize)> = None;
         let mut tile_study: Option<usize> = None;
         let mut compare_studies: Option<Vec<usize>> = None;
+        let mut prefetch_study: Option<(usize, bool)> = None;
+        let mut retrieve_remote_prior_uid: Option<String> = None;
         let mut remove_uid: Option<String> = None;
         let mut remove_uids: Option<Vec<String>> = None;
         let mut album_action: Option<crate::app::AlbumAction> = None;
@@ -2647,7 +2649,23 @@ impl ViewerApp {
                 Vec::new()
             };
             priors.sort_by(|&a, &b| index.studies[b].date.cmp(&index.studies[a].date));
-            if !priors.is_empty() {
+            let has_pacs_cfg = !self.pacs_nodes.is_empty() || !self.dicomweb_servers.is_empty();
+            let current_uid = st.uid.clone();
+            let remote_for_cur = self.remote_priors_for.as_deref() == Some(current_uid.as_str());
+            let remote_list = if remote_for_cur {
+                self.remote_priors.clone()
+            } else {
+                Vec::new()
+            };
+            let mut retrieve_remote_uid: Option<String> = None;
+            let mut check_pacs_priors = false;
+            if self.pacs_prefetch.enabled
+                && has_pacs_cfg
+                && !self.prefetched_study_uids.contains(&current_uid)
+            {
+                check_pacs_priors = true;
+            }
+            if !priors.is_empty() || !remote_list.is_empty() || has_pacs_cfg {
                 let left_w = (rest.width() - details_w - 8.0).max(120.0);
                 egui::ScrollArea::horizontal()
                     .id_salt("db_prior_studies_bar")
@@ -2655,16 +2673,18 @@ impl ViewerApp {
                     .max_height(26.0)
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            ui.label(
-                                egui::RichText::new(crate::i18n::lf(
-                                    "Priors ({n}):",
-                                    "Previos ({n}):",
-                                    &[("n", &priors.len())],
-                                ))
-                                .size(11.0)
-                                .strong()
-                                .color(theme::accent_bright()),
-                            );
+                            if !priors.is_empty() || !remote_list.is_empty() {
+                                ui.label(
+                                    egui::RichText::new(crate::i18n::lf(
+                                        "Priors ({n}):",
+                                        "Previos ({n}):",
+                                        &[("n", &(priors.len() + remote_list.len()))],
+                                    ))
+                                    .size(11.0)
+                                    .strong()
+                                    .color(theme::accent_bright()),
+                                );
+                            }
                             for p_si in priors {
                                 let pst = &index.studies[p_si];
                                 let p_desc: String = pst.description.chars().take(18).collect();
@@ -2683,8 +2703,49 @@ impl ViewerApp {
                                     compare_studies = Some(vec![si, p_si]);
                                 }
                             }
+                            for rp in &remote_list {
+                                let r_desc: String =
+                                    rp.study.description.chars().take(18).collect();
+                                let r_lbl = if rp.retrieving {
+                                    format!(
+                                        "⏳ {} {}",
+                                        rp.study.study_date, r_desc
+                                    )
+                                } else {
+                                    format!(
+                                        "☁ ↓ {} {} ({})",
+                                        rp.study.study_date, r_desc, rp.source_name
+                                    )
+                                };
+                                if ui
+                                    .add_enabled(!rp.retrieving, egui::Button::new(r_lbl).small())
+                                    .on_hover_text(crate::i18n::l(
+                                        "Download this prior study from PACS into the local library",
+                                        "Descargar este estudio previo desde PACS a la biblioteca local",
+                                    ))
+                                    .clicked()
+                                {
+                                    retrieve_remote_uid = Some(rp.study.study_uid.clone());
+                                }
+                            }
+                            if has_pacs_cfg
+                                && ui
+                                    .small_button(crate::i18n::l(
+                                        "☁ Check PACS Priors",
+                                        "☁ Buscar Previos PACS",
+                                    ))
+                                    .clicked()
+                            {
+                                check_pacs_priors = true;
+                            }
                         });
                     });
+            }
+            if check_pacs_priors {
+                prefetch_study = Some((si, true));
+            }
+            if let Some(uid) = retrieve_remote_uid {
+                retrieve_remote_prior_uid = Some(uid);
             }
             egui::ScrollArea::horizontal()
                 .id_salt("db_series_grid")
@@ -2756,6 +2817,12 @@ impl ViewerApp {
         }
 
         self.flush_thumb_jobs(thumb_jobs);
+        if let Some((si, force)) = prefetch_study {
+            self.trigger_prior_prefetch_for_study(si, force, ui.ctx());
+        }
+        if let Some(uid) = retrieve_remote_prior_uid {
+            self.retrieve_remote_prior(&uid, ui.ctx());
+        }
         if let Some(action) = album_action {
             self.apply_album_action(action);
         }

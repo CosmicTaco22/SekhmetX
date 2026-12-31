@@ -1601,3 +1601,69 @@ Quick view:	Vista rápida:
 Thick MIP	MIP Espesso
 Angio (Beta)	Angio (Beta)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Modo Angio (Beta): remoção óssea automática para AngioTC com contraste (Cérebro, Pescoço, Abdome/Pelve, Geral) e isolamento vascular para AngioRM (TOF / CE-MRA)
+Download this prior study from PACS into the local library	Baixar este estudo anterior do PACS para a biblioteca local
+☁ Check PACS Priors	☁ Buscar Anteriores PACS
+Dual-Energy / Spectral CT (Beta)	TC Dupla Energia / Espectral (Beta)
+Dual-Energy / Spectral CT Toolkit (Beta)	Kit TC Dupla Energia / Espectral (Beta)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	Decomposição espectral TC de dois materiais a partir de séries pareadas de baixo e alto kVp: Monoenergética Virtual (40–190 keV), Sem Contraste Virtual (VNC), concentração de Iodo (mg/mL) e diferenciação Ácido Úrico vs. Cálcio.
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	Abra um estudo de TC Dupla Energia com pelo menos duas séries TC (baixo kVp + alto kVp) para executar a decomposição espectral.
+Select series…	Selecionar série…
+Low kVp series:	Série baixo kVp:
+High kVp series:	Série alto kVp:
+Photon energy:	Energia fotônica:
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	Subtrai o contraste iodado positivo preservando as UH basais de tecidos moles e gordura.
+Iodine threshold:	Limiar de iodo:
+Max scale:	Escala máx.:
+Density threshold:	Limiar de densidade:
+Uric Acid / Calcium cutoff:	Corte Ácido Úrico / Cálcio:
+■ Magenta = Uric Acid	■ Magenta = Ácido Úrico
+■ Cyan = Calcium	■ Ciano = Cálcio
+Window L / W:	Janela L / W:
+Compute Spectral Map on Active Slice	Calcular Mapa Espectral no Corte Ativo
+Open a Dual-Energy CT study first.	Abra primeiro um estudo de TC Dupla Energia.
+Select both Low-kVp and High-kVp CT series.	Selecione as séries TC de baixo e alto kVp.
+Choose two different CT series (Low kVp and High kVp).	Escolha duas séries TC diferentes (baixo kVp e alto kVp).
+Could not decode one of the paired CT slices.	Não foi possível decodificar um dos cortes TC pareados.
+Dual-Energy CT requires grayscale HU slices.	A TC Dupla Energia requer cortes em escala de cinza (UH).
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	Tamanho de matriz diferente ({w1}×{h1} vs {w2}×{h2}) — selecione séries co-registradas.
+Computed {mode} ({w}×{h}).	{mode} calculado ({w}×{h}).
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	A Subtração 3D precisa do volume com contraste carregado — aguarde um momento e tente novamente.
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	Executando Subtração Digital 3D (registrando volumes Pré − Pós)…
+Smart Hanging ({kind}): {slots}	Penduramento Inteligente ({kind}): {slots}
+PACS Prefetch: found {n} remote prior study(ies).	Pré-busca PACS: {n} estudo(s) anterior(es) encontrado(s) no PACS.
+Prefetched prior study ({count} files) added to library.	Estudo anterior pré-buscado ({count} arquivos) adicionado à biblioteca.
+Prior prefetch failed: {e}	Falha na pré-busca de estudo anterior: {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	Penduramento Inteligente: auto-organizar TC multifase, RM cerebral e filtros TC
+Mouse Buttons & PACS Profiles	Botões do Mouse e Perfis PACS
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	Altere os botões do mouse para combinar com a estação PACS do hospital. Ferramentas de ROI sempre mantêm o arraste esquerdo.
+Left drag:	Arraste esq.:
+Right drag:	Arraste dir.:
+Middle drag:	Arraste central:
+Side Back (Btn 4):	Lateral Voltar (Botão 4):
+Side Forward (Btn 5):	Lateral Avançar (Botão 5):
+Scroll wheel:	Roda de rolagem:
+Invert scroll wheel direction	Inverter direção da roda de rolagem
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	Pré-busca Automática de Estudos Anteriores (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	Ao abrir um estudo, verifica automaticamente servidores PACS / DICOMweb configurados em busca de exames anteriores do paciente.
+Auto-query PACS / DICOMweb for prior studies	Consultar automaticamente PACS / DICOMweb por estudos anteriores
+Automatically retrieve priors into local library	Baixar automaticamente estudos anteriores para a biblioteca local
+Match same modality only (e.g. CT with CT)	Corresponder apenas à mesma modalidade (ex.: TC com TC)
+Max priors to prefetch:	Máx. de estudos anteriores:
+Virtual Monoenergetic (VMI)	Monoenergética Virtual (VMI)
+Virtual Non-Contrast (VNC)	Sem Contraste Virtual (VNC)
+Iodine Map (mg/mL)	Mapa de Iodo (mg/mL)
+Uric Acid vs. Calcium	Ácido Úrico vs. Cálcio
+Multi-Phase CT	TC Multifase
+Multi-Sequence MR	RM Multissequência
+Multi-Kernel CT	TC Multifiltro
+Active Toolbar Tool	Ferramenta Ativa
+Window / Level	Janela / Nível
+Scroll Slices	Rolar Cortes
+Pan (Move)	Mover (Pan)
+Rotate 2D / 3D	Girar 2D / 3D
+Disabled	Desativado
+Window Level	Nível de Janela
+3D Digital Subtraction CTA (Pre − Post)	AngioTC por Subtração Digital 3D (Pré − Pós)
+Select pre-contrast…	Selecionar sem contraste…
+Run 3D Subtraction (Pre − Post)	Executar Subtração 3D (Pré − Pós)
+Smart Hanging (Auto-Arrange Phases / Sequences)	Penduramento Inteligente (Auto-organizar Fases / Sequências)

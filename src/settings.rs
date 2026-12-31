@@ -33,6 +33,190 @@ pub struct WindowLayout {
     pub tiling_cols: usize,
 }
 
+/// Action assigned to a mouse button drag inside a 2D/MPR viewport.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MouseButtonAction {
+    ActiveTool,
+    WindowLevel,
+    ScrollSlices,
+    Pan,
+    Zoom,
+    Rotate,
+    None,
+}
+
+impl MouseButtonAction {
+    pub const ALL: [Self; 7] = [
+        Self::ActiveTool,
+        Self::WindowLevel,
+        Self::ScrollSlices,
+        Self::Pan,
+        Self::Zoom,
+        Self::Rotate,
+        Self::None,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::ActiveTool => crate::i18n::l("Active Toolbar Tool", "Herramienta Activa"),
+            Self::WindowLevel => crate::i18n::l("Window / Level", "Ventana / Nivel"),
+            Self::ScrollSlices => crate::i18n::l("Scroll Slices", "Desplazar Cortes"),
+            Self::Pan => crate::i18n::l("Pan (Move)", "Mover (Pan)"),
+            Self::Zoom => crate::i18n::l("Zoom", "Zoom"),
+            Self::Rotate => crate::i18n::l("Rotate 2D / 3D", "Rotar 2D / 3D"),
+            Self::None => crate::i18n::l("Disabled", "Desactivado"),
+        }
+    }
+}
+
+/// Action assigned to the mouse scroll wheel inside a 2D/MPR viewport.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ScrollWheelAction {
+    ScrollSlices,
+    Zoom,
+    WindowLevel,
+}
+
+impl ScrollWheelAction {
+    pub const ALL: [Self; 3] = [Self::ScrollSlices, Self::Zoom, Self::WindowLevel];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::ScrollSlices => crate::i18n::l("Scroll Slices", "Desplazar Cortes"),
+            Self::Zoom => crate::i18n::l("Zoom", "Zoom"),
+            Self::WindowLevel => crate::i18n::l("Window Level", "Nivel de Ventana"),
+        }
+    }
+}
+
+/// One-click workstation mouse button profiles matching major PACS viewers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MousePreset {
+    SekhmetHoros,
+    PhilipsIntelliSpace,
+    Sectra,
+    CarestreamVue,
+    GeCentricity,
+    Custom,
+}
+
+impl MousePreset {
+    pub const BUILTIN: [Self; 5] = [
+        Self::SekhmetHoros,
+        Self::PhilipsIntelliSpace,
+        Self::Sectra,
+        Self::CarestreamVue,
+        Self::GeCentricity,
+    ];
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::SekhmetHoros => "SekhmetX / Horos",
+            Self::PhilipsIntelliSpace => "Philips IntelliSpace",
+            Self::Sectra => "Sectra",
+            Self::CarestreamVue => "Carestream / Vue",
+            Self::GeCentricity => "GE Centricity",
+            Self::Custom => "Custom",
+        }
+    }
+}
+
+/// Customizable mouse button & scroll-wheel bindings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MouseBindings {
+    pub preset: MousePreset,
+    pub left_drag: MouseButtonAction,
+    pub right_drag: MouseButtonAction,
+    pub middle_drag: MouseButtonAction,
+    pub side_back_drag: MouseButtonAction,
+    pub side_forward_drag: MouseButtonAction,
+    pub wheel: ScrollWheelAction,
+    pub invert_wheel: bool,
+}
+
+impl Default for MouseBindings {
+    fn default() -> Self {
+        Self::from_preset(MousePreset::SekhmetHoros)
+    }
+}
+
+impl MouseBindings {
+    pub const fn from_preset(preset: MousePreset) -> Self {
+        match preset {
+            MousePreset::SekhmetHoros | MousePreset::Custom => Self {
+                preset: MousePreset::SekhmetHoros,
+                left_drag: MouseButtonAction::ActiveTool,
+                right_drag: MouseButtonAction::Zoom,
+                middle_drag: MouseButtonAction::Pan,
+                side_back_drag: MouseButtonAction::WindowLevel,
+                side_forward_drag: MouseButtonAction::ScrollSlices,
+                wheel: ScrollWheelAction::ScrollSlices,
+                invert_wheel: false,
+            },
+            MousePreset::PhilipsIntelliSpace => Self {
+                preset: MousePreset::PhilipsIntelliSpace,
+                left_drag: MouseButtonAction::ScrollSlices,
+                right_drag: MouseButtonAction::WindowLevel,
+                middle_drag: MouseButtonAction::Pan,
+                side_back_drag: MouseButtonAction::Zoom,
+                side_forward_drag: MouseButtonAction::Rotate,
+                wheel: ScrollWheelAction::ScrollSlices,
+                invert_wheel: false,
+            },
+            MousePreset::Sectra => Self {
+                preset: MousePreset::Sectra,
+                left_drag: MouseButtonAction::ActiveTool,
+                right_drag: MouseButtonAction::WindowLevel,
+                middle_drag: MouseButtonAction::Zoom,
+                side_back_drag: MouseButtonAction::Pan,
+                side_forward_drag: MouseButtonAction::ScrollSlices,
+                wheel: ScrollWheelAction::ScrollSlices,
+                invert_wheel: false,
+            },
+            MousePreset::CarestreamVue => Self {
+                preset: MousePreset::CarestreamVue,
+                left_drag: MouseButtonAction::WindowLevel,
+                right_drag: MouseButtonAction::Zoom,
+                middle_drag: MouseButtonAction::Pan,
+                side_back_drag: MouseButtonAction::ScrollSlices,
+                side_forward_drag: MouseButtonAction::Rotate,
+                wheel: ScrollWheelAction::ScrollSlices,
+                invert_wheel: false,
+            },
+            MousePreset::GeCentricity => Self {
+                preset: MousePreset::GeCentricity,
+                left_drag: MouseButtonAction::ActiveTool,
+                right_drag: MouseButtonAction::WindowLevel,
+                middle_drag: MouseButtonAction::Pan,
+                side_back_drag: MouseButtonAction::Zoom,
+                side_forward_drag: MouseButtonAction::ScrollSlices,
+                wheel: ScrollWheelAction::ScrollSlices,
+                invert_wheel: false,
+            },
+        }
+    }
+}
+
+/// Automatic PACS / DICOMweb prior-study background prefetch settings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PacsPrefetchConfig {
+    pub enabled: bool,
+    pub auto_retrieve: bool,
+    pub same_modality_only: bool,
+    pub max_priors: usize,
+}
+
+impl Default for PacsPrefetchConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            auto_retrieve: false,
+            same_modality_only: true,
+            max_priors: 3,
+        }
+    }
+}
+
 /// Typed wrapper around `Database` settings so setting keys are not scattered across UI code.
 pub struct AppSettings<'a> {
     db: &'a Database,
@@ -401,6 +585,42 @@ impl<'a> AppSettings<'a> {
             .db
             .set_setting("study_opening_start", &ts.to_string());
     }
+
+    pub fn mouse_bindings(&self) -> MouseBindings {
+        self.db
+            .get_setting("mouse_bindings")
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn set_mouse_bindings(&self, bindings: &MouseBindings) {
+        if let Ok(json) = serde_json::to_string(bindings) {
+            let _ = self.db.set_setting("mouse_bindings", &json);
+        }
+    }
+
+    pub fn smart_hanging_enabled(&self) -> bool {
+        self.db.get_setting("smart_hanging_enabled").as_deref() != Some("0")
+    }
+
+    pub fn set_smart_hanging_enabled(&self, enabled: bool) {
+        let _ = self
+            .db
+            .set_setting("smart_hanging_enabled", if enabled { "1" } else { "0" });
+    }
+
+    pub fn pacs_prefetch(&self) -> PacsPrefetchConfig {
+        self.db
+            .get_setting("pacs_prefetch")
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn set_pacs_prefetch(&self, cfg: &PacsPrefetchConfig) {
+        if let Ok(json) = serde_json::to_string(cfg) {
+            let _ = self.db.set_setting("pacs_prefetch", &json);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -528,5 +748,23 @@ mod tests {
         };
         settings.set_window_layout(&layout);
         assert_eq!(settings.window_layout(), Some(layout));
+
+        let mut mb = MouseBindings::from_preset(MousePreset::PhilipsIntelliSpace);
+        mb.invert_wheel = true;
+        settings.set_mouse_bindings(&mb);
+        assert_eq!(settings.mouse_bindings(), mb);
+
+        assert!(settings.smart_hanging_enabled());
+        settings.set_smart_hanging_enabled(false);
+        assert!(!settings.smart_hanging_enabled());
+
+        let pf = PacsPrefetchConfig {
+            enabled: true,
+            auto_retrieve: true,
+            same_modality_only: false,
+            max_priors: 5,
+        };
+        settings.set_pacs_prefetch(&pf);
+        assert_eq!(settings.pacs_prefetch(), pf);
     }
 }

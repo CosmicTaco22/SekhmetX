@@ -1601,3 +1601,69 @@ Quick view:	Быстрый вид:
 Thick MIP	Толстый MIP
 Angio (Beta)	Ангио (Бета)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Режим Ангио (Бета): автоматическое удаление костей для КТ-ангиографии (Голова, Шея, Живот/Таз, Общий) и выделение сосудов для МР-ангиографии (TOF / CE-MRA)
+Download this prior study from PACS into the local library	Загрузить это предыдущее исследование из PACS в локальную библиотеку
+☁ Check PACS Priors	☁ Проверить архив PACS
+Dual-Energy / Spectral CT (Beta)	Двухэнергетическая / Спектральная КТ (Бета)
+Dual-Energy / Spectral CT Toolkit (Beta)	Инструменты двухэнергетической / спектральной КТ (Бета)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	Двухматериальная спектральная КТ-декомпозиция по парным сериям низкого и высокого кВп: виртуальные моноэнергетические (40–190 кэВ), виртуально бесконтрастные (VNC), концентрация йода (мг/мл) и дифференциация мочевой кислоты и кальция.
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	Откройте двухэнергетическое КТ-исследование минимум с двумя сериями КТ (низкий кВп + высокий кВп) для спектральной декомпозиции.
+Select series…	Выбрать серию…
+Low kVp series:	Серия низкого кВп:
+High kVp series:	Серия высокого кВп:
+Photon energy:	Энергия фотонов:
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	Вычитает положительный йодсодержащий контраст, сохраняя исходные HU мягких тканей и жира.
+Iodine threshold:	Порог йода:
+Max scale:	Макс. шкала:
+Density threshold:	Порог плотности:
+Uric Acid / Calcium cutoff:	Порог мочевая кислота / кальций:
+■ Magenta = Uric Acid	■ Пурпурный = Мочевая кислота
+■ Cyan = Calcium	■ Голубой = Кальций
+Window L / W:	Окно L / W:
+Compute Spectral Map on Active Slice	Вычислить спектральную карту для активного среза
+Open a Dual-Energy CT study first.	Сначала откройте двухэнергетическое КТ-исследование.
+Select both Low-kVp and High-kVp CT series.	Выберите обе КТ-серии: низкого и высокого кВп.
+Choose two different CT series (Low kVp and High kVp).	Выберите две разные КТ-серии (низкий кВп и высокий кВп).
+Could not decode one of the paired CT slices.	Не удалось декодировать один из парных КТ-срезов.
+Dual-Energy CT requires grayscale HU slices.	Для двухэнергетической КТ требуются полутоновые срезы в HU.
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	Несовпадение размера матрицы ({w1}×{h1} и {w2}×{h2}) — выберите совмещённые серии.
+Computed {mode} ({w}×{h}).	Вычислено: {mode} ({w}×{h}).
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	Для 3D-субтракции КТА нужен загруженный контрастный объём — подождите и повторите.
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	Выполняется 3D цифровая субтракционная КТА (совмещение До − После)…
+Smart Hanging ({kind}): {slots}	Умный протокол ({kind}): {slots}
+PACS Prefetch: found {n} remote prior study(ies).	Предзагрузка PACS: найдено {n} предыдущих исследований.
+Prefetched prior study ({count} files) added to library.	Предзагруженное предыдущее исследование ({count} файлов) добавлено в библиотеку.
+Prior prefetch failed: {e}	Ошибка предзагрузки предыдущего исследования: {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	Умный протокол: авто-раскладка многофазной КТ, МРТ мозга и КТ-фильтров
+Mouse Buttons & PACS Profiles	Кнопки мыши и профили PACS
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	Настройте кнопки мыши как на вашей рабочей станции PACS. Инструменты ROI всегда используют левую кнопку.
+Left drag:	Левая кнопка:
+Right drag:	Правая кнопка:
+Middle drag:	Средняя кнопка:
+Side Back (Btn 4):	Боковая Назад (Кн. 4):
+Side Forward (Btn 5):	Боковая Вперёд (Кн. 5):
+Scroll wheel:	Колесо мыши:
+Invert scroll wheel direction	Инвертировать направление колеса прокрутки
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	Автоматическая предзагрузка предыдущих исследований (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	При открытии исследования автоматически ищет предыдущие исследования пациента на настроенных серверах PACS / DICOMweb.
+Auto-query PACS / DICOMweb for prior studies	Автоматически запрашивать предыдущие исследования в PACS / DICOMweb
+Automatically retrieve priors into local library	Автоматически загружать предыдущие исследования в локальную библиотеку
+Match same modality only (e.g. CT with CT)	Только та же модальность (напр. КТ с КТ)
+Max priors to prefetch:	Макс. предыдущих исследований:
+Virtual Monoenergetic (VMI)	Виртуальная моноэнергетическая (VMI)
+Virtual Non-Contrast (VNC)	Виртуально бесконтрастная (VNC)
+Iodine Map (mg/mL)	Карта йода (мг/мл)
+Uric Acid vs. Calcium	Мочевая кислота и кальций
+Multi-Phase CT	Многофазная КТ
+Multi-Sequence MR	Мультипоследовательная МРТ
+Multi-Kernel CT	Мультифильтр КТ
+Active Toolbar Tool	Активный инструмент
+Window / Level	Окно / Уровень
+Scroll Slices	Прокрутка срезов
+Pan (Move)	Перемещение (Pan)
+Rotate 2D / 3D	Вращение 2D / 3D
+Disabled	Отключено
+Window Level	Уровень окна
+3D Digital Subtraction CTA (Pre − Post)	3D Цифровая субтракционная КТА (До − После)
+Select pre-contrast…	Выбрать нативную серию…
+Run 3D Subtraction (Pre − Post)	Запустить 3D-субтракцию (До − После)
+Smart Hanging (Auto-Arrange Phases / Sequences)	Умный протокол (Авто-раскладка фаз / последовательностей)

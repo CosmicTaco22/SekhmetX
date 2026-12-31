@@ -1601,3 +1601,69 @@ Quick view:	クイック表示:
 Thick MIP	厚層 MIP
 Angio (Beta)	アンギオ (Beta)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	アンギオモード (Beta)：造影 CTA の自動骨除去（脳・頸部・腹部/骨盤・汎用）および MRA（TOF / CE-MRA）の血管分離
+Download this prior study from PACS into the local library	この過去検査をPACSからローカルライブラリにダウンロード
+☁ Check PACS Priors	☁ PACS過去検査を確認
+Dual-Energy / Spectral CT (Beta)	デュアルエナジー / スペクトルCT（ベータ）
+Dual-Energy / Spectral CT Toolkit (Beta)	デュアルエナジー / スペクトルCTツールキット（ベータ）
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	低kVp・高kVpペアシリーズからの2物質スペクトルCT分解：仮想単色X線画像（40–190 keV）、仮想非造影（VNC）、ヨード濃度（mg/mL）、尿酸 vs カルシウム鑑別。
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	スペクトル分解を実行するには、少なくとも2つのCTシリーズ（低kVp＋高kVp）を含むデュアルエナジーCT検査を開いてください。
+Select series…	シリーズを選択…
+Low kVp series:	低kVpシリーズ：
+High kVp series:	高kVpシリーズ：
+Photon energy:	光子エネルギー：
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	軟部組織と脂肪の基準HUを保ちつつ、陽性ヨード造影成分を減算します。
+Iodine threshold:	ヨード閾値：
+Max scale:	最大スケール：
+Density threshold:	濃度閾値：
+Uric Acid / Calcium cutoff:	尿酸 / カルシウム境界比：
+■ Magenta = Uric Acid	■ マゼンタ = 尿酸
+■ Cyan = Calcium	■ シアン = カルシウム
+Window L / W:	ウィンドウ L / W：
+Compute Spectral Map on Active Slice	アクティブスライスでスペクトルマップを計算
+Open a Dual-Energy CT study first.	まずデュアルエナジーCT検査を開いてください。
+Select both Low-kVp and High-kVp CT series.	低kVpと高kVpの両方のCTシリーズを選択してください。
+Choose two different CT series (Low kVp and High kVp).	異なる2つのCTシリーズ（低kVpと高kVp）を選択してください。
+Could not decode one of the paired CT slices.	ペアのCTスライスのいずれかをデコードできませんでした。
+Dual-Energy CT requires grayscale HU slices.	デュアルエナジーCTにはグレースケールHUスライスが必要です。
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	マトリクスサイズが一致しません（{w1}×{h1} 対 {w2}×{h2}）— 位置合わせ済みシリーズを選択してください。
+Computed {mode} ({w}×{h}).	{mode} を計算しました（{w}×{h}）。
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	3DサブトラクションCTAには造影ボリュームの読み込みが必要です — 少し待ってから再試行してください。
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	3DデジタルサブトラクションCTAを実行中（造影前−造影後ボリュームを位置合わせ）…
+Smart Hanging ({kind}): {slots}	スマートハンギング（{kind}）：{slots}
+PACS Prefetch: found {n} remote prior study(ies).	PACSプリフェッチ：{n}件の過去検査が見つかりました。
+Prefetched prior study ({count} files) added to library.	プリフェッチした過去検査（{count}ファイル）をライブラリに追加しました。
+Prior prefetch failed: {e}	過去検査のプリフェッチに失敗しました：{e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	スマートハンギング：多相CT・頭部MR・CT再構成関数を自動配置
+Mouse Buttons & PACS Profiles	マウスボタンとPACSプロファイル
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	病院のPACSワークステーションに合わせてマウス割り当てを切り替えます。ROI描画ツールは常に左ドラッグを保持します。
+Left drag:	左ドラッグ：
+Right drag:	右ドラッグ：
+Middle drag:	中ドラッグ：
+Side Back (Btn 4):	サイド戻る（ボタン4）：
+Side Forward (Btn 5):	サイド進む（ボタン5）：
+Scroll wheel:	スクロールホイール：
+Invert scroll wheel direction	スクロールホイールの方向を反転
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	過去検査の自動プリフェッチ（PACS / DICOMweb）
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	検査を開く際、設定済みPACS / DICOMwebサーバーでこの患者の過去検査を自動的に検索します。
+Auto-query PACS / DICOMweb for prior studies	PACS / DICOMwebで過去検査を自動検索
+Automatically retrieve priors into local library	過去検査をローカルライブラリへ自動取得
+Match same modality only (e.g. CT with CT)	同じモダリティのみ一致（例：CTとCT）
+Max priors to prefetch:	最大プリフェッチ件数：
+Virtual Monoenergetic (VMI)	仮想単色X線（VMI）
+Virtual Non-Contrast (VNC)	仮想非造影（VNC）
+Iodine Map (mg/mL)	ヨードマップ（mg/mL）
+Uric Acid vs. Calcium	尿酸 vs カルシウム
+Multi-Phase CT	多相CT
+Multi-Sequence MR	多シーケンスMR
+Multi-Kernel CT	マルチカーネルCT
+Active Toolbar Tool	アクティブツール
+Window / Level	ウィンドウ / レベル
+Scroll Slices	スライススクロール
+Pan (Move)	パン（移動）
+Rotate 2D / 3D	2D / 3D回転
+Disabled	無効
+Window Level	ウィンドウレベル
+3D Digital Subtraction CTA (Pre − Post)	3DデジタルサブトラクションCTA（造影前 − 造影後）
+Select pre-contrast…	造影前シリーズを選択…
+Run 3D Subtraction (Pre − Post)	3Dサブトラクション実行（造影前 − 造影後）
+Smart Hanging (Auto-Arrange Phases / Sequences)	スマートハンギング（相・シーケンス自動配置）

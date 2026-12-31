@@ -1601,3 +1601,69 @@ Quick view:	Vue rapide :
 Thick MIP	MIP épais
 Angio (Beta)	Angio (Bêta)
 Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Mode Angio (Bêta) : suppression osseuse automatique pour angio-TDM injecté (Cerveau, Cou, Abdomen/Pelvis, Général) et isolement vasculaire pour angio-IRM (TOF / CE-MRA)
+Download this prior study from PACS into the local library	Télécharger cet examen antérieur depuis le PACS dans la bibliothèque locale
+☁ Check PACS Priors	☁ Chercher Antérieurs PACS
+Dual-Energy / Spectral CT (Beta)	TDM Double Énergie / Spectrale (Bêta)
+Dual-Energy / Spectral CT Toolkit (Beta)	Boîte à outils TDM Double Énergie / Spectrale (Bêta)
+Two-material spectral CT decomposition from paired Low-kVp and High-kVp series: Virtual Monoenergetic (40–190 keV), Virtual Non-Contrast (VNC), Iodine concentration (mg/mL), and Uric Acid vs. Calcium differentiation.	Décomposition spectrale TDM à deux matériaux à partir de séries appariées bas/haut kVp : Monoénergétique virtuelle (40–190 keV), Sans contraste virtuel (VNC), concentration d'iode (mg/mL) et différenciation Acide urique vs Calcium.
+Open a Dual-Energy CT study with at least two CT series (Low kVp + High kVp) to run spectral decomposition.	Ouvrez un examen TDM double énergie comportant au moins deux séries TDM (bas kVp + haut kVp) pour lancer la décomposition spectrale.
+Select series…	Sélectionner une série…
+Low kVp series:	Série bas kVp :
+High kVp series:	Série haut kVp :
+Photon energy:	Énergie photonique :
+Subtracts positive iodinated contrast while preserving baseline soft-tissue and fat HU.	Soustrait le contraste iodé positif tout en préservant les UH basales des tissus mous et de la graisse.
+Iodine threshold:	Seuil d'iode :
+Max scale:	Échelle max. :
+Density threshold:	Seuil de densité :
+Uric Acid / Calcium cutoff:	Seuil Acide urique / Calcium :
+■ Magenta = Uric Acid	■ Magenta = Acide urique
+■ Cyan = Calcium	■ Cyan = Calcium
+Window L / W:	Fenêtre L / W :
+Compute Spectral Map on Active Slice	Calculer la carte spectrale sur la coupe active
+Open a Dual-Energy CT study first.	Ouvrez d'abord un examen TDM double énergie.
+Select both Low-kVp and High-kVp CT series.	Sélectionnez les deux séries TDM bas kVp et haut kVp.
+Choose two different CT series (Low kVp and High kVp).	Choisissez deux séries TDM différentes (bas kVp et haut kVp).
+Could not decode one of the paired CT slices.	Impossible de décoder l'une des coupes TDM appariées.
+Dual-Energy CT requires grayscale HU slices.	La TDM double énergie nécessite des coupes en niveaux de gris (UH).
+Matrix size mismatch ({w1}×{h1} vs {w2}×{h2}) — select co-registered series.	Taille de matrice différente ({w1}×{h1} vs {w2}×{h2}) — sélectionnez des séries co-enregistrées.
+Computed {mode} ({w}×{h}).	{mode} calculé ({w}×{h}).
+3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.	La soustraction 3D nécessite le volume injecté chargé — patientez un instant et réessayez.
+Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…	Exécution de la soustraction numérique 3D (recalage Pré − Post)…
+Smart Hanging ({kind}): {slots}	Protocole d'affichage intelligent ({kind}) : {slots}
+PACS Prefetch: found {n} remote prior study(ies).	Préchargement PACS : {n} examen(s) antérieur(s) trouvé(s).
+Prefetched prior study ({count} files) added to library.	Examen antérieur préchargé ({count} fichiers) ajouté à la bibliothèque.
+Prior prefetch failed: {e}	Échec du préchargement antérieur : {e}
+Smart Hanging: auto-arrange multi-phase CT, Brain MR, & CT kernels	Affichage intelligent : organiser automatiquement TDM multiphasique, IRM cérébrale et filtres TDM
+Mouse Buttons & PACS Profiles	Boutons de souris et profils PACS
+Switch mouse bindings to match your hospital PACS workstation. ROI drawing tools always keep Left-drag.	Adaptez les boutons de souris à votre station PACS hospitalière. Les outils de ROI conservent toujours le glisser gauche.
+Left drag:	Glisser gauche :
+Right drag:	Glisser droit :
+Middle drag:	Glisser milieu :
+Side Back (Btn 4):	Latéral Retour (Bouton 4) :
+Side Forward (Btn 5):	Latéral Avancer (Bouton 5) :
+Scroll wheel:	Molette :
+Invert scroll wheel direction	Inverser le sens de la molette
+Automatic Prior-Study Prefetch (PACS / DICOMweb)	Préchargement automatique des examens antérieurs (PACS / DICOMweb)
+When opening a study, automatically check configured PACS / DICOMweb servers for this patient's prior exams.	À l'ouverture d'un examen, recherche automatiquement les examens antérieurs du patient sur les serveurs PACS / DICOMweb configurés.
+Auto-query PACS / DICOMweb for prior studies	Interroger automatiquement PACS / DICOMweb pour les examens antérieurs
+Automatically retrieve priors into local library	Télécharger automatiquement les antérieurs dans la bibliothèque locale
+Match same modality only (e.g. CT with CT)	Même modalité uniquement (ex. TDM avec TDM)
+Max priors to prefetch:	Max. d'examens antérieurs :
+Virtual Monoenergetic (VMI)	Monoénergétique virtuelle (VMI)
+Virtual Non-Contrast (VNC)	Sans contraste virtuel (VNC)
+Iodine Map (mg/mL)	Carte d'iode (mg/mL)
+Uric Acid vs. Calcium	Acide urique vs Calcium
+Multi-Phase CT	TDM Multiphasique
+Multi-Sequence MR	IRM Multiséquence
+Multi-Kernel CT	TDM Multi-filtres
+Active Toolbar Tool	Outil actif
+Window / Level	Fenêtre / Niveau
+Scroll Slices	Défiler les coupes
+Pan (Move)	Déplacer (Pan)
+Rotate 2D / 3D	Pivoter 2D / 3D
+Disabled	Désactivé
+Window Level	Niveau de fenêtre
+3D Digital Subtraction CTA (Pre − Post)	Angio-TDM par soustraction numérique 3D (Pré − Post)
+Select pre-contrast…	Sélectionner sans contraste…
+Run 3D Subtraction (Pre − Post)	Lancer la soustraction 3D (Pré − Post)
+Smart Hanging (Auto-Arrange Phases / Sequences)	Affichage intelligent (Organiser phases / séquences)

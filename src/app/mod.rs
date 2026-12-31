@@ -719,6 +719,16 @@ pub(crate) enum PacsBgResult {
     /// A folder an automatic search retrieved into.
     AutoRetrieved(PathBuf),
     ScpReceived(PathBuf, usize),
+    /// Remote prior studies discovered in background PACS / DICOMweb prefetch.
+    PrefetchFound {
+        for_study_uid: String,
+        priors: Vec<crate::net::prefetch::RemotePriorStudy>,
+    },
+    /// One remote prior study finished downloading.
+    PrefetchRetrieved {
+        study_uid: String,
+        res: Result<(PathBuf, usize), String>,
+    },
 }
 
 pub(crate) enum TotalSegBgResult {
@@ -1081,6 +1091,7 @@ pub(crate) struct ViewerApp {
         Option<std::sync::mpsc::Receiver<(usize, Option<crate::imaging::angio::AngioResult>)>>,
     pub(crate) angio_last_notice: Option<String>,
     pub(crate) angio_last_series: Option<(usize, usize)>,
+    pub(crate) angio_pre_series: Option<usize>,
     check_updates_on_startup: bool,
     crash_report_opt_in: bool,
     pub(crate) copy_policy: crate::db::CopyToLibraryPolicy,
@@ -1096,6 +1107,12 @@ pub(crate) struct ViewerApp {
     pub(crate) new_preset_wl: f32,
     pub(crate) new_preset_ww: f32,
     pub(crate) hanging_protocols: Vec<crate::settings::HangingProtocol>,
+    pub(crate) smart_hanging_enabled: bool,
+    pub(crate) mouse_bindings: crate::settings::MouseBindings,
+    pub(crate) pacs_prefetch: crate::settings::PacsPrefetchConfig,
+    pub(crate) remote_priors_for: Option<String>,
+    pub(crate) remote_priors: Vec<crate::net::prefetch::RemotePriorStudy>,
+    pub(crate) prefetched_study_uids: std::collections::HashSet<String>,
     pub(crate) new_hp_modality: String,
     pub(crate) new_hp_rows: usize,
     pub(crate) new_hp_cols: usize,
@@ -1446,6 +1463,18 @@ impl ViewerApp {
             .as_ref()
             .map(|s| s.hanging_protocols())
             .unwrap_or_default();
+        let saved_smart_hanging_enabled = settings
+            .as_ref()
+            .map(|s| s.smart_hanging_enabled())
+            .unwrap_or(true);
+        let saved_mouse_bindings = settings
+            .as_ref()
+            .map(|s| s.mouse_bindings())
+            .unwrap_or_default();
+        let saved_pacs_prefetch = settings
+            .as_ref()
+            .map(|s| s.pacs_prefetch())
+            .unwrap_or_default();
         let saved_pacs_nodes = settings
             .as_ref()
             .map(|s| s.pacs_nodes())
@@ -1686,6 +1715,7 @@ impl ViewerApp {
             angio_rx: None,
             angio_last_notice: None,
             angio_last_series: None,
+            angio_pre_series: None,
             check_updates_on_startup: saved_startup_updates,
             crash_report_opt_in: saved_crash_opt_in,
             copy_policy: saved_copy_policy,
@@ -1701,6 +1731,12 @@ impl ViewerApp {
             new_preset_wl: 40.0,
             new_preset_ww: 400.0,
             hanging_protocols: saved_hanging_protocols,
+            smart_hanging_enabled: saved_smart_hanging_enabled,
+            mouse_bindings: saved_mouse_bindings,
+            pacs_prefetch: saved_pacs_prefetch,
+            remote_priors_for: None,
+            remote_priors: Vec::new(),
+            prefetched_study_uids: std::collections::HashSet::new(),
             new_hp_modality: "CT".to_string(),
             new_hp_rows: 1,
             new_hp_cols: 2,
@@ -2001,7 +2037,7 @@ impl ViewerApp {
         self.scan = Some(Scan { rx, done, total });
     }
 
-    fn study_at(&self, study_idx: usize) -> Option<&Study> {
+    pub(crate) fn study_at(&self, study_idx: usize) -> Option<&Study> {
         self.index.as_ref()?.studies.get(study_idx)
     }
 
@@ -3021,6 +3057,73 @@ impl ViewerApp {
         );
         std::thread::spawn(move || {
             let res = crate::imaging::angio::compute_angio_mode(&vol, study_uid, series_uid, opts);
+            let _ = tx.send((vp_idx, res));
+        });
+    }
+
+    /// Launches true **3D Digital Subtraction CTA (`Pre-Contrast − Post-Contrast`)** on a
+    /// background worker, loading `pre_ri` into a `Volume3D` if not already cached.
+    pub(crate) fn start_subtraction_cta(&mut self, vp_idx: usize, pre_ri: usize) {
+        if self.angio_rx.is_some() || self.bone_removal_rx.is_some() {
+            return;
+        }
+        let Some((si, ri)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        if ri == pre_ri {
+            return;
+        }
+        let (study_uid, series_uid, pre_series) = {
+            let Some(study) = self.study_at(si) else {
+                return;
+            };
+            let Some(series) = study.series.get(ri) else {
+                return;
+            };
+            let Some(pre_se) = study.series.get(pre_ri) else {
+                return;
+            };
+            (study.uid.clone(), series.uid.clone(), pre_se.clone())
+        };
+        let Some(post_vol) = self.volumes.get(&(si, ri)).cloned() else {
+            self.message = Some(
+                crate::i18n::l(
+                    "3D Subtraction CTA needs the contrast volume loaded — wait a moment and retry.",
+                    "La Sustracción 3D necesita el volumen con contraste cargado — espera un momento y reintenta.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let cached_pre = self.volumes.get(&(si, pre_ri)).cloned();
+        let opts = self.angio_opts;
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.angio_rx = Some(rx);
+        self.angio_last_notice = None;
+        self.message = Some(
+            crate::i18n::l(
+                "Running 3D Digital Subtraction CTA (registering Pre − Post volumes)…",
+                "Ejecutando Sustracción Digital 3D (registrando volúmenes Pre − Post)…",
+            )
+            .to_string(),
+        );
+        std::thread::spawn(move || {
+            let pre_vol = match cached_pre {
+                Some(v) => Some(v),
+                None => {
+                    let frames: Vec<Arc<crate::frame::Frame>> = pre_series
+                        .slices
+                        .iter()
+                        .filter_map(|sl| crate::frame::load_frame(&sl.path, sl.frame).ok().map(Arc::new))
+                        .collect();
+                    crate::volume::Volume3D::from_series_checked(&pre_series, &frames, false).ok()
+                }
+            };
+            let res = pre_vol.and_then(|pre| {
+                crate::imaging::angio::compute_subtraction_cta(
+                    &post_vol, &pre, study_uid, series_uid, opts,
+                )
+            });
             let _ = tx.send((vp_idx, res));
         });
     }
@@ -5133,6 +5236,9 @@ impl ViewerApp {
             if modality.eq_ignore_ascii_case("MG") || modality.eq_ignore_ascii_case("BTO") {
                 return self.apply_mammography_hanging_for_study(si, false);
             }
+            if self.smart_hanging_enabled && lead_series.is_none() {
+                return self.apply_smart_hanging_for_study(si);
+            }
             return false;
         };
 
@@ -5151,6 +5257,223 @@ impl ViewerApp {
             }
         }
         true
+    }
+
+    /// Applies Smart Hanging Protocols (Multi-Phase CT, Brain/Body MR, or Multi-Kernel CT)
+    /// to study `si`, arranging series in clinical order and linking slices automatically.
+    pub(crate) fn apply_smart_hanging_for_study(&mut self, si: usize) -> bool {
+        let Some(plan) = self
+            .index
+            .as_ref()
+            .and_then(|idx| idx.studies.get(si))
+            .and_then(crate::imaging::smart_hanging::plan_smart_hanging)
+        else {
+            return false;
+        };
+        self.tiling = ViewportTiling::new(plan.rows, plan.cols);
+        self.active_viewport = 0;
+        let count = self.tiling.cell_count();
+        let mut badges = Vec::with_capacity(plan.cells.len());
+        for vp_idx in 0..count {
+            if let Some(&(ri, slot)) = plan.cells.get(vp_idx) {
+                self.assign_series_to_viewport(vp_idx, Some((si, ri)));
+                if let Some((lvl, wid)) = slot.recommended_window() {
+                    self.viewports[vp_idx].window =
+                        Some(crate::imaging::Window::new(lvl as f32, wid as f32));
+                }
+                badges.push(slot.badge());
+            } else {
+                self.assign_series_to_viewport(vp_idx, None);
+            }
+        }
+        if plan.link_slices && plan.cells.len() >= 2 {
+            self.link_cut = true;
+        }
+        let kind_lbl = plan.kind.label();
+        let slots = badges.join(" | ");
+        self.message = Some(crate::i18n::lf(
+            "Smart Hanging ({kind}): {slots}",
+            "Colgamiento Inteligente ({kind}): {slots}",
+            &[("kind", &kind_lbl), ("slots", &slots)],
+        ));
+        true
+    }
+
+    /// Queries configured PACS / DICOMweb servers in the background for prior studies
+    /// of the patient in study `si`.
+    pub(crate) fn trigger_prior_prefetch_for_study(
+        &mut self,
+        si: usize,
+        force: bool,
+        ctx: &egui::Context,
+    ) {
+        if self.pacs_nodes.is_empty() && self.dicomweb_servers.is_empty() {
+            return;
+        }
+        let Some((study_uid, patient_id, patient_name, primary_modality, local_uids)) =
+            self.index.as_ref().and_then(|idx| {
+                let st = idx.studies.get(si)?;
+                let modality = st
+                    .series
+                    .iter()
+                    .max_by_key(|s| s.slices.len())
+                    .map(|s| s.modality.clone())
+                    .unwrap_or_default();
+                let locals: std::collections::HashSet<String> =
+                    idx.studies.iter().map(|s| s.uid.clone()).collect();
+                Some((
+                    st.uid.clone(),
+                    st.patient_id.clone(),
+                    st.patient_name.clone(),
+                    modality,
+                    locals,
+                ))
+            })
+        else {
+            return;
+        };
+        if !force && self.prefetched_study_uids.contains(&study_uid) {
+            return;
+        }
+        let Some(filter) = crate::net::prefetch::build_prior_query(
+            &patient_id,
+            &patient_name,
+            &primary_modality,
+            self.pacs_prefetch.same_modality_only,
+        ) else {
+            return;
+        };
+        self.prefetched_study_uids.insert(study_uid.clone());
+
+        let nodes = self.pacs_nodes.clone();
+        let web_servers = self.dicomweb_servers.clone();
+        let secret = if self.dicomweb_secret.is_empty() {
+            None
+        } else {
+            Some(self.dicomweb_secret.clone())
+        };
+        let listener = self.pacs_listener();
+        let cfg = self.pacs_prefetch;
+        let tx = self.pacs_tx.clone();
+        let ctx_c = ctx.clone();
+
+        std::thread::spawn(move || {
+            let mut found: Vec<crate::net::prefetch::RemotePriorStudy> = Vec::new();
+            for (idx, node) in nodes.iter().enumerate() {
+                if let Ok(studies) = crate::net::pacs_ops::find_studies(node, &filter, &listener) {
+                    for s in studies {
+                        found.push(crate::net::prefetch::RemotePriorStudy {
+                            study: s,
+                            source: crate::net::prefetch::PrefetchSource::DimseNode(idx),
+                            source_name: node.name.clone(),
+                            retrieving: false,
+                        });
+                    }
+                }
+            }
+            for (idx, srv) in web_servers.iter().enumerate() {
+                if let Ok(studies) =
+                    crate::net::dicomweb::qido_search_studies(srv, secret.as_deref(), &filter)
+                {
+                    for s in studies {
+                        found.push(crate::net::prefetch::RemotePriorStudy {
+                            study: s,
+                            source: crate::net::prefetch::PrefetchSource::DicomWeb(idx),
+                            source_name: srv.name.clone(),
+                            retrieving: false,
+                        });
+                    }
+                }
+            }
+            let filtered = crate::net::prefetch::filter_prior_candidates(
+                found,
+                &study_uid,
+                &local_uids,
+                cfg.same_modality_only,
+                &primary_modality,
+                cfg.max_priors,
+            );
+            let _ = tx.send(PacsBgResult::PrefetchFound {
+                for_study_uid: study_uid,
+                priors: filtered,
+            });
+            ctx_c.request_repaint();
+        });
+    }
+
+    /// Downloads one discovered remote prior study into `pacs_retrieved/` in the background.
+    pub(crate) fn retrieve_remote_prior(&mut self, study_uid: &str, ctx: &egui::Context) {
+        let Some(pos) = self
+            .remote_priors
+            .iter()
+            .position(|p| p.study.study_uid == study_uid && !p.retrieving)
+        else {
+            return;
+        };
+        self.remote_priors[pos].retrieving = true;
+        let source = self.remote_priors[pos].source;
+        let uid = study_uid.to_string();
+        let safe_uid: String = uid
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let dest_dir = crate::db::managed_studies_dir()
+            .join("pacs_retrieved")
+            .join(safe_uid);
+        let tx = self.pacs_tx.clone();
+        let ctx_c = ctx.clone();
+
+        match source {
+            crate::net::prefetch::PrefetchSource::DimseNode(idx) => {
+                let Some(node) = self.pacs_nodes.get(idx).cloned() else {
+                    self.remote_priors[pos].retrieving = false;
+                    return;
+                };
+                let listener = self.pacs_listener();
+                std::thread::spawn(move || {
+                    let res =
+                        crate::net::pacs_ops::retrieve(&node, &uid, None, &dest_dir, &listener)
+                            .map(|r| (dest_dir, r.files.len().max(r.completed as usize)));
+                    let _ = tx.send(PacsBgResult::PrefetchRetrieved {
+                        study_uid: uid,
+                        res,
+                    });
+                    ctx_c.request_repaint();
+                });
+            }
+            crate::net::prefetch::PrefetchSource::DicomWeb(idx) => {
+                let Some(srv) = self.dicomweb_servers.get(idx).cloned() else {
+                    self.remote_priors[pos].retrieving = false;
+                    return;
+                };
+                let secret = if self.dicomweb_secret.is_empty() {
+                    None
+                } else {
+                    Some(self.dicomweb_secret.clone())
+                };
+                std::thread::spawn(move || {
+                    let res = crate::net::dicomweb::wado_retrieve_study(
+                        &srv,
+                        secret.as_deref(),
+                        &uid,
+                        &dest_dir,
+                    )
+                    .map(|n| (dest_dir, n))
+                    .map_err(|e| format!("{e:#}"));
+                    let _ = tx.send(PacsBgResult::PrefetchRetrieved {
+                        study_uid: uid,
+                        res,
+                    });
+                    ctx_c.request_repaint();
+                });
+            }
+        }
     }
 
     /// Applies ACR/BI-RADS back-to-back Mammography / Tomosynthesis hanging (`RCC | LCC` over
@@ -5622,6 +5945,60 @@ impl ViewerApp {
                     self.pacs_status = Some(crate::i18n::lf("Received {count} DICOM file(s) via C-STORE SCP. Opening…", "Recibidos {count} archivo(s) DICOM por C-STORE SCP. Abriendo…", &[("count", &count)]));
                     self.show_database_view = false;
                     self.start_scan(vec![dir]);
+                }
+                PacsBgResult::PrefetchFound {
+                    for_study_uid,
+                    priors,
+                } => {
+                    let count = priors.len();
+                    self.remote_priors_for = Some(for_study_uid);
+                    self.remote_priors = priors;
+                    if count > 0 {
+                        self.message = Some(crate::i18n::lf(
+                            "PACS Prefetch: found {n} remote prior study(ies).",
+                            "Precarga PACS: {n} estudio(s) previo(s) encontrados en PACS.",
+                            &[("n", &count)],
+                        ));
+                        if self.pacs_prefetch.auto_retrieve {
+                            let uids: Vec<String> = self
+                                .remote_priors
+                                .iter()
+                                .take(self.pacs_prefetch.max_priors.clamp(1, 10))
+                                .map(|p| p.study.study_uid.clone())
+                                .collect();
+                            for uid in uids {
+                                self.retrieve_remote_prior(&uid, ctx);
+                            }
+                        }
+                    }
+                }
+                PacsBgResult::PrefetchRetrieved { study_uid, res } => {
+                    match res {
+                        Ok((dir, count)) => {
+                            self.remote_priors
+                                .retain(|p| p.study.study_uid != study_uid);
+                            self.auto_pending_scans.push(dir);
+                            self.message = Some(crate::i18n::lf(
+                                "Prefetched prior study ({count} files) added to library.",
+                                "Estudio previo precargado ({count} archivos) agregado a la biblioteca.",
+                                &[("count", &count)],
+                            ));
+                        }
+                        Err(e) => {
+                            if let Some(p) = self
+                                .remote_priors
+                                .iter_mut()
+                                .find(|p| p.study.study_uid == study_uid)
+                            {
+                                p.retrieving = false;
+                            }
+                            self.message = Some(crate::i18n::lf(
+                                "Prior prefetch failed: {e}",
+                                "Falló la precarga de estudio previo: {e}",
+                                &[("e", &e)],
+                            ));
+                        }
+                    }
                 }
             }
         }
