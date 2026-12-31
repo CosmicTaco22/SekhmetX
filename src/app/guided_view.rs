@@ -17,20 +17,39 @@ use crate::imaging::guided_measurements::{
     compute_liver_pdff_iron, compute_mrpi, compute_nasopharynx_an, estimate_l3_areas_from_hu_slice,
 };
 use crate::imaging::breast_mr::{
-    BreastBpe, BreastDensity, BreastMrInput, BreastSide, KineticSample, compute_breast_mr_kinetics,
+    BreastBpe, BreastDensity, BreastDcePixelMaps, BreastMrInput, BreastSide, KineticSample,
+    compute_breast_dce_pixel_maps, compute_breast_mr_kinetics,
+};
+use crate::imaging::couinaud::{
+    CouinaudSegment, LiRadsCategory, LiverLesionEntry, classify_couinaud_segment,
+    format_couinaud_report,
+};
+use crate::imaging::dental_cbct::{
+    assess_dental_implant_site, fdi_tooth_info, render_dental_cross_section,
+    render_dental_panoramic,
 };
 use crate::imaging::lesion_followup::{LesionTimepoint, compute_lesion_followup};
+use crate::imaging::mammo_hanging::{BreastDensityEstimate, compute_breast_density_mask};
 use crate::imaging::mr_quant::{
-    DwiSample, MrQuantMode, ToftsSample, compute_dsc_perfusion, compute_dti_metrics,
-    compute_dwi_ivim, compute_extended_tofts,
+    DwiSample, MrQuantMode, ToftsSample, compute_dsc_perfusion, compute_dsc_perfusion_pixel_maps,
+    compute_dti_metrics, compute_dwi_ivim, compute_extended_tofts,
 };
 use crate::imaging::nuclear_medicine::{
-    NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_hida_gbef,
-    compute_parathyroid_mibi, compute_renogram, compute_salivary_scintigraphy,
+    NucMedStudy, compute_dmsa_and_thyroid, compute_gastric_emptying, compute_geometric_mean_image,
+    compute_hida_gbef, compute_parathyroid_mibi, compute_renogram, compute_salivary_scintigraphy,
 };
 use crate::imaging::pet_burden::{
     PetBurdenConfig, PetBurdenResult, PetThresholdMode, PetTracer, compute_pet_burden_from_volume,
 };
+use crate::imaging::pirads_lungrads::{
+    LungNoduleInput, NoduleAttenuation, NoduleGuideline, PiRadsInput, ProstateLevel, ProstateSide,
+    ProstateZone, compute_lung_nodule_workup, compute_pirads_v21,
+};
+use crate::imaging::specialty_measurements::{
+    compute_bohler, compute_coronary_calcium, compute_ctr, compute_ellipsoid_volume, compute_hka,
+    compute_lld, compute_qca,
+};
+use crate::imaging::suv::{PatientSexForLbm, SuvNormalization, suv_normalization_multiplier};
 use crate::ui::theme;
 
 use super::ViewerApp;
@@ -52,10 +71,18 @@ pub(crate) enum GuidedToolTab {
     BreastMr,
     NuclearMed,
     MrQuant,
+    EllipsoidCtr,
+    OrthoSuite,
+    CoronaryCalcium,
+    CathLabQca,
+    PiRads,
+    LungNodule,
+    CouinaudLiver,
+    DentalCbct,
 }
 
 impl GuidedToolTab {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 22] = [
         Self::Mrpi,
         Self::EvansCallosal,
         Self::L3BodyComp,
@@ -70,6 +97,14 @@ impl GuidedToolTab {
         Self::BreastMr,
         Self::NuclearMed,
         Self::MrQuant,
+        Self::EllipsoidCtr,
+        Self::OrthoSuite,
+        Self::CoronaryCalcium,
+        Self::CathLabQca,
+        Self::PiRads,
+        Self::LungNodule,
+        Self::CouinaudLiver,
+        Self::DentalCbct,
     ];
 
     pub fn label(self) -> &'static str {
@@ -85,9 +120,17 @@ impl GuidedToolTab {
             Self::Nasopharynx => l("Nasopharynx (A/N)", "Nasofaringe (A/N)"),
             Self::LesionFollowUp => l("Lesion Follow-Up & VDT", "Seguimiento lesional y TDV"),
             Self::PetBurden => l("PET Tumour Burden", "Carga tumoral PET"),
-            Self::BreastMr => l("Breast MRI & Kinetics", "RM mamaria y cinética"),
+            Self::BreastMr => l("Breast MRI & Mammo", "RM mamaria y Mamografía"),
             Self::NuclearMed => l("Nuclear Medicine", "Medicina nuclear"),
             Self::MrQuant => l("MR Diffusion & Perfusion", "Difusión y perfusión RM"),
+            Self::EllipsoidCtr => l("Ellipsoid Volume & CTR", "Volumen elipsoide y ICT"),
+            Self::OrthoSuite => l("Ortho (LLD · HKA · Böhler)", "Ortopedia (LLD · HKA · Böhler)"),
+            Self::CoronaryCalcium => l("Coronary Calcium (CAC-DRS)", "Calcio coronario (CAC-DRS)"),
+            Self::CathLabQca => l("Cath-Lab QCA", "QCA hemodinamia"),
+            Self::PiRads => l("Prostate PI-RADS v2.1", "Próstata PI-RADS v2.1"),
+            Self::LungNodule => l("Lung Nodule (Lung-RADS)", "Nódulo pulmonar (Lung-RADS)"),
+            Self::CouinaudLiver => l("Couinaud Liver Segments", "Segmentos hepáticos Couinaud"),
+            Self::DentalCbct => l("Dental CBCT & Panoramic", "CBCT dental y Panorámica"),
         }
     }
 }
@@ -209,6 +252,87 @@ pub(crate) struct GuidedMeasurementsState {
     pub mrq_tofts_t0: f64,
     pub mrq_tofts_hct: f64,
     pub mrq_tofts: Vec<ToftsSample>,
+    // 15. Ellipsoid Volume & CTR
+    pub ell_label: String,
+    pub ell_d1: f64,
+    pub ell_d2: f64,
+    pub ell_d3: f64,
+    pub ell_use_psa: bool,
+    pub ell_psa: f64,
+    pub ctr_cardiac: f64,
+    pub ctr_thoracic: f64,
+    // 16. Orthopaedics (LLD, HKA, Böhler)
+    pub ortho_r_femur: f64,
+    pub ortho_r_tibia: f64,
+    pub ortho_l_femur: f64,
+    pub ortho_l_tibia: f64,
+    pub ortho_hka_side: String,
+    pub ortho_hka_deg: f64,
+    pub ortho_bohler_side: String,
+    pub ortho_bohler_deg: f64,
+    // 17. Per-Vessel Coronary Calcium (CAC-DRS)
+    pub cac_lm: f64,
+    pub cac_lad: f64,
+    pub cac_lcx: f64,
+    pub cac_rca: f64,
+    // 18. Cath-Lab QCA
+    pub qca_vessel: String,
+    pub qca_prox_rvd: f64,
+    pub qca_dist_rvd: f64,
+    pub qca_mld: f64,
+    pub qca_len: f64,
+    pub qca_use_bif: bool,
+    pub qca_bif_deg: f64,
+    // PET SUL / SUVglc normalization
+    pub pet_suv_norm: SuvNormalization,
+    pub pet_sex: PatientSexForLbm,
+    pub pet_weight_kg: f64,
+    pub pet_height_cm: f64,
+    pub pet_glucose_mg_dl: f64,
+    // Breast DCE 6-colour pixel map preview
+    pub breast_enh_thresh_pct: f32,
+    pub breast_dce_map: Option<BreastDcePixelMaps>,
+    pub breast_dce_tex: Option<egui::TextureHandle>,
+    pub breast_dce_status: Option<String>,
+    // 19. Prostate PI-RADS v2.1
+    pub pirads: PiRadsInput,
+    // 20. Lung Nodule (Fleischner 2017 / Lung-RADS v2022)
+    pub lung_nodule: LungNoduleInput,
+    // Mammography Fibroglandular Density Mask preview
+    pub mammo_mask_est: Option<BreastDensityEstimate>,
+    pub mammo_mask_tex: Option<egui::TextureHandle>,
+    pub mammo_mask_status: Option<String>,
+    // Nuclear Medicine ANT/POST Geometric Mean synthesized image preview
+    pub nm_gm_flip_post: bool,
+    pub nm_gm_tex: Option<egui::TextureHandle>,
+    pub nm_gm_status: Option<String>,
+    // MR Perfusion pixel-wise rCBV/Tmax map preview
+    pub mr_perf_tex: Option<egui::TextureHandle>,
+    pub mr_perf_status: Option<String>,
+    // 21. Couinaud Liver Segments (I–VIII)
+    pub couinaud_caudate: bool,
+    pub couinaud_above_portal: bool,
+    pub couinaud_left_mhv: bool,
+    pub couinaud_lat_lhv: bool,
+    pub couinaud_post_rhv: bool,
+    pub couinaud_selected: CouinaudSegment,
+    pub couinaud_diam_mm: f64,
+    pub couinaud_desc: String,
+    pub couinaud_lirads: LiRadsCategory,
+    pub couinaud_lesions: Vec<LiverLesionEntry>,
+    // 22. Dental CBCT & Panoramic (OPG)
+    pub dental_fdi: u8,
+    pub dental_ridge_mm: f64,
+    pub dental_width_mm: f64,
+    pub dental_imp_len_mm: f64,
+    pub dental_imp_diam_mm: f64,
+    pub dental_arch_radius_mm: f64,
+    pub dental_slab_mm: f64,
+    pub dental_arch_pos: f64,
+    pub dental_mar: bool,
+    pub dental_opg_tex: Option<egui::TextureHandle>,
+    pub dental_xs_tex: Option<egui::TextureHandle>,
+    pub dental_status: Option<String>,
 }
 
 impl Default for GuidedMeasurementsState {
@@ -341,6 +465,74 @@ impl Default for GuidedMeasurementsState {
                 ToftsSample { time_min: 2.00, conc_mm: 0.57 },
                 ToftsSample { time_min: 3.00, conc_mm: 0.48 },
             ],
+            ell_label: "Prostate".into(),
+            ell_d1: 42.0,
+            ell_d2: 36.0,
+            ell_d3: 38.0,
+            ell_use_psa: false,
+            ell_psa: 4.5,
+            ctr_cardiac: 132.0,
+            ctr_thoracic: 288.0,
+            ortho_r_femur: 430.0,
+            ortho_r_tibia: 360.0,
+            ortho_l_femur: 432.0,
+            ortho_l_tibia: 360.0,
+            ortho_hka_side: "Right".into(),
+            ortho_hka_deg: 179.0,
+            ortho_bohler_side: "Right".into(),
+            ortho_bohler_deg: 30.0,
+            cac_lm: 0.0,
+            cac_lad: 0.0,
+            cac_lcx: 0.0,
+            cac_rca: 0.0,
+            qca_vessel: "Proximal LAD".into(),
+            qca_prox_rvd: 3.2,
+            qca_dist_rvd: 2.8,
+            qca_mld: 1.1,
+            qca_len: 14.0,
+            qca_use_bif: false,
+            qca_bif_deg: 55.0,
+            pet_suv_norm: SuvNormalization::BodyWeight,
+            pet_sex: PatientSexForLbm::Male,
+            pet_weight_kg: 75.0,
+            pet_height_cm: 174.0,
+            pet_glucose_mg_dl: 100.0,
+            breast_enh_thresh_pct: 50.0,
+            breast_dce_map: None,
+            breast_dce_tex: None,
+            breast_dce_status: None,
+            pirads: PiRadsInput::default(),
+            lung_nodule: LungNoduleInput::default(),
+            mammo_mask_est: None,
+            mammo_mask_tex: None,
+            mammo_mask_status: None,
+            nm_gm_flip_post: true,
+            nm_gm_tex: None,
+            nm_gm_status: None,
+            mr_perf_tex: None,
+            mr_perf_status: None,
+            couinaud_caudate: false,
+            couinaud_above_portal: true,
+            couinaud_left_mhv: false,
+            couinaud_lat_lhv: false,
+            couinaud_post_rhv: false,
+            couinaud_selected: CouinaudSegment::SegVIII,
+            couinaud_diam_mm: 18.0,
+            couinaud_desc: String::new(),
+            couinaud_lirads: LiRadsCategory::NotApplicable,
+            couinaud_lesions: Vec::new(),
+            dental_fdi: 46,
+            dental_ridge_mm: 13.5,
+            dental_width_mm: 7.5,
+            dental_imp_len_mm: 10.0,
+            dental_imp_diam_mm: 4.2,
+            dental_arch_radius_mm: 32.0,
+            dental_slab_mm: 18.0,
+            dental_arch_pos: 0.5,
+            dental_mar: true,
+            dental_opg_tex: None,
+            dental_xs_tex: None,
+            dental_status: None,
         }
     }
 }
@@ -365,14 +557,19 @@ impl ViewerApp {
         let mut run_emphysema = false;
         let mut run_pet_burden = false;
         let mut pull_cpr_aorta = false;
+        let mut run_breast_dce_map = false;
+        let mut run_mammo_mask = false;
+        let mut run_nm_geomean = false;
+        let mut run_mr_perf_map = false;
+        let mut run_dental_opg = false;
 
         let es = self.lang == crate::i18n::Lang::Es;
 
         egui::Window::new(l("Guided Clinical Measurements", "Mediciones clínicas guiadas"))
             .open(&mut open)
             .resizable(true)
-            .default_width(760.0)
-            .default_height(520.0)
+            .default_width(780.0)
+            .default_height(540.0)
             .show(ctx, |ui| {
                 ui.label(
                     egui::RichText::new(l(
@@ -385,16 +582,21 @@ impl ViewerApp {
                 ui.separator();
 
                 ui.horizontal_top(|ui| {
-                    // Left selector column
-                    ui.vertical(|ui| {
-                        ui.set_min_width(178.0);
-                        for tab in GuidedToolTab::ALL {
-                            let selected = self.guided.tab == tab;
-                            if ui.selectable_label(selected, tab.label()).clicked() {
-                                self.guided.tab = tab;
-                            }
-                        }
-                    });
+                    // Left selector column (scrollable across all 22 calculators)
+                    egui::ScrollArea::vertical()
+                        .id_salt("guided_tabs_scroll")
+                        .max_height(460.0)
+                        .show(ui, |ui| {
+                            ui.vertical(|ui| {
+                                ui.set_min_width(186.0);
+                                for tab in GuidedToolTab::ALL {
+                                    let selected = self.guided.tab == tab;
+                                    if ui.selectable_label(selected, tab.label()).clicked() {
+                                        self.guided.tab = tab;
+                                    }
+                                }
+                            });
+                        });
 
                     ui.separator();
 
@@ -413,9 +615,17 @@ impl ViewerApp {
                             GuidedToolTab::Nasopharynx => self.draw_guided_nasopharynx(ui, es),
                             GuidedToolTab::LesionFollowUp => self.draw_guided_lesion_followup(ui, es),
                             GuidedToolTab::PetBurden => self.draw_guided_pet_burden(ui, es, &mut run_pet_burden),
-                            GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es),
-                            GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es),
-                            GuidedToolTab::MrQuant => self.draw_guided_mr_quant(ui, es),
+                            GuidedToolTab::BreastMr => self.draw_guided_breast_mr(ui, es, &mut run_breast_dce_map, &mut run_mammo_mask),
+                            GuidedToolTab::NuclearMed => self.draw_guided_nuclear_med(ui, es, &mut run_nm_geomean),
+                            GuidedToolTab::MrQuant => self.draw_guided_mr_quant(ui, es, &mut run_mr_perf_map),
+                            GuidedToolTab::EllipsoidCtr => self.draw_guided_ellipsoid_ctr(ui, es),
+                            GuidedToolTab::OrthoSuite => self.draw_guided_ortho(ui, es),
+                            GuidedToolTab::CoronaryCalcium => self.draw_guided_coronary_calcium(ui, es),
+                            GuidedToolTab::CathLabQca => self.draw_guided_qca(ui, es),
+                            GuidedToolTab::PiRads => self.draw_guided_pirads(ui, es),
+                            GuidedToolTab::LungNodule => self.draw_guided_lung_nodule(ui, es),
+                            GuidedToolTab::CouinaudLiver => self.draw_guided_couinaud(ui, es),
+                            GuidedToolTab::DentalCbct => self.draw_guided_dental(ui, es, &mut run_dental_opg),
                         };
 
                         if let Some(text) = summary {
@@ -447,6 +657,21 @@ impl ViewerApp {
         }
         if pull_cpr_aorta {
             self.pull_aortic_diameter_from_cpr();
+        }
+        if run_breast_dce_map {
+            self.compute_active_breast_dce_map(ctx);
+        }
+        if run_mammo_mask {
+            self.compute_active_mammo_density_mask(ctx);
+        }
+        if run_nm_geomean {
+            self.compute_active_nm_geomean(ctx);
+        }
+        if run_mr_perf_map {
+            self.compute_active_mr_perfusion_map(ctx);
+        }
+        if run_dental_opg {
+            self.compute_active_dental_opg(ctx);
         }
         if let Some(text) = summary_to_copy {
             ctx.copy_text(text);
@@ -1155,7 +1380,62 @@ impl ViewerApp {
                     .fixed_decimals(2),
             );
             ui.end_row();
+
+            ui.label(l("SUV normalization:", "Normalización SUV:"));
+            egui::ComboBox::from_id_salt("guided_pet_suv_norm")
+                .selected_text(self.guided.pet_suv_norm.short_label())
+                .show_ui(ui, |ui| {
+                    for mode in SuvNormalization::ALL {
+                        ui.selectable_value(&mut self.guided.pet_suv_norm, mode, mode.short_label());
+                    }
+                });
+            ui.end_row();
+
+            match self.guided.pet_suv_norm {
+                SuvNormalization::BodyWeight => {}
+                SuvNormalization::LeanBodyMassJanmahasatian | SuvNormalization::LeanBodyMassJames => {
+                    ui.label(l("Sex / Weight / Height:", "Sexo / Peso / Talla:"));
+                    ui.horizontal(|ui| {
+                        ui.selectable_value(&mut self.guided.pet_sex, PatientSexForLbm::Male, l("Male", "Hombre"));
+                        ui.selectable_value(&mut self.guided.pet_sex, PatientSexForLbm::Female, l("Female", "Mujer"));
+                        ui.add(egui::DragValue::new(&mut self.guided.pet_weight_kg).range(20.0..=250.0).speed(0.5).suffix(" kg"));
+                        ui.add(egui::DragValue::new(&mut self.guided.pet_height_cm).range(100.0..=230.0).speed(0.5).suffix(" cm"));
+                    });
+                    ui.end_row();
+                }
+                SuvNormalization::GlucoseCorrected => {
+                    ui.label(l("Blood glucose (mg/dL):", "Glucemia (mg/dL):"));
+                    ui.add(
+                        egui::DragValue::new(&mut self.guided.pet_glucose_mg_dl)
+                            .range(40.0..=400.0)
+                            .speed(1.0)
+                            .suffix(" mg/dL"),
+                    );
+                    ui.end_row();
+                }
+            }
         });
+
+        let mul = suv_normalization_multiplier(
+            self.guided.pet_suv_norm,
+            self.guided.pet_weight_kg,
+            self.guided.pet_height_cm,
+            self.guided.pet_sex,
+            self.guided.pet_glucose_mg_dl,
+        )
+        .unwrap_or(1.0);
+        self.guided.pet_cfg.suv_multiplier = mul;
+        if self.guided.pet_suv_norm != SuvNormalization::BodyWeight {
+            ui.label(
+                egui::RichText::new(format!(
+                    "{} factor = {:.3}× SUVbw",
+                    self.guided.pet_suv_norm.unit_code(),
+                    mul
+                ))
+                .small()
+                .color(theme::dim_text(ui)),
+            );
+        }
 
         ui.add_space(6.0);
         if ui
@@ -1254,14 +1534,111 @@ impl ViewerApp {
         ))
     }
 
-    fn draw_guided_breast_mr(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
-        ui.heading(l("Breast MRI Kinetics & Landmarks", "Cinética y referencias en RM mamaria"));
+    fn draw_guided_breast_mr(
+        &mut self,
+        ui: &mut egui::Ui,
+        es: bool,
+        run_dce_map: &mut bool,
+        run_mammo_mask: &mut bool,
+    ) -> Option<String> {
+        ui.heading(l("Breast MRI Kinetics & Mammogram Density", "Cinética RM mamaria y densidad mamográfica"));
         ui.label(
-            egui::RichText::new("Kuhl et al., Radiology 1999; ACR BI-RADS 5th Ed. MRI Atlas; Esserman / Hylton SER")
+            egui::RichText::new("Kuhl et al., Radiology 1999; ACR BI-RADS 5th Ed. Atlas; Esserman / Hylton SER")
                 .small()
                 .color(theme::dim_text(ui)),
         );
         ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button(l(
+                    "Compute 6-Colour Kinetic Map (Active Dynamic Study)",
+                    "Calcular mapa cinético 6 colores (Estudio dinámico activo)",
+                ))
+                .clicked()
+            {
+                *run_dce_map = true;
+            }
+            ui.label(l("Enhancement ≥", "Realce ≥"));
+            ui.add(
+                egui::DragValue::new(&mut self.guided.breast_enh_thresh_pct)
+                    .range(20.0..=200.0)
+                    .speed(5.0)
+                    .suffix("%")
+                    .fixed_decimals(0),
+            );
+            if ui
+                .button(l(
+                    "Mammogram Density Mask (Active Image)",
+                    "Máscara densidad mamográfica (Imagen activa)",
+                ))
+                .clicked()
+            {
+                *run_mammo_mask = true;
+            }
+        });
+        if let Some(ref st) = self.guided.breast_dce_status {
+            ui.label(egui::RichText::new(st).small().color(theme::dim_text(ui)));
+        }
+        if let Some(ref st) = self.guided.mammo_mask_status {
+            ui.label(egui::RichText::new(st).small().color(theme::dim_text(ui)));
+        }
+        if let (Some(est), Some(tex)) = (&self.guided.mammo_mask_est, &self.guided.mammo_mask_tex) {
+            ui.horizontal(|ui| {
+                ui.image((tex.id(), egui::vec2(120.0, 140.0)));
+                ui.vertical(|ui| {
+                    ui.strong(est.description(es));
+                    ui.label(format!(
+                        "{}: {:.1}% ({} / {} px)",
+                        l("Fibroglandular area", "Área fibroglandular"),
+                        est.dense_percent,
+                        est.dense_pixels,
+                        est.breast_pixels
+                    ));
+                    ui.label(
+                        egui::RichText::new(l(
+                            "Magenta = fibroglandular tissue · Teal = adipose breast tissue",
+                            "Magenta = tejido fibroglandular · Verde azulado = tejido adiposo",
+                        ))
+                        .small()
+                        .color(theme::dim_text(ui)),
+                    );
+                });
+            });
+            ui.add_space(4.0);
+        }
+        if let (Some(map), Some(tex)) = (&self.guided.breast_dce_map, &self.guided.breast_dce_tex) {
+            let enh = map.enhancing_pixels().max(1) as f32;
+            let w_pct = 100.0 * map.washout_pixels as f32 / enh;
+            let p_pct = 100.0 * map.plateau_pixels as f32 / enh;
+            let s_pct = 100.0 * map.persistent_pixels as f32 / enh;
+            ui.horizontal(|ui| {
+                let side = 150.0f32;
+                let aspect = map.width as f32 / map.height.max(1) as f32;
+                let sz = if aspect >= 1.0 {
+                    egui::vec2(side, (side / aspect).max(60.0))
+                } else {
+                    egui::vec2((side * aspect).max(60.0), side)
+                };
+                ui.image((tex.id(), sz));
+                ui.vertical(|ui| {
+                    ui.colored_label(
+                        egui::Color32::from_rgb(235, 65, 65),
+                        format!("■ Washout (Type III): {:.1}% ({} px)", w_pct, map.washout_pixels),
+                    );
+                    ui.colored_label(
+                        egui::Color32::from_rgb(245, 205, 50),
+                        format!("■ Plateau (Type II): {:.1}% ({} px)", p_pct, map.plateau_pixels),
+                    );
+                    ui.colored_label(
+                        egui::Color32::from_rgb(65, 165, 245),
+                        format!("■ Persistent (Type I): {:.1}% ({} px)", s_pct, map.persistent_pixels),
+                    );
+                });
+            });
+            ui.add_space(4.0);
+        }
+        ui.separator();
 
         egui::Grid::new("guided_breast_mr_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(l("Side & clock face:", "Lado y radio horario:"));
@@ -1432,7 +1809,12 @@ impl ViewerApp {
         ))
     }
 
-    fn draw_guided_nuclear_med(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+    fn draw_guided_nuclear_med(
+        &mut self,
+        ui: &mut egui::Ui,
+        es: bool,
+        run_nm_geomean: &mut bool,
+    ) -> Option<String> {
         ui.heading(l("Nuclear Medicine Scintigraphy", "Gammagrafía de medicina nuclear"));
         ui.label(
             egui::RichText::new("SNMMI / EANM Guidelines (Renogram, Tougas Gastric Emptying, HIDA GBEF, DMSA, RAIU)")
@@ -1440,6 +1822,29 @@ impl ViewerApp {
                 .color(theme::dim_text(ui)),
         );
         ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button(l(
+                    "Synthesize ANT/POST Geometric Mean Image",
+                    "Sintetizar imagen de media geométrica ANT/POST",
+                ))
+                .clicked()
+            {
+                *run_nm_geomean = true;
+            }
+            ui.checkbox(
+                &mut self.guided.nm_gm_flip_post,
+                l("Mirror POST horizontally", "Espejar POST horizontalmente"),
+            );
+        });
+        if let Some(ref st) = self.guided.nm_gm_status {
+            ui.label(egui::RichText::new(st).small().color(theme::dim_text(ui)));
+        }
+        if let Some(ref tex) = self.guided.nm_gm_tex {
+            ui.image((tex.id(), egui::vec2(140.0, 140.0)));
+        }
+        ui.separator();
 
         ui.horizontal_wrapped(|ui| {
             for study in NucMedStudy::ALL {
@@ -1728,14 +2133,35 @@ impl ViewerApp {
         }
     }
 
-    fn draw_guided_mr_quant(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+    fn draw_guided_mr_quant(
+        &mut self,
+        ui: &mut egui::Ui,
+        es: bool,
+        run_mr_perf_map: &mut bool,
+    ) -> Option<String> {
         ui.heading(l("MR Diffusion, DTI & Perfusion", "Difusión, DTI y perfusión RM"));
         ui.label(
             egui::RichText::new("Le Bihan 1988 (IVIM); Basser & Pierpaoli 1996 (DTI); Law 2008 / DEFUSE 3 (DSC)")
                 .small()
                 .color(theme::dim_text(ui)),
         );
-        ui.add_space(6.0);
+        ui.add_space(4.0);
+        if ui
+            .button(l(
+                "Compute Pixel-Wise rCBV Map (Active Dynamic MR)",
+                "Calcular mapa rCBV píxel a píxel (RM dinámica activa)",
+            ))
+            .clicked()
+        {
+            *run_mr_perf_map = true;
+        }
+        if let Some(ref st) = self.guided.mr_perf_status {
+            ui.label(egui::RichText::new(st).small().color(theme::dim_text(ui)));
+        }
+        if let Some(ref tex) = self.guided.mr_perf_tex {
+            ui.image((tex.id(), egui::vec2(145.0, 145.0)));
+        }
+        ui.add_space(4.0);
 
         ui.horizontal_wrapped(|ui| {
             for mode in MrQuantMode::ALL {
@@ -2047,5 +2473,1116 @@ impl ViewerApp {
             return;
         }
         self.message = Some(l("Open Curved MPR and run Vessel Stenosis to import live perpendicular diameters.", "Abra MPR curvo y ejecute Estenosis vascular para importar diámetros perpendiculares en vivo.").into());
+    }
+
+    /// Collects calibrated mm lengths of `Measure::Length` ROIs on the active viewport's current slice.
+    fn active_slice_length_mms(&self) -> Vec<f64> {
+        let vp_idx = self.active_viewport;
+        let Some(key) = self.viewport_measure_key(vp_idx) else {
+            return Vec::new();
+        };
+        let Some(frame) = self.viewport_frame(vp_idx) else {
+            return Vec::new();
+        };
+        let Some((sp_r, sp_c)) = self.effective_spacing_for_viewport(vp_idx, frame) else {
+            return Vec::new();
+        };
+        let Some(list) = self.measures.get(&key) else {
+            return Vec::new();
+        };
+        list.iter()
+            .filter_map(|m| match m {
+                super::Measure::Length(a, b) => {
+                    let dx = (b.x - a.x) as f64 * sp_c;
+                    let dy = (b.y - a.y) as f64 * sp_r;
+                    let mm = (dx * dx + dy * dy).sqrt();
+                    (mm > 0.0).then_some(mm)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Computes total Agatston score (`≥ 130 HU`) across closed ROIs on the active slice.
+    fn active_slice_agatston_score(&self) -> Option<f64> {
+        let vp_idx = self.active_viewport;
+        let key = self.viewport_measure_key(vp_idx)?;
+        let frame = self.viewport_frame(vp_idx)?;
+        let (sp_r, sp_c) = self.effective_spacing_for_viewport(vp_idx, frame)?;
+        let list = self.measures.get(&key)?;
+        let px_area = (sp_r * sp_c) as f32;
+        let thickness = frame.slice_thickness.unwrap_or(3.0).max(0.1) as f32;
+        let mut total = crate::roi::statistics::CalciumScoreSums::ZERO;
+        let mut any = false;
+        for m in list {
+            let outline: Vec<crate::roi::RoiPoint> = match m {
+                super::Measure::Oval(a, b) => {
+                    let cx = (a.x + b.x) * 0.5;
+                    let cy = (a.y + b.y) * 0.5;
+                    let rx = (b.x - a.x).abs() * 0.5;
+                    let ry = (b.y - a.y).abs() * 0.5;
+                    (0..48)
+                        .map(|k| {
+                            let t = (k as f32 / 48.0) * std::f32::consts::TAU;
+                            crate::roi::RoiPoint::new(
+                                (cx + rx * t.cos()) as f64,
+                                (cy + ry * t.sin()) as f64,
+                            )
+                        })
+                        .collect()
+                }
+                super::Measure::Rect(a, b) => vec![
+                    crate::roi::RoiPoint::new(a.x as f64, a.y as f64),
+                    crate::roi::RoiPoint::new(b.x as f64, a.y as f64),
+                    crate::roi::RoiPoint::new(b.x as f64, b.y as f64),
+                    crate::roi::RoiPoint::new(a.x as f64, b.y as f64),
+                ],
+                super::Measure::Polygon(pts) | super::Measure::Pencil(pts) if pts.len() >= 3 => {
+                    pts.iter()
+                        .map(|p| crate::roi::RoiPoint::new(p.x as f64, p.y as f64))
+                        .collect()
+                }
+                _ => continue,
+            };
+            let samples = crate::roi::sample_region_values(frame, &outline);
+            let cs = crate::roi::statistics::CalciumScoreSums::from_hu_samples(
+                &samples, px_area, thickness, 130.0,
+            );
+            if cs.score > 0.0 {
+                total.add(cs);
+                any = true;
+            }
+        }
+        any.then_some(total.score as f64)
+    }
+
+    fn draw_guided_ellipsoid_ctr(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)", "Volumen elipsoide (3 ejes) e índice cardiotorácico (ICT)"));
+        ui.add_space(4.0);
+
+        let mut parts = Vec::new();
+
+        // --- 3-Axis Ellipsoid Volume ---
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(l("3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)", "Volumen elipsoide (V = π/6 · d1 · d2 · d3)")).strong());
+                if ui
+                    .small_button(l("Fill from last 3 Length ROIs", "Tomar de últimas 3 longitudes"))
+                    .clicked()
+                {
+                    let lens = self.active_slice_length_mms();
+                    if lens.len() >= 3 {
+                        let n = lens.len();
+                        self.guided.ell_d1 = (lens[n - 3] * 10.0).round() / 10.0;
+                        self.guided.ell_d2 = (lens[n - 2] * 10.0).round() / 10.0;
+                        self.guided.ell_d3 = (lens[n - 1] * 10.0).round() / 10.0;
+                    }
+                }
+            });
+            egui::Grid::new("guided_ell_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+                ui.label(if es { "Estructura:" } else { "Structure:" });
+                ui.add(egui::TextEdit::singleline(&mut self.guided.ell_label).desired_width(180.0));
+                ui.end_row();
+                ui.label(if es { "Diámetro 1 (AP / L, mm):" } else { "Diameter 1 (AP / L, mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ell_d1).range(0.1..=500.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Diámetro 2 (Transv., mm):" } else { "Diameter 2 (Transv., mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ell_d2).range(0.1..=500.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Diámetro 3 (CC / H, mm):" } else { "Diameter 3 (CC / H, mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ell_d3).range(0.1..=500.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.checkbox(&mut self.guided.ell_use_psa, if es { "Calcular densidad de PSA:" } else { "Compute Prostate PSA Density:" });
+                ui.add_enabled(
+                    self.guided.ell_use_psa,
+                    egui::DragValue::new(&mut self.guided.ell_psa).range(0.01..=500.0).speed(0.1).suffix(" ng/mL"),
+                );
+                ui.end_row();
+            });
+            if let Some(res) = compute_ellipsoid_volume(
+                &self.guided.ell_label,
+                self.guided.ell_d1,
+                self.guided.ell_d2,
+                self.guided.ell_d3,
+                self.guided.ell_use_psa.then_some(self.guided.ell_psa),
+            ) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        ui.add_space(6.0);
+
+        // --- Cardiothoracic Ratio (CTR) ---
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(l("Cardiothoracic Ratio (CTR)", "Índice cardiotorácico (ICT)")).strong());
+                if ui
+                    .small_button(l("Fill from last 2 Length ROIs", "Tomar de últimas 2 longitudes"))
+                    .clicked()
+                {
+                    let lens = self.active_slice_length_mms();
+                    if lens.len() >= 2 {
+                        let n = lens.len();
+                        let a = lens[n - 2];
+                        let b = lens[n - 1];
+                        self.guided.ctr_cardiac = (a.min(b) * 10.0).round() / 10.0;
+                        self.guided.ctr_thoracic = (a.max(b) * 10.0).round() / 10.0;
+                    }
+                }
+            });
+            egui::Grid::new("guided_ctr_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+                ui.label(if es { "Diámetro cardíaco transverso (mm):" } else { "Cardiac transverse diameter (mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ctr_cardiac).range(1.0..=400.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Diámetro torácico interno (mm):" } else { "Internal thoracic diameter (mm):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ctr_thoracic).range(1.0..=600.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+            });
+            if let Some(res) = compute_ctr(self.guided.ctr_cardiac, self.guided.ctr_thoracic) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        (!parts.is_empty()).then(|| parts.join("\n"))
+    }
+
+    fn draw_guided_ortho(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle", "Ortopedia: Dismetría (LLD), eje mecánico HKA y ángulo de Böhler"));
+        ui.add_space(4.0);
+        let mut parts = Vec::new();
+
+        // 1. Leg-Length Discrepancy
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(egui::RichText::new(l("Leg-Length Discrepancy (LLD)", "Dismetría de miembros inferiores (LLD)")).strong());
+            egui::Grid::new("guided_lld_grid").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+                ui.label(if es { "Fémur D:" } else { "Right Femur:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_r_femur).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.label(if es { "Fémur I:" } else { "Left Femur:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_l_femur).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+                ui.label(if es { "Tibia D:" } else { "Right Tibia:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_r_tibia).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.label(if es { "Tibia I:" } else { "Left Tibia:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_l_tibia).range(50.0..=700.0).speed(0.5).suffix(" mm"));
+                ui.end_row();
+            });
+            if let Some(res) = compute_lld(
+                self.guided.ortho_r_femur,
+                self.guided.ortho_r_tibia,
+                self.guided.ortho_l_femur,
+                self.guided.ortho_l_tibia,
+            ) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        ui.add_space(6.0);
+
+        // 2. HKA Mechanical Axis
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(egui::RichText::new(l("Hip-Knee-Ankle (HKA) Mechanical Axis", "Eje mecánico cadera-rodilla-tobillo (HKA)")).strong());
+            ui.horizontal(|ui| {
+                ui.label(if es { "Lado:" } else { "Side:" });
+                ui.add(egui::TextEdit::singleline(&mut self.guided.ortho_hka_side).desired_width(70.0));
+                ui.label(if es { "Ángulo HKA (180° = neutro):" } else { "HKA Angle (180° = neutral):" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_hka_deg).range(120.0..=240.0).speed(0.2).suffix("°"));
+            });
+            if let Some(res) = compute_hka(&self.guided.ortho_hka_side, self.guided.ortho_hka_deg) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        ui.add_space(6.0);
+
+        // 3. Böhler's Calcaneal Angle
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.label(egui::RichText::new(l("Böhler's Calcaneal Angle (Normal 20°–40°)", "Ángulo calcáneo de Böhler (Normal 20°–40°)")).strong());
+            ui.horizontal(|ui| {
+                ui.label(if es { "Lado:" } else { "Side:" });
+                ui.add(egui::TextEdit::singleline(&mut self.guided.ortho_bohler_side).desired_width(70.0));
+                ui.label(if es { "Ángulo:" } else { "Angle:" });
+                ui.add(egui::DragValue::new(&mut self.guided.ortho_bohler_deg).range(-30.0..=70.0).speed(0.2).suffix("°"));
+            });
+            if let Some(res) = compute_bohler(&self.guided.ortho_bohler_side, self.guided.ortho_bohler_deg) {
+                ui.colored_label(flag_color(ui, res.flag), &res.summary);
+                parts.push(res.summary);
+            }
+        });
+
+        (!parts.is_empty()).then(|| parts.join("\n"))
+    }
+
+    fn draw_guided_coronary_calcium(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)", "Calcio coronario por vaso (Agatston · CAC-DRS)"));
+        ui.label(
+            egui::RichText::new(l(
+                "Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.",
+                "Dibuje ROIs cerrados sobre placas calcificadas (≥ 130 HU) en TC cardíaco sin contraste de 3 mm y sume el Agatston a TCI, DA, CX o CD, o introdúzcalo manualmente.",
+            ))
+            .small()
+            .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        let active_ca = self.active_slice_agatston_score();
+        ui.horizontal_wrapped(|ui| {
+            let cur_txt = match active_ca {
+                Some(v) => format!("{} {:.1}", l("Active slice ROI Agatston:", "Agatston ROI corte activo:"), v),
+                None => l("No calcified ROI (≥ 130 HU) on active slice.", "Sin ROI calcificado (≥ 130 HU) en el corte activo.").to_string(),
+            };
+            ui.label(egui::RichText::new(cur_txt).small().monospace());
+            if let Some(v) = active_ca {
+                if ui.small_button("+ LM").clicked() { self.guided.cac_lm += v; }
+                if ui.small_button("+ LAD").clicked() { self.guided.cac_lad += v; }
+                if ui.small_button("+ LCx").clicked() { self.guided.cac_lcx += v; }
+                if ui.small_button("+ RCA").clicked() { self.guided.cac_rca += v; }
+            }
+            if ui.small_button(l("Reset All", "Reiniciar")).clicked() {
+                self.guided.cac_lm = 0.0;
+                self.guided.cac_lad = 0.0;
+                self.guided.cac_lcx = 0.0;
+                self.guided.cac_rca = 0.0;
+            }
+        });
+        ui.add_space(6.0);
+
+        egui::Grid::new("guided_cac_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(if es { "Tronco coronario izquierdo (LM):" } else { "Left Main (LM):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_lm).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+            ui.label(if es { "Descendente anterior (LAD):" } else { "Left Anterior Descending (LAD):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_lad).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+            ui.label(if es { "Circunfleja (LCx):" } else { "Left Circumflex (LCx):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_lcx).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+            ui.label(if es { "Coronaria derecha (RCA):" } else { "Right Coronary Artery (RCA):" });
+            ui.add(egui::DragValue::new(&mut self.guided.cac_rca).range(0.0..=20000.0).speed(1.0).fixed_decimals(0));
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_coronary_calcium(
+            self.guided.cac_lm,
+            self.guided.cac_lad,
+            self.guided.cac_lcx,
+            self.guided.cac_rca,
+        );
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "{} {:.0}  ·  {}  ({} {})",
+                l("Total Agatston:", "Agatston total:"),
+                res.total_agatston,
+                res.cac_drs,
+                res.vessels_involved,
+                l("vessel(s)", "vaso(s)")
+            ))
+            .strong()
+            .size(14.0),
+        );
+        ui.label(res.risk_category);
+        Some(res.summary)
+    }
+
+    fn draw_guided_qca(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Cath-Lab QCA (Quantitative Coronary Angiography)", "QCA Hemodinamia (Angiografía coronaria cuantitativa)"));
+        ui.label(
+            egui::RichText::new(l(
+                "Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.",
+                "Consejo: calibre primero el angiograma con Clic derecho → Calibrar desde última longitud (preajustes de catéter 5F–8F) y mida RVD proximal/distal, MLD y longitud.",
+            ))
+            .small()
+            .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        if ui
+            .small_button(l("Fill RVD/MLD from last 3 Length ROIs", "Tomar RVD/MLD de últimas 3 longitudes"))
+            .clicked()
+        {
+            let lens = self.active_slice_length_mms();
+            if lens.len() >= 3 {
+                let n = lens.len();
+                self.guided.qca_prox_rvd = (lens[n - 3] * 100.0).round() / 100.0;
+                self.guided.qca_mld = (lens[n - 2] * 100.0).round() / 100.0;
+                self.guided.qca_dist_rvd = (lens[n - 1] * 100.0).round() / 100.0;
+            }
+        }
+        ui.add_space(4.0);
+
+        egui::Grid::new("guided_qca_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(if es { "Vaso / Segmento:" } else { "Vessel / Segment:" });
+            ui.add(egui::TextEdit::singleline(&mut self.guided.qca_vessel).desired_width(180.0));
+            ui.end_row();
+            ui.label(if es { "RVD proximal (mm):" } else { "Proximal RVD (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_prox_rvd).range(0.5..=25.0).speed(0.05).fixed_decimals(2).suffix(" mm"));
+            ui.end_row();
+            ui.label(if es { "RVD distal (mm):" } else { "Distal RVD (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_dist_rvd).range(0.5..=25.0).speed(0.05).fixed_decimals(2).suffix(" mm"));
+            ui.end_row();
+            ui.label(if es { "Diámetro luminal mínimo — MLD (mm):" } else { "Minimal Lumen Diameter — MLD (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_mld).range(0.0..=25.0).speed(0.05).fixed_decimals(2).suffix(" mm"));
+            ui.end_row();
+            ui.label(if es { "Longitud de lesión (mm):" } else { "Lesion length (mm):" });
+            ui.add(egui::DragValue::new(&mut self.guided.qca_len).range(0.5..=150.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+            ui.end_row();
+            ui.checkbox(&mut self.guided.qca_use_bif, if es { "Ángulo de bifurcación:" } else { "Bifurcation angle:" });
+            ui.add_enabled(
+                self.guided.qca_use_bif,
+                egui::DragValue::new(&mut self.guided.qca_bif_deg).range(5.0..=175.0).speed(0.5).suffix("°"),
+            );
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_qca(
+            &self.guided.qca_vessel,
+            self.guided.qca_prox_rvd,
+            self.guided.qca_dist_rvd,
+            self.guided.qca_mld,
+            self.guided.qca_len,
+            self.guided.qca_use_bif.then_some(self.guided.qca_bif_deg),
+        )?;
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "RVD: {:.2} mm  |  MLD: {:.2} mm  |  %DS: {:.1}%  |  %AS: {:.1}%",
+                res.rvd_mm, res.mld_mm, res.pct_ds, res.pct_as
+            ))
+            .strong()
+            .size(14.0),
+        );
+        ui.label(format!("{}: {}", l("ACC/AHA length class", "Clase longitud ACC/AHA"), res.acc_aha_length_class));
+        if let Some(note) = res.bifurcation_note {
+            ui.label(note);
+        }
+        Some(res.summary)
+    }
+
+    fn draw_guided_pirads(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Prostate MRI — PI-RADS v2.1", "RM de próstata — PI-RADS v2.1"));
+        ui.label(
+            egui::RichText::new("Turkbey et al., Eur Urol 2019; ACR PI-RADS v2.1 (PZ: DWI dominant + DCE upgrade; TZ: T2W dominant + DWI upgrade)")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        if ui
+            .small_button(l(
+                "Fill gland W/H/L from last 3 Length ROIs",
+                "Tomar A/H/L prostáticos de últimas 3 longitudes",
+            ))
+            .clicked()
+        {
+            let lens = self.active_slice_length_mms();
+            if lens.len() >= 3 {
+                let n = lens.len();
+                self.guided.pirads.gland_w_mm = (lens[n - 3] * 10.0).round() / 10.0;
+                self.guided.pirads.gland_h_mm = (lens[n - 2] * 10.0).round() / 10.0;
+                self.guided.pirads.gland_l_mm = (lens[n - 1] * 10.0).round() / 10.0;
+            }
+        }
+        ui.add_space(4.0);
+
+        egui::Grid::new("guided_pirads_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Zone:", "Zona:"));
+            ui.horizontal(|ui| {
+                for z in ProstateZone::ALL {
+                    ui.selectable_value(&mut self.guided.pirads.zone, z, z.short_label(es));
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Side & Level:", "Lado y nivel:"));
+            ui.horizontal(|ui| {
+                for s in ProstateSide::ALL {
+                    ui.selectable_value(&mut self.guided.pirads.side, s, s.label(es));
+                }
+                ui.separator();
+                for lv in ProstateLevel::ALL {
+                    ui.selectable_value(&mut self.guided.pirads.level, lv, lv.label(es));
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("T2W score (1–5):", "Puntuación T2 (1–5):"));
+            ui.horizontal(|ui| {
+                for v in 1u8..=5 {
+                    ui.selectable_value(&mut self.guided.pirads.t2w_score, v, v.to_string());
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("DWI / ADC score (1–5):", "Puntuación DWI / ADC (1–5):"));
+            ui.horizontal(|ui| {
+                for v in 1u8..=5 {
+                    ui.selectable_value(&mut self.guided.pirads.dwi_score, v, v.to_string());
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("DCE (focal early enhancement):", "DCE (realce focal precoz):"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.pirads.dce_positive, false, l("Negative (-)", "Negativo (-)"));
+                ui.selectable_value(&mut self.guided.pirads.dce_positive, true, l("Positive (+)", "Positivo (+)"));
+            });
+            ui.end_row();
+
+            ui.label(l("Lesion max diameter (mm):", "Diámetro máx. lesión (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.lesion_mm).range(1.0..=100.0).speed(0.5).suffix(" mm"));
+                ui.checkbox(&mut self.guided.pirads.epe, l("Definite EPE / invasion", "EPE / invasión definida"));
+            });
+            ui.end_row();
+
+            ui.label(l("Gland W × H × L (mm):", "Próstata A × H × L (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.gland_w_mm).range(0.0..=150.0).speed(0.5).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.gland_h_mm).range(0.0..=150.0).speed(0.5).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut self.guided.pirads.gland_l_mm).range(0.0..=150.0).speed(0.5).suffix(" mm"));
+            });
+            ui.end_row();
+
+            ui.label(l("Serum PSA (ng/mL):", "PSA sérico (ng/mL):"));
+            ui.add(egui::DragValue::new(&mut self.guided.pirads.psa_ng_ml).range(0.0..=500.0).speed(0.1).fixed_decimals(2).suffix(" ng/mL"));
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_pirads_v21(&self.guided.pirads);
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "PI-RADS v2.1: {}{}",
+                res.category,
+                if res.upgraded_by_secondary {
+                    l(" (upgraded by secondary sequence)", " (ascendido por secuencia secundaria)")
+                } else {
+                    ""
+                }
+            ))
+            .strong()
+            .size(16.0),
+        );
+        if let Some(v) = res.gland_volume_ml {
+            let psad = res.psa_density.map(|d| format!("  |  PSAD: {d:.2} ng/mL/cm³")).unwrap_or_default();
+            ui.label(format!("{}: {:.1} mL{}", l("Prostate volume", "Volumen prostático"), v, psad));
+        }
+        let text = if es { res.summary_es } else { res.summary_en };
+        ui.label(&text);
+        Some(text)
+    }
+
+    fn draw_guided_lung_nodule(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l(
+            "Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)",
+            "Nódulo pulmonar (Fleischner 2017 · ACR Lung-RADS v2022)",
+        ));
+        ui.label(
+            egui::RichText::new("MacMahon et al., Radiology 2017; Christensen et al., JACR 2024")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        if ui
+            .small_button(l(
+                "Fill Long × Short from last 2 Length ROIs",
+                "Tomar Largo × Corto de últimas 2 longitudes",
+            ))
+            .clicked()
+        {
+            let lens = self.active_slice_length_mms();
+            if lens.len() >= 2 {
+                let n = lens.len();
+                let a = (lens[n - 2] * 10.0).round() / 10.0;
+                let b = (lens[n - 1] * 10.0).round() / 10.0;
+                self.guided.lung_nodule.long_mm = a.max(b);
+                self.guided.lung_nodule.short_mm = a.min(b);
+            }
+        }
+        ui.add_space(4.0);
+
+        egui::Grid::new("guided_lung_nodule_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Guideline:", "Guía clínica:"));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.guided.lung_nodule.guideline, NoduleGuideline::LungRads2022, "Lung-RADS v2022");
+                ui.selectable_value(&mut self.guided.lung_nodule.guideline, NoduleGuideline::Fleischner2017, "Fleischner 2017");
+            });
+            ui.end_row();
+
+            ui.label(l("Attenuation:", "Atenuación:"));
+            ui.horizontal(|ui| {
+                for a in NoduleAttenuation::ALL {
+                    ui.selectable_value(&mut self.guided.lung_nodule.attenuation, a, a.label(es));
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Long × Short axis (mm):", "Eje largo × corto (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.long_mm).range(1.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+                ui.label("×");
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.short_mm).range(1.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+            });
+            ui.end_row();
+
+            if self.guided.lung_nodule.attenuation == NoduleAttenuation::PartSolid {
+                ui.label(l("Solid component (mm):", "Componente sólido (mm):"));
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.solid_component_mm).range(0.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+                ui.end_row();
+            }
+
+            ui.label(l("Modifiers:", "Modificadores:"));
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut self.guided.lung_nodule.high_risk, l("High risk", "Alto riesgo"));
+                ui.checkbox(&mut self.guided.lung_nodule.multiple_nodules, l("Multiple", "Múltiples"));
+                ui.checkbox(&mut self.guided.lung_nodule.suspicious_features, l("Suspicious (4X)", "Sospechoso (4X)"));
+            });
+            ui.end_row();
+
+            ui.label(l("Prior diameter / interval (VDT):", "Diámetro previo / intervalo (TDV):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.prior_mean_mm).range(0.0..=120.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut self.guided.lung_nodule.interval_days).range(0.0..=3650.0).speed(5.0).fixed_decimals(0).suffix(" d"));
+            });
+            ui.end_row();
+        });
+
+        ui.add_space(8.0);
+        let res = compute_lung_nodule_workup(&self.guided.lung_nodule)?;
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "{}  |  Mean: {:.1} mm  |  Vol: {:.0} mm³{}",
+                res.category_code,
+                res.mean_diameter_mm,
+                res.est_volume_mm3,
+                res.vdt_days.map(|d| format!("  |  VDT: {d:.0} d")).unwrap_or_default()
+            ))
+            .strong()
+            .size(15.0),
+        );
+        ui.label(if es { &res.recommendation_es } else { &res.recommendation_en });
+        Some(if es { res.summary_es } else { res.summary_en })
+    }
+
+    fn compute_active_breast_dce_map(&mut self, ctx: &egui::Context) {
+        let Some((si, ri)) = self.viewports[self.active_viewport].selected else {
+            self.guided.breast_dce_status = Some(
+                l("Open a dynamic Breast MRI study first.", "Abra primero un estudio dinámico de RM mamaria.").to_string(),
+            );
+            return;
+        };
+        let Some(study) = self.study_at(si).cloned() else {
+            return;
+        };
+        let Some(cur_series) = study.series.get(ri) else {
+            return;
+        };
+        let cur_slice = self.viewports[self.active_viewport].slice;
+        let target_len = cur_series.slices.len();
+
+        // Collect matching phase slices across sibling series of identical slice count,
+        // or evenly spaced frames inside the active series if it holds a 4D single-series dynamic stack.
+        let mut phase_frames: Vec<(f64, crate::frame::Frame)> = Vec::new();
+        let matching_series: Vec<usize> = study
+            .series
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.slices.len() == target_len && cur_slice < s.slices.len())
+            .map(|(idx, _)| idx)
+            .collect();
+
+        if matching_series.len() >= 3 {
+            for (k, &sidx) in matching_series.iter().take(6).enumerate() {
+                let sl = &study.series[sidx].slices[cur_slice];
+                if let Ok(fr) = crate::frame::load_frame(&sl.path, sl.frame) {
+                    phase_frames.push((k as f64 * 1.5, fr));
+                }
+            }
+        } else if target_len >= 3 {
+            let idxs = [0usize, target_len / 3, (2 * target_len) / 3, target_len - 1];
+            for (k, &idx) in idxs.iter().enumerate() {
+                let sl = &cur_series.slices[idx];
+                if let Ok(fr) = crate::frame::load_frame(&sl.path, sl.frame) {
+                    phase_frames.push((k as f64 * 1.5, fr));
+                }
+            }
+        }
+
+        if phase_frames.len() < 3 {
+            self.guided.breast_dce_status = Some(
+                l(
+                    "Need at least 3 dynamic phases with matching dimensions.",
+                    "Se necesitan al menos 3 fases dinámicas con dimensiones coincidentes.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let w = phase_frames[0].1.width as usize;
+        let h = phase_frames[0].1.height as usize;
+        let mut buffers: Vec<(f64, Vec<f32>)> = Vec::new();
+        for (t, fr) in &phase_frames {
+            if fr.width as usize != w || fr.height as usize != h {
+                continue;
+            }
+            if let Pixels::Gray(vals) = &fr.pixels {
+                buffers.push((*t, vals.clone()));
+            }
+        }
+        let refs: Vec<(f64, &[f32])> = buffers.iter().map(|(t, v)| (*t, v.as_slice())).collect();
+        let Some(maps) = compute_breast_dce_pixel_maps(w, h, &refs, self.guided.breast_enh_thresh_pct, 0.05) else {
+            self.guided.breast_dce_status = Some(
+                l("Could not compute kinetic map on active slice.", "No se pudo calcular el mapa cinético en el corte activo.").to_string(),
+            );
+            return;
+        };
+
+        // Composite 6-colour kinetic RGBA over baseline grayscale anatomy for immediate visual review.
+        let base = &buffers[0].1;
+        let max_v = base.iter().copied().fold(1.0f32, f32::max);
+        let mut rgba = vec![0u8; w * h * 4];
+        for i in 0..(w * h) {
+            let g = ((base[i].max(0.0) / max_v).clamp(0.0, 1.0) * 255.0) as u8;
+            let k = &maps.kinetic_rgba[i * 4..i * 4 + 4];
+            let a = k[3] as f32 / 255.0;
+            let r = (g as f32 * (1.0 - a) + k[0] as f32 * a).round() as u8;
+            let gg = (g as f32 * (1.0 - a) + k[1] as f32 * a).round() as u8;
+            let b = (g as f32 * (1.0 - a) + k[2] as f32 * a).round() as u8;
+            rgba[i * 4..i * 4 + 4].copy_from_slice(&[r, gg, b, 255]);
+        }
+        let ci = egui::ColorImage::from_rgba_unmultiplied([w, h], &rgba);
+        self.guided.breast_dce_tex = Some(ctx.load_texture(
+            "guided_breast_dce_kinetic",
+            ci,
+            egui::TextureOptions::LINEAR,
+        ));
+        self.guided.breast_dce_status = Some(crate::i18n::lf(
+            "Computed 6-colour kinetic map across {n} phases ({w}×{h}).",
+            "Mapa cinético de 6 colores calculado en {n} fases ({w}×{h}).",
+            &[("n", &refs.len()), ("w", &w), ("h", &h)],
+        ));
+        self.guided.breast_dce_map = Some(maps);
+    }
+
+    fn draw_guided_couinaud(&mut self, ui: &mut egui::Ui, es: bool) -> Option<String> {
+        ui.heading(l("Couinaud Liver Segments (I–VIII)", "Segmentación hepática de Couinaud (I–VIII)"));
+        ui.label(
+            egui::RichText::new("Couinaud 1957; Bismuth 1982; ACR LI-RADS v2018")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.label(egui::RichText::new(l("Landmark helper (auto-selects segment):", "Asistente anatómico (selecciona segmento):")).strong());
+        let mut landmarks_changed = false;
+        ui.horizontal_wrapped(|ui| {
+            landmarks_changed |= ui.checkbox(&mut self.guided.couinaud_caudate, l("Caudate lobe (I)", "Lóbulo caudado (I)")).changed();
+            if !self.guided.couinaud_caudate {
+                landmarks_changed |= ui.checkbox(&mut self.guided.couinaud_above_portal, l("Above portal bifurcation", "Sobre bifurcación portal")).changed();
+                landmarks_changed |= ui.checkbox(&mut self.guided.couinaud_left_mhv, l("Left of MHV (Cantlie)", "Izq. de VHM (Cantlie)")).changed();
+                if self.guided.couinaud_left_mhv {
+                    landmarks_changed |= ui.checkbox(&mut self.guided.couinaud_lat_lhv, l("Lateral to LHV", "Lateral a VHI")).changed();
+                } else {
+                    landmarks_changed |= ui.checkbox(&mut self.guided.couinaud_post_rhv, l("Posterior to RHV", "Posterior a VHD")).changed();
+                }
+            }
+        });
+        if landmarks_changed {
+            self.guided.couinaud_selected = classify_couinaud_segment(
+                self.guided.couinaud_caudate,
+                self.guided.couinaud_above_portal,
+                self.guided.couinaud_left_mhv,
+                self.guided.couinaud_lat_lhv,
+                self.guided.couinaud_post_rhv,
+            );
+        }
+
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            for seg in CouinaudSegment::ALL {
+                let lbl = format!("Seg {}", seg.code());
+                ui.selectable_value(&mut self.guided.couinaud_selected, seg, lbl);
+            }
+        });
+        ui.label(
+            egui::RichText::new(format!(
+                "Segment {} — {} ({})",
+                self.guided.couinaud_selected.code(),
+                self.guided.couinaud_selected.anatomy_name(es),
+                self.guided.couinaud_selected.lobe(es),
+            ))
+            .strong()
+            .color(theme::accent_bright()),
+        );
+
+        ui.add_space(6.0);
+        egui::Grid::new("guided_couinaud_grid").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+            ui.label(l("Lesion diameter (mm):", "Diámetro de lesión (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.couinaud_diam_mm).range(1.0..=250.0).speed(0.5).suffix(" mm"));
+                if ui.small_button(l("From last Length ROI", "De última longitud")).clicked()
+                    && let Some(&last) = self.active_slice_length_mms().last()
+                {
+                    self.guided.couinaud_diam_mm = (last * 10.0).round() / 10.0;
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("LI-RADS (optional):", "LI-RADS (opcional):"));
+            ui.horizontal_wrapped(|ui| {
+                for cat in LiRadsCategory::ALL {
+                    ui.selectable_value(&mut self.guided.couinaud_lirads, cat, cat.code());
+                }
+            });
+            ui.end_row();
+
+            ui.label(l("Enhancement / notes:", "Realce / notas:"));
+            ui.add(egui::TextEdit::singleline(&mut self.guided.couinaud_desc).desired_width(260.0));
+            ui.end_row();
+        });
+
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if ui.button(l("+ Add liver lesion", "+ Añadir lesión hepática")).clicked() {
+                self.guided.couinaud_lesions.push(LiverLesionEntry {
+                    segment: self.guided.couinaud_selected,
+                    diameter_mm: self.guided.couinaud_diam_mm,
+                    description: self.guided.couinaud_desc.clone(),
+                    lirads: self.guided.couinaud_lirads,
+                });
+                self.guided.couinaud_desc.clear();
+            }
+            if !self.guided.couinaud_lesions.is_empty() && ui.small_button(l("Clear", "Limpiar")).clicked() {
+                self.guided.couinaud_lesions.clear();
+            }
+        });
+
+        if !self.guided.couinaud_lesions.is_empty() {
+            ui.add_space(6.0);
+            let mut remove_idx: Option<usize> = None;
+            for (i, les) in self.guided.couinaud_lesions.iter().enumerate() {
+                ui.horizontal(|ui| {
+                    ui.colored_label(
+                        flag_color(ui, les.lirads.flag()),
+                        format!(
+                            "#{}: Seg {} · {:.1} mm {} {}",
+                            i + 1,
+                            les.segment.code(),
+                            les.diameter_mm,
+                            if les.lirads == LiRadsCategory::NotApplicable { "" } else { les.lirads.code() },
+                            les.description
+                        ),
+                    );
+                    if ui.small_button("✕").clicked() {
+                        remove_idx = Some(i);
+                    }
+                });
+            }
+            if let Some(i) = remove_idx {
+                self.guided.couinaud_lesions.remove(i);
+            }
+        }
+
+        format_couinaud_report(&self.guided.couinaud_lesions, es)
+    }
+
+    fn draw_guided_dental(
+        &mut self,
+        ui: &mut egui::Ui,
+        es: bool,
+        run_dental_opg: &mut bool,
+    ) -> Option<String> {
+        ui.heading(l("Dental CBCT — Panoramic (OPG) & Implant Site", "CBCT Dental — Panorámica (OPG) e Implante"));
+        ui.label(
+            egui::RichText::new("ISO 3950 / FDI Tooth Numbering · Curved Arch OPG · Transaxial Cross-Section · IAN Canal Margin · MAR")
+                .small()
+                .color(theme::dim_text(ui)),
+        );
+        ui.add_space(6.0);
+
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button(l(
+                    "Render Curved Panoramic + Cross-Section (Active 3D CBCT)",
+                    "Generar panorámica curva + corte transversal (CBCT 3D activo)",
+                ))
+                .clicked()
+            {
+                *run_dental_opg = true;
+            }
+            ui.checkbox(&mut self.guided.dental_mar, l("Metal Artifact Reduction (MAR)", "Reducción de artefacto metálico (MAR)"));
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label(l("Arch radius:", "Radio arco:"));
+            ui.add(egui::DragValue::new(&mut self.guided.dental_arch_radius_mm).range(15.0..=80.0).speed(0.5).suffix(" mm"));
+            ui.label(l("Slab:", "Espesor:"));
+            ui.add(egui::DragValue::new(&mut self.guided.dental_slab_mm).range(4.0..=35.0).speed(0.5).suffix(" mm"));
+            ui.label(l("Cross-section pos:", "Pos. transversal:"));
+            if ui.add(egui::Slider::new(&mut self.guided.dental_arch_pos, 0.0..=1.0).show_value(true)).changed()
+                && self.guided.dental_opg_tex.is_some()
+            {
+                *run_dental_opg = true;
+            }
+        });
+        if let Some(ref st) = self.guided.dental_status {
+            ui.label(egui::RichText::new(st).small().color(theme::dim_text(ui)));
+        }
+        if let Some(ref opg_tex) = self.guided.dental_opg_tex {
+            ui.horizontal(|ui| {
+                ui.image((opg_tex.id(), egui::vec2(260.0, 130.0)));
+                if let Some(ref xs_tex) = self.guided.dental_xs_tex {
+                    ui.image((xs_tex.id(), egui::vec2(130.0, 130.0)));
+                }
+            });
+        }
+        ui.separator();
+
+        // FDI tooth picker + IAN canal clearance calculator
+        const FDI_PERMANENT: [u8; 32] = [
+            18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28,
+            48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38,
+        ];
+        egui::Grid::new("guided_dental_grid").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            ui.label(l("FDI tooth site:", "Sitio dental FDI:"));
+            let fdi_desc = fdi_tooth_info(self.guided.dental_fdi, es)
+                .map(|(q, n)| format!("#{} — {} ({})", self.guided.dental_fdi, n, q))
+                .unwrap_or_else(|| format!("#{}", self.guided.dental_fdi));
+            egui::ComboBox::from_id_salt("guided_dental_fdi_combo")
+                .selected_text(fdi_desc)
+                .show_ui(ui, |ui| {
+                    for code in FDI_PERMANENT {
+                        if let Some((q, n)) = fdi_tooth_info(code, es) {
+                            ui.selectable_value(&mut self.guided.dental_fdi, code, format!("#{code} · {n} ({q})"));
+                        }
+                    }
+                });
+            ui.end_row();
+
+            ui.label(l("Ridge to IAN canal / sinus (mm):", "Reborde a conducto dentario / seno (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.dental_ridge_mm).range(1.0..=40.0).speed(0.1).fixed_decimals(1).suffix(" mm"));
+            ui.end_row();
+
+            ui.label(l("Buccolingual bone width (mm):", "Ancho óseo vestibulolingual (mm):"));
+            ui.add(egui::DragValue::new(&mut self.guided.dental_width_mm).range(1.0..=30.0).speed(0.1).fixed_decimals(1).suffix(" mm"));
+            ui.end_row();
+
+            ui.label(l("Planned implant Ø × length (mm):", "Implante planificado Ø × largo (mm):"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.guided.dental_imp_diam_mm).range(2.0..=8.0).speed(0.1).fixed_decimals(1).suffix(" mm"));
+                ui.label("×");
+                ui.add(egui::DragValue::new(&mut self.guided.dental_imp_len_mm).range(4.0..=20.0).speed(0.2).fixed_decimals(1).suffix(" mm"));
+            });
+            ui.end_row();
+        });
+
+        ui.add_space(6.0);
+        let res = assess_dental_implant_site(
+            self.guided.dental_fdi,
+            self.guided.dental_ridge_mm,
+            self.guided.dental_width_mm,
+            self.guided.dental_imp_len_mm,
+            self.guided.dental_imp_diam_mm,
+        )?;
+        ui.colored_label(
+            flag_color(ui, res.flag),
+            egui::RichText::new(format!(
+                "FDI #{}  |  IAN/Sinus clearance: {:+.1} mm  |  Width: {:.1} mm",
+                res.fdi_code, res.clearance_to_canal_mm, res.available_width_mm
+            ))
+            .strong()
+            .size(14.0),
+        );
+        let text = if es { res.summary_es } else { res.summary_en };
+        ui.label(&text);
+        Some(text)
+    }
+
+    fn compute_active_mammo_density_mask(&mut self, ctx: &egui::Context) {
+        let Some(frame) = self.viewport_frame(self.active_viewport).cloned() else {
+            self.guided.mammo_mask_status = Some(
+                l("Open a mammogram image first.", "Abra primero una imagen de mamografía.").to_string(),
+            );
+            return;
+        };
+        let Pixels::Gray(ref vals) = frame.pixels else {
+            self.guided.mammo_mask_status = Some(
+                l("Active image must be grayscale.", "La imagen activa debe ser en escala de grises.").to_string(),
+            );
+            return;
+        };
+        let w = frame.width as usize;
+        let h = frame.height as usize;
+        let Some(mask) = compute_breast_density_mask(vals, w, h, frame.inverts, None) else {
+            self.guided.mammo_mask_status = Some(
+                l("Could not segment breast parenchyma on active image.", "No se pudo segmentar el parénquima mamario.").to_string(),
+            );
+            return;
+        };
+        let ci = egui::ColorImage::from_rgba_unmultiplied([w, h], &mask.blended_rgba);
+        self.guided.mammo_mask_tex = Some(ctx.load_texture(
+            "guided_mammo_density_mask",
+            ci,
+            egui::TextureOptions::LINEAR,
+        ));
+        self.guided.breast_density = match mask.estimate.birads_category {
+            'A' => BreastDensity::A,
+            'B' => BreastDensity::B,
+            'C' => BreastDensity::C,
+            _ => BreastDensity::D,
+        };
+        self.guided.mammo_mask_est = Some(mask.estimate);
+        self.guided.mammo_mask_status = Some(crate::i18n::lf(
+            "Segmented mammogram density mask: ACR {cat} ({pct}%).",
+            "Máscara de densidad mamográfica: ACR {cat} ({pct}%).",
+            &[
+                ("cat", &mask.estimate.birads_category),
+                ("pct", &format!("{:.1}", mask.estimate.dense_percent)),
+            ],
+        ));
+    }
+
+    fn compute_active_nm_geomean(&mut self, ctx: &egui::Context) {
+        // Pair frame 0 (ANT) & frame 1 (POST) of the active series, or active viewport + viewport 1.
+        let pair: Option<(std::sync::Arc<crate::frame::Frame>, std::sync::Arc<crate::frame::Frame>)> = (|| {
+            if let Some((si, ri)) = self.viewports[self.active_viewport].selected
+                && let Some(se) = self.study_at(si).and_then(|s| s.series.get(ri))
+                && se.slices.len() >= 2
+            {
+                let a = std::sync::Arc::new(crate::frame::load_frame(&se.slices[0].path, se.slices[0].frame).ok()?);
+                let b = std::sync::Arc::new(crate::frame::load_frame(&se.slices[1].path, se.slices[1].frame).ok()?);
+                return Some((a, b));
+            }
+            if self.tiling.cell_count() >= 2
+                && let (Some(a), Some(b)) = (self.viewport_frame(0).cloned(), self.viewport_frame(1).cloned())
+            {
+                return Some((a, b));
+            }
+            None
+        })();
+        let Some((ant_f, post_f)) = pair else {
+            self.guided.nm_gm_status = Some(
+                l(
+                    "Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).",
+                    "Se necesitan al menos 2 proyecciones conjugadas (ANT + POST en la serie o en visores 1 y 2).",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        let (w, h) = (ant_f.width as usize, ant_f.height as usize);
+        if post_f.width as usize != w || post_f.height as usize != h {
+            self.guided.nm_gm_status = Some(
+                l("ANT and POST image dimensions do not match.", "Las dimensiones de ANT y POST no coinciden.").to_string(),
+            );
+            return;
+        }
+        let (Pixels::Gray(ant), Pixels::Gray(post)) = (&ant_f.pixels, &post_f.pixels) else {
+            return;
+        };
+        let Some(gm) = compute_geometric_mean_image(ant, post, w, h, self.guided.nm_gm_flip_post) else {
+            return;
+        };
+        let max_v = gm.iter().copied().fold(1.0f32, f32::max);
+        let mut rgba = vec![0u8; w * h * 4];
+        for (i, &v) in gm.iter().enumerate() {
+            let g = ((v / max_v).clamp(0.0, 1.0) * 255.0).round() as u8;
+            rgba[i * 4..i * 4 + 4].copy_from_slice(&[g, g, g, 255]);
+        }
+        let ci = egui::ColorImage::from_rgba_unmultiplied([w, h], &rgba);
+        self.guided.nm_gm_tex = Some(ctx.load_texture("guided_nm_geomean", ci, egui::TextureOptions::LINEAR));
+        self.guided.nm_gm_status = Some(crate::i18n::lf(
+            "Synthesized Geometric Mean image ({w}×{h}).",
+            "Imagen de media geométrica sintetizada ({w}×{h}).",
+            &[("w", &w), ("h", &h)],
+        ));
+    }
+
+    fn compute_active_mr_perfusion_map(&mut self, ctx: &egui::Context) {
+        let Some((si, ri)) = self.viewports[self.active_viewport].selected else {
+            self.guided.mr_perf_status = Some(
+                l("Open a dynamic perfusion MR series first.", "Abra primero una serie dinámica de perfusión RM.").to_string(),
+            );
+            return;
+        };
+        let Some(se) = self.study_at(si).and_then(|s| s.series.get(ri)).cloned() else {
+            return;
+        };
+        if se.slices.len() < 4 {
+            self.guided.mr_perf_status = Some(
+                l("Need at least 4 dynamic timepoints.", "Se necesitan al menos 4 tiempos dinámicos.").to_string(),
+            );
+            return;
+        }
+        let n_take = se.slices.len().min(30);
+        let mut bufs: Vec<(f64, Vec<f32>)> = Vec::new();
+        let mut dims: Option<(usize, usize)> = None;
+        for (k, sl) in se.slices.iter().take(n_take).enumerate() {
+            if let Ok(fr) = crate::frame::load_frame(&sl.path, sl.frame)
+                && let Pixels::Gray(vals) = fr.pixels
+            {
+                let d = (fr.width as usize, fr.height as usize);
+                if *dims.get_or_insert(d) == d {
+                    bufs.push((k as f64 * 1.5, vals));
+                }
+            }
+        }
+        let Some((w, h)) = dims else { return };
+        let refs: Vec<(f64, &[f32])> = bufs.iter().map(|(t, v)| (*t, v.as_slice())).collect();
+        let Some(maps) = compute_dsc_perfusion_pixel_maps(w, h, &refs, 35.0, 2) else {
+            self.guided.mr_perf_status = Some(
+                l("Could not compute rCBV map.", "No se pudo calcular el mapa rCBV.").to_string(),
+            );
+            return;
+        };
+        let ci = egui::ColorImage::from_rgba_unmultiplied([w, h], &maps.rcbv_rgba);
+        self.guided.mr_perf_tex = Some(ctx.load_texture("guided_mr_perf_rcbv", ci, egui::TextureOptions::LINEAR));
+        self.guided.mr_perf_status = Some(crate::i18n::lf(
+            "Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).",
+            "Mapa rCBV calculado en {n} cuadros (MTT medio {mtt} s).",
+            &[("n", &refs.len()), ("mtt", &format!("{:.1}", maps.mean_mtt_s))],
+        ));
+    }
+
+    fn compute_active_dental_opg(&mut self, ctx: &egui::Context) {
+        let Some((si, ri)) = self.viewports[self.active_viewport].selected else {
+            self.guided.dental_status = Some(
+                l("Open a 3D Dental CBCT volume first.", "Abra primero un volumen CBCT dental 3D.").to_string(),
+            );
+            return;
+        };
+        let Some(vol) = self.volumes.get(&(si, ri)).cloned() else {
+            self.guided.dental_status = Some(
+                l("3D volume is still building — try again in a moment.", "El volumen 3D aún se está construyendo; intente de nuevo en un momento.").to_string(),
+            );
+            return;
+        };
+        let Some(opg) = render_dental_panoramic(
+            &vol,
+            self.guided.dental_arch_radius_mm,
+            self.guided.dental_slab_mm,
+            self.guided.dental_mar,
+        ) else {
+            return;
+        };
+        let opg_ci = egui::ColorImage::from_rgba_unmultiplied([opg.width, opg.height], &opg.preview_rgba);
+        self.guided.dental_opg_tex = Some(ctx.load_texture("guided_dental_opg", opg_ci, egui::TextureOptions::LINEAR));
+        if let Some(xs) = render_dental_cross_section(&vol, self.guided.dental_arch_radius_mm, self.guided.dental_arch_pos, 32.0) {
+            let xs_ci = egui::ColorImage::from_rgba_unmultiplied([xs.width, xs.height], &xs.preview_rgba);
+            self.guided.dental_xs_tex = Some(ctx.load_texture("guided_dental_xs", xs_ci, egui::TextureOptions::LINEAR));
+        }
+        self.guided.dental_status = Some(crate::i18n::lf(
+            "Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.",
+            "Panorámica curva OPG ({w}×{h}) + corte transversal generados.",
+            &[("w", &opg.width), ("h", &opg.height)],
+        ));
     }
 }

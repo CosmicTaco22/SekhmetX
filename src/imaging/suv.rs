@@ -469,6 +469,124 @@ impl PetWindowing {
     }
 }
 
+/// Patient biological sex for lean body mass (LBM / SUL) equations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PatientSexForLbm {
+    #[default]
+    Male,
+    Female,
+}
+
+/// SUV normalization convention (PERCIST 1.0 / EANM guidelines).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SuvNormalization {
+    /// Standard body-weight SUV (`SUVbw`).
+    #[default]
+    BodyWeight,
+    /// Lean body mass SUV (`SUL`, Janmahasatian et al. *Clin Pharmacokinet* 2005; PERCIST 1.0 preferred).
+    LeanBodyMassJanmahasatian,
+    /// Lean body mass SUV (`SUL`, James 1976 classic formula).
+    LeanBodyMassJames,
+    /// Blood-glucose-normalized SUV (`SUVglc = SUVbw × (glucose_mg_dl / 100.0)`).
+    GlucoseCorrected,
+}
+
+impl SuvNormalization {
+    pub const ALL: [Self; 4] = [
+        Self::BodyWeight,
+        Self::LeanBodyMassJanmahasatian,
+        Self::LeanBodyMassJames,
+        Self::GlucoseCorrected,
+    ];
+
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Self::BodyWeight => "SUVbw",
+            Self::LeanBodyMassJanmahasatian => "SUL (Janmahasatian)",
+            Self::LeanBodyMassJames => "SUL (James)",
+            Self::GlucoseCorrected => "SUVglc",
+        }
+    }
+
+    pub fn unit_code(self) -> &'static str {
+        match self {
+            Self::BodyWeight => "SUVbw",
+            Self::LeanBodyMassJanmahasatian | Self::LeanBodyMassJames => "SUL",
+            Self::GlucoseCorrected => "SUVglc",
+        }
+    }
+}
+
+/// Estimates Lean Body Mass (kg) from body weight (kg), height (cm), and sex.
+///
+/// - Janmahasatian et al. (*Clin Pharmacokinet* 2005; 44:1051–1065; recommended by PERCIST / QIBA):
+///   - Male: `LBM = 9270 * W / (6680 + 216 * BMI)`
+///   - Female: `LBM = 9270 * W / (8780 + 244 * BMI)`
+/// - James (1976):
+///   - Male: `LBM = 1.10 * W - 120 * (W / H_cm)^2`
+///   - Female: `LBM = 1.07 * W - 148 * (W / H_cm)^2`
+pub fn lean_body_mass_kg(
+    weight_kg: f64,
+    height_cm: f64,
+    sex: PatientSexForLbm,
+    janmahasatian: bool,
+) -> Option<f64> {
+    if !weight_kg.is_finite() || !height_cm.is_finite() || weight_kg <= 0.0 || height_cm < 50.0 {
+        return None;
+    }
+    let h_m = height_cm / 100.0;
+    let bmi = weight_kg / (h_m * h_m);
+    let lbm = if janmahasatian {
+        match sex {
+            PatientSexForLbm::Male => (9270.0 * weight_kg) / (6680.0 + 216.0 * bmi),
+            PatientSexForLbm::Female => (9270.0 * weight_kg) / (8780.0 + 244.0 * bmi),
+        }
+    } else {
+        let ratio = weight_kg / height_cm;
+        match sex {
+            PatientSexForLbm::Male => 1.10 * weight_kg - 120.0 * ratio * ratio,
+            PatientSexForLbm::Female => 1.07 * weight_kg - 148.0 * ratio * ratio,
+        }
+    };
+    if lbm.is_finite() && lbm > 0.0 {
+        Some(lbm.min(weight_kg))
+    } else {
+        None
+    }
+}
+
+/// Returns the multiplicative factor converting standard `SUVbw` into the chosen `SuvNormalization`.
+///
+/// - `BodyWeight` -> `1.0`
+/// - `LeanBodyMass*` -> `LBM / weight_kg`
+/// - `GlucoseCorrected` -> `glucose_mg_dl / 100.0` (standard 100 mg/dL reference)
+pub fn suv_normalization_multiplier(
+    mode: SuvNormalization,
+    weight_kg: f64,
+    height_cm: f64,
+    sex: PatientSexForLbm,
+    glucose_mg_dl: f64,
+) -> Option<f64> {
+    match mode {
+        SuvNormalization::BodyWeight => Some(1.0),
+        SuvNormalization::LeanBodyMassJanmahasatian => {
+            let lbm = lean_body_mass_kg(weight_kg, height_cm, sex, true)?;
+            Some(lbm / weight_kg)
+        }
+        SuvNormalization::LeanBodyMassJames => {
+            let lbm = lean_body_mass_kg(weight_kg, height_cm, sex, false)?;
+            Some(lbm / weight_kg)
+        }
+        SuvNormalization::GlucoseCorrected => {
+            if glucose_mg_dl.is_finite() && glucose_mg_dl > 20.0 {
+                Some(glucose_mg_dl / 100.0)
+            } else {
+                None
+            }
+        }
+    }
+}
+
 /// What the view's window becomes after converting a PET series to SUV.
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -678,5 +796,37 @@ mod tests {
         };
         let factor = params.compute_factor(false).expect("ADMIN SUV factor");
         assert!((factor - 80_000.0 / 400_000_000.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn sul_janmahasatian_james_and_glucose_correction_match_published_formulas() {
+        // 80 kg, 180 cm male: BMI = 80 / 3.24 = 24.69136
+        // Janmahasatian LBM = 9270 * 80 / (6680 + 216 * 24.69136) = 741600 / 12013.33 = 61.7314 kg
+        let lbm_m = lean_body_mass_kg(80.0, 180.0, PatientSexForLbm::Male, true).unwrap();
+        assert!((lbm_m - 61.7314).abs() < 0.02, "male Janmahasatian LBM={lbm_m}");
+        let mul_sul = suv_normalization_multiplier(
+            SuvNormalization::LeanBodyMassJanmahasatian,
+            80.0,
+            180.0,
+            PatientSexForLbm::Male,
+            100.0,
+        )
+        .unwrap();
+        assert!((mul_sul - lbm_m / 80.0).abs() < 1e-6);
+
+        // 65 kg, 165 cm female: James LBM = 1.07*65 - 148*(65/165)^2 = 69.55 - 22.971 = 46.579 kg
+        let lbm_f = lean_body_mass_kg(65.0, 165.0, PatientSexForLbm::Female, false).unwrap();
+        assert!((lbm_f - 46.579).abs() < 0.05, "female James LBM={lbm_f}");
+
+        // Glucose 135 mg/dL -> SUVglc = SUVbw * 1.35
+        let mul_glc = suv_normalization_multiplier(
+            SuvNormalization::GlucoseCorrected,
+            80.0,
+            180.0,
+            PatientSexForLbm::Male,
+            135.0,
+        )
+        .unwrap();
+        assert!((mul_glc - 1.35).abs() < 1e-9);
     }
 }

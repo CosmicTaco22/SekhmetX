@@ -723,8 +723,18 @@ pub(crate) enum PacsBgResult {
 
 pub(crate) enum TotalSegBgResult {
     Progress(String),
-    Installed(Result<PathBuf, String>),
     Segmented(Result<crate::imaging::totalseg::AnatomyOverlay, String>),
+    PackInstalled(crate::imaging::ai_models::AiModelPack, Result<PathBuf, String>),
+    PackSegmented(
+        crate::imaging::ai_models::AiModelPack,
+        Result<
+            (
+                crate::imaging::totalseg::AnatomyOverlay,
+                Vec<crate::imaging::ai_review::AiFinding>,
+            ),
+            String,
+        >,
+    ),
 }
 
 /// Persistent 3D patient-space landmark (inspired by 3D Slicer Markups),
@@ -1063,6 +1073,14 @@ pub(crate) struct ViewerApp {
             >,
         >,
     >,
+    /// Automatic CTA / MRA Angio Mode options, target view, and background worker.
+    pub(crate) angio_opts: crate::imaging::angio::AngioOptions,
+    pub(crate) angio_display_mode: crate::imaging::angio::AngioDisplayMode,
+    #[allow(clippy::type_complexity)]
+    pub(crate) angio_rx:
+        Option<std::sync::mpsc::Receiver<(usize, Option<crate::imaging::angio::AngioResult>)>>,
+    pub(crate) angio_last_notice: Option<String>,
+    pub(crate) angio_last_series: Option<(usize, usize)>,
     check_updates_on_startup: bool,
     crash_report_opt_in: bool,
     pub(crate) copy_policy: crate::db::CopyToLibraryPolicy,
@@ -1166,8 +1184,15 @@ pub(crate) struct ViewerApp {
     pub(crate) slides_inc_cor: bool,
     pub(crate) slides_inc_sag: bool,
     pub(crate) slides_title: String,
-    // TotalSegmentator / AI Anatomy Study Mode
+    // TotalSegmentator / AI Anatomy Study Mode & Local AI Models Manager
     pub(crate) show_totalseg_modal: bool,
+    pub(crate) ai_selected_pack: crate::imaging::ai_models::AiModelPack,
+    pub(crate) ai_pack_statuses: Option<Vec<crate::imaging::ai_models::AiModelStatus>>,
+    pub(crate) ai_registry: crate::imaging::ai_models::AiModelRegistry,
+    pub(crate) ai_custom_name: String,
+    pub(crate) ai_custom_cmd: String,
+    pub(crate) ai_custom_args: String,
+    pub(crate) ai_custom_mod: String,
     pub(crate) totalseg_task: crate::imaging::totalseg::TotalSegTask,
     pub(crate) totalseg_fast: bool,
     pub(crate) totalseg_gpu: bool,
@@ -1190,7 +1215,25 @@ pub(crate) struct ViewerApp {
     pub(crate) markups_3d: Vec<Markup3D>,
     pub(crate) show_markups_modal: bool,
     pub(crate) new_markup_label: String,
+    pub(crate) spine_stamp: crate::imaging::spine_stamp::SpineStampState,
+    pub(crate) show_quickstart_modal: bool,
+    pub(crate) show_open_url_modal: bool,
+    pub(crate) open_url_input: String,
+    pub(crate) open_url_busy: bool,
+    pub(crate) open_url_status: Option<String>,
+    pub(crate) open_url_rx: Option<std::sync::mpsc::Receiver<Result<PathBuf, String>>>,
+    pub(crate) cine_bounce: bool,
+    pub(crate) cine_forward: bool,
     pub(crate) guided: guided_view::GuidedMeasurementsState,
+    /// Reviewable AI findings store (`✦`/`⚙` study badges & confirm/correct/discard workflow).
+    pub(crate) ai_review: crate::imaging::ai_review::AiReviewStore,
+    /// Background pixel-verified lossless archive recompression channel & report modal.
+    pub(crate) compress_rx: Option<
+        std::sync::mpsc::Receiver<(String, crate::imaging::archive_compress::CompressionReport)>,
+    >,
+    pub(crate) compress_busy: bool,
+    pub(crate) compress_report_modal:
+        Option<(String, crate::imaging::archive_compress::CompressionReport)>,
     /// Generated/exported segmentation files associated with each study UID (sent to Trash if study is deleted).
     pub(crate) study_generated_files: HashMap<String, Vec<PathBuf>>,
 }
@@ -1223,6 +1266,14 @@ impl ThemeMode {
         }
     }
 
+    pub(crate) fn system_theme(self) -> egui::SystemTheme {
+        match self {
+            Self::Dark | Self::Oled => egui::SystemTheme::Dark,
+            Self::Light => egui::SystemTheme::Light,
+            Self::System => egui::SystemTheme::SystemDefault,
+        }
+    }
+
     pub(crate) fn apply(self, ctx: &egui::Context) {
         crate::ui::theme::set_oled(ctx, self == Self::Oled);
         let pref = match self {
@@ -1231,6 +1282,13 @@ impl ThemeMode {
             Self::System => egui::ThemePreference::System,
         };
         ctx.set_theme(pref);
+        let sys_theme = self.system_theme();
+        ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(sys_theme));
+        ctx.send_viewport_cmd_to(
+            egui::ViewportId::from_hash_of("sekhmetx_detached_library"),
+            egui::ViewportCommand::SetTheme(sys_theme),
+        );
+        crate::ui::theme::request_titlebar_sync();
     }
 }
 
@@ -1623,6 +1681,11 @@ impl ViewerApp {
             bone_undo: Vec::new(),
             bone_redo: Vec::new(),
             bone_removal_rx: None,
+            angio_opts: crate::imaging::angio::AngioOptions::default(),
+            angio_display_mode: crate::imaging::angio::AngioDisplayMode::Mip3D,
+            angio_rx: None,
+            angio_last_notice: None,
+            angio_last_series: None,
             check_updates_on_startup: saved_startup_updates,
             crash_report_opt_in: saved_crash_opt_in,
             copy_policy: saved_copy_policy,
@@ -1722,6 +1785,15 @@ impl ViewerApp {
             slides_inc_sag: true,
             slides_title: String::new(),
             show_totalseg_modal: false,
+            ai_selected_pack: crate::imaging::ai_models::AiModelPack::TotalSegmentator,
+            ai_pack_statuses: None,
+            ai_registry: crate::imaging::ai_models::AiModelRegistry::load(
+                &crate::imaging::ai_models::AiModelRegistry::default_path(),
+            ),
+            ai_custom_name: String::new(),
+            ai_custom_cmd: "python3".to_string(),
+            ai_custom_args: "model.py --input {in_dir} --output {out_nii} --device {device}".to_string(),
+            ai_custom_mod: "CT / MR".to_string(),
             totalseg_task: crate::imaging::totalseg::TotalSegTask::Total,
             totalseg_fast: true,
             totalseg_gpu: true,
@@ -1743,7 +1815,22 @@ impl ViewerApp {
             markups_3d: saved_markups_3d,
             show_markups_modal: false,
             new_markup_label: String::new(),
+            spine_stamp: crate::imaging::spine_stamp::SpineStampState::default(),
+            show_quickstart_modal: false,
+            show_open_url_modal: false,
+            open_url_input: String::new(),
+            open_url_busy: false,
+            open_url_status: None,
+            open_url_rx: None,
+            cine_bounce: false,
+            cine_forward: true,
             guided: Default::default(),
+            ai_review: crate::imaging::ai_review::AiReviewStore::load(
+                &crate::crash_log::app_data_dir().join("ai_findings.json"),
+            ),
+            compress_rx: None,
+            compress_busy: false,
+            compress_report_modal: None,
             study_generated_files: HashMap::new(),
         };
         if let Some(db) = &app.db
@@ -2865,6 +2952,206 @@ impl ViewerApp {
         }
     }
 
+    /// Auto-selects the best default Angio profile whenever the active viewport switches series.
+    pub(crate) fn sync_angio_suggested_profile(&mut self, vp_idx: usize) {
+        let Some((si, ri)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        if self.angio_last_series == Some((si, ri)) {
+            return;
+        }
+        self.angio_last_series = Some((si, ri));
+        if let Some(st) = self.study_at(si)
+            && let Some(se) = st.series.get(ri)
+        {
+            let text = format!("{} {}", st.description, se.description);
+            self.angio_opts.profile = crate::imaging::angio::AngioProfile::suggest(&se.modality, &text);
+            self.angio_last_notice = None;
+        }
+    }
+
+    /// Launches background automatic CTA bone removal or MRA vessel isolation on `vp_idx`.
+    pub(crate) fn start_angio_mode(&mut self, vp_idx: usize) {
+        if self.angio_rx.is_some() || self.bone_removal_rx.is_some() {
+            return;
+        }
+        let Some((si, ri)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        let (study_uid, series_uid, modality, desc) = {
+            let Some(study) = self.study_at(si) else {
+                return;
+            };
+            let Some(series) = study.series.get(ri) else {
+                return;
+            };
+            (
+                study.uid.clone(),
+                series.uid.clone(),
+                series.modality.trim().to_ascii_uppercase(),
+                format!("{} {}", study.description, series.description),
+            )
+        };
+        if (self.angio_opts.profile.is_ct() && modality == "MR")
+            || (self.angio_opts.profile.is_mr() && modality == "CT")
+        {
+            self.angio_opts.profile = crate::imaging::angio::AngioProfile::suggest(&modality, &desc);
+        }
+        let Some(vol) = self.volumes.get(&(si, ri)).cloned() else {
+            self.message = Some(
+                crate::i18n::l(
+                    "Angio Mode needs a 3D volume — wait a moment for slices to finish loading.",
+                    "El Modo Angio necesita un volumen 3D — espera a que terminen de cargar los cortes.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+
+        let opts = self.angio_opts;
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.angio_rx = Some(rx);
+        self.angio_last_notice = None;
+        self.message = Some(
+            crate::i18n::l(
+                "Running Angio Mode (isolating arterial vessels)…",
+                "Ejecutando Modo Angio (aislando estructuras arteriales)…",
+            )
+            .to_string(),
+        );
+        std::thread::spawn(move || {
+            let res = crate::imaging::angio::compute_angio_mode(&vol, study_uid, series_uid, opts);
+            let _ = tx.send((vp_idx, res));
+        });
+    }
+
+    /// Switches `vp_idx` to the chosen Angio display mode (`3D MIP`, `3D VR`, or `Thick-Slab MPR MIP`).
+    pub(crate) fn apply_angio_view_mode(
+        &mut self,
+        vp_idx: usize,
+        mode: crate::imaging::angio::AngioDisplayMode,
+        profile: crate::imaging::angio::AngioProfile,
+        window: Window,
+    ) {
+        if vp_idx >= self.viewports.len() {
+            return;
+        }
+        match mode {
+            crate::imaging::angio::AngioDisplayMode::Mip3D => {
+                self.disable_viewport_mpr(vp_idx);
+                let vp = &mut self.viewports[vp_idx];
+                vp.vr_enabled = true;
+                vp.vr_mip = true;
+                vp.vr_preset = profile.default_vr_preset();
+                vp.vr_horos = None;
+                vp.vr_shift = 0.0;
+                vp.vr_custom_stops.clear();
+                vp.window = Some(window);
+                vp.rendered = None;
+                vp.last_gpu = None;
+            }
+            crate::imaging::angio::AngioDisplayMode::Vr3D => {
+                self.disable_viewport_mpr(vp_idx);
+                let vp = &mut self.viewports[vp_idx];
+                vp.vr_enabled = true;
+                vp.vr_mip = false;
+                vp.vr_preset = profile.default_vr_preset();
+                vp.vr_horos = None;
+                vp.vr_shift = 0.0;
+                vp.vr_custom_stops.clear();
+                vp.window = Some(window);
+                vp.rendered = None;
+                vp.last_gpu = None;
+            }
+            crate::imaging::angio::AngioDisplayMode::ThickSlabMprMip => {
+                self.viewports[vp_idx].vr_enabled = false;
+                if let Some(vol) = self.viewport_volume(vp_idx).cloned() {
+                    let mut plane = MprPlane3D::from_volume_native(&vol);
+                    plane.slab_mode = SlabMode::Mip;
+                    plane.slab_thickness_mm = profile.default_slab_mm();
+                    self.viewports[vp_idx].mpr_enabled = true;
+                    self.set_viewport_mpr_plane(vp_idx, plane, true);
+                } else {
+                    self.request_mpr_mode(vp_idx, false);
+                }
+                self.viewports[vp_idx].window = Some(window);
+                self.viewports[vp_idx].rendered = None;
+                self.viewports[vp_idx].last_gpu = None;
+            }
+            crate::imaging::angio::AngioDisplayMode::KeepView => {
+                self.viewports[vp_idx].window = Some(window);
+                self.viewports[vp_idx].rendered = None;
+                self.viewports[vp_idx].last_gpu = None;
+            }
+        }
+    }
+
+    /// Polls any background Angio Mode worker and applies the undoable mask + display preset.
+    pub(crate) fn poll_angio_mode(&mut self, ctx: &egui::Context) {
+        let Some(ref rx) = self.angio_rx else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok((vp_idx, Some(res))) => {
+                self.angio_rx = None;
+                let es = self.lang == crate::i18n::Lang::Es;
+                let prof_lbl = res.profile.label(es);
+                let removed_cm3 = format!("{:.1}", res.removed_cm3);
+                let peak = format!("{:.0}", res.peak_arterial_signal);
+                let has_edit = !res.edit.slices.is_empty();
+                if has_edit {
+                    self.apply_bone_removal_edit(&res.edit, true);
+                    self.bone_undo.push(res.edit);
+                    self.bone_redo.clear();
+                }
+                self.apply_angio_view_mode(
+                    vp_idx,
+                    self.angio_display_mode,
+                    res.profile,
+                    res.recommended_window,
+                );
+                let summary = if res.profile.is_mr() {
+                    crate::i18n::lf(
+                        "Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).",
+                        "Angio ({prof}) listo · vasos aislados (pico {peak} · Deshacer restaura original).",
+                        &[("prof", &prof_lbl), ("peak", &peak)],
+                    )
+                } else if res.contrast_detected {
+                    crate::i18n::lf(
+                        "Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).",
+                        "Angio ({prof}) listo · hueso eliminado {vol} cm³ · pico arterial ~{peak} UH (deshacible).",
+                        &[("prof", &prof_lbl), ("vol", &removed_cm3), ("peak", &peak)],
+                    )
+                } else {
+                    crate::i18n::lf(
+                        "Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).",
+                        "Angio ({prof}): hueso eliminado {vol} cm³, pero se detectó bajo contraste (pico {peak} UH — verificar fase arterial).",
+                        &[("prof", &prof_lbl), ("vol", &removed_cm3), ("peak", &peak)],
+                    )
+                };
+                self.angio_last_notice = Some(summary.clone());
+                self.message = Some(summary);
+                ctx.request_repaint();
+            }
+            Ok((_, None)) => {
+                self.angio_rx = None;
+                self.message = Some(
+                    crate::i18n::l(
+                        "Could not run Angio Mode on this series.",
+                        "No se pudo ejecutar el Modo Angio en esta serie.",
+                    )
+                    .to_string(),
+                );
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(50));
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.angio_rx = None;
+            }
+        }
+    }
+
     /// Applies a multi-slice ROI batch atomically as a single undo step and persists every
     /// modified slice. Empty or no-op batches leave undo/redo stacks untouched and return `false`.
     pub(crate) fn apply_roi_batch(&mut self, edits: Vec<((PathBuf, u32), Vec<Measure>)>) -> bool {
@@ -3359,6 +3646,177 @@ impl ViewerApp {
             let s = crate::settings::AppSettings::new(db);
             s.set_study_opened_at(&self.study_opened_at);
             s.set_recent_studies(&self.recent_studies);
+        }
+    }
+
+    /// Saves the currently open study's layout & per-viewport reading state ("reopen where you left off").
+    pub(crate) fn save_active_study_session(&self) {
+        let Some((active_si, _)) = self.viewports[self.active_viewport].selected else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(active_si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let Some(ref db) = self.db else { return };
+        let cell_count = self.tiling.cell_count();
+        let mut vps = Vec::with_capacity(cell_count);
+        for vp in self.viewports.iter().take(cell_count) {
+            let state = vp.selected.and_then(|(si, ri)| {
+                if si != active_si {
+                    return None;
+                }
+                let series_uid = self.study_at(si)?.series.get(ri)?.uid.clone();
+                Some(crate::db::ViewportSessionState {
+                    series_uid,
+                    slice: vp.slice,
+                    window_level: vp.window.map(|w| w.level),
+                    window_width: vp.window.map(|w| w.width),
+                    invert: vp.invert,
+                    clut_name: vp.clut_name.clone(),
+                    zoom: vp.zoom,
+                })
+            });
+            vps.push(state);
+        }
+        let session = crate::db::StudySessionState {
+            rows: self.tiling.rows,
+            columns: self.tiling.columns,
+            active_viewport: self.active_viewport.min(cell_count.saturating_sub(1)),
+            viewports: vps,
+        };
+        let _ = db.save_study_session(&study_uid, &session);
+    }
+
+    /// Restores a previously saved reading session for study `si`, returning `true` if restored.
+    pub(crate) fn restore_study_session(&mut self, si: usize) -> bool {
+        let Some(study) = self.study_at(si).cloned() else {
+            return false;
+        };
+        let Some(session) = self
+            .db
+            .as_ref()
+            .and_then(|db| db.load_study_session(&study.uid).ok().flatten())
+        else {
+            return false;
+        };
+        let rows = session.rows.clamp(1, 4);
+        let cols = session.columns.clamp(1, 4);
+        self.tiling = ViewportTiling { rows, columns: cols };
+        let cell_count = self.tiling.cell_count();
+        let mut restored_any = false;
+        for (vp_idx, slot) in session.viewports.iter().take(cell_count).enumerate() {
+            if let Some(vs) = slot
+                && let Some(ri) = study.series.iter().position(|s| s.uid == vs.series_uid)
+            {
+                self.assign_series_to_viewport(vp_idx, Some((si, ri)));
+                let max_sl = study.series[ri].slices.len().saturating_sub(1);
+                let vp = &mut self.viewports[vp_idx];
+                vp.slice = vs.slice.min(max_sl);
+                if let (Some(wl), Some(ww)) = (vs.window_level, vs.window_width)
+                    && wl.is_finite()
+                    && ww.is_finite()
+                    && ww > 0.0
+                {
+                    vp.window = Some(Window::new(wl, ww));
+                }
+                vp.invert = vs.invert;
+                if !vs.clut_name.is_empty() {
+                    vp.clut_name = vs.clut_name.clone();
+                }
+                if vs.zoom.is_finite() && vs.zoom > 0.05 {
+                    vp.zoom = vs.zoom;
+                }
+                restored_any = true;
+            }
+        }
+        if restored_any {
+            self.active_viewport = session.active_viewport.min(cell_count.saturating_sub(1));
+            self.message = Some(
+                crate::i18n::l(
+                    "Restored previous reading session for this study.",
+                    "Sesión de lectura previa restaurada para este estudio.",
+                )
+                .to_string(),
+            );
+        }
+        restored_any
+    }
+
+    /// Starts pixel-verified lossless RLE archive compression for study `si` on a background thread.
+    pub(crate) fn start_lossless_compress_study(&mut self, si: usize) {
+        if self.compress_busy {
+            self.message = Some(
+                crate::i18n::l(
+                    "A lossless compression job is already running.",
+                    "Ya hay una compresión sin pérdida en curso.",
+                )
+                .to_string(),
+            );
+            return;
+        }
+        let Some(study) = self.study_at(si).cloned() else {
+            return;
+        };
+        let label = if study.description.trim().is_empty() {
+            study.patient_name.replace('^', " ")
+        } else {
+            study.description.clone()
+        };
+        let paths: Vec<PathBuf> = study
+            .series
+            .iter()
+            .flat_map(|se| se.slices.iter().map(|sl| sl.path.clone()))
+            .collect();
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.compress_rx = Some(rx);
+        self.compress_busy = true;
+        self.message = Some(
+            crate::i18n::l(
+                "Compressing & verifying study pixels bit-for-bit…",
+                "Comprimiendo y verificando píxeles del estudio bit a bit…",
+            )
+            .to_string(),
+        );
+        std::thread::spawn(move || {
+            let report = crate::imaging::archive_compress::compress_study_files_verified(&paths);
+            let _ = tx.send((label, report));
+        });
+    }
+
+    /// Syncs current AI anatomy overlay structures & 3D lesion volumetry into `self.ai_review`
+    /// and saves `ai_findings.json`.
+    pub(crate) fn sync_ai_review_from_overlay(&mut self) {
+        let Some((si, _)) = self.viewports[self.active_viewport].selected else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let mut incoming: Vec<crate::imaging::ai_review::AiFinding> = Vec::new();
+        if let Some(ref ov) = self.anatomy_overlay
+            && ov.series_key.0 == si
+        {
+            for s in &ov.structures {
+                if s.volume_cm3 > 0.0 {
+                    incoming.push(crate::imaging::ai_review::AiFinding::new(
+                        format!("seg_{}", s.id),
+                        s.name.clone(),
+                        format!("{:.1} cm³", s.volume_cm3),
+                    ));
+                }
+            }
+        }
+        if let Some(ref sum) = self.grow3d_last_summary {
+            incoming.push(crate::imaging::ai_review::AiFinding::new(
+                "grow3d_lesion",
+                self.grow3d_name.clone(),
+                sum.clone(),
+            ));
+        }
+        if !incoming.is_empty() {
+            self.ai_review.merge_findings(&study_uid, incoming);
+            self.ai_review
+                .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
         }
     }
 
@@ -5177,23 +5635,26 @@ impl ViewerApp {
                         self.totalseg_log.remove(0);
                     }
                 }
-                TotalSegBgResult::Installed(Ok(exe)) => {
-                    self.totalseg_busy = false;
-                    self.totalseg_exe_cache = Some(Some(exe.clone()));
-                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator installed successfully: {v0}", "TotalSegmentator instalado correctamente: {v0}", &[("v0", &exe.display())]));
-                }
-                TotalSegBgResult::Installed(Err(e)) => {
-                    self.totalseg_busy = false;
-                    self.totalseg_exe_cache = None;
-                    self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator install failed: {e}", "Error al instalar TotalSegmentator: {e}", &[("e", &e)]));
-                }
                 TotalSegBgResult::Segmented(Ok(ov)) => {
                     self.totalseg_busy = false;
                     let n = ov.structures.len();
+                    let study_uid = self.study_at(ov.series_key.0).map(|s| s.uid.clone());
+                    let auto_findings = crate::imaging::ai_models::derive_clinical_findings_for_pack(
+                        crate::imaging::ai_models::AiModelPack::TotalSegmentator,
+                        &ov,
+                        [1.0, 1.0, 1.0],
+                    );
                     self.anatomy_overlay = Some(ov);
                     self.anatomy_visible = true;
                     self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
                     self.anatomy_slice_tex.clear();
+                    if let Some(uid) = study_uid
+                        && !auto_findings.is_empty()
+                    {
+                        self.ai_review.merge_findings(&uid, auto_findings);
+                        self.ai_review
+                            .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
+                    }
                     let msg = crate::i18n::lf("Study Mode ready: {n} anatomical structure(s) loaded.", "Modo Estudio listo: {n} estructura(s) anatómica(s) cargadas.", &[("n", &n)]);
                     self.totalseg_status = Some(msg.clone());
                     self.message = Some(msg);
@@ -5201,6 +5662,63 @@ impl ViewerApp {
                 TotalSegBgResult::Segmented(Err(e)) => {
                     self.totalseg_busy = false;
                     self.totalseg_status = Some(crate::i18n::lf("TotalSegmentator error: {e}", "Error en TotalSegmentator: {e}", &[("e", &e)]));
+                }
+                TotalSegBgResult::PackInstalled(pack, Ok(path)) => {
+                    self.totalseg_busy = false;
+                    self.ai_pack_statuses = None;
+                    if pack == crate::imaging::ai_models::AiModelPack::TotalSegmentator {
+                        self.totalseg_exe_cache = Some(Some(path.clone()));
+                    }
+                    let name = pack.display_name();
+                    let p = path.display().to_string();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "{name} installed and offline-ready ({p})",
+                        "{name} instalado y listo sin conexión ({p})",
+                        &[("name", &name), ("p", &p)],
+                    ));
+                }
+                TotalSegBgResult::PackInstalled(pack, Err(e)) => {
+                    self.totalseg_busy = false;
+                    self.ai_pack_statuses = None;
+                    let name = pack.display_name();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "{name} install failed: {e}",
+                        "Error al instalar {name}: {e}",
+                        &[("name", &name), ("e", &e)],
+                    ));
+                }
+                TotalSegBgResult::PackSegmented(pack, Ok((ov, findings))) => {
+                    self.totalseg_busy = false;
+                    let n = ov.structures.len();
+                    let study_uid = self.study_at(ov.series_key.0).map(|s| s.uid.clone());
+                    self.anatomy_overlay = Some(ov);
+                    self.anatomy_visible = true;
+                    self.anatomy_rev = self.anatomy_rev.wrapping_add(1);
+                    self.anatomy_slice_tex.clear();
+                    if let Some(uid) = study_uid
+                        && !findings.is_empty()
+                    {
+                        self.ai_review.merge_findings(&uid, findings);
+                        self.ai_review
+                            .save(&crate::crash_log::app_data_dir().join("ai_findings.json"));
+                    }
+                    let name = pack.display_name();
+                    let msg = crate::i18n::lf(
+                        "{name} complete: {n} structure(s) loaded & synced to AI Review.",
+                        "{name} completado: {n} estructura(s) cargadas y sincronizadas en Revisión IA.",
+                        &[("name", &name), ("n", &n)],
+                    );
+                    self.totalseg_status = Some(msg.clone());
+                    self.message = Some(msg);
+                }
+                TotalSegBgResult::PackSegmented(pack, Err(e)) => {
+                    self.totalseg_busy = false;
+                    let name = pack.display_name();
+                    self.totalseg_status = Some(crate::i18n::lf(
+                        "{name} error: {e}",
+                        "Error en {name}: {e}",
+                        &[("name", &name), ("e", &e)],
+                    ));
                 }
             }
         }
@@ -5368,6 +5886,7 @@ impl ViewerApp {
         }
 
         self.poll_bone_removal(ctx);
+        self.poll_angio_mode(ctx);
 
         for (key, result) in self.loader.poll() {
             if key.scan_gen != self.scan_gen {
@@ -5934,9 +6453,31 @@ impl ViewerApp {
             let now = ctx.input(|i| i.time);
             if now - self.last_tick >= 1.0 / self.fps as f64 {
                 let cur = self.active_cell().slice;
-                let next = match self.viewport_loop_trim(self.active_viewport) {
-                    Some(t) if !self.active_cell().mpr_enabled => t.after(cur as u32, 1) as usize,
-                    _ => (cur + 1) % active_count,
+                let (lo, hi) = match self.viewport_loop_trim(self.active_viewport) {
+                    Some(t) if !self.active_cell().mpr_enabled => {
+                        (t.first as usize, (t.last as usize).min(active_count.saturating_sub(1)))
+                    }
+                    _ => (0, active_count.saturating_sub(1)),
+                };
+                let next = if self.cine_bounce && hi > lo {
+                    if self.cine_forward {
+                        if cur >= hi {
+                            self.cine_forward = false;
+                            hi.saturating_sub(1)
+                        } else {
+                            (cur + 1).max(lo)
+                        }
+                    } else if cur <= lo {
+                        self.cine_forward = true;
+                        (lo + 1).min(hi)
+                    } else {
+                        cur.saturating_sub(1).min(hi)
+                    }
+                } else {
+                    match self.viewport_loop_trim(self.active_viewport) {
+                        Some(t) if !self.active_cell().mpr_enabled => t.after(cur as u32, 1) as usize,
+                        _ => (cur + 1) % active_count,
+                    }
                 };
                 let mpr_ready = self.active_cell().mpr_enabled
                     && self.active_cell().convolution_idx.is_none()
@@ -5989,6 +6530,10 @@ impl ViewerApp {
 
     fn handle_keys(&mut self, ctx: &egui::Context) {
         if ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        if ctx.input(|i| i.modifiers.command && i.modifiers.shift && i.key_pressed(Key::U)) {
+            self.show_open_url_modal = true;
             return;
         }
         if !self.show_database_view && self.handle_dial_keys(ctx) {
@@ -6105,6 +6650,7 @@ impl ViewerApp {
             Key::Delete,
             Key::Backspace,
             Key::Escape,
+            Key::F1,
             Key::Enter,
             Key::W,
             Key::S,
@@ -6140,6 +6686,7 @@ impl ViewerApp {
         let vp = self.active_viewport;
         for key in pressed {
             match key {
+                Key::F1 => self.show_quickstart_modal = !self.show_quickstart_modal,
                 Key::ArrowUp | Key::ArrowLeft => self.step_viewport_slice(vp, -1),
                 Key::ArrowDown | Key::ArrowRight => self.step_viewport_slice(vp, 1),
                 Key::PageUp => self.step_viewport_slice(vp, -10),
@@ -7389,6 +7936,128 @@ impl ViewerApp {
         self.message = Some(crate::i18n::lf("Added 3D Landmark '{label}' at ({v0}, {v1}, {v2}) mm", "Marcador 3D '{label}' añadido en ({v0}, {v1}, {v2}) mm", &[("label", &label), ("v0", &format!("{:.1}", lps[0])), ("v1", &format!("{:.1}", lps[1])), ("v2", &format!("{:.1}", lps[2]))]));
     }
 
+    /// Tiles all multi-frame / dynamic runs in the active study into a grid (2×2 / 3×3 / 4×4)
+    /// and starts simultaneous playback (Cath-Lab Runs Grid Overview / Echo multi-loop view).
+    pub(crate) fn open_cine_runs_grid(&mut self) {
+        let Some((si, _)) = self.active_cell().selected else {
+            return;
+        };
+        let Some(study) = self.study_at(si) else {
+            return;
+        };
+        let runs: Vec<usize> = study
+            .series
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.slices.len() > 1)
+            .map(|(ri, _)| ri)
+            .collect();
+        if runs.is_empty() {
+            self.message = Some(
+                crate::i18n::l(
+                    "No multi-frame runs found in this study.",
+                    "No se encontraron series dinámicas en este estudio.",
+                )
+                .into(),
+            );
+            return;
+        }
+        let n = runs.len().min(16);
+        let (rows, cols) = if n <= 1 {
+            (1, 1)
+        } else if n <= 2 {
+            (1, 2)
+        } else if n <= 4 {
+            (2, 2)
+        } else if n <= 6 {
+            (2, 3)
+        } else if n <= 9 {
+            (3, 3)
+        } else {
+            (4, 4)
+        };
+        self.set_tiling(ViewportTiling { rows, columns: cols });
+        for (vp_idx, &ri) in runs.iter().take(rows * cols).enumerate() {
+            if vp_idx < self.viewports.len() {
+                self.assign_series_to_viewport(vp_idx, Some((si, ri)));
+            }
+        }
+        self.playing = true;
+        self.message = Some(crate::i18n::lf(
+            "Runs Grid Overview: playing {n} series in {r}×{c} layout.",
+            "Vista de corridas: reproduciendo {n} series en cuadrícula {r}×{c}.",
+            &[("n", &n), ("r", &rows), ("c", &cols)],
+        ));
+    }
+
+    /// Drops the next sequential Spine / Rib Auto-Stamp 3D landmark at pixel `px` on `frame`.
+    pub(crate) fn stamp_spine_landmark_at(&mut self, vp_idx: usize, frame: &Frame, px: Pos2) {
+        let Some((si, _)) = self.viewports.get(vp_idx).and_then(|v| v.selected) else {
+            return;
+        };
+        let Some(study_uid) = self.study_at(si).map(|s| s.uid.clone()) else {
+            return;
+        };
+        let Some(lps) = frame.patient_coords_at(px.x as f64, px.y as f64) else {
+            self.message = Some(
+                crate::i18n::l(
+                    "This image has no 3D patient coordinates to place a 3D landmark.",
+                    "Esta imagen no tiene coordenadas 3D del paciente para colocar un marcador 3D.",
+                )
+                .into(),
+            );
+            return;
+        };
+        let Some((label, color)) = self.spine_stamp.take_next() else {
+            self.spine_stamp.active = false;
+            return;
+        };
+        self.markups_3d.push(Markup3D {
+            study_uid,
+            label: label.to_string(),
+            lps,
+            color,
+        });
+        self.persist_markups_3d();
+        if self.spine_stamp.peek_label().is_none() {
+            self.message = Some(crate::i18n::lf(
+                "Stamped '{label}' — sequence complete.",
+                "Sellado '{label}' — secuencia completa.",
+                &[("label", &label)],
+            ));
+        } else {
+            self.message = Some(crate::i18n::lf(
+                "Stamped '{label}' at ({v0}, {v1}, {v2}) mm",
+                "Sellado '{label}' en ({v0}, {v1}, {v2}) mm",
+                &[
+                    ("label", &label),
+                    ("v0", &format!("{:.1}", lps[0])),
+                    ("v1", &format!("{:.1}", lps[1])),
+                    ("v2", &format!("{:.1}", lps[2])),
+                ],
+            ));
+        }
+    }
+
+    /// Removes the last stamped level for the active study and steps the auto-stamp counter back.
+    pub(crate) fn undo_last_spine_stamp(&mut self) {
+        if self.spine_stamp.next_index == 0 {
+            return;
+        }
+        self.spine_stamp.step_back();
+        if let Some(lbl) = self.spine_stamp.peek_label()
+            && let Some((si, _)) = self.viewports.get(self.active_viewport).and_then(|v| v.selected)
+            && let Some(suid) = self.study_at(si).map(|s| s.uid.clone())
+            && let Some(pos) = self
+                .markups_3d
+                .iter()
+                .rposition(|m| m.study_uid == suid && m.label == lbl)
+        {
+            self.markups_3d.remove(pos);
+            self.persist_markups_3d();
+        }
+    }
+
     /// Scrolls all open 2D and MPR viewports straight to the given 3D patient LPS point.
     pub(crate) fn jump_to_3d_landmark(&mut self, lps: [f64; 3]) {
         if self.ortho_mpr_active {
@@ -7562,24 +8231,29 @@ impl eframe::App for ViewerApp {
             ctx.request_repaint();
         }
 
+        crate::ui::theme::sync_native_titlebar(&ctx);
         let chrome = crate::ui::theme::chrome_fill(&ctx);
         let divider = crate::ui::theme::hairline(ui);
-        egui::Panel::top("toolbar")
+        let tb_resp = egui::Panel::top("toolbar")
             .frame(
                 egui::Frame::new()
                     .fill(chrome)
-                    .stroke(Stroke::new(0.5, divider))
+                    .stroke(Stroke::NONE)
                     .inner_margin(egui::Margin::symmetric(8, 4)),
             )
             .show(ui, |ui| self.toolbar(ui));
-        egui::Panel::bottom("status")
+        let tb_r = tb_resp.response.rect;
+        ui.painter().hline(tb_r.x_range(), tb_r.max.y, Stroke::new(1.0, divider));
+        let sb_resp = egui::Panel::bottom("status")
             .frame(
                 egui::Frame::new()
                     .fill(chrome)
-                    .stroke(Stroke::new(0.5, divider))
+                    .stroke(Stroke::NONE)
                     .inner_margin(egui::Margin::symmetric(8, 3)),
             )
             .show(ui, |ui| self.status_bar(ui));
+        let sb_r = sb_resp.response.rect;
+        ui.painter().hline(sb_r.x_range(), sb_r.min.y, Stroke::new(1.0, divider));
         if self.show_database_view {
             egui::CentralPanel::default().show(ui, |ui| self.database_view(ui));
         } else {
@@ -7616,6 +8290,36 @@ impl eframe::App for ViewerApp {
         self.draw_film_composer(&ctx);
         self.draw_totalseg_modal(&ctx);
         self.draw_markups_modal(&ctx);
+        self.draw_quickstart_modal(&ctx);
+        if let Some(ref rx) = self.open_url_rx {
+            if let Ok(res) = rx.try_recv() {
+                self.open_url_busy = false;
+                self.open_url_rx = None;
+                match res {
+                    Ok(path) => {
+                        self.open_url_status = None;
+                        self.show_open_url_modal = false;
+                        self.start_scan(vec![path]);
+                    }
+                    Err(e) => {
+                        self.open_url_status = Some(e);
+                    }
+                }
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(120));
+            }
+        }
+        if let Some(ref rx) = self.compress_rx {
+            if let Ok((label, report)) = rx.try_recv() {
+                self.compress_rx = None;
+                self.compress_busy = false;
+                self.compress_report_modal = Some((label, report));
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(150));
+            }
+        }
+        self.draw_compress_report_modal(&ctx);
+        self.draw_open_url_modal(&ctx);
         self.draw_guided_modal(&ctx);
         self.draw_rename_zip_modal(&ctx);
         self.draw_cpr_window(&ctx);
@@ -7638,12 +8342,14 @@ impl eframe::App for ViewerApp {
 
         if self.show_detached_library {
             let mut keep_open = true;
+            let sys_theme = self.theme_mode.system_theme();
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("sekhmetx_detached_library"),
                 egui::ViewportBuilder::default()
                     .with_title(crate::i18n::l("SekhmetX — Library (Multi-Monitor)", "SekhmetX — Biblioteca (Multi-Monitor)"))
                     .with_inner_size([1080.0, 680.0]),
                 |vp_ui, _class| {
+                    vp_ui.ctx().send_viewport_cmd(egui::ViewportCommand::SetTheme(sys_theme));
                     if vp_ui.ctx().input(|i| i.viewport().close_requested()) {
                         keep_open = false;
                     }
@@ -7659,6 +8365,7 @@ impl eframe::App for ViewerApp {
 
 impl Drop for ViewerApp {
     fn drop(&mut self) {
+        self.save_active_study_session();
         dicom_index::cleanup_zip_cache();
         crate::crash_log::cleanup_on_clean_exit(self.previous_crash_pending);
     }

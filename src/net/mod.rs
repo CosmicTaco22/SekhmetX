@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod dicom_print;
 pub mod dicomweb;
 pub mod dimse;
 pub mod auto_query;
@@ -20,6 +21,7 @@ pub mod routing_app;
 pub mod rnet;
 pub mod send_queue;
 pub mod tls;
+pub mod url_fetch;
 pub mod wado_rules;
 
 /// How a DICOM DIMSE PACS node delivers requested studies.

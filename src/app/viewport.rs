@@ -351,7 +351,7 @@ impl ViewerApp {
                 let rot = self.viewports[vp_idx].rotation.rem_euclid(180.0);
                 let screen_len = if (45.0..135.0).contains(&rot) { img.height() } else { img.width() };
                 let screen_per_col = screen_len / frame.width.max(1) as f32;
-                (screen_per_col > 0.0).then(|| cs as f32 / screen_per_col * zoom)
+                (screen_per_col > 0.0).then_some(cs as f32 / screen_per_col * zoom)
             });
         }
         let mut loupe_key = None;
@@ -1161,6 +1161,44 @@ impl ViewerApp {
             }
             return;
         }
+        if self.spine_stamp.active && vp_idx == self.active_viewport && !self.viewports[vp_idx].vr_enabled {
+            let banner = if let Some(next) = self.spine_stamp.peek_label() {
+                format!(
+                    "✦ {}: {} ({}/{}) — {}",
+                    crate::i18n::l("Click to stamp", "Clic para sellar"),
+                    next,
+                    self.spine_stamp.next_index + 1,
+                    self.spine_stamp.total(),
+                    crate::i18n::l("Esc to exit", "Esc para salir")
+                )
+            } else {
+                format!(
+                    "✓ {} — {}",
+                    crate::i18n::l("Spine/Rib sequence complete", "Secuencia columna/costillas completa"),
+                    crate::i18n::l("Esc to exit", "Esc para salir")
+                )
+            };
+            let accent = self
+                .spine_stamp
+                .peek_label()
+                .map(|l| {
+                    let c = crate::imaging::spine_stamp::StampSequence::color_for_label(l);
+                    Color32::from_rgb(c[0], c[1], c[2])
+                })
+                .unwrap_or_else(crate::ui::theme::accent_bright);
+            let font = FontId::proportional(11.5);
+            let galley = painter.layout_no_wrap(banner.clone(), font.clone(), Color32::WHITE);
+            let pill_rect = Rect::from_center_size(
+                pos2(view.center().x, view.top() + 30.0),
+                galley.size() + vec2(18.0, 8.0),
+            );
+            painter.rect_filled(pill_rect, 10.0, Color32::from_rgba_unmultiplied(18, 22, 32, 228));
+            painter.rect_stroke(pill_rect, 10.0, Stroke::new(1.4, accent), egui::StrokeKind::Inside);
+            painter.text(pill_rect.center(), Align2::CENTER_CENTER, banner, font, accent);
+            if ui.ctx().input(|i| i.key_pressed(egui::Key::Escape)) {
+                self.spine_stamp.active = false;
+            }
+        }
 
         let mut flags = Vec::new();
         if self.link_zoom {
@@ -1516,7 +1554,7 @@ impl ViewerApp {
         let vp = &self.viewports[vp_idx];
         let cb = VolumeVrCallback {
             viewport_id: vp_idx,
-            volume: vol,
+            volume: vol.clone(),
             rect_px,
             window,
             invert,
@@ -1694,6 +1732,58 @@ impl ViewerApp {
             }
         }
 
+        // 3D Pick: Shift+Click on the 3D VR / 3D MIP surface jumps all open 2D & MPR crosshairs
+        // straight to the clicked 3D patient coordinate.
+        if response.clicked_by(egui::PointerButton::Primary)
+            && ui.ctx().input(|i| i.modifiers.shift)
+            && let Some(pos) = response.interact_pointer_pos()
+            && view.contains(pos)
+        {
+            let ndc = [
+                (pos.x - view.min.x) / view.width().max(1.0),
+                (pos.y - view.min.y) / view.height().max(1.0),
+            ];
+            let aspect = view.width() / view.height().max(1.0);
+            let vp_ref = &self.viewports[vp_idx];
+            let cam = crate::sculpt::vr_camera(
+                &vol,
+                vp_ref.vr_yaw,
+                vp_ref.vr_pitch,
+                vp_ref.rotation,
+                vp_ref.x_flipped,
+                vp_ref.y_flipped,
+            );
+            let pick = crate::sculpt::pick_3d_surface(
+                &vol,
+                &cam,
+                ndc,
+                aspect,
+                vp_ref.zoom,
+                &crate::sculpt::VrPickParams {
+                    window,
+                    invert,
+                    vr_mip: vp_ref.vr_mip,
+                    tf_lut: &vr_tf_lut,
+                    clip_min: vp_ref.vr_clip_min,
+                    clip_max: vp_ref.vr_clip_max,
+                    sculpt: vp_ref.vr_sculpt.as_deref(),
+                },
+            );
+            if let Some((lps, hu)) = pick {
+                self.jump_to_3d_landmark(lps);
+                self.message = Some(crate::i18n::lf(
+                    "3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)",
+                    "Selección 3D → MPR centrado en ({v0}, {v1}, {v2}) mm ({hu} HU)",
+                    &[
+                        ("v0", &format!("{:.1}", lps[0])),
+                        ("v1", &format!("{:.1}", lps[1])),
+                        ("v2", &format!("{:.1}", lps[2])),
+                        ("hu", &format!("{:.0}", hu)),
+                    ],
+                ));
+            }
+        }
+
         if self.show_annotations {
             let font = FontId::proportional(11.5);
             let mode_str = if self.viewports[vp_idx].vr_mip {
@@ -1702,7 +1792,7 @@ impl ViewerApp {
                 format!("3D VR · {}", self.viewports[vp_idx].vr_horos.unwrap_or(self.viewports[vp_idx].vr_preset.label()))
             };
             let tl = format!(
-                "{mode_str}\nWL: {:.0}  WW: {:.0}\nZoom: {:.0}%  (Drag to orbit · Right-drag WL/WW)",
+                "{mode_str}\nWL: {:.0}  WW: {:.0}\nZoom: {:.0}%  (Drag orbit · Right-drag WL/WW · Shift+Click 3D Pick)",
                 window.level,
                 window.width,
                 self.viewports[vp_idx].zoom * 100.0
@@ -1917,6 +2007,18 @@ impl ViewerApp {
                 let lm_list_lbl = crate::i18n::l("3D Landmarks (2D · MPR · 3D VR)…", "Marcadores 3D (2D · MPR · VR 3D)…");
                 if ui.button(lm_list_lbl).clicked() {
                     self.show_markups_modal = true;
+                    ui.close();
+                }
+                let stamp_ctx = if self.spine_stamp.active {
+                    crate::i18n::l("■ Stop Spine / Rib Auto-Stamp", "■ Detener sellado columna/costillas")
+                } else {
+                    crate::i18n::l("✦ Spine / Rib Auto-Stamp…", "✦ Sellado columna / costillas…")
+                };
+                if ui.button(stamp_ctx).clicked() {
+                    self.spine_stamp.active = !self.spine_stamp.active;
+                    if self.spine_stamp.active {
+                        self.show_markups_modal = true;
+                    }
                     ui.close();
                 }
             }
@@ -3251,6 +3353,16 @@ impl ViewerApp {
                     self.selected_roi = None;
                 }
             }
+        }
+
+        // Spine & Rib Auto-Numbering Stamp mode: left-click drops the next sequential 3D landmark
+        // (visible across 2D, MPR, and 3D VR) while wheel scrolling remains active.
+        if self.spine_stamp.active
+            && is_click
+            && let Some(px) = pointer_px.or(self.hover_px)
+        {
+            self.stamp_spine_landmark_at(vp_idx, frame, px);
+            return;
         }
 
         match self.tool {

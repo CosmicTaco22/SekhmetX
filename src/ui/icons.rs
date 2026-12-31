@@ -59,6 +59,7 @@ pub enum Icon {
     Fusion,
     Curve,
     Anatomy,
+    Angio,
 }
 
 /// Maps unit coordinates (0..1, y down) into `rect`.
@@ -414,6 +415,16 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
             line(vec![c.p(0.14, 0.54), c.p(0.5, 0.76), c.p(0.86, 0.54)]);
             line(vec![c.p(0.22, 0.72), c.p(0.5, 0.90), c.p(0.78, 0.72)]);
             painter.circle_filled(c.p(0.5, 0.34), c.len(0.08), color);
+        }
+        Icon::Angio => {
+            // Branching arterial tree (main trunk + primary/secondary bifurcations)
+            seg(c.p(0.5, 0.90), c.p(0.5, 0.48));
+            line(vec![c.p(0.5, 0.50), c.p(0.28, 0.28), c.p(0.16, 0.14)]);
+            line(vec![c.p(0.28, 0.28), c.p(0.38, 0.14)]);
+            line(vec![c.p(0.5, 0.50), c.p(0.72, 0.28), c.p(0.84, 0.14)]);
+            line(vec![c.p(0.72, 0.28), c.p(0.62, 0.14)]);
+            seg(c.p(0.5, 0.72), c.p(0.74, 0.62));
+            seg(c.p(0.5, 0.68), c.p(0.26, 0.58));
         }
     }
 }

@@ -498,6 +498,73 @@ pub fn compute_salivary_scintigraphy(
     })
 }
 
+/// Synthesizes a conjugate-view **Geometric Mean image** (`sqrt(max(ANT, 0) × max(POST', 0))`)
+/// from co-registered Anterior and Posterior planar Nuclear Medicine frames (`width × height`).
+///
+/// When `flip_post_horizontally` is `true` (the standard planar NM convention, because patient
+/// left/right reverses between anterior and posterior gamma camera heads), `post` is mirrored
+/// left-to-right before multiplying with `ant`.
+#[allow(dead_code)]
+pub fn compute_geometric_mean_image(
+    ant: &[f32],
+    post: &[f32],
+    width: usize,
+    height: usize,
+    flip_post_horizontally: bool,
+) -> Option<Vec<f32>> {
+    let n = width.checked_mul(height)?;
+    if n == 0 || ant.len() != n || post.len() != n {
+        return None;
+    }
+    let mut out = vec![0.0f32; n];
+    for y in 0..height {
+        let row = y * width;
+        for x in 0..width {
+            let a = ant[row + x].max(0.0);
+            let px = if flip_post_horizontally { width - 1 - x } else { x };
+            let p = post[row + px].max(0.0);
+            out[row + x] = (a * p).sqrt();
+        }
+    }
+    Some(out)
+}
+
+/// Descriptor for splitting a multi-frame Nuclear Medicine object by detector, energy window, and phase.
+#[allow(dead_code)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NmMultiFrameGroup {
+    pub detector: u16,
+    pub energy_window: u16,
+    pub phase: u16,
+    pub frame_indices: Vec<usize>,
+}
+
+/// Groups multi-frame NM frames by `(detector, energy_window, phase)` tuples (DICOM `(0054,0020)`,
+/// `(0054,0010)`, `(0054,0030)` vectors), preserving frame order within each group.
+#[allow(dead_code)]
+pub fn group_nm_multiframes(
+    detectors: &[u16],
+    energy_windows: &[u16],
+    phases: &[u16],
+    frame_count: usize,
+) -> Vec<NmMultiFrameGroup> {
+    let mut map: std::collections::BTreeMap<(u16, u16, u16), Vec<usize>> = std::collections::BTreeMap::new();
+    for i in 0..frame_count {
+        let d = detectors.get(i).copied().unwrap_or(1);
+        let e = energy_windows.get(i).copied().unwrap_or(1);
+        let p = phases.get(i).copied().unwrap_or(1);
+        map.entry((d, e, p)).or_default().push(i);
+    }
+    map.into_iter()
+        .map(|((detector, energy_window, phase), frame_indices)| NmMultiFrameGroup {
+            detector,
+            energy_window,
+            phase,
+            frame_indices,
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -561,5 +628,19 @@ mod tests {
         .unwrap();
         assert!((sal_abn.parotid_l_ef_pct - 20.0).abs() < 1e-6);
         assert_eq!(sal_abn.flag, ClinicalFlag::Abnormal);
+    }
+
+    #[test]
+    fn geometric_mean_image_mirrors_posterior_and_groups_multiframe_nm() {
+        // 2x1: ANT = [100, 4], POST (mirrored) = [4, 16] -> flipped POST = [16, 4] -> GM = [40, 4]
+        let gm = compute_geometric_mean_image(&[100.0, 4.0], &[4.0, 16.0], 2, 1, true).unwrap();
+        assert!((gm[0] - 40.0).abs() < 1e-5);
+        assert!((gm[1] - 4.0).abs() < 1e-5);
+
+        let groups = group_nm_multiframes(&[1, 1, 2, 2], &[1, 2, 1, 2], &[1, 1, 1, 1], 4);
+        assert_eq!(groups.len(), 4);
+        assert_eq!(groups[0].detector, 1);
+        assert_eq!(groups[3].detector, 2);
+        assert_eq!(groups[3].energy_window, 2);
     }
 }

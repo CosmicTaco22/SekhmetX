@@ -1,0 +1,153 @@
+name: Publish Package Managers (Winget & Chocolatey)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing GitHub Release tag to publish (e.g. v0.9.51)"
+        required: true
+        default: "v0.9.51"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-winget:
+    name: Publish Winget PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          mkdir -p release-metadata
+          gh release download "${TAG}" -p "SHA256SUMS" -D release-metadata
+          gh release view "${TAG}" --json body --jq '.body' > release-metadata/RELEASE_NOTES.md
+
+      - name: Generate Winget v1.10.0 manifests
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          VER="${TAG#v}"
+          python3 packaging/winget/generate_manifests.py \
+            --version "${VER}" \
+            --sha256sums release-metadata/SHA256SUMS \
+            --notes release-metadata/RELEASE_NOTES.md \
+            --out dist/winget
+
+      - name: Upload Winget manifests artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-winget
+          path: dist/winget/
+
+      - name: Check WINGET_TOKEN and package status
+        id: winget-token
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -n "$WINGET_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+              -H "Authorization: Bearer ${WINGET_TOKEN}" \
+              "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/c/CosmicTaco22/SekhmetX")
+            if [ "$STATUS" = "200" ]; then
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "WINGET_TOKEN secret not set; add WINGET_TOKEN in repo Settings -> Secrets -> Actions and re-run."
+          fi
+
+      - name: Submit initial PR to microsoft/winget-pkgs
+        if: steps.winget-token.outputs.configured == 'true' && steps.winget-token.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          VER="${TAG#v}"
+          gh repo fork microsoft/winget-pkgs --clone=false --default-branch-only || true
+          OWNER=$(gh api user --jq '.login')
+          for i in $(seq 1 12); do
+            if gh api "repos/${OWNER}/winget-pkgs" >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          git clone --depth 1 --filter=blob:none --sparse "https://x-access-token:${GH_TOKEN}@github.com/${OWNER}/winget-pkgs.git" winget-fork
+          cd winget-fork
+          git remote add upstream https://github.com/microsoft/winget-pkgs.git
+          git fetch --depth 1 upstream master
+          BRANCH="sekhmetx-${VER}"
+          git checkout -B "${BRANCH}" upstream/master
+          mkdir -p "manifests/c/CosmicTaco22/SekhmetX/${VER}"
+          cp -r "../dist/winget/manifests/c/CosmicTaco22/SekhmetX/${VER}/." "manifests/c/CosmicTaco22/SekhmetX/${VER}/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "manifests/c/CosmicTaco22/SekhmetX/${VER}"
+          git commit -m "New package: CosmicTaco22.SekhmetX version ${VER}"
+          git push -f origin "${BRANCH}"
+          gh pr create \
+            --repo microsoft/winget-pkgs \
+            --head "${OWNER}:${BRANCH}" \
+            --base master \
+            --title "New package: CosmicTaco22.SekhmetX version ${VER}" \
+            --body "Automated initial Winget v1.10.0 manifest submission for SekhmetX ${VER} (https://github.com/CosmicTaco22/SekhmetX/releases/tag/${TAG})."
+
+      - name: Update PR in microsoft/winget-pkgs
+        if: steps.winget-token.outputs.configured == 'true' && steps.winget-token.outputs.exists == 'true'
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: CosmicTaco22.SekhmetX
+          version: ${{ github.event.inputs.tag }}
+          installers-regex: 'windows-(x86_64|arm64)-setup\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
+
+  publish-chocolatey:
+    name: Publish Chocolatey Package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download SHA256SUMS from release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          New-Item -ItemType Directory -Force -Path release-metadata | Out-Null
+          gh release download $env:TAG -p "SHA256SUMS" -D release-metadata
+
+      - name: Build and push Chocolatey .nupkg
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+          CHOCO_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          $ver = $env:TAG.TrimStart('v', 'V')
+          $asset = "sekhmetx-$($env:TAG)-windows-x86_64-setup.exe"
+          $line = Get-Content release-metadata/SHA256SUMS | Where-Object { $_ -match "\s\*?$([regex]::Escape($asset))$" } | Select-Object -First 1
+          if (-not $line) {
+            throw "Asset $asset not found in SHA256SUMS"
+          }
+          $sha = ($line -split '\s+')[0].ToUpper()
+          New-Item -ItemType Directory -Force -Path dist/choco/tools | Out-Null
+          (Get-Content packaging/chocolatey/sekhmetx.nuspec -Raw) `
+            -replace '__VERSION__', $ver | Set-Content -NoNewline -Encoding UTF8 dist/choco/sekhmetx.nuspec
+          (Get-Content packaging/chocolatey/tools/chocolateyinstall.ps1 -Raw) `
+            -replace '__VERSION__', $ver `
+            -replace '__SHA256_X64__', $sha | Set-Content -NoNewline -Encoding UTF8 dist/choco/tools/chocolateyinstall.ps1
+          Copy-Item packaging/chocolatey/tools/chocolateyuninstall.ps1 dist/choco/tools/
+          Push-Location dist/choco
+          choco pack sekhmetx.nuspec --outputdirectory ..
+          Pop-Location
+          if (-not $env:CHOCO_KEY) {
+            Write-Host "CHOCOLATEY_API_KEY secret not set; built .nupkg only. Add CHOCOLATEY_API_KEY in repo Settings -> Secrets -> Actions and re-run."
+            exit 0
+          }
+          $pkg = Get-ChildItem dist -Filter *.nupkg | Select-Object -First 1
+          choco push $pkg.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCO_KEY

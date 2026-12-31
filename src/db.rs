@@ -141,6 +141,27 @@ pub struct AttachedPdf {
     pub label: String,
 }
 
+/// Saved per-viewport reading state ("reopen where you left off").
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct ViewportSessionState {
+    pub series_uid: String,
+    pub slice: usize,
+    pub window_level: Option<f32>,
+    pub window_width: Option<f32>,
+    pub invert: bool,
+    pub clut_name: String,
+    pub zoom: f32,
+}
+
+/// Saved per-study workstation reading layout & viewport state.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct StudySessionState {
+    pub rows: usize,
+    pub columns: usize,
+    pub active_viewport: usize,
+    pub viewports: Vec<Option<ViewportSessionState>>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum PersistedMeasure {
     Length([f32; 2], [f32; 2]),
@@ -343,6 +364,11 @@ impl Database {
                 study_uid TEXT NOT NULL,
                 path TEXT NOT NULL,
                 label TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS study_session (
+                study_uid TEXT PRIMARY KEY,
+                payload TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
             );
             ",
         )?;
@@ -1116,6 +1142,35 @@ impl Database {
         Ok(())
     }
 
+    /// Saves a study's reading session (layout + per-viewport slice, W/L, CLUT, invert, zoom).
+    pub fn save_study_session(&self, study_uid: &str, session: &StudySessionState) -> Result<()> {
+        let json = serde_json::to_string(session)?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0);
+        self.conn.execute(
+            "INSERT INTO study_session (study_uid, payload, updated_at) VALUES (?1, ?2, ?3)
+             ON CONFLICT(study_uid) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at",
+            params![study_uid, json, now],
+        )?;
+        Ok(())
+    }
+
+    /// Loads a previously saved reading session for `study_uid`, if any.
+    pub fn load_study_session(&self, study_uid: &str) -> Result<Option<StudySessionState>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT payload FROM study_session WHERE study_uid = ?1")?;
+        let mut rows = stmt.query(params![study_uid])?;
+        if let Some(row) = rows.next()? {
+            let payload: String = row.get(0)?;
+            Ok(serde_json::from_str(&payload).ok())
+        } else {
+            Ok(None)
+        }
+    }
+
     /// Save (or with `None` remove) a series' cine loop trim.
     pub fn set_loop_trim(&self, series_uid: &str, trim: Option<crate::loop_trim::LoopTrim>) -> Result<()> {
         match trim {
@@ -1766,6 +1821,26 @@ mod tests {
         assert_eq!(pdfs["study.2"][0].label, "Prior Report");
         db.remove_study_pdf(pdf_id).unwrap();
         assert!(!db.load_study_pdfs().unwrap().contains_key("study.2"));
+
+        let sess = StudySessionState {
+            rows: 1,
+            columns: 2,
+            active_viewport: 1,
+            viewports: vec![
+                Some(ViewportSessionState {
+                    series_uid: "series.1".into(),
+                    slice: 42,
+                    window_level: Some(40.0),
+                    window_width: Some(400.0),
+                    invert: false,
+                    clut_name: "Grayscale".into(),
+                    zoom: 1.25,
+                }),
+                None,
+            ],
+        };
+        db.save_study_session("study.2", &sess).unwrap();
+        assert_eq!(db.load_study_session("study.2").unwrap(), Some(sess));
 
         drop(db);
         let _ = std::fs::remove_dir_all(&dir);

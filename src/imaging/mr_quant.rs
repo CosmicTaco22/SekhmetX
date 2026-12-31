@@ -477,6 +477,256 @@ pub fn compute_extended_tofts(
     })
 }
 
+/// Maps normalized value `t in [0, 1]` to a classic perceptual Rainbow/Thermal RGBA colour.
+#[allow(dead_code)]
+fn scalar_to_rainbow_rgba(t: f32, alpha: u8) -> [u8; 4] {
+    let u = t.clamp(0.0, 1.0);
+    let r = (1.5 - (4.0 * u - 3.0).abs()).clamp(0.0, 1.0);
+    let g = (1.5 - (4.0 * u - 2.0).abs()).clamp(0.0, 1.0);
+    let b = (1.5 - (4.0 * u - 1.0).abs()).clamp(0.0, 1.0);
+    [
+        (r * 255.0).round() as u8,
+        (g * 255.0).round() as u8,
+        (b * 255.0).round() as u8,
+        alpha,
+    ]
+}
+
+/// Pixel-wise DSC-MRI perfusion parametric maps (`rCBV`, `rCBF`, `MTT`, `Tmax`) for a 2D slice.
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct DscPerfusionPixelMaps {
+    pub width: usize,
+    pub height: usize,
+    pub rcbv: Vec<f32>,
+    pub mtt_s: Vec<f32>,
+    pub rcbf: Vec<f32>,
+    pub tmax_s: Vec<f32>,
+    pub rcbv_rgba: Vec<u8>,
+    pub tmax_rgba: Vec<u8>,
+    pub mean_rcbv: f32,
+    pub mean_mtt_s: f32,
+}
+
+/// Computes pixel-wise DSC-MRI perfusion maps (`ΔR2*(t) = -ln(S(t)/S0) / TE`) across a dynamic 2D slice series.
+#[allow(dead_code)]
+pub fn compute_dsc_perfusion_pixel_maps(
+    width: usize,
+    height: usize,
+    frames: &[(f64, &[f32])],
+    te_ms: f64,
+    baseline_frames: usize,
+) -> Option<DscPerfusionPixelMaps> {
+    let n_px = width.checked_mul(height)?;
+    if n_px == 0 || frames.len() < 4 || te_ms <= 0.0 || frames.iter().any(|(_, p)| p.len() != n_px) {
+        return None;
+    }
+    let te_s = te_ms / 1000.0;
+    let n_base = baseline_frames.clamp(1, frames.len() - 2);
+    let max_b0 = frames[0].1.iter().copied().fold(0.0f32, f32::max);
+    let floor = (max_b0 * 0.08).max(1e-3);
+
+    let mut rcbv = vec![0.0f32; n_px];
+    let mut mtt_s = vec![0.0f32; n_px];
+    let mut rcbf = vec![0.0f32; n_px];
+    let mut tmax_s = vec![0.0f32; n_px];
+    let mut dr2 = vec![0.0f64; frames.len()];
+
+    let mut max_cbv = 0.0f32;
+    let mut max_tmax = 0.0f32;
+    let mut sum_cbv = 0.0f64;
+    let mut sum_mtt = 0.0f64;
+    let mut valid_px = 0usize;
+    let t0 = frames[0].0;
+
+    for px in 0..n_px {
+        let mut s0 = 0.0f64;
+        for f in frames.iter().take(n_base) {
+            s0 += f.1[px].max(0.0) as f64;
+        }
+        s0 /= n_base as f64;
+        if s0 < floor as f64 {
+            continue;
+        }
+        let mut peak_val = 0.0f64;
+        let mut peak_t = 0.0f64;
+        for (i, (t, slice)) in frames.iter().enumerate() {
+            let s = (slice[px] as f64).max(1e-4);
+            let v = (-(s / s0).ln() / te_s).max(0.0);
+            dr2[i] = v;
+            if v > peak_val {
+                peak_val = v;
+                peak_t = (*t - t0).max(0.0);
+            }
+        }
+        let mut area = 0.0f64;
+        let mut first_moment = 0.0f64;
+        for i in 1..frames.len() {
+            let dt = (frames[i].0 - frames[i - 1].0).max(0.0);
+            let tm = 0.5 * (frames[i - 1].0 + frames[i].0) - t0;
+            let avg = 0.5 * (dr2[i - 1] + dr2[i]);
+            area += avg * dt;
+            first_moment += avg * tm * dt;
+        }
+        if area > 1e-6 {
+            let cbv = area as f32;
+            let mtt = (first_moment / area).max(0.1) as f32;
+            let cbf = (cbv / mtt) * 60.0;
+            rcbv[px] = cbv;
+            mtt_s[px] = mtt;
+            rcbf[px] = cbf;
+            tmax_s[px] = peak_t as f32;
+            max_cbv = max_cbv.max(cbv);
+            max_tmax = max_tmax.max(peak_t as f32);
+            sum_cbv += cbv as f64;
+            sum_mtt += mtt as f64;
+            valid_px += 1;
+        }
+    }
+
+    let mut rcbv_rgba = vec![0u8; n_px * 4];
+    let mut tmax_rgba = vec![0u8; n_px * 4];
+    let inv_cbv = if max_cbv > 1e-6 { 1.0 / max_cbv } else { 0.0 };
+    let inv_tmax = if max_tmax > 1e-6 { 1.0 / max_tmax } else { 0.0 };
+    for px in 0..n_px {
+        if rcbv[px] > 0.0 {
+            rcbv_rgba[px * 4..px * 4 + 4]
+                .copy_from_slice(&scalar_to_rainbow_rgba(rcbv[px] * inv_cbv, 220));
+            tmax_rgba[px * 4..px * 4 + 4]
+                .copy_from_slice(&scalar_to_rainbow_rgba(tmax_s[px] * inv_tmax, 220));
+        }
+    }
+
+    Some(DscPerfusionPixelMaps {
+        width,
+        height,
+        rcbv,
+        mtt_s,
+        rcbf,
+        tmax_s,
+        rcbv_rgba,
+        tmax_rgba,
+        mean_rcbv: if valid_px > 0 { (sum_cbv / valid_px as f64) as f32 } else { 0.0 },
+        mean_mtt_s: if valid_px > 0 { (sum_mtt / valid_px as f64) as f32 } else { 0.0 },
+    })
+}
+
+/// Pixel-wise DTI parametric maps (`FA`, `MD`, and Pajevic-Pierpaoli Directionally-Encoded Colour `DEC-FA` RGBA).
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct DtiPixelMaps {
+    pub width: usize,
+    pub height: usize,
+    pub fa: Vec<f32>,
+    pub md: Vec<f32>,
+    /// Directionally-Encoded Colour FA (`R = |v1.x|·FA`, `G = |v1.y|·FA`, `B = |v1.z|·FA`).
+    pub dec_fa_rgba: Vec<u8>,
+    pub mean_fa: f32,
+}
+
+/// Computes pixel-wise FA, MD (10⁻³ mm²/s), and DEC-FA RGB from 6 orthogonal/diagonal diffusion tensor
+/// component slices (`[Dxx, Dyy, Dzz, Dxy, Dxz, Dyz]` in `10⁻³ mm²/s`), using Jacobi eigendecomposition.
+#[allow(dead_code)]
+pub fn compute_dti_pixel_maps(
+    width: usize,
+    height: usize,
+    tensor_slices: [&[f32]; 6],
+) -> Option<DtiPixelMaps> {
+    let n_px = width.checked_mul(height)?;
+    if n_px == 0 || tensor_slices.iter().any(|s| s.len() != n_px) {
+        return None;
+    }
+    let mut fa = vec![0.0f32; n_px];
+    let mut md = vec![0.0f32; n_px];
+    let mut dec_fa_rgba = vec![0u8; n_px * 4];
+    let mut sum_fa = 0.0f64;
+    let mut count = 0usize;
+
+    for px in 0..n_px {
+        let mut a = [
+            [tensor_slices[0][px] as f64, tensor_slices[3][px] as f64, tensor_slices[4][px] as f64],
+            [tensor_slices[3][px] as f64, tensor_slices[1][px] as f64, tensor_slices[5][px] as f64],
+            [tensor_slices[4][px] as f64, tensor_slices[5][px] as f64, tensor_slices[2][px] as f64],
+        ];
+        let mut v = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+        let trace = a[0][0] + a[1][1] + a[2][2];
+        if !trace.is_finite() || trace <= 1e-6 {
+            continue;
+        }
+        // Cyclic Jacobi eigendecomposition (6 sweeps converge 3×3 symmetric matrices to ~1e-12)
+        for _ in 0..6 {
+            for &(p, q) in &[(0, 1), (0, 2), (1, 2)] {
+                let apq = a[p][q];
+                if apq.abs() < 1e-12 {
+                    continue;
+                }
+                let tau = (a[q][q] - a[p][p]) / (2.0 * apq);
+                let t = if tau >= 0.0 {
+                    1.0 / (tau + (1.0 + tau * tau).sqrt())
+                } else {
+                    -1.0 / (-tau + (1.0 + tau * tau).sqrt())
+                };
+                let c = 1.0 / (1.0 + t * t).sqrt();
+                let s = t * c;
+                let app = a[p][p] - t * apq;
+                let aqq = a[q][q] + t * apq;
+                a[p][p] = app;
+                a[q][q] = aqq;
+                a[p][q] = 0.0;
+                a[q][p] = 0.0;
+                for r in 0..3 {
+                    if r != p && r != q {
+                        let arp = a[r][p];
+                        let arq = a[r][q];
+                        a[r][p] = c * arp - s * arq;
+                        a[p][r] = a[r][p];
+                        a[r][q] = s * arp + c * arq;
+                        a[q][r] = a[r][q];
+                    }
+                    let vrp = v[r][p];
+                    let vrq = v[r][q];
+                    v[r][p] = c * vrp - s * vrq;
+                    v[r][q] = s * vrp + c * vrq;
+                }
+            }
+        }
+        let evals = [a[0][0].max(0.0), a[1][1].max(0.0), a[2][2].max(0.0)];
+        let mut best = 0usize;
+        if evals[1] > evals[best] {
+            best = 1;
+        }
+        if evals[2] > evals[best] {
+            best = 2;
+        }
+        let l_mean = (evals[0] + evals[1] + evals[2]) / 3.0;
+        let denom = (evals[0] * evals[0] + evals[1] * evals[1] + evals[2] * evals[2]).sqrt();
+        let fa_val = if denom > 1e-9 {
+            ((1.5 * ((evals[0] - l_mean).powi(2) + (evals[1] - l_mean).powi(2) + (evals[2] - l_mean).powi(2))).sqrt()
+                / denom)
+                .clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        fa[px] = fa_val as f32;
+        md[px] = l_mean as f32;
+        let r = (v[0][best].abs() * fa_val * 255.0).round().clamp(0.0, 255.0) as u8;
+        let g = (v[1][best].abs() * fa_val * 255.0).round().clamp(0.0, 255.0) as u8;
+        let b = (v[2][best].abs() * fa_val * 255.0).round().clamp(0.0, 255.0) as u8;
+        dec_fa_rgba[px * 4..px * 4 + 4].copy_from_slice(&[r, g, b, 255]);
+        sum_fa += fa_val;
+        count += 1;
+    }
+
+    Some(DtiPixelMaps {
+        width,
+        height,
+        fa,
+        md,
+        dec_fa_rgba,
+        mean_fa: if count > 0 { (sum_fa / count as f64) as f32 } else { 0.0 },
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -553,5 +803,39 @@ mod tests {
         assert!((fit.vp - true_vp).abs() < 0.01, "vp={}", fit.vp);
         assert!(fit.r_squared > 0.995, "r2={}", fit.r_squared);
         assert_eq!(fit.flag, ClinicalFlag::Abnormal);
+    }
+
+    #[test]
+    fn pixel_wise_dsc_perfusion_and_dti_dec_fa_produce_valid_maps() {
+        // 2 pixels: [background, bolus drop at t=6s]
+        let f0 = [0.0f32, 1000.0];
+        let f1 = [0.0f32, 1000.0];
+        let f2 = [0.0f32, 420.0];
+        let f3 = [0.0f32, 760.0];
+        let f4 = [0.0f32, 950.0];
+        let dsc = compute_dsc_perfusion_pixel_maps(
+            2,
+            1,
+            &[(0.0, &f0), (2.0, &f1), (6.0, &f2), (10.0, &f3), (14.0, &f4)],
+            35.0,
+            2,
+        )
+        .unwrap();
+        assert_eq!(dsc.rcbv[0], 0.0);
+        assert!(dsc.rcbv[1] > 10.0);
+        assert!((dsc.tmax_s[1] - 6.0).abs() < 1e-4);
+        assert_eq!(dsc.rcbv_rgba[3], 0);
+        assert_eq!(dsc.rcbv_rgba[7], 220);
+
+        // DTI 2 pixels: [corpus callosum L-R tract (Red), corticospinal S-I tract (Blue)]
+        let dxx = [1.8f32, 0.3];
+        let dyy = [0.3f32, 0.3];
+        let dzz = [0.3f32, 1.8];
+        let zeros = [0.0f32, 0.0];
+        let dti = compute_dti_pixel_maps(2, 1, [&dxx, &dyy, &dzz, &zeros, &zeros, &zeros]).unwrap();
+        assert!(dti.fa[0] > 0.75 && dti.fa[1] > 0.75);
+        // Pixel 0 principal axis = X -> Red dominant; Pixel 1 principal axis = Z -> Blue dominant
+        assert!(dti.dec_fa_rgba[0] > 180 && dti.dec_fa_rgba[1] < 10 && dti.dec_fa_rgba[2] < 10);
+        assert!(dti.dec_fa_rgba[6] > 180 && dti.dec_fa_rgba[4] < 10 && dti.dec_fa_rgba[5] < 10);
     }
 }

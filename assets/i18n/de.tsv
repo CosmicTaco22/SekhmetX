@@ -1368,3 +1368,236 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	Haupt
 Extra (>50 mm)	Extra (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	Schichtdickenstufen (50 mm Hauptstopp + Extrastufen)
+✓ Spine / Rib Auto-Stamp (Active)	✓ Wirbelsäulen-/Rippen-Stempel (Aktiv)
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	Wirbelsäulen-/Rippen-Stempel (C2–S1 · Rippen)…
+Spine / Rib Auto-Stamp:	Wirbelsäulen-/Rippen-Stempel:
+■ Stop Stamping	■ Stempeln beenden
+▶ Start Click-to-Stamp	▶ Klick-Stempeln starten
+Next:	Nächster:
+Sequence complete	Sequenz abgeschlossen
+Undo last stamped level	Letzte Markierung rückgängig machen
+Reset sequence to start	Sequenz zurücksetzen
+Click to stamp	Klicken zum Stempeln
+Esc to exit	Esc zum Beenden
+Spine/Rib sequence complete	Wirbelsäulen-/Rippensequenz fertig
+■ Stop Spine / Rib Auto-Stamp	■ Wirbelsäulen-/Rippen-Stempel stoppen
+✦ Spine / Rib Auto-Stamp…	✦ Wirbelsäulen-/Rippen-Stempel…
+Stamped '{label}' — sequence complete.	'{label}' markiert — Sequenz abgeschlossen.
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	'{label}' bei ({v0}, {v1}, {v2}) mm markiert
+DICOM Print received from {ae}: saved {name}	DICOM-Druck von {ae} empfangen: gespeichert als {name}
+Sent {n} image(s) to DICOM printer.	{n} Bild(er) an DICOM-Drucker gesendet.
+DICOM Print failed: {e}	DICOM-Druck fehlgeschlagen: {e}
+Film Sheet Composer (PDF & DICOM Print)	Filmbogen-Composer (PDF & DICOM-Druck)
+Printing…	Druckt…
+Send to DICOM Printer	An DICOM-Drucker senden
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM-Drucker (SCU) & Druckempfänger (SCP)
+Printer AE:	Drucker-AE:
+Host:	Host:
+Color	Farbe
+Copies:	Kopien:
+Print Receiver AE:	Druckempfänger-AE:
+Stop Print Receiver	Druckempfänger stoppen
+Start Print Receiver	Druckempfänger starten
+Sending film sheet to DICOM printer…	Filmbogen wird an DICOM-Drucker gesendet…
+DICOM Print Receiver stopped.	DICOM-Druckempfänger gestoppt.
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	DICOM-Druckempfänger aktiv auf Port {p} (AE {ae}) → {dir}
+Could not start Print Receiver: {e}	Druckempfänger konnte nicht gestartet werden: {e}
+Ellipsoid Volume & CTR	Ellipsoidvolumen & HTQ
+Ortho (LLD · HKA · Böhler)	Orthopädie (BLD · HKA · Böhler)
+Coronary Calcium (CAC-DRS)	Koronarkalk (CAC-DRS)
+Cath-Lab QCA	Herzkatheter QCA
+Prostate PI-RADS v2.1	Prostata PI-RADS v2.1
+Lung Nodule (Lung-RADS)	Lungenrundherd (Lung-RADS)
+SUV normalization:	SUV-Normierung:
+Sex / Weight / Height:	Geschlecht / Gewicht / Größe:
+Blood glucose (mg/dL):	Blutzucker (mg/dL):
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	6-Farben-Kinetikkarte berechnen (aktive dynamische Studie)
+Enhancement ≥	Enhancement ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	3-Achsen-Ellipsoidvolumen & Herz-Thorax-Quotient (HTQ)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	3-Achsen-Ellipsoidvolumen (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	Aus letzten 3 Längen-ROIs füllen
+Cardiothoracic Ratio (CTR)	Herz-Thorax-Quotient (HTQ)
+Fill from last 2 Length ROIs	Aus letzten 2 Längen-ROIs füllen
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	Orthopädie: Beinlängendifferenz, HKA-Achse & Böhler-Winkel
+Leg-Length Discrepancy (LLD)	Beinlängendifferenz (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	Hüft-Knie-Sprunggelenk-Achse (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	Böhler-Winkel des Kalkaneus (Normal 20°–40°)
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	Koronarkalk pro Gefäß (Agatston · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	Zeichnen Sie geschlossene ROIs um verkalkte Plaques (≥ 130 HU) im nativen 3-mm-Herz-CT und addieren Sie den Agatston-Score zu LM, LAD, LCx oder RCA, oder geben Sie Werte direkt ein.
+Active slice ROI Agatston:	Agatston der ROI (aktiver Schnitt):
+No calcified ROI (≥ 130 HU) on active slice.	Keine verkalkte ROI (≥ 130 HU) im aktiven Schnitt.
+Reset All	Alle zurücksetzen
+Total Agatston:	Gesamt-Agatston:
+vessel(s)	Gefäß(e)
+Cath-Lab QCA (Quantitative Coronary Angiography)	Herzkatheter QCA (Quantitative Koronarangiographie)
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	Tipp: Kalibrieren Sie unkalibrierte Angiogramme zuerst per Rechtsklick → Von letzter Länge kalibrieren (5F–8F Katheter-Presets) und messen Sie Prox/Dist RVD, MLD und Länge.
+Fill RVD/MLD from last 3 Length ROIs	RVD/MLD aus letzten 3 Längen-ROIs füllen
+ACC/AHA length class	ACC/AHA-Längenklasse
+Prostate MRI — PI-RADS v2.1	Prostata-MRT — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	Drüsenmaße B/H/L aus 3 Längen-ROIs füllen
+Zone:	Zone:
+Side & Level:	Seite & Ebene:
+T2W score (1–5):	T2W-Score (1–5):
+DWI / ADC score (1–5):	DWI / ADC-Score (1–5):
+DCE (focal early enhancement):	DCE (fokales frühes Enhancement):
+Negative (-)	Negativ (-)
+Positive (+)	Positiv (+)
+Lesion max diameter (mm):	Max. Läsionsdurchmesser (mm):
+Definite EPE / invasion	Eindeutige EPE / Invasion
+Gland W × H × L (mm):	Drüse B × H × L (mm):
+Serum PSA (ng/mL):	Serum-PSA (ng/mL):
+ (upgraded by secondary sequence)	 (durch Sekundärsequenz hochgestuft)
+Prostate volume	Prostatavolumen
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	Lungenrundherd-Abklärung (Fleischner 2017 · ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	Lang × Kurz aus letzten 2 Längen-ROIs füllen
+Guideline:	Leitlinie:
+Attenuation:	Dichte:
+Long × Short axis (mm):	Längs- × Kurzachse (mm):
+Solid component (mm):	Solider Anteil (mm):
+Modifiers:	Modifikatoren:
+High risk	Hohes Risiko
+Multiple	Multipel
+Suspicious (4X)	Suspekt (4X)
+Prior diameter / interval (VDT):	Vordurchmesser / Intervall (VDT):
+Open a dynamic Breast MRI study first.	Öffnen Sie zuerst eine dynamische Mamma-MRT-Studie.
+Need at least 3 dynamic phases with matching dimensions.	Mindestens 3 dynamische Phasen mit gleicher Größe erforderlich.
+Could not compute kinetic map on active slice.	Kinetikkarte konnte für den aktiven Schnitt nicht berechnet werden.
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	6-Farben-Kinetikkarte über {n} Phasen berechnet ({w}×{h}).
+Overlays	Einblendungen
+No multi-frame runs found in this study.	Keine Mehrphasen-Sequenzen in dieser Studie gefunden.
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	Sequenz-Übersicht: {n} Serien im {r}×{c}-Raster aktiv.
+Presets:	Vorlagen:
+Direct Modality Receive:	Direktempfang von Modalitäten:
+Copy Setup	Daten kopieren
+Copied Direct Modality Receive settings to clipboard.	Einstellungen für Direktempfang in die Zwischenablage kopiert.
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	Geben Sie diesen AE-Titel, diese IP und diesen Port als DICOM-Ziel an Ihrem CT-, MRT- oder US-Gerät ein und klicken Sie oben auf Empfänger starten.
+Inserted 3D lesion volume into Report Editor.	3D-Läsionsvolumen in den Befundeditor eingefügt.
+Insert Volumes into Report	Volumina in Befund einfügen
+Insert all currently visible AI-segmented structure volumes into the Report Editor	Alle aktuell sichtbaren KI-segmentierten Organvolumina in den Befund einfügen
+Inserted AI organ volumes into Report Editor.	KI-Organvolumina in den Befundeditor eingefügt.
+Quick-Start & Keyboard Shortcuts (F1)	Schnellstart & Tastenkürzel (F1)
+Open Study from URL (Ctrl+Shift+U)	Studie über URL öffnen (Strg+Umschalt+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	Fügen Sie einen direkten .zip/.dcm-Link oder einen geteilten Google-Drive- bzw. Dropbox-Link ein.
+Downloading study…	Studie wird heruntergeladen…
+Download & Open	Herunterladen & öffnen
+Close	Schließen
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D-Pick → MPR gesprungen zu ({v0}, {v1}, {v2}) mm ({hu} HU)
+Open Study from URL (Ctrl+Shift+U)…	Studie über URL öffnen (Strg+Umschalt+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	DICOM-.zip oder -.dcm direkt über Weblink, Google Drive oder Dropbox laden und öffnen
+Bounce (ping-pong) cine playback	Hin-und-her-Cine-Wiedergabe (Bounce)
+Runs	Sequenzen
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	Sequenz-Übersicht: Alle Mehrphasen-Angiogramme / Ultraschall-Clips nebeneinander gleichzeitig abspielen
+Restore saved reading session	Gespeicherte Befundungssitzung wiederherstellen
+Save current reading session	Aktuelle Befundungssitzung speichern
+Lossless compress & verify (RLE)…	Verlustfrei komprimieren & prüfen (RLE)…
+Saved current reading session for this study.	Aktuelle Befundungssitzung für diese Studie gespeichert.
+No saved reading session found for this study.	Keine gespeicherte Befundungssitzung für diese Studie gefunden.
+Breast MRI & Mammo	Mamma-MRT & Mammographie
+Couinaud Liver Segments	Couinaud-Lebersegmente
+Dental CBCT & Panoramic	Dental-DVT & Panorama
+Breast MRI Kinetics & Mammogram Density	Mamma-MRT-Kinetik & Mammographiedichte
+Mammogram Density Mask (Active Image)	Mammographie-Dichtemaske (Aktives Bild)
+Fibroglandular area	Fibroglanduläre Fläche
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	Magenta = Drüsengewebe · Türkis = Fettgewebe
+Synthesize ANT/POST Geometric Mean Image	ANT/POST-Geometrisches-Mittel-Bild erzeugen
+Mirror POST horizontally	POST horizontal spiegeln
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	Pixelweise rCBV-Karte berechnen (Aktive dynamische MRT)
+Couinaud Liver Segments (I–VIII)	Couinaud-Lebersegmente (I–VIII)
+Landmark helper (auto-selects segment):	Landmark-Assistent (wählt Segment automatisch):
+Caudate lobe (I)	Lobus caudatus (I)
+Above portal bifurcation	Oberhalb der Pfortaderbifurkation
+Left of MHV (Cantlie)	Links der MHV (Cantlie)
+Lateral to LHV	Lateral der LHV
+Posterior to RHV	Posterior der RHV
+Lesion diameter (mm):	Läsionsdurchmesser (mm):
+From last Length ROI	Aus letzter Längen-ROI
+LI-RADS (optional):	LI-RADS (optional):
+Enhancement / notes:	Enhancement / Notizen:
++ Add liver lesion	+ Leberläsion hinzufügen
+Dental CBCT — Panoramic (OPG) & Implant Site	Dental-DVT — Panorama (OPG) & Implantatstelle
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	Panorama + Querschnitt rendern (Aktives 3D-DVT)
+Metal Artifact Reduction (MAR)	Metallartefaktreduktion (MAR)
+Arch radius:	Bogenradius:
+Cross-section pos:	Schnittposition:
+FDI tooth site:	FDI-Zahnposition:
+Ridge to IAN canal / sinus (mm):	Kamm zu Mandibularkanal / Sinus (mm):
+Buccolingual bone width (mm):	Bukkolinguale Knochenbreite (mm):
+Planned implant Ø × length (mm):	Geplantes Implantat Ø × Länge (mm):
+Open a mammogram image first.	Öffnen Sie zuerst eine Mammographie-Aufnahme.
+Active image must be grayscale.	Das aktive Bild muss ein Graustufenbild sein.
+Could not segment breast parenchyma on active image.	Brustparenchym konnte im aktiven Bild nicht segmentiert werden.
+Segmented mammogram density mask: ACR {cat} ({pct}%).	Mammographie-Dichtemaske: ACR {cat} ({pct} %).
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	Mindestens 2 konjugierte Aufnahmen erforderlich (ANT + POST in Serie oder Ansicht 1 & 2).
+ANT and POST image dimensions do not match.	Die Bildgrößen von ANT und POST stimmen nicht überein.
+Synthesized Geometric Mean image ({w}×{h}).	Geometrisches-Mittel-Bild erzeugt ({w}×{h}).
+Open a dynamic perfusion MR series first.	Öffnen Sie zuerst eine dynamische Perfusions-MRT-Serie.
+Need at least 4 dynamic timepoints.	Mindestens 4 dynamische Zeitpunkte erforderlich.
+Could not compute rCBV map.	rCBV-Karte konnte nicht berechnet werden.
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	rCBV-Karte über {n} Frames berechnet (mittlere MTT {mtt} s).
+Open a 3D Dental CBCT volume first.	Öffnen Sie zuerst ein 3D-Dental-DVT-Volumen.
+3D volume is still building — try again in a moment.	3D-Volumen wird noch erstellt — bitte gleich erneut versuchen.
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	Panorama-OPG ({w}×{h}) + Querschnitt erzeugt.
+Restored previous reading session for this study.	Vorherige Befundungssitzung für diese Studie wiederhergestellt.
+A lossless compression job is already running.	Eine verlustfreie Komprimierung läuft bereits.
+Compressing & verifying study pixels bit-for-bit…	Komprimiere und prüfe Studienpixel Bit für Bit…
+Reviewable AI Findings (Confirm / Correct / Discard)	Prüfbare KI-Befunde (Bestätigen / Korrigieren / Verwerfen)
+Sync from Overlay / 3D Lesion	Aus Overlay / 3D-Läsion übernehmen
+Insert Confirmed into Report	Bestätigte in Befund einfügen
+Discard	Verwerfen
+Correct / Edit	Korrigieren / Bearbeiten
+Confirm	Bestätigen
+Inserted confirmed AI findings into Report Editor.	Bestätigte KI-Befunde in den Befundeditor eingefügt.
+Lossless Archive Compression Report	Bericht zur verlustfreien Archivkomprimierung
+Errors (original files preserved):	Fehler (Originaldateien blieben unverändert):
+Copy Report	Bericht kopieren
+Compression audit report copied to clipboard.	Komprimierungsbericht in die Zwischenablage kopiert.
+{name} installed and offline-ready ({p})	{name} installiert und offline bereit ({p})
+{name} install failed: {e}	Installation von {name} fehlgeschlagen: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} abgeschlossen: {n} Struktur(en) geladen & mit KI-Prüfung synchronisiert.
+{name} error: {e}	{name}-Fehler: {e}
+Local AI Models & Study Mode	Lokale KI-Modelle & Studienmodus
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	Laden Sie nur die benötigten lokalen KI-Pakete herunter. Nach der Installation läuft jedes Modell offline auf Ihrem Computer.
+✓ Installed · Offline ready	✓ Installiert · Offline bereit
+Weights / .onnx…	Gewichte / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	Optional: lokale .onnx- oder Checkpoint-Datei für vollständig lokale Offline-Inferenz auswählen
+Remove Pack	Paket entfernen
+Delete this model pack's local folder to free disk space	Lokalen Ordner dieses Modellpakets löschen, um Speicherplatz freizugeben
+Not installed yet	Noch nicht installiert
+Install Pack (Python / ONNX)	Paket installieren (Python / ONNX)
+Local weights:	Lokale Gewichte:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	Tipp: Setzen Sie eine Punkt-ROI (T) in die Läsion oder das Organ auf der aktuellen Schicht, bevor Sie MedSAM2 starten.
+Run	Ausführen
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	Lädt die Maske mit anatomischen Bezeichnungen und klinischen Kennzahlen des gewählten Pakets (z. B. SynthSeg-Volumetrie, BraTS ET/TC/WT)
+Custom Local AI Models (ONNX / CLI)	Eigene lokale KI-Modelle (ONNX / CLI)
+Model name	Modellname
+Add Model	Modell hinzufügen
+Removed local AI pack: {name}	Lokales KI-Paket entfernt: {name}
+Saved local weights for {name}: {p}	Lokale Gewichte für {name} gespeichert: {p}
+Installing local AI pack ({name})…	Lokales KI-Paket wird installiert ({name})…
+Running {name} on active series…	{name} wird auf der aktiven Serie ausgeführt…
+AI Models	KI-Modelle
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	Lokale KI-Modelle (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomie-Studienmodus
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	Der Angio-Modus benötigt ein 3D-Volumen — bitte warten Sie, bis alle Schichten geladen sind.
+Running Angio Mode (isolating arterial vessels)…	Angio-Modus läuft (Arterien werden isoliert)…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	Angio ({prof}) bereit · Gefäße isoliert (Peak {peak} · Rückgängig stellt Original wieder her).
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	Angio ({prof}) bereit · {vol} cm³ Knochen entfernt · arterieller Peak ~{peak} HU (rückgängig machbar).
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	Angio ({prof}): {vol} cm³ Knochen entfernt, jedoch schwacher Kontrast erkannt (Peak {peak} HU — arterielle Phase prüfen).
+Could not run Angio Mode on this series.	Der Angio-Modus konnte auf dieser Serie nicht ausgeführt werden.
+Angio	Angio
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Angio-Modus: automatische Knochenentfernung für Kontrast-CTA (Hirn, Hals, Abdomen/Becken, Allgemein) und Gefäßisolierung für MRA (TOF / CE-MRA)
+Angio Mode (CTA & MRA)	Angio-Modus (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	Entfernt Knochen im Kontrast-CT oder Fett/Hintergrund im MRT für freie Gefäßdarstellung in 3D-MIP, 3D-VR und MPR.
+Anatomical Region / Mode:	Anatomische Region / Modus:
+Display:	Ansicht:
+Cleanup:	Bereinigung:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1,0 Konservativ (mehr Gefäßschutz) · 0,0 Standard · +1,0 Aggressive Knochen-/Hintergrundentfernung
+Preserve small arterial calcifications	Kleine arterielle Verkalkungen erhalten
+Strip outer scalp / subcutaneous fat rind	Äußeren Kopfhaut-/Unterhautfettsaum entfernen
+Isolating vessels…	Gefäße werden isoliert…
+Apply Angio Mode	Angio-Modus anwenden
+Restore Bone / Undo	Knochen wiederherstellen / Rückgängig
+Processing 3D volume…	3D-Volumen wird verarbeitet…
+Quick view:	Schnellansicht:
+Thick MIP	Dicke MIP
+Angio (Beta)	Angio (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Angio-Modus (Beta): automatische Knochenentfernung für Kontrast-CTA (Hirn, Hals, Abdomen/Becken, Allgemein) und Gefäßisolierung für MRA (TOF / CE-MRA)

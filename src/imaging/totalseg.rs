@@ -312,19 +312,19 @@ pub fn palette_color(id: u16) -> [u8; 3] {
     PALETTE[(id.saturating_sub(1) as usize) % PALETTE.len()]
 }
 
-fn totalseg_venv_dir() -> PathBuf {
+pub(crate) fn totalseg_venv_dir() -> PathBuf {
     crate::crash_log::app_data_dir().join("totalseg-venv")
 }
 
 #[cfg(windows)]
-fn configure_bg_command(cmd: &mut std::process::Command) {
+pub(crate) fn configure_bg_command(cmd: &mut std::process::Command) {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     cmd.creation_flags(CREATE_NO_WINDOW);
 }
 
 #[cfg(not(windows))]
-fn configure_bg_command(_cmd: &mut std::process::Command) {}
+pub(crate) fn configure_bg_command(_cmd: &mut std::process::Command) {}
 
 /// Finds an installed `TotalSegmentator` CLI binary (in SekhmetX's managed venv or on `PATH`)
 /// using pure filesystem checks (never spawns subprocesses).
@@ -484,7 +484,7 @@ fn detect_ai_gpu() -> Option<GpuVendor> {
 
 /// Runs `cmd` with unbuffered stdout/stderr, streaming lines live to `on_progress`
 /// (splitting on both `\n` and `\r` so pip / tqdm progress bars appear in real time).
-fn run_command_streaming(
+pub(crate) fn run_command_streaming(
     mut cmd: std::process::Command,
     label: &str,
     on_progress: &mut dyn FnMut(&str),
@@ -593,7 +593,7 @@ fn probe_python_version(program: &str, args: &[&str]) -> Option<(u32, u32)> {
 
 /// Finds a PyTorch-compatible Python interpreter (3.10–3.13) so cutting-edge Python 3.14/3.15
 /// installations on PATH don't break `pip install torch`.
-fn find_compatible_python() -> Result<(String, Vec<String>, (u32, u32))> {
+pub(crate) fn find_compatible_python() -> Result<(String, Vec<String>, (u32, u32))> {
     let candidates: Vec<(&str, Vec<&str>)> = if cfg!(windows) {
         vec![
             ("py", vec!["-3.12"]),
@@ -1196,6 +1196,16 @@ pub fn export_anatomy_nrrd(
 /// Loads either a single multilabel `.nii` / `.nii.gz` / `.nrrd` file OR a TotalSegmentator
 /// output folder containing one `.nii.gz` per organ (`liver.nii.gz`, `spleen.nii.gz`, …).
 pub fn load_anatomy_overlay(path: &Path, series_key: (usize, usize)) -> Result<AnatomyOverlay> {
+    load_anatomy_overlay_with_namer(path, series_key, totalseg_class_name)
+}
+
+/// Loads a segmentation mask (folder or multilabel NIfTI/NRRD) using a custom label-ID namer
+/// (used by SynthSeg, BraTS, autoPET, MedSAM2, and custom local AI models).
+pub(crate) fn load_anatomy_overlay_with_namer(
+    path: &Path,
+    series_key: (usize, usize),
+    namer: impl Fn(u16) -> String,
+) -> Result<AnatomyOverlay> {
     if path.is_dir() {
         let mut files: Vec<PathBuf> = std::fs::read_dir(path)?
             .flatten()
@@ -1286,7 +1296,7 @@ pub fn load_anatomy_overlay(path: &Path, series_key: (usize, usize)) -> Result<A
         .into_iter()
         .map(|(id, count)| AnatomyStructure {
             id,
-            name: totalseg_class_name(id),
+            name: namer(id),
             color: palette_color(id),
             visible: true,
             volume_cm3: count as f64 * voxel_cm3,

@@ -100,6 +100,7 @@ impl CtBoneRemoval {
                 count,
                 runs,
                 original,
+                fill_value: Self::AIR,
             }))
         }
     }
@@ -226,23 +227,71 @@ pub enum BoneRemovalError {
     SeedNotBone,
 }
 
-/// Compact run-length pixel patch for one CT slice (`CTBoneRemoval.Slice`).
+/// Compact run-length pixel patch for one slice (`CTBoneRemoval.Slice` and Angio Mode).
 #[derive(Clone, Debug)]
 pub struct BoneRemovalSlice {
     pub index: usize,
     count: usize,
     runs: Vec<Range<usize>>,
     original: Vec<f32>,
+    fill_value: f32,
 }
 
 impl BoneRemovalSlice {
+    /// Packs a binary slice mask (`mask[i] != 0` = remove) into a compact run-length undoable slice
+    /// replacing masked pixels with `fill_value` (e.g. `-1000.0` HU on CT or `0.0` on MR).
+    pub fn from_mask(
+        index: usize,
+        width: usize,
+        height: usize,
+        pixels: &[f32],
+        mask: &[u8],
+        fill_value: f32,
+    ) -> Option<Self> {
+        let count = width.checked_mul(height)?;
+        if count == 0 || pixels.len() != count || mask.len() != count {
+            return None;
+        }
+        let mut runs = Vec::new();
+        let mut original = Vec::new();
+        for y in 0..height {
+            let row_off = y * width;
+            let row = &mask[row_off..row_off + width];
+            let mut x = 0usize;
+            while x < width {
+                if row[x] == 0 {
+                    x += 1;
+                    continue;
+                }
+                let left = x;
+                while x < width && row[x] != 0 {
+                    x += 1;
+                }
+                let run = (row_off + left)..(row_off + x);
+                original.extend_from_slice(&pixels[run.clone()]);
+                runs.push(run);
+            }
+        }
+        if runs.is_empty() {
+            None
+        } else {
+            Some(Self {
+                index,
+                count,
+                runs,
+                original,
+                fill_value,
+            })
+        }
+    }
+
     /// Total number of voxels replaced on this slice.
     pub fn pixel_count(&self) -> usize {
         self.original.len()
     }
 
     /// Validates that `pixels` currently match the expected state (`removed == true`: every
-    /// replaced pixel is `AIR`; `removed == false`: bit-exact match with `original`).
+    /// replaced pixel is `fill_value`; `removed == false`: bit-exact match with `original`).
     pub fn matches(&self, pixels: &[f32], removed: bool) -> bool {
         if pixels.len() != self.count {
             return false;
@@ -251,7 +300,7 @@ impl BoneRemovalSlice {
         for run in &self.runs {
             let len = run.len();
             if removed {
-                if !pixels[run.clone()].iter().all(|&v| v == CtBoneRemoval::AIR) {
+                if !pixels[run.clone()].iter().all(|&v| v == self.fill_value) {
                     return false;
                 }
             } else {
@@ -279,7 +328,7 @@ impl BoneRemovalSlice {
         for run in &self.runs {
             let len = run.len();
             if removing {
-                pixels[run.clone()].fill(CtBoneRemoval::AIR);
+                pixels[run.clone()].fill(self.fill_value);
             } else {
                 pixels[run.clone()].copy_from_slice(&self.original[offset..offset + len]);
             }
@@ -303,12 +352,12 @@ impl BoneRemovalSlice {
                 .round()
                 .clamp(i16::MIN as f32, i16::MAX as f32) as i16
         };
-        let air_q = quantize(CtBoneRemoval::AIR);
+        let fill_q = quantize(self.fill_value);
         let mut offset = 0usize;
         for run in &self.runs {
             let len = run.len();
             if removing {
-                volume.voxels[base + run.start..base + run.end].fill(air_q);
+                volume.voxels[base + run.start..base + run.end].fill(fill_q);
             } else {
                 for (i, &hu) in self.original[offset..offset + len].iter().enumerate() {
                     volume.voxels[base + run.start + i] = quantize(hu);

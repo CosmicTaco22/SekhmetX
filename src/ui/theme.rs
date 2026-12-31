@@ -23,6 +23,13 @@ pub const DEFAULT_ACCENT: Color32 = ACCENT_PRESETS[0].2;
 static ACCENT_RGB: AtomicU32 = AtomicU32::new(0x004C_8BF5); // DEFAULT_ACCENT
 static TINT_CHROME: AtomicBool = AtomicBool::new(false);
 static OLED_MODE: AtomicBool = AtomicBool::new(false);
+static TITLEBAR_SYNC_FRAMES: AtomicU32 = AtomicU32::new(4);
+
+/// Marks the native OS window title bar for re-synchronization over the next few frames
+/// (so Windows 11 DWM caption colors always apply after `winit` finishes `SetTheme`).
+pub fn request_titlebar_sync() {
+    TITLEBAR_SYNC_FRAMES.store(4, Ordering::Relaxed);
+}
 
 pub fn oled_mode() -> bool {
     OLED_MODE.load(Ordering::Relaxed)
@@ -31,6 +38,7 @@ pub fn oled_mode() -> bool {
 pub fn set_oled(ctx: &egui::Context, oled: bool) {
     OLED_MODE.store(oled, Ordering::Relaxed);
     install(ctx);
+    request_titlebar_sync();
 }
 
 /// Selection / active-tool accent (chosen in Settings).
@@ -53,6 +61,7 @@ pub fn set_accent(ctx: &egui::Context, color: Color32, tint_chrome: bool) {
     ACCENT_RGB.store(v, Ordering::Relaxed);
     TINT_CHROME.store(tint_chrome, Ordering::Relaxed);
     install(ctx);
+    request_titlebar_sync();
 }
 
 pub fn tint_chrome() -> bool {
@@ -381,6 +390,154 @@ pub fn star_color(ui: &egui::Ui) -> Color32 {
     if is_dark(ui) { Color32::from_rgb(255, 205, 65) } else { Color32::from_rgb(200, 140, 0) }
 }
 
+/// Converts an egui `Color32` to a Win32 `COLORREF` (`0x00BBGGRR`) for `DwmSetWindowAttribute`.
+pub(crate) fn color32_to_win32_colorref(c: Color32) -> u32 {
+    ((c.b() as u32) << 16) | ((c.g() as u32) << 8) | (c.r() as u32)
+}
+
+/// Keeps the Windows 11 / Windows 10 native title bar seamless with SekhmetX's active
+/// theme, OLED mode, and tinted-chrome accent colour across all open SekhmetX windows.
+#[cfg(target_os = "windows")]
+pub fn sync_native_titlebar(ctx: &egui::Context) {
+    use std::ffi::c_void;
+    use std::sync::atomic::AtomicU64;
+
+    const DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1: u32 = 19;
+    const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
+    const DWMWA_BORDER_COLOR: u32 = 34;
+    const DWMWA_CAPTION_COLOR: u32 = 35;
+    const DWMWA_TEXT_COLOR: u32 = 36;
+
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmSetWindowAttribute(
+            hwnd: isize,
+            dw_attribute: u32,
+            pv_attribute: *const c_void,
+            cb_attribute: u32,
+        ) -> i32;
+    }
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn EnumThreadWindows(
+            dw_thread_id: u32,
+            lpfn: unsafe extern "system" fn(isize, isize) -> i32,
+            lparam: isize,
+        ) -> i32;
+        fn IsWindowVisible(hwnd: isize) -> i32;
+    }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetCurrentThreadId() -> u32;
+    }
+
+    unsafe extern "system" fn collect_hwnd(hwnd: isize, lparam: isize) -> i32 {
+        // SAFETY: lparam points to our stack Vec<isize> for the duration of EnumThreadWindows.
+        unsafe {
+            if IsWindowVisible(hwnd) != 0 {
+                let list = &mut *(lparam as *mut Vec<isize>);
+                list.push(hwnd);
+            }
+        }
+        1
+    }
+
+    let dark = ctx.global_style().visuals.dark_mode;
+    let caption = chrome_fill(ctx);
+    let text = if dark {
+        TEXT
+    } else {
+        Color32::from_rgb(28, 32, 38)
+    };
+    let border = if dark {
+        if oled_mode() {
+            Color32::from_rgb(28, 31, 38)
+        } else {
+            Color32::from_rgb(36, 41, 52)
+        }
+    } else {
+        Color32::from_rgb(218, 222, 230)
+    };
+
+    let mut hwnds: Vec<isize> = Vec::with_capacity(4);
+    // SAFETY: Standard Win32 thread-window enumeration with stack-allocated Vec pointer.
+    unsafe {
+        let tid = GetCurrentThreadId();
+        let _ = EnumThreadWindows(tid, collect_hwnd, (&mut hwnds as *mut Vec<isize>) as isize);
+    }
+    if hwnds.is_empty() {
+        return;
+    }
+
+    let caption_ref = color32_to_win32_colorref(caption);
+    let text_ref = color32_to_win32_colorref(text);
+    let border_ref = color32_to_win32_colorref(border);
+
+    let mut hwnd_hash = hwnds.len() as u64;
+    for &h in &hwnds {
+        hwnd_hash = hwnd_hash.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(h as u64);
+    }
+    let sig = (caption_ref as u64)
+        | ((dark as u64) << 24)
+        | ((hwnd_hash & 0xFFFF_FFFF) << 32);
+
+    static LAST_SIG: AtomicU64 = AtomicU64::new(0);
+    let pending = TITLEBAR_SYNC_FRAMES.load(Ordering::Relaxed);
+    let changed = LAST_SIG.swap(sig, Ordering::Relaxed) != sig;
+    if !changed && pending == 0 {
+        return;
+    }
+    if pending > 0 {
+        TITLEBAR_SYNC_FRAMES.store(pending - 1, Ordering::Relaxed);
+        ctx.request_repaint();
+    }
+
+    let dark_val: u32 = if dark { 1 } else { 0 };
+    for hwnd in hwnds {
+        // SAFETY: Valid visible top-level HWND owned by the current UI thread; DWM safely
+        // ignores attributes unsupported on older Windows 10 builds (returns E_INVALIDARG).
+        unsafe {
+            let hr = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_USE_IMMERSIVE_DARK_MODE,
+                (&dark_val as *const u32).cast::<c_void>(),
+                std::mem::size_of::<u32>() as u32,
+            );
+            if hr != 0 {
+                let _ = DwmSetWindowAttribute(
+                    hwnd,
+                    DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1,
+                    (&dark_val as *const u32).cast::<c_void>(),
+                    std::mem::size_of::<u32>() as u32,
+                );
+            }
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_CAPTION_COLOR,
+                (&caption_ref as *const u32).cast::<c_void>(),
+                std::mem::size_of::<u32>() as u32,
+            );
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_TEXT_COLOR,
+                (&text_ref as *const u32).cast::<c_void>(),
+                std::mem::size_of::<u32>() as u32,
+            );
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_BORDER_COLOR,
+                (&border_ref as *const u32).cast::<c_void>(),
+                std::mem::size_of::<u32>() as u32,
+            );
+        }
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn sync_native_titlebar(_ctx: &egui::Context) {}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -398,5 +555,13 @@ mod tests {
     #[test]
     fn default_accent_matches_initial_value() {
         assert_eq!(accent(), DEFAULT_ACCENT);
+    }
+
+    #[test]
+    fn win32_colorref_packs_bgr_order() {
+        let c = Color32::from_rgb(0x12, 0x34, 0x56);
+        assert_eq!(color32_to_win32_colorref(c), 0x0056_3412);
+        assert_eq!(color32_to_win32_colorref(Color32::BLACK), 0x0000_0000);
+        assert_eq!(color32_to_win32_colorref(Color32::WHITE), 0x00FF_FFFF);
     }
 }

@@ -6,5 +6,5 @@ label = "IsiX"
 url = "https://github.com/ThalesMMS/IsiX-DICOM-Viewer-macOS"
 branch = "horos"
 # Last reviewed: IsiX 6.0.4. See porting/reports/2026-11-16-isix-6.0.4-review.md.
-reviewed = "a62f0a30e16b7eca0c3c04786742ba4c3ef75795"
-reviewed_on = "2026-12-15"
+reviewed = "c8f06a8d2479ae937468518785d384299e181e86"
+reviewed_on = "2026-12-24"

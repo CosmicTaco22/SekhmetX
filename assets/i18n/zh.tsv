@@ -1368,3 +1368,236 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	主档
 Extra (>50 mm)	扩展 (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	层厚档位（50 mm 主档 + 扩展厚层档位）
+✓ Spine / Rib Auto-Stamp (Active)	✓ 脊柱/肋骨自动编号（已启用）
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	脊柱 / 肋骨自动编号（C2–S1 · 肋骨）…
+Spine / Rib Auto-Stamp:	脊柱 / 肋骨自动编号：
+■ Stop Stamping	■ 停止标注
+▶ Start Click-to-Stamp	▶ 开始点击连续标注
+Next:	下一个：
+Sequence complete	序列已完成
+Undo last stamped level	撤销上一个标注节段
+Reset sequence to start	重置序列
+Click to stamp	点击标注
+Esc to exit	按 Esc 退出
+Spine/Rib sequence complete	脊柱/肋骨标注序列已完成
+■ Stop Spine / Rib Auto-Stamp	■ 停止脊柱/肋骨自动编号
+✦ Spine / Rib Auto-Stamp…	✦ 脊柱 / 肋骨自动编号…
+Stamped '{label}' — sequence complete.	已标注 '{label}' — 序列已完成。
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	已在 ({v0}, {v1}, {v2}) mm 标注 '{label}'
+DICOM Print received from {ae}: saved {name}	已收到来自 {ae} 的 DICOM 打印：已保存为 {name}
+Sent {n} image(s) to DICOM printer.	已向 DICOM 打印机发送 {n} 张图像。
+DICOM Print failed: {e}	DICOM 打印失败：{e}
+Film Sheet Composer (PDF & DICOM Print)	胶片排版器（PDF 与 DICOM 打印）
+Printing…	正在打印…
+Send to DICOM Printer	发送到 DICOM 打印机
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM 打印机（SCU）与打印接收器（SCP）
+Printer AE:	打印机 AE：
+Host:	主机：
+Color	彩色
+Copies:	份数：
+Print Receiver AE:	打印接收器 AE：
+Stop Print Receiver	停止打印接收器
+Start Print Receiver	启动打印接收器
+Sending film sheet to DICOM printer…	正在发送胶片到 DICOM 打印机…
+DICOM Print Receiver stopped.	DICOM 打印接收器已停止。
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	DICOM 打印接收器正在监听端口 {p}（AE {ae}）→ {dir}
+Could not start Print Receiver: {e}	无法启动打印接收器：{e}
+Ellipsoid Volume & CTR	椭球体积与心胸比
+Ortho (LLD · HKA · Böhler)	骨科（LLD · HKA · Böhler）
+Coronary Calcium (CAC-DRS)	冠脉钙化积分 (CAC-DRS)
+Cath-Lab QCA	导管室 QCA
+Prostate PI-RADS v2.1	前列腺 PI-RADS v2.1
+Lung Nodule (Lung-RADS)	肺结节 (Lung-RADS)
+SUV normalization:	SUV 归一化：
+Sex / Weight / Height:	性别 / 体重 / 身高：
+Blood glucose (mg/dL):	血糖（mg/dL）：
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	计算 6 色动力学图（当前动态研究）
+Enhancement ≥	强化 ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	三轴椭球体积与心胸比 (CTR)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	三轴椭球体积 (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	从最近 3 条长度 ROI 填充
+Cardiothoracic Ratio (CTR)	心胸比 (CTR)
+Fill from last 2 Length ROIs	从最近 2 条长度 ROI 填充
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	骨科：双下肢长度差 (LLD)、HKA 机械轴与 Böhler 角
+Leg-Length Discrepancy (LLD)	双下肢不等长 (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	髋-膝-踝机械轴 (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	跟骨 Böhler 角（正常 20°–40°）
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	分血管冠状动脉钙化积分 (Agatston · CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	在 3 mm 平扫心脏 CT 上勾画钙化斑块（≥ 130 HU）封闭 ROI，将各层 Agatston 积分累加至 LM、LAD、LCx 或 RCA，或直接输入分值。
+Active slice ROI Agatston:	当前层 ROI Agatston 积分：
+No calcified ROI (≥ 130 HU) on active slice.	当前层没有钙化 ROI（≥ 130 HU）。
+Reset All	全部重置
+Total Agatston:	总 Agatston 积分：
+vessel(s)	支血管
+Cath-Lab QCA (Quantitative Coronary Angiography)	导管室 QCA（定量冠状动脉造影）
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	提示：先通过右键 → 按最近长度校准（5F/6F/7F/8F 导管预设）校准未校准的造影图，再测量近端/远端 RVD、MLD 与病变长度。
+Fill RVD/MLD from last 3 Length ROIs	从最近 3 条长度 ROI 填充 RVD/MLD
+ACC/AHA length class	ACC/AHA 病变长度分级
+Prostate MRI — PI-RADS v2.1	前列腺 MRI — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	从最近 3 条长度 ROI 填充前列腺三径
+Zone:	分区：
+Side & Level:	侧别与层面：
+T2W score (1–5):	T2W 评分 (1–5)：
+DWI / ADC score (1–5):	DWI / ADC 评分 (1–5)：
+DCE (focal early enhancement):	DCE（局灶早期强化）：
+Negative (-)	阴性 (-)
+Positive (+)	阳性 (+)
+Lesion max diameter (mm):	病灶最大径 (mm)：
+Definite EPE / invasion	明确包膜外侵犯 (EPE)
+Gland W × H × L (mm):	前列腺 宽 × 高 × 长 (mm)：
+Serum PSA (ng/mL):	血清 PSA (ng/mL)：
+ (upgraded by secondary sequence)	（经次要序列升级）
+Prostate volume	前列腺体积
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	肺结节评估（Fleischner 2017 · ACR Lung-RADS v2022）
+Fill Long × Short from last 2 Length ROIs	从最近 2 条长度 ROI 填充长径 × 短径
+Guideline:	指南：
+Attenuation:	密度类型：
+Long × Short axis (mm):	长径 × 短径 (mm)：
+Solid component (mm):	实性成分 (mm)：
+Modifiers:	修饰因素：
+High risk	高危
+Multiple	多发
+Suspicious (4X)	可疑特征 (4X)
+Prior diameter / interval (VDT):	既往直径 / 间隔 (VDT)：
+Open a dynamic Breast MRI study first.	请先打开乳腺动态增强 MRI 研究。
+Need at least 3 dynamic phases with matching dimensions.	需要至少 3 个尺寸一致的动态期相。
+Could not compute kinetic map on active slice.	无法计算当前层的动力学图。
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	已在 {n} 个期相上计算 6 色动力学图（{w}×{h}）。
+Overlays	叠加信息
+No multi-frame runs found in this study.	此研究中未找到多帧动态序列。
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	动态网格总览：正以 {r}×{c} 布局播放 {n} 个序列。
+Presets:	预设：
+Direct Modality Receive:	设备直连接收：
+Copy Setup	复制配置
+Copied Direct Modality Receive settings to clipboard.	已将设备直连接收设置复制到剪贴板。
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	在 CT、MRI 或超声设备上将此 AE Title、IP 和端口设为 DICOM 发送目标，然后点击上方的启动监听。
+Inserted 3D lesion volume into Report Editor.	已将 3D 病灶体积插入报告编辑器。
+Insert Volumes into Report	将体积插入报告
+Insert all currently visible AI-segmented structure volumes into the Report Editor	将当前所有可见的 AI 分割结构体积插入报告编辑器
+Inserted AI organ volumes into Report Editor.	已将 AI 器官体积插入报告编辑器。
+Quick-Start & Keyboard Shortcuts (F1)	快速入门与快捷键 (F1)
+Open Study from URL (Ctrl+Shift+U)	从 URL 打开研究 (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	粘贴直接的 .zip / .dcm 链接，或 Google 云端硬盘 / Dropbox 共享链接。
+Downloading study…	正在下载研究…
+Download & Open	下载并打开
+Close	关闭
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D 拾取 → MPR 已跳转至 ({v0}, {v1}, {v2}) mm ({hu} HU)
+Open Study from URL (Ctrl+Shift+U)…	从 URL 打开研究 (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	直接从网页链接、Google 云端硬盘或 Dropbox 下载并打开 DICOM .zip 或 .dcm
+Bounce (ping-pong) cine playback	往返（乒乓）电影播放
+Runs	动态序列
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	动态网格总览：将多帧造影 / 超声序列并排平铺并同步播放
+Restore saved reading session	恢复已保存的阅片会话
+Save current reading session	保存当前阅片会话
+Lossless compress & verify (RLE)…	无损压缩并逐像素校验 (RLE)…
+Saved current reading session for this study.	已保存此研究的当前阅片会话。
+No saved reading session found for this study.	未找到此研究已保存的阅片会话。
+Breast MRI & Mammo	乳腺 MRI 与钼靶
+Couinaud Liver Segments	Couinaud 肝段定位
+Dental CBCT & Panoramic	口腔 CBCT 与曲面断层
+Breast MRI Kinetics & Mammogram Density	乳腺 MRI 动力学与钼靶致密度
+Mammogram Density Mask (Active Image)	钼靶致密度掩膜（当前图像）
+Fibroglandular area	纤维腺体面积
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	洋红 = 纤维腺体组织 · 青绿 = 脂肪组织
+Synthesize ANT/POST Geometric Mean Image	合成 ANT/POST 几何平均图像
+Mirror POST horizontally	水平镜像 POST 视图
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	计算逐像素 rCBV 图（当前动态 MRI）
+Couinaud Liver Segments (I–VIII)	Couinaud 肝段划分（I–VIII）
+Landmark helper (auto-selects segment):	解剖标志助手（自动选择肝段）：
+Caudate lobe (I)	尾状叶 (I)
+Above portal bifurcation	门静脉分叉上方
+Left of MHV (Cantlie)	肝中静脉左侧 (Cantlie 线)
+Lateral to LHV	肝左静脉外侧
+Posterior to RHV	肝右静脉后方
+Lesion diameter (mm):	病灶直径 (mm)：
+From last Length ROI	取自最近长度 ROI
+LI-RADS (optional):	LI-RADS（可选）：
+Enhancement / notes:	强化特征 / 备注：
++ Add liver lesion	+ 添加肝脏病灶
+Dental CBCT — Panoramic (OPG) & Implant Site	口腔 CBCT — 曲面断层 (OPG) 与种植位点
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	生成曲面全景 + 垂直横断面（当前 3D CBCT）
+Metal Artifact Reduction (MAR)	金属伪影校正 (MAR)
+Arch radius:	牙弓半径：
+Cross-section pos:	横断面位置：
+FDI tooth site:	FDI 牙位：
+Ridge to IAN canal / sinus (mm):	牙槽嵴至下牙槽神经管/窦底 (mm)：
+Buccolingual bone width (mm):	颊舌向骨宽度 (mm)：
+Planned implant Ø × length (mm):	计划种植体 直径 × 长度 (mm)：
+Open a mammogram image first.	请先打开一张乳腺钼靶图像。
+Active image must be grayscale.	当前图像必须为灰度图像。
+Could not segment breast parenchyma on active image.	无法在当前图像上分割乳腺实质。
+Segmented mammogram density mask: ACR {cat} ({pct}%).	已分割钼靶致密度掩膜：ACR {cat}（{pct}%）。
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	需要至少 2 幅共轭视图（序列中或视口 1 与 2 中的 ANT + POST）。
+ANT and POST image dimensions do not match.	ANT 与 POST 图像尺寸不一致。
+Synthesized Geometric Mean image ({w}×{h}).	已合成几何平均图像（{w}×{h}）。
+Open a dynamic perfusion MR series first.	请先打开动态灌注 MRI 序列。
+Need at least 4 dynamic timepoints.	需要至少 4 个动态时间点。
+Could not compute rCBV map.	无法计算 rCBV 图。
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	已在 {n} 帧上计算逐像素 rCBV 图（平均 MTT {mtt} s）。
+Open a 3D Dental CBCT volume first.	请先打开 3D 口腔 CBCT 容积。
+3D volume is still building — try again in a moment.	3D 容积仍在重建中，请稍候重试。
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	已生成曲面全景 OPG（{w}×{h}）与垂直横断面。
+Restored previous reading session for this study.	已恢复此研究的先前阅片会话。
+A lossless compression job is already running.	已有无损压缩任务正在运行。
+Compressing & verifying study pixels bit-for-bit…	正在无损压缩并逐比特校验研究像素…
+Reviewable AI Findings (Confirm / Correct / Discard)	可审核 AI 发现（确认 / 修正 / 丢弃）
+Sync from Overlay / 3D Lesion	从掩膜 / 3D 病灶同步
+Insert Confirmed into Report	将已确认项插入报告
+Discard	丢弃
+Correct / Edit	修正 / 编辑
+Confirm	确认
+Inserted confirmed AI findings into Report Editor.	已将已确认的 AI 发现插入报告编辑器。
+Lossless Archive Compression Report	无损归档压缩校验报告
+Errors (original files preserved):	错误（已保留原始文件）：
+Copy Report	复制报告
+Compression audit report copied to clipboard.	压缩校验报告已复制到剪贴板。
+{name} installed and offline-ready ({p})	{name} 已安装，可离线使用 ({p})
+{name} install failed: {e}	{name} 安装失败：{e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} 完成：已加载 {n} 个结构并同步至 AI 审核。
+{name} error: {e}	{name} 错误：{e}
+Local AI Models & Study Mode	本地 AI 模型与学习模式
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	仅下载所需的本地 AI 模型包。安装完成后，所有模型均可在您的电脑上完全离线运行。
+✓ Installed · Offline ready	✓ 已安装 · 可离线使用
+Weights / .onnx…	权重 / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	可选：指定本地 .onnx 或检查点文件，用于完全离线推理
+Remove Pack	移除模型包
+Delete this model pack's local folder to free disk space	删除此模型包的本地文件夹以释放磁盘空间
+Not installed yet	尚未安装
+Install Pack (Python / ONNX)	安装模型包 (Python / ONNX)
+Local weights:	本地权重：
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	提示：运行 MedSAM2 前，请先在当前层面的病灶或器官内放置一个点 ROI (T)。
+Run	运行
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	使用所选模型包的解剖标签和临床指标加载掩膜（例如 SynthSeg 脑容积、BraTS ET/TC/WT）
+Custom Local AI Models (ONNX / CLI)	自定义本地 AI 模型 (ONNX / CLI)
+Model name	模型名称
+Add Model	添加模型
+Removed local AI pack: {name}	已移除本地 AI 模型包：{name}
+Saved local weights for {name}: {p}	已保存 {name} 的本地权重：{p}
+Installing local AI pack ({name})…	正在安装本地 AI 模型包 ({name})…
+Running {name} on active series…	正在对当前序列运行 {name}…
+AI Models	AI 模型
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	本地 AI 模型 (TotalSegmentator、SynthSeg、MedSAM2、autoPET、BraTS) 与解剖学习模式
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	血管造影模式需要 3D 容积 — 请等待层面加载完成。
+Running Angio Mode (isolating arterial vessels)…	正在运行血管造影模式（分离动脉血管）…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	血管造影 ({prof}) 就绪 · 已分离血管（峰值 {peak} · 撤销可恢复原图）。
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	血管造影 ({prof}) 就绪 · 已去除骨骼 {vol} cm³ · 动脉峰值约 {peak} HU（可撤销）。
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	血管造影 ({prof})：已去除骨骼 {vol} cm³，但检测到强化偏低（峰值 {peak} HU — 请确认是否为动脉期）。
+Could not run Angio Mode on this series.	无法在此序列上运行血管造影模式。
+Angio	血管造影
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	血管造影模式：增强 CTA 自动去骨（脑部、颈部、腹盆部、通用）与 MRA 血管分离（TOF / CE-MRA）
+Angio Mode (CTA & MRA)	血管造影模式 (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	去除增强 CT 中的骨骼或 MRI 中的脂肪/背景，在 3D MIP、3D VR 和 MPR 中清晰显示动脉血管。
+Anatomical Region / Mode:	解剖区域 / 模式：
+Display:	显示方式：
+Cleanup:	清理强度：
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 保守（更强血管保护）· 0.0 标准 · +1.0 强力去骨/去背景
+Preserve small arterial calcifications	保留小型动脉钙化斑块
+Strip outer scalp / subcutaneous fat rind	去除外层头皮 / 皮下脂肪层
+Isolating vessels…	正在分离血管…
+Apply Angio Mode	应用血管造影模式
+Restore Bone / Undo	恢复骨骼 / 撤销
+Processing 3D volume…	正在处理 3D 容积…
+Quick view:	快速视图：
+Thick MIP	厚层 MIP
+Angio (Beta)	血管造影 (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	血管造影模式 (Beta)：增强 CTA 自动去骨（脑部、颈部、腹盆部、通用）与 MRA 血管分离（TOF / CE-MRA）

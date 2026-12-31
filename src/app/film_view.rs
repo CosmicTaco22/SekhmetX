@@ -5,8 +5,14 @@
 //! 14×17" film size and dark-film or white-paper background, and export a
 //! print-ready PDF via `crate::report::film_composer`.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use eframe::egui::{self, Color32, ColorImage, RichText, TextureHandle, TextureOptions, Vec2};
 
+use crate::net::dicom_print::{
+    DicomPrinterConfig, PrintTileImage, ReceivedFilmPrint, send_film_sheet, spawn_print_scp,
+};
 use crate::report::film_composer::{
     render_film_pdf, FilmLayout, FilmPageSize, FilmSheetOptions, FilmTile,
 };
@@ -34,6 +40,14 @@ pub(crate) struct FilmComposerState {
     pub(crate) show_captions: bool,
     pub(crate) header_text: String,
     pub(crate) status: Option<String>,
+    // DICOM Print SCU & Print SCP Receiver
+    pub(crate) printer: DicomPrinterConfig,
+    pub(crate) send_rx: Option<std::sync::mpsc::Receiver<Result<usize, String>>>,
+    pub(crate) print_scp_port: u16,
+    pub(crate) print_scp_ae: String,
+    pub(crate) print_scp_stop: Option<Arc<AtomicBool>>,
+    pub(crate) print_scp_rx: Option<std::sync::mpsc::Receiver<ReceivedFilmPrint>>,
+    pub(crate) received_prints: Vec<ReceivedFilmPrint>,
 }
 
 impl Default for FilmComposerState {
@@ -50,6 +64,13 @@ impl Default for FilmComposerState {
             show_captions: true,
             header_text: String::new(),
             status: None,
+            printer: DicomPrinterConfig::default(),
+            send_rx: None,
+            print_scp_port: 10401,
+            print_scp_ae: "SEKHMETX_PRINT".into(),
+            print_scp_stop: None,
+            print_scp_rx: None,
+            received_prints: Vec::new(),
         }
     }
 }
@@ -285,6 +306,42 @@ impl ViewerApp {
     }
 
     pub(super) fn draw_film_composer(&mut self, ctx: &egui::Context) {
+        // Always drain incoming Print SCP notifications even if the modal is closed.
+        if let Some(ref rx) = self.film_composer.print_scp_rx {
+            while let Ok(rec) = rx.try_recv() {
+                let name = rec
+                    .saved_png
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                self.message = Some(crate::i18n::lf(
+                    "DICOM Print received from {ae}: saved {name}",
+                    "Impresión DICOM recibida de {ae}: guardada en {name}",
+                    &[("ae", &rec.calling_ae), ("name", &name)],
+                ));
+                self.film_composer.received_prints.push(rec);
+            }
+        }
+        if let Some(ref rx) = self.film_composer.send_rx {
+            if let Ok(res) = rx.try_recv() {
+                self.film_composer.send_rx = None;
+                self.film_composer.status = Some(match res {
+                    Ok(n) => crate::i18n::lf(
+                        "Sent {n} image(s) to DICOM printer.",
+                        "Se enviaron {n} imagen(es) a la impresora DICOM.",
+                        &[("n", &n)],
+                    ),
+                    Err(e) => crate::i18n::lf(
+                        "DICOM Print failed: {e}",
+                        "Error al imprimir por DICOM: {e}",
+                        &[("e", &e)],
+                    ),
+                });
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(120));
+            }
+        }
+
         if !self.film_composer.open {
             return;
         }
@@ -294,12 +351,14 @@ impl ViewerApp {
         let mut add_keys = false;
         let mut clear_all = false;
         let mut do_export = false;
+        let mut do_dicom_print = false;
+        let mut toggle_print_scp = false;
         let mut swap_pair: Option<(usize, usize)> = None;
         let mut remove_idx: Option<usize> = None;
 
         egui::Window::new(crate::i18n::l(
-            "Film Sheet Composer (PDF)",
-            "Compositor de Placas / Película (PDF)",
+            "Film Sheet Composer (PDF & DICOM Print)",
+            "Compositor de Placas (PDF e Impresión DICOM)",
         ))
         .open(&mut open)
         .default_size([760.0, 560.0])
@@ -423,8 +482,67 @@ impl ViewerApp {
                     if ui.add_enabled(count > 0, btn).clicked() {
                         do_export = true;
                     }
+                    let sending = self.film_composer.send_rx.is_some();
+                    if ui
+                        .add_enabled(
+                            count > 0 && !sending,
+                            egui::Button::new(if sending {
+                                crate::i18n::l("Printing…", "Imprimiendo…")
+                            } else {
+                                crate::i18n::l("Send to DICOM Printer", "Enviar a impresora DICOM")
+                            }),
+                        )
+                        .clicked()
+                    {
+                        do_dicom_print = true;
+                    }
                 });
             });
+
+            egui::CollapsingHeader::new(crate::i18n::l(
+                "DICOM Printer (SCU) & Print Receiver (SCP)",
+                "Impresora DICOM (SCU) y Receptor de Impresión (SCP)",
+            ))
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(crate::i18n::l("Printer AE:", "AE Impresora:"));
+                    ui.add(egui::TextEdit::singleline(&mut self.film_composer.printer.called_ae).desired_width(110.0));
+                    ui.label(crate::i18n::l("Host:", "Host:"));
+                    ui.add(egui::TextEdit::singleline(&mut self.film_composer.printer.host).desired_width(115.0));
+                    ui.label(crate::i18n::l("Port:", "Puerto:"));
+                    ui.add(egui::DragValue::new(&mut self.film_composer.printer.port).range(1..=65535));
+                    ui.checkbox(&mut self.film_composer.printer.color, crate::i18n::l("Color", "Color"));
+                    ui.label(crate::i18n::l("Copies:", "Copias:"));
+                    ui.add(egui::DragValue::new(&mut self.film_composer.printer.copies).range(1..=20));
+                });
+                ui.separator();
+                let scp_on = self.film_composer.print_scp_stop.is_some();
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(crate::i18n::l("Print Receiver AE:", "AE Receptor Impresión:"));
+                    ui.add_enabled(!scp_on, egui::TextEdit::singleline(&mut self.film_composer.print_scp_ae).desired_width(120.0));
+                    ui.label(crate::i18n::l("Port:", "Puerto:"));
+                    ui.add_enabled(!scp_on, egui::DragValue::new(&mut self.film_composer.print_scp_port).range(1024..=65535));
+                    if ui
+                        .button(if scp_on {
+                            crate::i18n::l("Stop Print Receiver", "Detener receptor impresión")
+                        } else {
+                            crate::i18n::l("Start Print Receiver", "Iniciar receptor impresión")
+                        })
+                        .clicked()
+                    {
+                        toggle_print_scp = true;
+                    }
+                    if !self.film_composer.received_prints.is_empty() {
+                        ui.label(
+                            RichText::new(format!("({} PNG)", self.film_composer.received_prints.len()))
+                                .small()
+                                .color(theme::dim_text(ui)),
+                        );
+                    }
+                });
+            });
+
             if let Some(ref st) = self.film_composer.status {
                 ui.label(RichText::new(st).size(11.5).color(theme::accent_bright()));
             }
@@ -611,6 +729,77 @@ impl ViewerApp {
         }
         if do_export {
             self.export_film_sheet_pdf();
+        }
+        if do_dicom_print {
+            let mut cfg = self.film_composer.printer.clone();
+            cfg.orientation = if self.film_composer.landscape {
+                "LANDSCAPE".into()
+            } else {
+                "PORTRAIT".into()
+            };
+            cfg.film_size_id = match self.film_composer.page_size {
+                FilmPageSize::A4 => "A4".into(),
+                FilmPageSize::Letter => "8INX10IN".into(),
+                FilmPageSize::Film14x17 => "14INX17IN".into(),
+            };
+            let cols = self.film_composer.layout.cols();
+            let rows = self.film_composer.layout.rows();
+            let tiles: Vec<PrintTileImage> = self
+                .film_composer
+                .tiles
+                .iter()
+                .map(|e| PrintTileImage {
+                    width: e.tile.width as u16,
+                    height: e.tile.height as u16,
+                    rgb: e.tile.rgb.clone(),
+                })
+                .collect();
+            let (tx, rx) = std::sync::mpsc::channel();
+            self.film_composer.send_rx = Some(rx);
+            self.film_composer.status = Some(
+                crate::i18n::l("Sending film sheet to DICOM printer…", "Enviando placa a la impresora DICOM…")
+                    .to_string(),
+            );
+            std::thread::spawn(move || {
+                let res = send_film_sheet(&cfg, cols, rows, &tiles).map_err(|e| e.to_string());
+                let _ = tx.send(res);
+            });
+        }
+        if toggle_print_scp {
+            if let Some(stop) = self.film_composer.print_scp_stop.take() {
+                stop.store(true, Ordering::Relaxed);
+                self.film_composer.print_scp_rx = None;
+                self.film_composer.status = Some(
+                    crate::i18n::l("DICOM Print Receiver stopped.", "Receptor de impresión DICOM detenido.")
+                        .to_string(),
+                );
+            } else {
+                let stop = Arc::new(AtomicBool::new(false));
+                let (tx, rx) = std::sync::mpsc::channel();
+                let out_dir = crate::crash_log::app_data_dir().join("Prints");
+                let port = self.film_composer.print_scp_port;
+                let ae = self.film_composer.print_scp_ae.clone();
+                match spawn_print_scp(port, ae.clone(), out_dir.clone(), stop.clone(), tx) {
+                    Ok(()) => {
+                        self.film_composer.print_scp_stop = Some(stop);
+                        self.film_composer.print_scp_rx = Some(rx);
+                        let dir_str = out_dir.display().to_string();
+                        self.film_composer.status = Some(crate::i18n::lf(
+                            "DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}",
+                            "Receptor de impresión DICOM activo en puerto {p} (AE {ae}) → {dir}",
+                            &[("p", &port), ("ae", &ae), ("dir", &dir_str)],
+                        ));
+                    }
+                    Err(e) => {
+                        let es = e.to_string();
+                        self.film_composer.status = Some(crate::i18n::lf(
+                            "Could not start Print Receiver: {e}",
+                            "No se pudo iniciar el receptor de impresión: {e}",
+                            &[("e", &es)],
+                        ));
+                    }
+                }
+            }
         }
     }
 }

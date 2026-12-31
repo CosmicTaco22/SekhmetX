@@ -59,7 +59,7 @@ impl ToolbarGroup {
             Self::MouseTools => 228.0,
             Self::RoiTools => 148.0,
             Self::Presentation => 286.0,
-            Self::ThreeDAndView => 432.0,
+            Self::ThreeDAndView => 488.0,
             Self::Cine => 88.0,
         }
     }
@@ -266,6 +266,20 @@ impl ViewerApp {
                         if let Some(files) = rfd::FileDialog::new().pick_files() {
                             self.start_scan(files);
                         }
+                        ui.close();
+                    }
+                    if ui
+                        .button(crate::i18n::l(
+                            "Open Study from URL (Ctrl+Shift+U)…",
+                            "Abrir estudio desde URL (Ctrl+Mayús+U)…",
+                        ))
+                        .on_hover_text(crate::i18n::l(
+                            "Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox",
+                            "Descargar y abrir un .zip o .dcm DICOM directamente desde un enlace web, Google Drive o Dropbox",
+                        ))
+                        .clicked()
+                    {
+                        self.show_open_url_modal = true;
                         ui.close();
                     }
                     if ui
@@ -573,6 +587,18 @@ impl ViewerApp {
                             self.show_markups_modal = true;
                             ui.close();
                         }
+                        let stamp_lbl = if self.spine_stamp.active {
+                            crate::i18n::l("✓ Spine / Rib Auto-Stamp (Active)", "✓ Sellado automático columna/costillas (Activo)")
+                        } else {
+                            crate::i18n::l("Spine / Rib Auto-Stamp (C2–S1 · Ribs)…", "Sellado automático columna / costillas…")
+                        };
+                        if ui.button(stamp_lbl).clicked() {
+                            self.spine_stamp.active = !self.spine_stamp.active;
+                            if self.spine_stamp.active {
+                                self.show_markups_modal = true;
+                            }
+                            ui.close();
+                        }
                         if ui
                             .button(crate::i18n::l("Guided Measurements…", "Mediciones guiadas…"))
                             .clicked()
@@ -873,11 +899,228 @@ impl ViewerApp {
                     }
                 });
 
+                // Dedicated Angiography Mode popover (Contrast CT bone removal & MR vessel isolation)
+                ui.add_enabled_ui(has_vol && !self.ortho_mpr_active, |ui| {
+                    let vp_idx = self.active_viewport;
+                    let es = self.lang == crate::i18n::Lang::Es;
+                    let angio_busy = self.angio_rx.is_some();
+                    let angio_active = angio_busy || !self.bone_undo.is_empty();
+                    let (angio_lbl, angio_hover) = (
+                        crate::i18n::l("Angio (Beta)", "Angio (Beta)"),
+                        crate::i18n::l(
+                            "Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)",
+                            "Modo Angio (Beta): eliminación ósea automática para AngioTC con contraste (Cerebro, Cuello, Abdomen/Pelvis, General) y aislamiento vascular para AngioRM (TOF / CE-MRA)",
+                        ),
+                    );
+                    let angio_resp = icons::captioned_button(
+                        ui,
+                        Icon::Angio,
+                        angio_lbl,
+                        angio_active,
+                        None,
+                        true,
+                    )
+                    .on_hover_text(angio_hover);
+                    egui::Popup::menu(&angio_resp).show(|ui| {
+                        ui.set_min_width(290.0);
+                        self.sync_angio_suggested_profile(vp_idx);
+                        let mod_str = self
+                            .viewport_series(vp_idx)
+                            .map(|s| s.modality.trim().to_ascii_uppercase())
+                            .unwrap_or_default();
+
+                        ui.horizontal(|ui| {
+                            ui.strong(crate::i18n::l(
+                                "Angio Mode (CTA & MRA)",
+                                "Modo Angio (AngioTC y AngioRM)",
+                            ));
+                            ui.label(
+                                egui::RichText::new("BETA")
+                                    .small()
+                                    .strong()
+                                    .color(theme::warn_color(ui)),
+                            );
+                            if !mod_str.is_empty() {
+                                ui.label(
+                                    egui::RichText::new(format!("[{mod_str}]"))
+                                        .small()
+                                        .color(theme::dim_text(ui)),
+                                );
+                            }
+                        });
+                        ui.label(
+                            egui::RichText::new(crate::i18n::l(
+                                "Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.",
+                                "Elimina el hueso en TC con contraste o la grasa/fondo en RM, dejando claras las arterias en MIP 3D, VR 3D y MPR.",
+                            ))
+                            .small()
+                            .color(theme::dim_text(ui)),
+                        );
+                        ui.add_space(4.0);
+
+                        // Regional / modality profile selector
+                        ui.label(
+                            egui::RichText::new(crate::i18n::l("Anatomical Region / Mode:", "Región Anatómica / Modo:"))
+                                .small()
+                                .strong(),
+                        );
+                        for prof in crate::imaging::angio::AngioProfile::ALL {
+                            if (mod_str == "CT" && prof.is_mr()) || (mod_str == "MR" && prof.is_ct()) {
+                                continue;
+                            }
+                            let selected = self.angio_opts.profile == prof;
+                            if ui
+                                .selectable_label(selected, prof.label(es))
+                                .on_hover_text(prof.short_desc(es))
+                                .clicked()
+                            {
+                                self.angio_opts.profile = prof;
+                            }
+                        }
+                        ui.label(
+                            egui::RichText::new(self.angio_opts.profile.short_desc(es))
+                                .small()
+                                .color(theme::dim_text(ui)),
+                        );
+                        ui.separator();
+
+                        // Target view selector
+                        ui.horizontal(|ui| {
+                            ui.label(crate::i18n::l("Display:", "Vista:"));
+                            egui::ComboBox::from_id_salt("angio_display_mode_combo")
+                                .selected_text(self.angio_display_mode.label(es))
+                                .width(190.0)
+                                .show_ui(ui, |ui| {
+                                    for m in crate::imaging::angio::AngioDisplayMode::ALL {
+                                        ui.selectable_value(
+                                            &mut self.angio_display_mode,
+                                            m,
+                                            m.label(es),
+                                        );
+                                    }
+                                });
+                        });
+
+                        // Aggressiveness / sensitivity tuning
+                        ui.horizontal(|ui| {
+                            ui.label(crate::i18n::l("Cleanup:", "Limpieza:"));
+                            ui.add(
+                                egui::Slider::new(&mut self.angio_opts.aggressiveness, -1.0..=1.0)
+                                    .fixed_decimals(2),
+                            )
+                            .on_hover_text(crate::i18n::l(
+                                "-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup",
+                                "-1.0 Conservador (más protección vascular) · 0.0 Estándar · +1.0 Limpieza ósea/fondo más agresiva",
+                            ));
+                        });
+
+                        if self.angio_opts.profile.is_ct() {
+                            ui.checkbox(
+                                &mut self.angio_opts.preserve_calcifications,
+                                crate::i18n::l(
+                                    "Preserve small arterial calcifications",
+                                    "Conservar calcificaciones arteriales pequeñas",
+                                ),
+                            );
+                        } else {
+                            ui.checkbox(
+                                &mut self.angio_opts.strip_mr_fat_rind,
+                                crate::i18n::l(
+                                    "Strip outer scalp / subcutaneous fat rind",
+                                    "Eliminar grasa pericraneal / subcutánea",
+                                ),
+                            );
+                        }
+
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            ui.add_enabled_ui(!angio_busy && self.bone_removal_rx.is_none(), |ui| {
+                                let run_txt = if angio_busy {
+                                    crate::i18n::l("Isolating vessels…", "Aislando vasos…")
+                                } else {
+                                    crate::i18n::l("Apply Angio Mode", "Aplicar Modo Angio")
+                                };
+                                if ui
+                                    .add(
+                                        egui::Button::new(egui::RichText::new(run_txt).strong())
+                                            .fill(theme::accent()),
+                                    )
+                                    .clicked()
+                                {
+                                    self.start_angio_mode(vp_idx);
+                                }
+                            });
+                            if !self.bone_undo.is_empty()
+                                && ui
+                                    .button(crate::i18n::l("Restore Bone / Undo", "Restaurar Hueso / Deshacer"))
+                                    .clicked()
+                            {
+                                self.undo_bone_removal();
+                            }
+                        });
+
+                        if angio_busy {
+                            ui.horizontal(|ui| {
+                                ui.spinner();
+                                ui.label(
+                                    egui::RichText::new(crate::i18n::l(
+                                        "Processing 3D volume…",
+                                        "Procesando volumen 3D…",
+                                    ))
+                                    .small(),
+                                );
+                            });
+                        } else if let Some(ref note) = self.angio_last_notice {
+                            ui.add_space(3.0);
+                            ui.label(
+                                egui::RichText::new(note)
+                                    .small()
+                                    .color(theme::ok_color(ui)),
+                            );
+                        }
+
+                        ui.separator();
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(
+                                egui::RichText::new(crate::i18n::l("Quick view:", "Vista rápida:"))
+                                    .small()
+                                    .color(theme::dim_text(ui)),
+                            );
+                            let prof = self.angio_opts.profile;
+                            let win = self.viewports[vp_idx]
+                                .window
+                                .unwrap_or_else(|| prof.default_window());
+                            if ui.small_button("3D MIP").clicked() {
+                                self.angio_display_mode = crate::imaging::angio::AngioDisplayMode::Mip3D;
+                                self.apply_angio_view_mode(vp_idx, self.angio_display_mode, prof, win);
+                                ui.close();
+                            }
+                            if ui.small_button("3D VR").clicked() {
+                                self.angio_display_mode = crate::imaging::angio::AngioDisplayMode::Vr3D;
+                                self.apply_angio_view_mode(vp_idx, self.angio_display_mode, prof, win);
+                                ui.close();
+                            }
+                            if ui.small_button(crate::i18n::l("Thick MIP", "MIP Grueso")).clicked() {
+                                self.angio_display_mode =
+                                    crate::imaging::angio::AngioDisplayMode::ThickSlabMprMip;
+                                self.apply_angio_view_mode(vp_idx, self.angio_display_mode, prof, win);
+                                ui.close();
+                            }
+                        });
+                    });
+                });
+
                 // TotalSegmentator / AI Anatomy Study Mode button right beside 3D MPR & 3D VR
                 ui.add_enabled_ui(has_series && !self.ortho_mpr_active, |ui| {
                     let seg_active = self.show_totalseg_modal
                         || (self.anatomy_visible && self.anatomy_overlay.is_some());
-                    let (seg_lbl, seg_hover) = (crate::i18n::l("Study Mode", "Estudio IA"), crate::i18n::l("TotalSegmentator AI anatomy segmentation & Study Mode (hover to identify structures)", "Segmentación anatómica IA TotalSegmentator y Modo Estudio (pase el cursor para identificar estructuras)"));
+                    let (seg_lbl, seg_hover) = (
+                        crate::i18n::l("AI Models", "Modelos IA"),
+                        crate::i18n::l(
+                            "Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode",
+                            "Modelos IA Locales (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) y Modo Estudio Anatómico",
+                        ),
+                    );
                     if icons::captioned_button(ui, Icon::Anatomy, seg_lbl, seg_active, None, false)
                         .on_hover_text(seg_hover)
                         .clicked()
@@ -1406,6 +1649,30 @@ impl ViewerApp {
                                 .clicked()
                         {
                             self.set_loop_trim_here(None);
+                        }
+                        let bounce_btn = egui::Button::new(egui::RichText::new("⇄").size(10.5))
+                            .small()
+                            .selected(self.cine_bounce);
+                        if ui
+                            .add(bounce_btn)
+                            .on_hover_text(crate::i18n::l(
+                                "Bounce (ping-pong) cine playback",
+                                "Reproducción cine ida y vuelta (rebote)",
+                            ))
+                            .clicked()
+                        {
+                            self.cine_bounce = !self.cine_bounce;
+                            self.cine_forward = true;
+                        }
+                        if ui
+                            .add(small(crate::i18n::l("Runs", "Corridas")))
+                            .on_hover_text(crate::i18n::l(
+                                "Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together",
+                                "Vista en cuadrícula de corridas: coloca las series dinámicas juntas y las reproduce a la vez",
+                            ))
+                            .clicked()
+                        {
+                            self.open_cine_runs_grid();
                         }
                     });
                     if let Some(t) = trim {

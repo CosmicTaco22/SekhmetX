@@ -21,6 +21,9 @@ pub enum VrPreset {
     SoftTissue,
     MuscleSkin,
     Lung,
+    Airways,
+    RenalCalculi,
+    Dental,
     MrAngio,
     Colon,
     Endoscopy,
@@ -40,7 +43,7 @@ const fn stop(t: f32, r: f32, g: f32, b: f32, a: f32) -> TfStop {
 }
 
 impl VrPreset {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 16] = [
         Self::Default,
         Self::Bone,
         Self::CtBoneHq,
@@ -51,6 +54,9 @@ impl VrPreset {
         Self::SoftTissue,
         Self::MuscleSkin,
         Self::Lung,
+        Self::Airways,
+        Self::RenalCalculi,
+        Self::Dental,
         Self::MrAngio,
         Self::Colon,
         Self::Endoscopy,
@@ -68,6 +74,9 @@ impl VrPreset {
             Self::SoftTissue => "Soft Tissue",
             Self::MuscleSkin => "Muscle / Skin",
             Self::Lung => "Lung / Airway",
+            Self::Airways => "Airways (Bronchial Tree)",
+            Self::RenalCalculi => "Renal Calculi",
+            Self::Dental => "Dental / Maxillofacial",
             Self::MrAngio => "MR Angio (Slicer)",
             Self::Colon => "Colon",
             Self::Endoscopy => "Endoscopy",
@@ -86,6 +95,9 @@ impl VrPreset {
             Self::SoftTissue => Window::new(60.0, 380.0),
             Self::MuscleSkin => Window::new(40.0, 420.0),
             Self::Lung => Window::new(-550.0, 950.0),
+            Self::Airways => Window::new(-750.0, 520.0),
+            Self::RenalCalculi => Window::new(280.0, 560.0),
+            Self::Dental => Window::new(950.0, 1900.0),
             Self::MrAngio => Window::new(155.0, 110.0),
             Self::Colon => Window::new(-400.0, 1000.0),
             Self::Endoscopy => Window::new(-300.0, 800.0),
@@ -132,6 +144,36 @@ impl VrPreset {
             stop(0.70, 0.88, 0.82, 0.72, 0.48),
             stop(0.90, 0.98, 0.96, 0.92, 0.82),
             stop(1.00, 1.00, 1.00, 1.00, 0.95),
+        ];
+        // Bronchial tree / trachea wall highlight (window -1010..-490 HU): keeps air lumen
+        // transparent and highlights airway walls cleanly in cool ice-cyan to warm ivory.
+        const AIRWAYS_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.18, 0.08, 0.35, 0.55, 0.00),
+            stop(0.35, 0.22, 0.68, 0.92, 0.24),
+            stop(0.58, 0.55, 0.86, 0.98, 0.52),
+            stop(0.82, 0.90, 0.94, 0.96, 0.76),
+            stop(1.00, 0.98, 0.98, 0.98, 0.88),
+        ];
+        // Urinary tract stones & calcifications (window 0..560 HU): suppresses soft tissue
+        // up to ~150 HU and highlights calculi in vivid amber-gold to bright white.
+        const RENAL_CALCULI_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.26, 0.38, 0.18, 0.14, 0.00),
+            stop(0.34, 0.72, 0.28, 0.12, 0.06),
+            stop(0.52, 0.98, 0.68, 0.12, 0.58),
+            stop(0.76, 1.00, 0.92, 0.45, 0.88),
+            stop(1.00, 1.00, 1.00, 0.95, 0.98),
+        ];
+        // Dental / Maxillofacial CBCT & CT (window 0..1900 HU): translucent trabecular bone,
+        // crisp ivory cortex, and gleaming bright enamel above ~1400 HU.
+        const DENTAL_STOPS: &[TfStop] = &[
+            stop(0.00, 0.00, 0.00, 0.00, 0.00),
+            stop(0.16, 0.62, 0.48, 0.34, 0.00),
+            stop(0.28, 0.84, 0.74, 0.58, 0.16),
+            stop(0.52, 0.95, 0.90, 0.80, 0.64),
+            stop(0.78, 0.99, 0.98, 0.94, 0.92),
+            stop(1.00, 1.00, 1.00, 1.00, 1.00),
         ];
         const CORONARY_STOPS: &[TfStop] = &[
             stop(0.00, 0.00, 0.00, 0.00, 0.00),
@@ -205,6 +247,9 @@ impl VrPreset {
             Self::SoftTissue => SOFT_TISSUE_STOPS,
             Self::MuscleSkin => MUSCLE_SKIN_STOPS,
             Self::Lung => LUNG_STOPS,
+            Self::Airways => AIRWAYS_STOPS,
+            Self::RenalCalculi => RENAL_CALCULI_STOPS,
+            Self::Dental => DENTAL_STOPS,
             Self::MrAngio => MR_ANGIO_STOPS,
             Self::Colon => COLON_STOPS,
             Self::Endoscopy => ENDOSCOPY_STOPS,

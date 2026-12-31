@@ -1368,3 +1368,236 @@ Slab thickness — main stop at 50 mm, drag further for extra stops up to full v
 Main	メイン
 Extra (>50 mm)	追加 (>50 mm)
 Slab thickness stops (50 mm main + extra thick stops)	スラブ厚ステップ（50 mmメイン＋追加厚スラブ）
+✓ Spine / Rib Auto-Stamp (Active)	✓ 脊椎・肋骨自動スタンプ（有効）
+Spine / Rib Auto-Stamp (C2–S1 · Ribs)…	脊椎・肋骨自動スタンプ（C2–S1・肋骨）…
+Spine / Rib Auto-Stamp:	脊椎・肋骨自動スタンプ:
+■ Stop Stamping	■ スタンプ停止
+▶ Start Click-to-Stamp	▶ クリックで連続ラベル開始
+Next:	次:
+Sequence complete	シーケンス完了
+Undo last stamped level	直前のラベルを取り消す
+Reset sequence to start	シーケンスを最初に戻す
+Click to stamp	クリックしてラベル配置
+Esc to exit	Escで終了
+Spine/Rib sequence complete	脊椎・肋骨シーケンス完了
+■ Stop Spine / Rib Auto-Stamp	■ 脊椎・肋骨自動スタンプ停止
+✦ Spine / Rib Auto-Stamp…	✦ 脊椎・肋骨自動スタンプ…
+Stamped '{label}' — sequence complete.	'{label}' を配置 — シーケンス完了。
+Stamped '{label}' at ({v0}, {v1}, {v2}) mm	({v0}, {v1}, {v2}) mm に '{label}' を配置
+DICOM Print received from {ae}: saved {name}	{ae} から DICOM 印刷を受信：{name} に保存しました
+Sent {n} image(s) to DICOM printer.	DICOM プリンターに {n} 枚の画像を送信しました。
+DICOM Print failed: {e}	DICOM 印刷に失敗しました：{e}
+Film Sheet Composer (PDF & DICOM Print)	フィルムシート作成（PDF・DICOM印刷）
+Printing…	印刷中…
+Send to DICOM Printer	DICOM プリンターに送信
+DICOM Printer (SCU) & Print Receiver (SCP)	DICOM プリンター (SCU) および印刷受信 (SCP)
+Printer AE:	プリンター AE：
+Host:	ホスト：
+Color	カラー
+Copies:	部数：
+Print Receiver AE:	印刷受信 AE：
+Stop Print Receiver	印刷受信を停止
+Start Print Receiver	印刷受信を開始
+Sending film sheet to DICOM printer…	DICOM プリンターにフィルムを送信中…
+DICOM Print Receiver stopped.	DICOM 印刷受信を停止しました。
+DICOM Print Receiver listening on port {p} (AE {ae}) → {dir}	DICOM 印刷受信がポート {p} (AE {ae}) で待機中 → {dir}
+Could not start Print Receiver: {e}	印刷受信を開始できませんでした：{e}
+Ellipsoid Volume & CTR	楕円体体積・心胸郭比
+Ortho (LLD · HKA · Böhler)	整形外科 (LLD・HKA・Böhler)
+Coronary Calcium (CAC-DRS)	冠動脈カルシウム (CAC-DRS)
+Cath-Lab QCA	カテ室 QCA
+Prostate PI-RADS v2.1	前立腺 PI-RADS v2.1
+Lung Nodule (Lung-RADS)	肺結節 (Lung-RADS)
+SUV normalization:	SUV 正規化：
+Sex / Weight / Height:	性別 / 体重 / 身長：
+Blood glucose (mg/dL):	血糖値 (mg/dL)：
+Compute 6-Colour Kinetic Map (Active Dynamic Study)	6色キネティックマップを計算（現在の動的検査）
+Enhancement ≥	造影増強 ≥
+3-Axis Ellipsoid Volume & Cardiothoracic Ratio (CTR)	3軸楕円体体積および心胸郭比 (CTR)
+3-Axis Ellipsoid Volume (V = π/6 · d1 · d2 · d3)	3軸楕円体体積 (V = π/6 · d1 · d2 · d3)
+Fill from last 3 Length ROIs	直近3つの長さROIから入力
+Cardiothoracic Ratio (CTR)	心胸郭比 (CTR)
+Fill from last 2 Length ROIs	直近2つの長さROIから入力
+Orthopaedics: LLD, HKA Mechanical Axis & Böhler's Angle	整形外科：脚長差 (LLD)・HKA 機械軸・Böhler 角
+Leg-Length Discrepancy (LLD)	脚長差 (LLD)
+Hip-Knee-Ankle (HKA) Mechanical Axis	股関節-膝-足関節機械軸 (HKA)
+Böhler's Calcaneal Angle (Normal 20°–40°)	踵骨 Böhler 角（正常 20°–40°）
+Per-Vessel Coronary Artery Calcium (Agatston · CAC-DRS)	血管別冠動脈カルシウムスコア (Agatston・CAC-DRS)
+Draw closed ROIs around calcified plaques (≥ 130 HU) on a non-contrast 3 mm cardiac CT and add each slice's Agatston score to LM, LAD, LCx, or RCA, or enter scores directly.	3mm 単純心臓 CT で石灰化プラーク (≥130 HU) に閉 ROI を描き、各スライスの Agatston スコアを LM/LAD/LCx/RCA に加算するか直接入力してください。
+Active slice ROI Agatston:	現在スライス ROI Agatston：
+No calcified ROI (≥ 130 HU) on active slice.	現在のスライスに石灰化 ROI (≥130 HU) がありません。
+Reset All	すべてリセット
+Total Agatston:	合計 Agatston：
+vessel(s)	枝
+Cath-Lab QCA (Quantitative Coronary Angiography)	カテ室 QCA（定量的冠動脈造影）
+Tip: calibrate uncalibrated angiograms first via Right-click → Calibrate from last length (5F/6F/7F/8F catheter presets), then measure Prox RVD, Dist RVD, MLD, and lesion length.	ヒント：未校正の血管造影は右クリック → 直近の長さで校正（5F–8F カテーテルプリセット）を行ってから、近位/遠位 RVD・MLD・病変長を測定してください。
+Fill RVD/MLD from last 3 Length ROIs	直近3つの長さROIから RVD/MLD を入力
+ACC/AHA length class	ACC/AHA 病変長分類
+Prostate MRI — PI-RADS v2.1	前立腺 MRI — PI-RADS v2.1
+Fill gland W/H/L from last 3 Length ROIs	直近3つの長さROIから前立腺径を入力
+Zone:	領域：
+Side & Level:	左右・レベル：
+T2W score (1–5):	T2W スコア (1–5)：
+DWI / ADC score (1–5):	DWI / ADC スコア (1–5)：
+DCE (focal early enhancement):	DCE（局所早期造影）：
+Negative (-)	陰性 (-)
+Positive (+)	陽性 (+)
+Lesion max diameter (mm):	病変最大径 (mm)：
+Definite EPE / invasion	明らかな被膜外浸潤 (EPE)
+Gland W × H × L (mm):	前立腺 幅 × 高 × 長 (mm)：
+Serum PSA (ng/mL):	血清 PSA (ng/mL)：
+ (upgraded by secondary sequence)	（副シーケンスによりアップグレード）
+Prostate volume	前立腺体積
+Pulmonary Nodule Workup (Fleischner 2017 · ACR Lung-RADS v2022)	肺結節評価 (Fleischner 2017・ACR Lung-RADS v2022)
+Fill Long × Short from last 2 Length ROIs	直近2つの長さROIから長径×短径を入力
+Guideline:	ガイドライン：
+Attenuation:	吸収値分類：
+Long × Short axis (mm):	長径 × 短径 (mm)：
+Solid component (mm):	充実成分 (mm)：
+Modifiers:	修飾因子：
+High risk	高リスク
+Multiple	多発
+Suspicious (4X)	悪性疑い (4X)
+Prior diameter / interval (VDT):	前回径 / 間隔 (VDT)：
+Open a dynamic Breast MRI study first.	先に動的乳腺 MRI 検査を開いてください。
+Need at least 3 dynamic phases with matching dimensions.	同じサイズの動的位相が3つ以上必要です。
+Could not compute kinetic map on active slice.	現在のスライスでキネティックマップを計算できませんでした。
+Computed 6-colour kinetic map across {n} phases ({w}×{h}).	{n} 位相から6色キネティックマップを計算しました ({w}×{h})。
+Overlays	オーバーレイ
+No multi-frame runs found in this study.	この検査にマルチフレーム動画が見つかりません。
+Runs Grid Overview: playing {n} series in {r}×{c} layout.	ラン一覧グリッド：{r}×{c} で {n} シリーズを同時再生中。
+Presets:	プリセット：
+Direct Modality Receive:	モダリティ直接受信：
+Copy Setup	設定をコピー
+Copied Direct Modality Receive settings to clipboard.	モダリティ直接受信設定をクリップボードにコピーしました。
+Enter this AE Title, IP, and Port as a DICOM Send destination on your CT, MR, or US scanner, then click Start Listener above.	CT・MR・超音波装置の DICOM 送信先にこの AE Title・IP・ポートを入力し、上の「リスナー開始」を押してください。
+Inserted 3D lesion volume into Report Editor.	3D 病変体積をレポートエディタに挿入しました。
+Insert Volumes into Report	体積をレポートに挿入
+Insert all currently visible AI-segmented structure volumes into the Report Editor	表示中の AI 分割構造の体積をすべてレポートに挿入
+Inserted AI organ volumes into Report Editor.	AI 臓器体積をレポートエディタに挿入しました。
+Quick-Start & Keyboard Shortcuts (F1)	クイックスタートとショートカット (F1)
+Open Study from URL (Ctrl+Shift+U)	URL から検査を開く (Ctrl+Shift+U)
+Paste a direct .zip / .dcm link, or a shared Google Drive or Dropbox link ('Anyone with the link').	.zip / .dcm の直接リンク、または Google ドライブ / Dropbox の共有リンクを貼り付けてください。
+Downloading study…	検査をダウンロード中…
+Download & Open	ダウンロードして開く
+Close	閉じる
+3D Pick → jumped MPR to ({v0}, {v1}, {v2}) mm ({hu} HU)	3D ピック → MPR を ({v0}, {v1}, {v2}) mm ({hu} HU) へ移動
+Open Study from URL (Ctrl+Shift+U)…	URL から検査を開く (Ctrl+Shift+U)…
+Download and open a DICOM .zip or .dcm directly from a web link, Google Drive, or Dropbox	Web リンク・Google ドライブ・Dropbox から DICOM (.zip/.dcm) を直接ダウンロードして開く
+Bounce (ping-pong) cine playback	往復（ピンポン）シネ再生
+Runs	ラン一覧
+Runs Grid Overview: tile multi-frame angiogram / ultrasound runs side by side and play together	ラン一覧グリッド：複数の動画シリーズを並べて同時再生
+Restore saved reading session	保存済みの読影セッションを復元
+Save current reading session	現在の読影セッションを保存
+Lossless compress & verify (RLE)…	可逆圧縮と検証 (RLE)…
+Saved current reading session for this study.	この検査の現在の読影セッションを保存しました。
+No saved reading session found for this study.	この検査の保存済み読影セッションはありません。
+Breast MRI & Mammo	乳腺 MRI・マンモグラフィ
+Couinaud Liver Segments	Couinaud 肝区域
+Dental CBCT & Panoramic	歯科 CBCT・パノラマ
+Breast MRI Kinetics & Mammogram Density	乳腺 MRI キネティクス・マンモグラフィ濃度
+Mammogram Density Mask (Active Image)	マンモグラフィ濃度マスク（現在の画像）
+Fibroglandular area	乳腺実質面積
+Magenta = fibroglandular tissue · Teal = adipose breast tissue	マゼンタ = 乳腺実質 · ティール = 脂肪組織
+Synthesize ANT/POST Geometric Mean Image	ANT/POST 幾何平均画像を合成
+Mirror POST horizontally	POST を左右反転
+Compute Pixel-Wise rCBV Map (Active Dynamic MR)	ピクセル別 rCBV マップを計算（現在の動的 MR）
+Couinaud Liver Segments (I–VIII)	Couinaud 肝区域分類 (I–VIII)
+Landmark helper (auto-selects segment):	解剖指標アシスタント（区域を自動選択）：
+Caudate lobe (I)	尾状葉 (I)
+Above portal bifurcation	門脈分岐部より頭側
+Left of MHV (Cantlie)	中肝静脈の左側 (Cantlie線)
+Lateral to LHV	左肝静脈の外側
+Posterior to RHV	右肝静脈の後方
+Lesion diameter (mm):	病変径 (mm)：
+From last Length ROI	直近の長さROIから取得
+LI-RADS (optional):	LI-RADS（任意）：
+Enhancement / notes:	造影パターン / メモ：
++ Add liver lesion	+ 肝病変を追加
+Dental CBCT — Panoramic (OPG) & Implant Site	歯科 CBCT — パノラマ (OPG)・インプラント評価
+Render Curved Panoramic + Cross-Section (Active 3D CBCT)	曲面パノラマ＋断面像を生成（現在の 3D CBCT）
+Metal Artifact Reduction (MAR)	金属アーチファクト低減 (MAR)
+Arch radius:	歯列弓半径：
+Cross-section pos:	断面位置：
+FDI tooth site:	FDI 歯式位置：
+Ridge to IAN canal / sinus (mm):	歯槽頂〜下歯槽神経管/上顎洞 (mm)：
+Buccolingual bone width (mm):	頬舌側骨幅 (mm)：
+Planned implant Ø × length (mm):	予定インプラント 径 × 長さ (mm)：
+Open a mammogram image first.	先にマンモグラフィ画像を開いてください。
+Active image must be grayscale.	現在の画像はグレースケールである必要があります。
+Could not segment breast parenchyma on active image.	現在の画像で乳腺実質を抽出できませんでした。
+Segmented mammogram density mask: ACR {cat} ({pct}%).	マンモグラフィ濃度マスク：ACR {cat} ({pct}%)。
+Need at least 2 conjugate views (ANT + POST frames in series or in viewports 1 & 2).	少なくとも2つの対向画像（シリーズ内またはビューポート1・2の ANT/POST）が必要です。
+ANT and POST image dimensions do not match.	ANT と POST の画像サイズが一致しません。
+Synthesized Geometric Mean image ({w}×{h}).	幾何平均画像を合成しました ({w}×{h})。
+Open a dynamic perfusion MR series first.	先に動的灌流 MR シリーズを開いてください。
+Need at least 4 dynamic timepoints.	動的タイムポイントが4つ以上必要です。
+Could not compute rCBV map.	rCBV マップを計算できませんでした。
+Computed pixel-wise rCBV map across {n} frames (mean MTT {mtt} s).	{n} フレームから rCBV マップを計算しました（平均 MTT {mtt} 秒）。
+Open a 3D Dental CBCT volume first.	先に 3D 歯科 CBCT ボリュームを開いてください。
+3D volume is still building — try again in a moment.	3D ボリュームを構築中です。少し待ってから再試行してください。
+Rendered Curved Panoramic OPG ({w}×{h}) + perpendicular cross-section.	曲面パノラマ OPG ({w}×{h}) と垂直断面を生成しました。
+Restored previous reading session for this study.	この検査の前回の読影セッションを復元しました。
+A lossless compression job is already running.	可逆圧縮ジョブはすでに実行中です。
+Compressing & verifying study pixels bit-for-bit…	検査のピクセルを可逆圧縮・ビット単位で検証中…
+Reviewable AI Findings (Confirm / Correct / Discard)	確認可能な AI 所見（承認 / 修正 / 破棄）
+Sync from Overlay / 3D Lesion	マスク / 3D 病変から同期
+Insert Confirmed into Report	承認済み所見をレポートに挿入
+Discard	破棄
+Correct / Edit	修正 / 編集
+Confirm	承認
+Inserted confirmed AI findings into Report Editor.	承認済み AI 所見をレポートエディタに挿入しました。
+Lossless Archive Compression Report	可逆アーカイブ圧縮レポート
+Errors (original files preserved):	エラー（元ファイルは保持されました）：
+Copy Report	レポートをコピー
+Compression audit report copied to clipboard.	圧縮検証レポートをクリップボードにコピーしました。
+{name} installed and offline-ready ({p})	{name} をインストールしました（オフライン対応: {p}）
+{name} install failed: {e}	{name} のインストールに失敗しました: {e}
+{name} complete: {n} structure(s) loaded & synced to AI Review.	{name} 完了: {n} 件の構造を読み込み、AIレビューへ同期しました。
+{name} error: {e}	{name} エラー: {e}
+Local AI Models & Study Mode	ローカル AI モデル＆スタディモード
+Download only the local AI packs you need. Once installed, every model runs offline on your computer.	必要なローカル AI パックのみをダウンロードできます。インストール後はすべてのモデルがオフラインで動作します。
+✓ Installed · Offline ready	✓ インストール済み · オフライン対応
+Weights / .onnx…	重み / .onnx…
+Optional: point to a local .onnx or checkpoint file for air-gapped offline inference	任意: オフライン推論用にローカルの .onnx またはチェックポイントファイルを選択
+Remove Pack	パックを削除
+Delete this model pack's local folder to free disk space	このモデルパックのローカルフォルダを削除してディスク容量を解放します
+Not installed yet	未インストール
+Install Pack (Python / ONNX)	パックをインストール (Python / ONNX)
+Local weights:	ローカル重み:
+Tip: Place a Point ROI (T) inside the lesion or organ on the current slice before running MedSAM2.	ヒント: MedSAM2 を実行する前に、現在のスライス上の病変または臓器内にポイント ROI (T) を配置してください。
+Run	実行
+Loads mask using the selected pack's anatomical labels & clinical metrics (e.g. SynthSeg brain volumetrics, BraTS ET/TC/WT)	選択したパックの解剖ラベルと臨床指標を用いてマスクを読み込みます（例: SynthSeg 脳容積、BraTS ET/TC/WT）
+Custom Local AI Models (ONNX / CLI)	カスタムローカル AI モデル (ONNX / CLI)
+Model name	モデル名
+Add Model	モデルを追加
+Removed local AI pack: {name}	ローカル AI パックを削除しました: {name}
+Saved local weights for {name}: {p}	{name} のローカル重みを保存しました: {p}
+Installing local AI pack ({name})…	ローカル AI パックをインストール中 ({name})…
+Running {name} on active series…	アクティブなシリーズで {name} を実行中…
+AI Models	AI モデル
+Local AI Models (TotalSegmentator, SynthSeg, MedSAM2, autoPET, BraTS) & Anatomy Study Mode	ローカル AI モデル (TotalSegmentator、SynthSeg、MedSAM2、autoPET、BraTS) ＆解剖スタディモード
+Angio Mode needs a 3D volume — wait a moment for slices to finish loading.	アンギオモードには 3D ボリュームが必要です — スライスの読み込み完了をお待ちください。
+Running Angio Mode (isolating arterial vessels)…	アンギオモードを実行中（動脈血管を分離中）…
+Angio ({prof}) ready · isolated vessels (peak {peak} · Undo restores original).	アンギオ ({prof}) 完了 · 血管を分離（ピーク {peak} · 元に戻すで復元）。
+Angio ({prof}) ready · removed {vol} cm³ bone · peak arterial ~{peak} HU (undoable).	アンギオ ({prof}) 完了 · 骨 {vol} cm³ を除去 · 動脈ピーク約 {peak} HU（元に戻せます）。
+Angio ({prof}): removed {vol} cm³ bone, but low contrast was detected (peak {peak} HU — verify arterial phase).	アンギオ ({prof}): 骨 {vol} cm³ を除去しましたが造影増強が低いようです（ピーク {peak} HU — 動脈相を確認してください）。
+Could not run Angio Mode on this series.	このシリーズではアンギオモードを実行できませんでした。
+Angio	アンギオ
+Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	アンギオモード：造影 CTA の自動骨除去（脳・頸部・腹部/骨盤・汎用）および MRA（TOF / CE-MRA）の血管分離
+Angio Mode (CTA & MRA)	アンギオモード (CTA & MRA)
+Removes bone on contrast CT or fat/background on MRI, leaving arterial vessels clear in 3D MIP, 3D VR, and MPR.	造影 CT の骨や MRI の脂肪・背景を除去し、3D MIP・3D VR・MPR で動脈を鮮明に表示します。
+Anatomical Region / Mode:	解剖部位 / モード:
+Display:	表示:
+Cleanup:	除去強度:
+-1.0 Conservative (extra vessel safety) · 0.0 Standard · +1.0 Aggressive bone/background cleanup	-1.0 保守的（血管保護優先）· 0.0 標準 · +1.0 強めの骨/背景除去
+Preserve small arterial calcifications	小さな動脈石灰化を保持
+Strip outer scalp / subcutaneous fat rind	外周の頭皮・皮下脂肪層を除去
+Isolating vessels…	血管を分離中…
+Apply Angio Mode	アンギオモードを適用
+Restore Bone / Undo	骨を復元 / 元に戻す
+Processing 3D volume…	3D ボリュームを処理中…
+Quick view:	クイック表示:
+Thick MIP	厚層 MIP
+Angio (Beta)	アンギオ (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	アンギオモード (Beta)：造影 CTA の自動骨除去（脳・頸部・腹部/骨盤・汎用）および MRA（TOF / CE-MRA）の血管分離
