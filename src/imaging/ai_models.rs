@@ -65,10 +65,10 @@ impl AiModelPack {
     pub const fn display_name(self) -> &'static str {
         match self {
             Self::TotalSegmentator => "TotalSegmentator",
-            Self::SynthSeg => "SynthSeg (Brain)",
-            Self::MedSam2 => "MedSAM2 (Point-Prompt 3D)",
-            Self::AutoPet => "autoPET (PET-CT Tumour)",
-            Self::BraTs => "BraTS (Brain Tumour)",
+            Self::SynthSeg => "SynthSeg (Brain · Beta)",
+            Self::MedSam2 => "MedSAM2 (Point-Prompt 3D · Beta)",
+            Self::AutoPet => "autoPET (PET-CT Tumour · Beta)",
+            Self::BraTs => "BraTS (Brain Tumour · Beta)",
         }
     }
 

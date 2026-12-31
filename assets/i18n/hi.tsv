@@ -1599,3 +1599,5 @@ Restore Bone / Undo	हड्डी बहाल करें / पूर्व�
 Processing 3D volume…	3D वॉल्यूम संसाधित हो रहा है…
 Quick view:	त्वरित दृश्य:
 Thick MIP	थिक MIP
+Angio (Beta)	एंजियो (बीटा)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	एंजियो मोड (बीटा): कंट्रास्ट CTA (मस्तिष्क, गर्दन, उदर/श्रोणि, सामान्य) के लिए स्वचालित अस्थि निष्कासन और MRA (TOF / CE-MRA) के लिए वाहिका पृथक्करण

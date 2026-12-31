@@ -1599,3 +1599,5 @@ Restore Bone / Undo	恢复骨骼 / 撤销
 Processing 3D volume…	正在处理 3D 容积…
 Quick view:	快速视图：
 Thick MIP	厚层 MIP
+Angio (Beta)	血管造影 (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	血管造影模式 (Beta)：增强 CTA 自动去骨（脑部、颈部、腹盆部、通用）与 MRA 血管分离（TOF / CE-MRA）

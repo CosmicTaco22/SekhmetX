@@ -1599,3 +1599,5 @@ Restore Bone / Undo	Pulihkan Tulang / Urungkan
 Processing 3D volume…	Memproses volume 3D…
 Quick view:	Tampilan cepat:
 Thick MIP	MIP Tebal
+Angio (Beta)	Angio (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Mode Angio (Beta): penghapusan tulang otomatis untuk CTA kontras (Otak, Leher, Abdomen/Pelvis, Umum) dan isolasi pembuluh untuk MRA (TOF / CE-MRA)

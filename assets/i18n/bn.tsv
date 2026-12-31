@@ -1599,3 +1599,5 @@ Restore Bone / Undo	হাড় পুনরুদ্ধার / আনডু
 Processing 3D volume…	3D ভলিউম প্রক্রিয়াকরণ হচ্ছে…
 Quick view:	দ্রুত ভিউ:
 Thick MIP	থিক MIP
+Angio (Beta)	অ্যাঞ্জিও (বিটা)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	অ্যাঞ্জিও মোড (বিটা): কনট্রাস্ট CTA (মস্তিষ্ক, ঘাড়, পেট/পেলভিস, সাধারণ)-এর জন্য স্বয়ংক্রিয় হাড় অপসারণ এবং MRA (TOF / CE-MRA)-এর জন্য রক্তনালী পৃথকীকরণ

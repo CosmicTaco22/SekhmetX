@@ -1599,3 +1599,5 @@ Restore Bone / Undo	Knochen wiederherstellen / Rückgängig
 Processing 3D volume…	3D-Volumen wird verarbeitet…
 Quick view:	Schnellansicht:
 Thick MIP	Dicke MIP
+Angio (Beta)	Angio (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Angio-Modus (Beta): automatische Knochenentfernung für Kontrast-CTA (Hirn, Hals, Abdomen/Becken, Allgemein) und Gefäßisolierung für MRA (TOF / CE-MRA)

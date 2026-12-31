@@ -1,5 +1,34 @@
 use super::*;
 
+/// Creates a movable, resizable, vertically scrollable window dynamically clamped to the
+/// active app viewport so it never clips off-screen on smaller or unmaximized windows.
+fn responsive_window<'a>(
+    title: impl Into<egui::WidgetText>,
+    ctx: &egui::Context,
+    preferred_w: f32,
+    preferred_h: f32,
+) -> egui::Window<'a> {
+    let screen = ctx.content_rect();
+    let max_w = (screen.width() - 24.0).max(320.0);
+    let max_h = (screen.height() - 40.0).max(240.0);
+    let def_w = preferred_w.min(max_w);
+    let def_h = preferred_h.min(max_h);
+    let pos = egui::pos2(
+        (screen.center().x - def_w * 0.5).max(screen.min.x + 12.0),
+        (screen.center().y - def_h * 0.5).max(screen.min.y + 12.0),
+    );
+    egui::Window::new(title)
+        .collapsible(true)
+        .resizable(true)
+        .vscroll(true)
+        .default_pos(pos)
+        .default_size(vec2(def_w, def_h))
+        .min_width(300.0_f32.min(max_w))
+        .min_height(200.0_f32.min(max_h))
+        .max_size(vec2(max_w, max_h))
+        .constrain_to(screen)
+}
+
 impl ViewerApp {
     /// Modal confirmation dialog when the user forces 3D / Orthogonal MPR on a non-3D-capable series.
     pub(super) fn draw_force_mpr_modal(&mut self, ctx: &egui::Context) {
@@ -227,12 +256,8 @@ impl ViewerApp {
         }
         let mut open = true;
         let title = crate::i18n::l("Previous Crash Log", "Registro de Fallo Anterior");
-        egui::Window::new(title)
+        responsive_window(title, ctx, 540.0, 440.0)
             .open(&mut open)
-            .collapsible(false)
-            .resizable(true)
-            .default_width(520.0)
-            .anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .show(ctx, |ui| {
                 let desc = crate::i18n::l("SekhmetX closed unexpectedly on the previous run. Save the crash log to inspect or share it; it will be deleted automatically afterward.", "SekhmetX se cerró inesperadamente en la sesión anterior. Puede guardar el registro para diagnosticarlo; luego se eliminará automáticamente.");
                 ui.label(desc);
@@ -290,12 +315,8 @@ impl ViewerApp {
         }
         let tr = crate::i18n::tr(self.lang);
         let mut open = true;
-        egui::Window::new(tr.settings_title)
+        responsive_window(tr.settings_title, ctx, 580.0, 640.0)
             .open(&mut open)
-            .collapsible(false)
-            .resizable(false)
-            .default_width(560.0)
-            .anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(tr.settings_language);
@@ -971,11 +992,8 @@ impl ViewerApp {
         }
         let title = crate::i18n::l("Important Notice — SekhmetX", "Aviso importante — SekhmetX");
         let data_dir = crate::crash_log::app_data_dir();
-        egui::Window::new(title)
+        responsive_window(title, ctx, 520.0, 440.0)
             .collapsible(false)
-            .resizable(false)
-            .default_width(500.0)
-            .anchor(egui::Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.strong(if self.lang == crate::i18n::Lang::En {
@@ -1722,13 +1740,8 @@ impl ViewerApp {
         }
         let title = crate::i18n::l("PACS / DICOMweb — Query & Retrieve", "PACS / DICOMweb — Consulta y Descarga");
         let mut open = self.show_pacs_modal;
-        egui::Window::new(title)
+        responsive_window(title, ctx, 660.0, 520.0)
             .open(&mut open)
-            .collapsible(false)
-            .resizable(true)
-            .default_width(640.0)
-            .default_height(460.0)
-            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     if crate::ui::icons::choice(ui, !self.pacs_tab_dimse && !self.pacs_tab_routing, "DICOMweb (QIDO / WADO)")
@@ -2692,15 +2705,16 @@ impl ViewerApp {
         let mut open = self.show_slides_modal;
         let mut cancel = false;
         let mut do_export = false;
-        egui::Window::new(t(
-            "Export Interactive Teaching Slides (.html)",
-            "Exportar Diapositivas Interactivas (.html)",
-        ))
+        responsive_window(
+            t(
+                "Export Interactive Teaching Slides (.html)",
+                "Exportar Diapositivas Interactivas (.html)",
+            ),
+            ctx,
+            490.0,
+            440.0,
+        )
         .open(&mut open)
-        .collapsible(false)
-        .resizable(false)
-        .default_width(470.0)
-        .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
         .show(ctx, |ui| {
             if total_slices == 0 {
                 ui.label(t(
@@ -3009,15 +3023,16 @@ impl ViewerApp {
         let mut run_grow_3d = false;
         let mut clear_overlay = false;
 
-        egui::Window::new(t(
-            "Local AI Models & Study Mode",
-            "Modelos IA Locales y Modo Estudio",
-        ))
+        responsive_window(
+            t(
+                "Local AI Models & Study Mode",
+                "Modelos IA Locales y Modo Estudio",
+            ),
+            ctx,
+            560.0,
+            580.0,
+        )
         .open(&mut open)
-        .collapsible(false)
-        .resizable(true)
-        .default_width(540.0)
-        .default_height(560.0)
         .show(ctx, |ui| {
             ui.label(
                 egui::RichText::new(t(
@@ -4266,14 +4281,14 @@ impl ViewerApp {
         }
         let t = crate::i18n::l;
         let mut open = self.show_quickstart_modal;
-        egui::Window::new(t("Quick-Start & Keyboard Shortcuts (F1)", "Guía rápida y atajos de teclado (F1)"))
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(true)
-            .default_width(540.0)
-            .default_height(460.0)
-            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
-            .show(ctx, |ui| {
+        responsive_window(
+            t("Quick-Start & Keyboard Shortcuts (F1)", "Guía rápida y atajos de teclado (F1)"),
+            ctx,
+            560.0,
+            480.0,
+        )
+        .open(&mut open)
+        .show(ctx, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     type ShortcutRow = (&'static str, &'static str, &'static str);
                     type ShortcutSection = (&'static str, &'static str, &'static [ShortcutRow]);

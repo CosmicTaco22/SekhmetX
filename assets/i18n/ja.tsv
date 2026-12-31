@@ -1599,3 +1599,5 @@ Restore Bone / Undo	骨を復元 / 元に戻す
 Processing 3D volume…	3D ボリュームを処理中…
 Quick view:	クイック表示:
 Thick MIP	厚層 MIP
+Angio (Beta)	アンギオ (Beta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	アンギオモード (Beta)：造影 CTA の自動骨除去（脳・頸部・腹部/骨盤・汎用）および MRA（TOF / CE-MRA）の血管分離

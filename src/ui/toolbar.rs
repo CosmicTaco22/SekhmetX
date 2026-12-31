@@ -906,10 +906,10 @@ impl ViewerApp {
                     let angio_busy = self.angio_rx.is_some();
                     let angio_active = angio_busy || !self.bone_undo.is_empty();
                     let (angio_lbl, angio_hover) = (
-                        crate::i18n::l("Angio", "Angio"),
+                        crate::i18n::l("Angio (Beta)", "Angio (Beta)"),
                         crate::i18n::l(
-                            "Angio Mode: automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)",
-                            "Modo Angio: eliminación ósea automática para AngioTC con contraste (Cerebro, Cuello, Abdomen/Pelvis, General) y aislamiento vascular para AngioRM (TOF / CE-MRA)",
+                            "Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)",
+                            "Modo Angio (Beta): eliminación ósea automática para AngioTC con contraste (Cerebro, Cuello, Abdomen/Pelvis, General) y aislamiento vascular para AngioRM (TOF / CE-MRA)",
                         ),
                     );
                     let angio_resp = icons::captioned_button(
@@ -934,6 +934,12 @@ impl ViewerApp {
                                 "Angio Mode (CTA & MRA)",
                                 "Modo Angio (AngioTC y AngioRM)",
                             ));
+                            ui.label(
+                                egui::RichText::new("BETA")
+                                    .small()
+                                    .strong()
+                                    .color(theme::warn_color(ui)),
+                            );
                             if !mod_str.is_empty() {
                                 ui.label(
                                     egui::RichText::new(format!("[{mod_str}]"))

@@ -1599,3 +1599,5 @@ Restore Bone / Undo	Restaurer l'os / Annuler
 Processing 3D volume…	Traitement du volume 3D…
 Quick view:	Vue rapide :
 Thick MIP	MIP épais
+Angio (Beta)	Angio (Bêta)
+Angio Mode (Beta): automatic bone removal for contrast CTA (Brain, Neck, Abdomen/Pelvis, General) and vessel isolation for MRA (TOF / CE-MRA)	Mode Angio (Bêta) : suppression osseuse automatique pour angio-TDM injecté (Cerveau, Cou, Abdomen/Pelvis, Général) et isolement vasculaire pour angio-IRM (TOF / CE-MRA)
