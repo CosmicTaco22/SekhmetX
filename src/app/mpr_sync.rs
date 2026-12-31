@@ -1034,6 +1034,7 @@ impl ViewerApp {
         if self.viewports[vp_idx].selected == sel {
             return;
         }
+        let prev_study = self.viewports[vp_idx].selected.map(|(si, _)| si);
         if self.pending_plane_switch.is_some_and(|ps| ps.vp_idx == vp_idx) {
             self.pending_plane_switch = None;
         }
@@ -1042,7 +1043,14 @@ impl ViewerApp {
         self.scroll_drag = None;
         self.rot_drag = None;
         self.drawing.clear();
+        self.drawing_lps.clear();
         self.angle_pending = None;
+        if let Some((new_study, _)) = sel
+            && prev_study != Some(new_study)
+        {
+            self.tool = Tool::Scroll;
+            self.spine_stamp.active = false;
+        }
 
         if let Some((study, series)) = sel {
             if let Some(uid) = self.study_at(study).map(|st| st.uid.clone()) {

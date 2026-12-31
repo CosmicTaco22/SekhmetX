@@ -1838,65 +1838,253 @@ impl ViewerApp {
         if self.pending_remove_studies.is_empty() {
             return;
         }
-        let items = self.pending_remove_studies.clone();
-        let count = items.len();
-        let file_count: usize = items.iter().map(|(uid, _)| self.study_file_count(uid)).sum();
+        let has_peers = self.pending_remove_patient_peers.len() >= 2;
         let mut open = true;
         let mut action: Option<bool> = None; // Some(false) = library only, Some(true) = also delete files
         let mut cancel = false;
-        let title = if count == 1 {
+
+        let active_uids: Vec<String> = if has_peers {
+            self.pending_remove_patient_peers
+                .iter()
+                .filter(|p| p.checked)
+                .map(|p| p.uid.clone())
+                .collect()
+        } else {
+            self.pending_remove_studies
+                .iter()
+                .map(|(u, _)| u.clone())
+                .collect()
+        };
+        let count = active_uids.len();
+        let title = if count <= 1 {
             crate::i18n::l("Remove Study", "Eliminar estudio").to_string()
-        } else { crate::i18n::lf("Remove {count} Studies", "Eliminar {count} estudios", &[("count", &count)]) };
-        egui::Window::new(title)
+        } else {
+            crate::i18n::lf(
+                "Remove {count} Studies",
+                "Eliminar {count} estudios",
+                &[("count", &count)],
+            )
+        };
+        let pref_h = if has_peers { 340.0 } else { 220.0 };
+        responsive_window(title, ctx, 480.0, pref_h)
             .open(&mut open)
-            .collapsible(false)
-            .resizable(false)
-            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
             .show(ctx, |ui| {
-                for (_, label) in items.iter().take(6) {
-                    ui.label(egui::RichText::new(label).strong());
+                if has_peers {
+                    let total_peers = self.pending_remove_patient_peers.len();
+                    let patient_header = self.pending_remove_studies[0].1.clone();
+                    ui.label(egui::RichText::new(patient_header).strong());
+                    ui.add_space(4.0);
+                    if total_peers == 2 {
+                        ui.label(crate::i18n::l(
+                            "This patient also has a prior/other study locally. Which study do you want to remove?",
+                            "Este paciente también tiene otro estudio previo local. ¿Cuál estudio deseas eliminar?",
+                        ));
+                        ui.add_space(4.0);
+                        let only_this = self
+                            .pending_remove_patient_peers
+                            .iter()
+                            .all(|p| p.checked == p.is_target);
+                        let both = self
+                            .pending_remove_patient_peers
+                            .iter()
+                            .all(|p| p.checked);
+                        let only_other = self
+                            .pending_remove_patient_peers
+                            .iter()
+                            .all(|p| p.checked != p.is_target);
+                        ui.horizontal_wrapped(|ui| {
+                            if crate::ui::icons::choice(
+                                ui,
+                                only_this,
+                                crate::i18n::l("Only this study", "Solo este estudio"),
+                            )
+                            .clicked()
+                            {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    p.checked = p.is_target;
+                                }
+                            }
+                            if crate::ui::icons::choice(
+                                ui,
+                                both,
+                                crate::i18n::l("Both studies (this + prior)", "Ambos estudios (este + previo)"),
+                            )
+                            .clicked()
+                            {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    p.checked = true;
+                                }
+                            }
+                            if crate::ui::icons::choice(
+                                ui,
+                                only_other,
+                                crate::i18n::l("Only the prior/other study", "Solo el estudio previo/otro"),
+                            )
+                            .clicked()
+                            {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    p.checked = !p.is_target;
+                                }
+                            }
+                        });
+                        ui.add_space(4.0);
+                        for p in &self.pending_remove_patient_peers {
+                            let tag = if p.is_target {
+                                crate::i18n::l(" (selected)", " (seleccionado)")
+                            } else {
+                                crate::i18n::l(" (prior/other)", " (previo/otro)")
+                            };
+                            let mark = if p.checked { "☑" } else { "☐" };
+                            ui.small(format!("{mark} {}{tag}", p.label));
+                        }
+                    } else {
+                        ui.label(crate::i18n::lf(
+                            "This patient has {n} studies locally. Select which ones to remove:",
+                            "Este paciente tiene {n} estudios locales. Selecciona cuáles deseas eliminar:",
+                            &[("n", &total_peers)],
+                        ));
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if ui
+                                .small_button(crate::i18n::l("Only this study", "Solo este estudio"))
+                                .clicked()
+                            {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    p.checked = p.is_target;
+                                }
+                            }
+                            if ui
+                                .small_button(crate::i18n::l("Select all", "Seleccionar todos"))
+                                .clicked()
+                            {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    p.checked = true;
+                                }
+                            }
+                            if ui
+                                .small_button(crate::i18n::l("Only priors", "Solo previos"))
+                                .clicked()
+                            {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    p.checked = !p.is_target;
+                                }
+                            }
+                        });
+                        ui.add_space(4.0);
+                        egui::ScrollArea::vertical()
+                            .id_salt("remove_patient_peers_list")
+                            .max_height(140.0)
+                            .show(ui, |ui| {
+                                for p in &mut self.pending_remove_patient_peers {
+                                    let suffix = if p.is_target {
+                                        crate::i18n::l(" (selected)", " (seleccionado)")
+                                    } else {
+                                        ""
+                                    };
+                                    ui.checkbox(&mut p.checked, format!("{}{suffix}", p.label));
+                                }
+                            });
+                    }
+                } else {
+                    for (_, label) in self.pending_remove_studies.iter().take(6) {
+                        ui.label(egui::RichText::new(label).strong());
+                    }
+                    if self.pending_remove_studies.len() > 6 {
+                        let more = self.pending_remove_studies.len() - 6;
+                        ui.label(
+                            egui::RichText::new(crate::i18n::lf(
+                                "… and {more} more study(ies)",
+                                "… y {more} estudio(s) más",
+                                &[("more", &more)],
+                            ))
+                            .small()
+                            .color(crate::ui::theme::dim_text(ui)),
+                        );
+                    }
                 }
-                if count > 6 {
-                    let more = count - 6;
-                    ui.label(
-                        egui::RichText::new(crate::i18n::lf("… and {more} more study(ies)", "… y {more} estudio(s) más", &[("more", &more)]))
-                        .small()
-                        .color(crate::ui::theme::dim_text(ui)),
-                    );
-                }
-                ui.add_space(4.0);
-                let msg = if count == 1 {
-                    crate::i18n::lf("Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?", "¿Deseas eliminar este estudio solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?", &[("file_count", &file_count)])
-                } else { crate::i18n::lf("Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?", "¿Deseas eliminar estos {count} estudios solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?", &[("count", &count), ("file_count", &file_count)]) };
+
+                // Recompute live selection count & file count after any checkbox/choice clicks.
+                let live_uids: Vec<String> = if has_peers {
+                    self.pending_remove_patient_peers
+                        .iter()
+                        .filter(|p| p.checked)
+                        .map(|p| p.uid.clone())
+                        .collect()
+                } else {
+                    self.pending_remove_studies
+                        .iter()
+                        .map(|(u, _)| u.clone())
+                        .collect()
+                };
+                let live_count = live_uids.len();
+                let live_files: usize = live_uids.iter().map(|uid| self.study_file_count(uid)).sum();
+
+                ui.add_space(6.0);
+                let msg = if live_count == 0 {
+                    crate::i18n::l(
+                        "Select at least one study to remove.",
+                        "Selecciona al menos un estudio para eliminar.",
+                    )
+                    .to_string()
+                } else if live_count == 1 {
+                    crate::i18n::lf(
+                        "Do you want to remove this study from the library only, or also move its {file_count} file(s) to the Recycle Bin?",
+                        "¿Deseas eliminar este estudio solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?",
+                        &[("file_count", &live_files)],
+                    )
+                } else {
+                    crate::i18n::lf(
+                        "Do you want to remove these {count} studies from the library only, or also move their {file_count} file(s) to the Recycle Bin?",
+                        "¿Deseas eliminar estos {count} estudios solo de la biblioteca o también enviar sus {file_count} archivo(s) a la papelera?",
+                        &[("count", &live_count), ("file_count", &live_files)],
+                    )
+                };
                 ui.label(msg);
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     let lib_lbl = crate::i18n::l("Library Only", "Solo de la biblioteca");
                     let disk_lbl = crate::i18n::l("Move to Recycle Bin", "Enviar a la papelera");
                     let cancel_lbl = crate::i18n::l("Cancel", "Cancelar");
-                    if ui.button(lib_lbl).clicked() {
-                        action = Some(false);
-                    }
-                    if ui
-                        .button(
-                            egui::RichText::new(disk_lbl)
-                                .color(crate::ui::theme::error_color(ui)),
-                        )
-                        .clicked()
-                    {
-                        action = Some(true);
-                    }
+                    ui.add_enabled_ui(live_count > 0, |ui| {
+                        if ui.button(lib_lbl).clicked() {
+                            action = Some(false);
+                        }
+                        if ui
+                            .button(
+                                egui::RichText::new(disk_lbl)
+                                    .color(crate::ui::theme::error_color(ui)),
+                            )
+                            .clicked()
+                        {
+                            action = Some(true);
+                        }
+                    });
                     if ui.button(cancel_lbl).clicked() {
                         cancel = true;
                     }
                 });
             });
         if let Some(delete_files) = action {
-            let uids: Vec<String> = items.into_iter().map(|(u, _)| u).collect();
+            let uids: Vec<String> = if has_peers {
+                self.pending_remove_patient_peers
+                    .iter()
+                    .filter(|p| p.checked)
+                    .map(|p| p.uid.clone())
+                    .collect()
+            } else {
+                self.pending_remove_studies
+                    .iter()
+                    .map(|(u, _)| u.clone())
+                    .collect()
+            };
             self.pending_remove_studies.clear();
-            self.execute_remove_studies(&uids, delete_files);
+            self.pending_remove_patient_peers.clear();
+            if !uids.is_empty() {
+                self.execute_remove_studies(&uids, delete_files);
+            }
         } else if !open || cancel {
             self.pending_remove_studies.clear();
+            self.pending_remove_patient_peers.clear();
         }
     }
 

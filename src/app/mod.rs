@@ -747,6 +747,17 @@ pub(crate) enum TotalSegBgResult {
     ),
 }
 
+/// One study row offered in the Remove Study confirmation dialog when the same patient
+/// has multiple unprotected studies in the local library.
+#[derive(Debug, Clone)]
+pub(crate) struct RemovePatientStudyOption {
+    pub(crate) uid: String,
+    pub(crate) label: String,
+    pub(crate) date: String,
+    pub(crate) is_target: bool,
+    pub(crate) checked: bool,
+}
+
 /// Persistent 3D patient-space landmark (inspired by 3D Slicer Markups),
 /// rendered simultaneously across 2D slices, Orthogonal/Oblique MPR, and 3D VR.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -944,6 +955,7 @@ pub(crate) struct ViewerApp {
     pub(crate) photo_info: crate::photo_import::PictureInfo,
     pub(crate) photo_add_to_study: bool,
     pub(crate) pending_remove_studies: Vec<(String, String)>,
+    pub(crate) pending_remove_patient_peers: Vec<RemovePatientStudyOption>,
     pub(crate) selected_db_studies: std::collections::HashSet<String>,
     pub(crate) pending_clear_library: bool,
     pub(crate) calibrate_known_mm: String,
@@ -1616,6 +1628,7 @@ impl ViewerApp {
             photo_info: Default::default(),
             photo_add_to_study: false,
             pending_remove_studies: Vec::new(),
+            pending_remove_patient_peers: Vec::new(),
             selected_db_studies: std::collections::HashSet::new(),
             pending_clear_library: false,
             calibrate_known_mm: "100".to_string(),
@@ -8214,6 +8227,9 @@ impl ViewerApp {
         self.dragging_roi_handle = None;
         self.dragging_roi_body = None;
         self.drawing.clear();
+        self.drawing_lps.clear();
+        self.tool = Tool::Scroll;
+        self.spine_stamp.active = false;
         self.angle_pending = None;
         self.cobb_pending = None;
         self.arrow_edit_target = None;

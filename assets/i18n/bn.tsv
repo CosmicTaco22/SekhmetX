@@ -1667,3 +1667,13 @@ Window Level	উইন্ডো লেভেল
 Select pre-contrast…	প্রি-কনট্রাস্ট নির্বাচন করুন…
 Run 3D Subtraction (Pre − Post)	3D সাবট্রাকশন চালান (প্রি − পোস্ট)
 Smart Hanging (Auto-Arrange Phases / Sequences)	স্মার্ট হ্যাংগিং (ফেজ / সিকোয়েন্স স্বয়ংক্রিয়ভাবে সাজান)
+This patient also has a prior/other study locally. Which study do you want to remove?	এই রোগীর লোকাল লাইব্রেরিতে আরও একটি পূর্ববর্তী স্টাডি আছে। আপনি কোন স্টাডিটি মুছে ফেলতে চান?
+Only this study	শুধুমাত্র এই স্টাডিটি
+Both studies (this + prior)	উভয় স্টাডি (এটি + পূর্ববর্তী)
+Only the prior/other study	শুধুমাত্র পূর্ববর্তী/অন্য স্টাডিটি
+ (selected)	 (নির্বাচিত)
+ (prior/other)	 (পূর্ববর্তী/অন্য)
+This patient has {n} studies locally. Select which ones to remove:	এই রোগীর লোকাল লাইব্রেরিতে {n}টি স্টাডি আছে। কোনগুলো মুছে ফেলবেন তা নির্বাচন করুন:
+Select all	সব নির্বাচন করুন
+Only priors	শুধুমাত্র পূর্ববর্তীগুলো
+Select at least one study to remove.	মুছে ফেলার জন্য অন্তত একটি স্টাডি নির্বাচন করুন।

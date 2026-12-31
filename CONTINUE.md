@@ -2,8 +2,8 @@
 
 ## Where things stand
 
-- `master` is at **0.9.51** with tag **`v0.9.51`** released (live on GitHub Releases, Homebrew tap `CosmicTaco22/homebrew-sekhmetx`, Winget/Chocolatey workflows ready, and 11-language GitHub Pages website).
-- Branch `antigrav/sekhmetx-work` is ahead of `v0.9.51` with **all 5 reading-room upgrades (#2, #3, #4, #5, #1)** AND the **PET SUV computation fix (Issue #3)** completed, ready for owner testing or a **`v0.9.52`** release when approved.
+- `master` is at **0.9.52** with tag **`v0.9.52`** released (live on GitHub Releases, Homebrew tap `CosmicTaco22/homebrew-sekhmetx`, Winget/Chocolatey workflows ready, and 11-language GitHub Pages website).
+- Branch `antigrav/sekhmetx-work` is synced with `v0.9.52`.
 - `master` gets one combined commit per update only when the owner asks (see `HANDOFF.md`).
 
 ## Owner's rules for the next work
@@ -22,7 +22,7 @@
   - Unified Local AI Models Manager (`TotalSegmentator`, plus Beta packs `SynthSeg`, `MedSAM2`, `autoPET`, `BraTS`, Custom Local Models) with Reviewable AI Findings panel.
   - Windows 11 seamless native title bar matching app chrome, movable/resizable/scrollable Settings & modal windows, and Automatic CTA & MRA Angio Mode (Beta).
   - Standalone `publish-packages.yml` workflow & Winget/Chocolatey automation updates.
-- **Ahead of `v0.9.51` (ready for `v0.9.52` on owner approval):**
+- **0.9.52** (released in `v0.9.52`):
   1. **Customizable Mouse Buttons & PACS Profiles** (`src/settings.rs`, `src/app/viewport.rs`, `src/app/modals.rs`): 1-click presets (`SekhmetX / Horos`, `Philips IntelliSpace`, `Sectra`, `Carestream / Vue`, `GE Centricity`), per-button drag assignment (`Left`, `Right`, `Middle`, `Side Back`, `Side Forward`), scroll-wheel mode (`Scroll`, `Zoom`, `W/L`), and Invert Scroll — while preserving Left-drag for ROI drawing tools and macOS `Ctrl+Rotate`.
   2. **Smart Hanging Protocols** (`src/imaging/smart_hanging.rs`, `src/app/mod.rs`, `src/ui/toolbar.rs`, `src/app/modals.rs`): Automatic clinical arrangement with linked slices for Multi-Phase CT (`Non-Contrast → Arterial → Venous → Delayed`), Multi-Sequence Brain/Body MR (`T1 / T2 / FLAIR / DWI+ADC / T1+C / SWI`), and Multi-Kernel CT (`Soft Tissue / Lung / Bone` with matching W/L presets), auto-applied on open (toggleable in Settings) and available 1-click in the toolbar.
   3. **Automatic PACS / DICOMweb Prior-Study Prefetch** (`src/net/prefetch.rs`, `src/app/mod.rs`, `src/app/browser.rs`, `src/app/modals.rs`): Non-blocking background query across configured DIMSE PACS nodes & DICOMweb servers for the active patient's remote prior studies, deduplicated against local studies, surfaced with 1-click `☁ ↓ Retrieve` chips in the Library Priors bar (plus optional automatic background retrieval in Settings).
@@ -33,6 +33,9 @@
      - Fixed derived/re-reconstructed `START` PET series where `SeriesTime > AcquisitionTime` (previously inflated F-18 SUV by ~21% per 30 min): selects the earlier of `SeriesTime` and `AcquisitionTime` (`src/frame.rs`).
      - Fixed DICOM `DT` UTC timezone offsets (`+HHMM`/`-HHMM`/`Z` and dataset `TimezoneOffsetFromUTC (0008,0201)`): applies offsets accurately and rejects ambiguous mixed-clock timestamps (`src/imaging/suv.rs`).
      - Normalized multi-bed per-slice `suv_factor` values in `Volume3D::from_series_checked` so 3D MPR/MIP/PET Tumour Burden readings remain uniform across beds (`src/volume.rs`).
+  7. **Reading-Room Ergonomics:**
+     - **Auto-Switch to Scroll on Study Open** (`src/app/mod.rs`, `src/app/mpr_sync.rs`): opening or switching to a different study automatically resets the active tool to **Scroll** and clears unfinished drawings/stamps.
+     - **Smart Same-Patient Prior Delete Dialog** (`src/app/browser.rs`, `src/app/modals.rs`, `src/app/mod.rs`): when removing a study for a patient who has other unprotected local studies, offers 1-click **Only this study** / **Both studies** / **Only prior** (for 2 studies) or an interactive multi-study checklist (for 3+ studies).
 
 ## Next / Optional future items
 

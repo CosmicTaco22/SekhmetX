@@ -3093,6 +3093,79 @@ impl ViewerApp {
             ));
         }
         self.pending_remove_studies = list;
+        self.pending_remove_patient_peers.clear();
+        if self.pending_remove_studies.len() == 1
+            && let Some(ref idx) = self.index
+        {
+            let target_uid = &self.pending_remove_studies[0].0;
+            if let Some(target_st) = idx.studies.iter().find(|s| s.uid == *target_uid) {
+                let pkey = crate::study_marks::PreviousStudyRule::patient_key(&target_st.patient_id)
+                    .or_else(|| {
+                        crate::study_marks::PreviousStudyRule::patient_key(&target_st.patient_name)
+                    });
+                if let Some(ref mk) = pkey {
+                    let mut peers: Vec<crate::app::RemovePatientStudyOption> = idx
+                        .studies
+                        .iter()
+                        .filter(|other| {
+                            !self.protected_studies.contains(&other.uid)
+                                && crate::study_marks::PreviousStudyRule::patient_key(
+                                    &other.patient_id,
+                                )
+                                .or_else(|| {
+                                    crate::study_marks::PreviousStudyRule::patient_key(
+                                        &other.patient_name,
+                                    )
+                                })
+                                .as_deref()
+                                == Some(mk.as_str())
+                        })
+                        .map(|s| {
+                            let is_target = s.uid == *target_uid;
+                            let mod_str = s
+                                .series
+                                .first()
+                                .map(|se| se.modality.as_str())
+                                .unwrap_or("");
+                            let desc = if s.description.trim().is_empty() {
+                                if mod_str.is_empty() {
+                                    "Study".to_string()
+                                } else {
+                                    mod_str.to_string()
+                                }
+                            } else {
+                                s.description.trim().to_string()
+                            };
+                            let date_disp = if s.date.len() == 8 {
+                                format!("{}-{}-{}", &s.date[0..4], &s.date[4..6], &s.date[6..8])
+                            } else {
+                                s.date.clone()
+                            };
+                            let label = if date_disp.is_empty() {
+                                desc
+                            } else {
+                                format!("{date_disp} · {desc}")
+                            };
+                            crate::app::RemovePatientStudyOption {
+                                uid: s.uid.clone(),
+                                label,
+                                date: s.date.clone(),
+                                is_target,
+                                checked: is_target,
+                            }
+                        })
+                        .collect();
+                    if peers.len() >= 2 {
+                        peers.sort_by(|a, b| {
+                            b.date
+                                .cmp(&a.date)
+                                .then_with(|| b.is_target.cmp(&a.is_target))
+                        });
+                        self.pending_remove_patient_peers = peers;
+                    }
+                }
+            }
+        }
     }
 
     pub(crate) fn study_disk_paths(&self, uid: &str) -> Vec<std::path::PathBuf> {

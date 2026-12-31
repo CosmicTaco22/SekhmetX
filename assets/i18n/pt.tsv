@@ -1667,3 +1667,13 @@ Window Level	Nível de Janela
 Select pre-contrast…	Selecionar sem contraste…
 Run 3D Subtraction (Pre − Post)	Executar Subtração 3D (Pré − Pós)
 Smart Hanging (Auto-Arrange Phases / Sequences)	Penduramento Inteligente (Auto-organizar Fases / Sequências)
+This patient also has a prior/other study locally. Which study do you want to remove?	Este paciente também tem outro estudo anterior local. Qual estudo deseja remover?
+Only this study	Apenas este estudo
+Both studies (this + prior)	Ambos os estudos (este + anterior)
+Only the prior/other study	Apenas o estudo anterior/outro
+ (selected)	 (selecionado)
+ (prior/other)	 (anterior/outro)
+This patient has {n} studies locally. Select which ones to remove:	Este paciente tem {n} estudos locais. Selecione quais deseja remover:
+Select all	Selecionar todos
+Only priors	Apenas anteriores
+Select at least one study to remove.	Selecione pelo menos um estudo para remover.

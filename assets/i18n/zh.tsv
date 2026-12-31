@@ -1667,3 +1667,13 @@ Window Level	窗位
 Select pre-contrast…	选择平扫序列…
 Run 3D Subtraction (Pre − Post)	运行 3D 减影（平扫 − 增强）
 Smart Hanging (Auto-Arrange Phases / Sequences)	智能排片（自动排列期相 / 序列）
+This patient also has a prior/other study locally. Which study do you want to remove?	该患者在本地还有另一项历史检查。您想删除哪一项？
+Only this study	仅此检查
+Both studies (this + prior)	两项检查（此项 + 历史项）
+Only the prior/other study	仅历史/另一项检查
+ (selected)	（已选）
+ (prior/other)	（历史/其他）
+This patient has {n} studies locally. Select which ones to remove:	该患者在本地有 {n} 项检查。请选择要删除的项目：
+Select all	全选
+Only priors	仅历史检查
+Select at least one study to remove.	请至少选择一项要删除的检查。

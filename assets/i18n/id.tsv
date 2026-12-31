@@ -1667,3 +1667,13 @@ Window Level	Level Jendela
 Select pre-contrast…	Pilih seri pra-kontras…
 Run 3D Subtraction (Pre − Post)	Jalankan Subtraksi 3D (Pra − Pasca)
 Smart Hanging (Auto-Arrange Phases / Sequences)	Hanging Cerdas (Atur Otomatis Fase / Sekuens)
+This patient also has a prior/other study locally. Which study do you want to remove?	Pasien ini juga memiliki studi sebelumnya/lainnya secara lokal. Studi mana yang ingin Anda hapus?
+Only this study	Hanya studi ini
+Both studies (this + prior)	Kedua studi (ini + sebelumnya)
+Only the prior/other study	Hanya studi sebelumnya/lainnya
+ (selected)	 (dipilih)
+ (prior/other)	 (sebelumnya/lainnya)
+This patient has {n} studies locally. Select which ones to remove:	Pasien ini memiliki {n} studi secara lokal. Pilih mana yang akan dihapus:
+Select all	Pilih semua
+Only priors	Hanya studi sebelumnya
+Select at least one study to remove.	Pilih setidaknya satu studi untuk dihapus.

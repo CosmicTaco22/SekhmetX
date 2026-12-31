@@ -1667,3 +1667,13 @@ Window Level	Niveau de fenêtre
 Select pre-contrast…	Sélectionner sans contraste…
 Run 3D Subtraction (Pre − Post)	Lancer la soustraction 3D (Pré − Post)
 Smart Hanging (Auto-Arrange Phases / Sequences)	Affichage intelligent (Organiser phases / séquences)
+This patient also has a prior/other study locally. Which study do you want to remove?	Ce patient possède également un autre examen antérieur local. Quel examen souhaitez-vous supprimer ?
+Only this study	Uniquement cet examen
+Both studies (this + prior)	Les deux examens (celui-ci + antérieur)
+Only the prior/other study	Uniquement l'examen antérieur/autre
+ (selected)	 (sélectionné)
+ (prior/other)	 (antérieur/autre)
+This patient has {n} studies locally. Select which ones to remove:	Ce patient possède {n} examens locaux. Sélectionnez ceux à supprimer :
+Select all	Tout sélectionner
+Only priors	Uniquement antérieurs
+Select at least one study to remove.	Sélectionnez au moins un examen à supprimer.

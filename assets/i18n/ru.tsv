@@ -1667,3 +1667,13 @@ Window Level	Уровень окна
 Select pre-contrast…	Выбрать нативную серию…
 Run 3D Subtraction (Pre − Post)	Запустить 3D-субтракцию (До − После)
 Smart Hanging (Auto-Arrange Phases / Sequences)	Умный протокол (Авто-раскладка фаз / последовательностей)
+This patient also has a prior/other study locally. Which study do you want to remove?	У этого пациента есть ещё одно локальное исследование. Какое исследование удалить?
+Only this study	Только это исследование
+Both studies (this + prior)	Оба исследования (это + предыдущее)
+Only the prior/other study	Только предыдущее/другое исследование
+ (selected)	 (выбрано)
+ (prior/other)	 (предыдущее/другое)
+This patient has {n} studies locally. Select which ones to remove:	У этого пациента {n} локальных исследований. Выберите, какие удалить:
+Select all	Выбрать все
+Only priors	Только предыдущие
+Select at least one study to remove.	Выберите хотя бы одно исследование для удаления.

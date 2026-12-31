@@ -1667,3 +1667,13 @@ Window Level	Fensterlevel
 Select pre-contrast…	Nativserie wählen…
 Run 3D Subtraction (Pre − Post)	3D-Subtraktion starten (Prä − Post)
 Smart Hanging (Auto-Arrange Phases / Sequences)	Smart Hanging (Phasen / Sequenzen automatisch anordnen)
+This patient also has a prior/other study locally. Which study do you want to remove?	Dieser Patient hat lokal noch eine weitere/frühere Untersuchung. Welche möchten Sie entfernen?
+Only this study	Nur diese Untersuchung
+Both studies (this + prior)	Beide Untersuchungen (diese + vorherige)
+Only the prior/other study	Nur die vorherige/andere Untersuchung
+ (selected)	 (ausgewählt)
+ (prior/other)	 (vorherige/andere)
+This patient has {n} studies locally. Select which ones to remove:	Dieser Patient hat {n} lokale Untersuchungen. Wählen Sie aus, welche entfernt werden sollen:
+Select all	Alle auswählen
+Only priors	Nur Voraufnahmen
+Select at least one study to remove.	Wählen Sie mindestens eine Untersuchung zum Entfernen aus.

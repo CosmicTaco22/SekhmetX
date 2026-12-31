@@ -1667,3 +1667,13 @@ Window Level	ウィンドウレベル
 Select pre-contrast…	造影前シリーズを選択…
 Run 3D Subtraction (Pre − Post)	3Dサブトラクション実行（造影前 − 造影後）
 Smart Hanging (Auto-Arrange Phases / Sequences)	スマートハンギング（相・シーケンス自動配置）
+This patient also has a prior/other study locally. Which study do you want to remove?	この患者にはローカルに別の過去検査もあります。どの検査を削除しますか？
+Only this study	この検査のみ
+Both studies (this + prior)	両方の検査（これ＋過去）
+Only the prior/other study	過去/別の検査のみ
+ (selected)	（選択中）
+ (prior/other)	（過去/その他）
+This patient has {n} studies locally. Select which ones to remove:	この患者にはローカルに{n}件の検査があります。削除する項目を選択してください：
+Select all	すべて選択
+Only priors	過去検査のみ
+Select at least one study to remove.	削除する検査を少なくとも1件選択してください。
