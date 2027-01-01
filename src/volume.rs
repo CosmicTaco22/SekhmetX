@@ -679,6 +679,228 @@ impl Volume3D {
         self.voxels[idx] as f32 * self.voxel_scale + self.voxel_offset
     }
 
+    /// Checked integer voxel lookup with axes permuted so `ka` indexes `axis` (`0=X, 1=Y, 2=Z`).
+    #[inline]
+    fn voxel_perm_checked(&self, axis: usize, ka: i64, ku: i64, kv: i64) -> Option<f32> {
+        let (x, y, z) = match axis {
+            0 => (ka, ku, kv),
+            1 => (ku, ka, kv),
+            _ => (ku, kv, ka),
+        };
+        if x < 0
+            || y < 0
+            || z < 0
+            || (x as usize) >= self.width
+            || (y as usize) >= self.height
+            || (z as usize) >= self.depth
+        {
+            return None;
+        }
+        let idx = (z as usize) * (self.width * self.height) + (y as usize) * self.width + (x as usize);
+        Some(self.voxel_at(idx))
+    }
+
+    /// Project-before-interpolate (4-corner Global Shear-Warp) MIP (`is_min = false`) or MinIP
+    /// (`is_min = true`) along the LPS segment `[p_start_lps, p_end_lps]`.
+    ///
+    /// Sweeps integer voxel planes along the dominant ray axis on 4 globally-anchored sheared
+    /// lattice rays and bilinearly blends AFTER taking the per-ray extremum, eliminating the
+    /// concentric contour rings caused by trilinear-then-max on curved ribs, scapula, and vessels.
+    pub fn sample_slab_shear_warp_lps(
+        &self,
+        p_start_lps: [f64; 3],
+        p_end_lps: [f64; 3],
+        is_min: bool,
+    ) -> Option<f32> {
+        let p_start = self.lps_to_voxel(p_start_lps);
+        let p_end = self.lps_to_voxel(p_end_lps);
+        let diff = [
+            p_end[0] - p_start[0],
+            p_end[1] - p_start[1],
+            p_end[2] - p_start[2],
+        ];
+        let (ax, ay, az) = (diff[0].abs(), diff[1].abs(), diff[2].abs());
+        let (axis, u_axis, v_axis, dim_a) = if ax >= ay && ax >= az {
+            (0usize, 1usize, 2usize, self.width)
+        } else if ay >= az {
+            (1usize, 0usize, 2usize, self.height)
+        } else {
+            (2usize, 0usize, 1usize, self.depth)
+        };
+
+        if diff[axis].abs() < 1e-5 {
+            let mid = [
+                0.5 * (p_start_lps[0] + p_end_lps[0]),
+                0.5 * (p_start_lps[1] + p_end_lps[1]),
+                0.5 * (p_start_lps[2] + p_end_lps[2]),
+            ];
+            return self.sample_lps(mid);
+        }
+
+        let (pa, pb) = if p_start[axis] <= p_end[axis] {
+            (p_start, p_end)
+        } else {
+            (p_end, p_start)
+        };
+
+        let da = pb[axis] - pa[axis];
+        let su = (pb[u_axis] - pa[u_axis]) / da;
+        let sv = (pb[v_axis] - pa[v_axis]) / da;
+
+        let a_lo = pa[axis].max(0.0);
+        let a_hi = pb[axis].min((dim_a.saturating_sub(1)) as f64);
+        if a_hi < a_lo {
+            return None;
+        }
+
+        // Ultra-thin sub-voxel slab: seamlessly match trilinear endpoints.
+        if a_hi - a_lo < 0.75 {
+            let mid = [
+                0.5 * (p_start_lps[0] + p_end_lps[0]),
+                0.5 * (p_start_lps[1] + p_end_lps[1]),
+                0.5 * (p_start_lps[2] + p_end_lps[2]),
+            ];
+            let mut best: Option<f32> = None;
+            for pt in [p_start_lps, mid, p_end_lps] {
+                if let Some(v) = self.sample_lps(pt) {
+                    best = Some(match best {
+                        None => v,
+                        Some(b) => if is_min { b.min(v) } else { b.max(v) },
+                    });
+                }
+            }
+            return best;
+        }
+
+        let u_zero = pa[u_axis] - pa[axis] * su;
+        let v_zero = pa[v_axis] - pa[axis] * sv;
+        let u0 = u_zero.floor() as i64;
+        let v0 = v_zero.floor() as i64;
+        let tu = (u_zero - u0 as f64) as f32;
+        let tv = (v_zero - v0 as f64) as f32;
+
+        let k_first = a_lo.ceil() as i64;
+        let k_last = a_hi.floor() as i64;
+
+        let mut m = [if is_min { f32::INFINITY } else { f32::NEG_INFINITY }; 4];
+        let mut bk = [k_first; 4];
+        let mut hit = [false; 4];
+
+        let update = |m: &mut [f32; 4], bk: &mut [i64; 4], hit: &mut [bool; 4], idx: usize, val: f32, k: i64, track_k: bool| {
+            let better = if !hit[idx] {
+                true
+            } else if is_min {
+                val < m[idx]
+            } else {
+                val > m[idx]
+            };
+            if better {
+                m[idx] = val;
+                if track_k {
+                    bk[idx] = k;
+                }
+                hit[idx] = true;
+            }
+        };
+
+        for k in k_first..=k_last {
+            let fk = k as f64;
+            let uu0 = u0 + (fk * su + 0.5).floor() as i64;
+            let vv0 = v0 + (fk * sv + 0.5).floor() as i64;
+            if let Some(c) = self.voxel_perm_checked(axis, k, uu0, vv0) {
+                update(&mut m, &mut bk, &mut hit, 0, c, k, true);
+            }
+            if let Some(c) = self.voxel_perm_checked(axis, k, uu0 + 1, vv0) {
+                update(&mut m, &mut bk, &mut hit, 1, c, k, true);
+            }
+            if let Some(c) = self.voxel_perm_checked(axis, k, uu0, vv0 + 1) {
+                update(&mut m, &mut bk, &mut hit, 2, c, k, true);
+            }
+            if let Some(c) = self.voxel_perm_checked(axis, k, uu0 + 1, vv0 + 1) {
+                update(&mut m, &mut bk, &mut hit, 3, c, k, true);
+            }
+        }
+
+        // Per-corner 1D overshoot-safe Keys cubic (a = -0.65) peak/trough recovery along each
+        // sheared corner ray eliminates residual mid-voxel (x = n + 0.5) Gaussian cortical dips
+        // that otherwise appear as faint closed bullseye contours at the apex of curved ribs.
+        let keys65_seg = |q0: f32, q1: f32, q2: f32, q3: f32, best: f32| -> f32 {
+            let c25 = -0.09140625 * q0 + 0.87421875 * q1 + 0.24765625 * q2 - 0.03046875 * q3;
+            let c50 = -0.08125 * (q0 + q3) + 0.58125 * (q1 + q2);
+            let c75 = -0.03046875 * q0 + 0.24765625 * q1 + 0.87421875 * q2 - 0.09140625 * q3;
+            if is_min {
+                let lo_mid = q1.min(q2);
+                let allow_lo = lo_mid - 0.20 * (q0.min(q3) - lo_mid).max(0.0);
+                best.min(c25.min(c50).min(c75).max(allow_lo))
+            } else {
+                let hi_mid = q1.max(q2);
+                let allow_hi = hi_mid + 0.20 * (hi_mid - q0.max(q3)).max(0.0);
+                best.max(c25.max(c50).max(c75).min(allow_hi))
+            }
+        };
+        if k_last - k_first >= 3 {
+            for (idx, (du, dv)) in [(0i64, 0i64), (1, 0), (0, 1), (1, 1)].into_iter().enumerate() {
+                if !hit[idx] {
+                    continue;
+                }
+                let kp = bk[idx];
+                let mut q = [None; 5];
+                q[2] = Some(m[idx]);
+                for (qi, dk) in [(0usize, -2i64), (1, -1), (3, 1), (4, 2)] {
+                    let kk = kp + dk;
+                    if kk >= k_first && kk <= k_last {
+                        let fk = kk as f64;
+                        let uu = u0 + du + (fk * su + 0.5).floor() as i64;
+                        let vv = v0 + dv + (fk * sv + 0.5).floor() as i64;
+                        q[qi] = self.voxel_perm_checked(axis, kk, uu, vv);
+                    }
+                }
+                for seg in 0..2 {
+                    if let (Some(q0), Some(q1), Some(q2), Some(q3)) =
+                        (q[seg], q[seg + 1], q[seg + 2], q[seg + 3])
+                    {
+                        m[idx] = keys65_seg(q0, q1, q2, q3, m[idx]);
+                    }
+                }
+            }
+        }
+
+        // Linearly interpolated slab endpoints at a_lo and a_hi keep thin->thick transitions continuous.
+        let max_ka = (dim_a.saturating_sub(1)) as i64;
+        for a_end in [a_lo, a_hi] {
+            let ka0 = a_end.floor() as i64;
+            let ka1 = (ka0 + 1).min(max_ka);
+            let ta = (a_end - ka0 as f64) as f32;
+            let uu0_0 = u0 + ((ka0 as f64) * su + 0.5).floor() as i64;
+            let vv0_0 = v0 + ((ka0 as f64) * sv + 0.5).floor() as i64;
+            let uu0_1 = u0 + ((ka1 as f64) * su + 0.5).floor() as i64;
+            let vv0_1 = v0 + ((ka1 as f64) * sv + 0.5).floor() as i64;
+
+            for (idx, (du, dv)) in [(0, 0), (1, 0), (0, 1), (1, 1)].into_iter().enumerate() {
+                if let (Some(c0), Some(c1)) = (
+                    self.voxel_perm_checked(axis, ka0, uu0_0 + du, vv0_0 + dv),
+                    self.voxel_perm_checked(axis, ka1, uu0_1 + du, vv0_1 + dv),
+                ) {
+                    update(&mut m, &mut bk, &mut hit, idx, c0 + ta * (c1 - c0), ka0, false);
+                }
+            }
+        }
+
+        let w00 = if hit[0] { (1.0 - tu) * (1.0 - tv) } else { 0.0 };
+        let w10 = if hit[1] { tu * (1.0 - tv) } else { 0.0 };
+        let w01 = if hit[2] { (1.0 - tu) * tv } else { 0.0 };
+        let w11 = if hit[3] { tu * tv } else { 0.0 };
+        let wsum = w00 + w10 + w01 + w11;
+        if wsum <= 1e-6 {
+            return None;
+        }
+        let acc = (if hit[0] { m[0] * w00 } else { 0.0 })
+            + (if hit[1] { m[1] * w10 } else { 0.0 })
+            + (if hit[2] { m[2] * w01 } else { 0.0 })
+            + (if hit[3] { m[3] * w11 } else { 0.0 });
+        Some(acc / wsum)
+    }
+
     /// Background air value used outside the volume bounds during oblique reslicing.
     pub fn background_value(&self) -> f32 {
         self.full_window.level - 0.5 * self.full_window.width
@@ -918,31 +1140,34 @@ impl Volume3D {
             None
         };
 
-        // Precompute thick-slab normal offsets at ~0.40 voxel spacing along `plane.normal`
-        // (up to 256 steps) so CPU-rendered thick MIPs match the smooth GPU path without banding.
-        let (slab_offsets, slab_half_mm): (Vec<f64>, f64) =
-            if plane.slab_mode != SlabMode::Thin && plane.slab_thickness_mm > out_sp {
-                let vox_orig = self.lps_to_voxel(top_left_lps);
-                let normal_vox = sub3(
-                    self.lps_to_voxel(add3(top_left_lps, plane.normal)),
-                    vox_orig,
-                );
-                let normal_vox_per_mm = (normal_vox[0] * normal_vox[0]
-                    + normal_vox[1] * normal_vox[1]
-                    + normal_vox[2] * normal_vox[2])
-                    .sqrt()
-                    .max(1e-6);
-                let step_mm = (0.40 / normal_vox_per_mm).clamp(0.20, 0.60);
-                let half_slab = 0.5 * plane.slab_thickness_mm;
-                let steps = ((plane.slab_thickness_mm / step_mm).ceil() as usize).clamp(3, 256);
-                let actual_step = plane.slab_thickness_mm / (steps - 1) as f64;
-                let offs = (0..steps)
-                    .map(|i| -half_slab + (i as f64) * actual_step)
-                    .collect();
-                (offs, half_slab)
-            } else {
-                (Vec::new(), 0.0)
-            };
+        // Thick-slab projection setup: MIP/MinIP use single-pass 4-corner Global Shear-Warp
+        // along [−half_slab, +half_slab]; Mean precomputes ~0.40-voxel offsets along `plane.normal`.
+        let use_slab = plane.slab_mode != SlabMode::Thin && plane.slab_thickness_mm > out_sp;
+        let slab_half_mm = if use_slab {
+            0.5 * plane.slab_thickness_mm
+        } else {
+            0.0
+        };
+        let slab_offsets: Vec<f64> = if use_slab && plane.slab_mode == SlabMode::Mean {
+            let vox_orig = self.lps_to_voxel(top_left_lps);
+            let normal_vox = sub3(
+                self.lps_to_voxel(add3(top_left_lps, plane.normal)),
+                vox_orig,
+            );
+            let normal_vox_per_mm = (normal_vox[0] * normal_vox[0]
+                + normal_vox[1] * normal_vox[1]
+                + normal_vox[2] * normal_vox[2])
+                .sqrt()
+                .max(1e-6);
+            let step_mm = (0.40 / normal_vox_per_mm).clamp(0.20, 0.60);
+            let steps = ((plane.slab_thickness_mm / step_mm).ceil() as usize).clamp(3, 256);
+            let actual_step = plane.slab_thickness_mm / (steps - 1) as f64;
+            (0..steps)
+                .map(|i| -slab_half_mm + (i as f64) * actual_step)
+                .collect()
+        } else {
+            Vec::new()
+        };
 
         let pixels = if let Some(z_idx) = exact_native_slice {
             let slice_len = self.width * self.height;
@@ -1003,7 +1228,7 @@ impl Volume3D {
                     let row_start = add3(top_left_lps, scale3(v_step, y as f64));
                     for (x, dst) in row_buf.iter_mut().enumerate() {
                         let pt = add3(row_start, scale3(u_step, x as f64));
-                        if slab_offsets.is_empty() {
+                        if !use_slab {
                             if let Some(val) = sample_hybrid(pt) {
                                 *dst = val;
                             }
@@ -1014,142 +1239,30 @@ impl Volume3D {
                                         *dst = val;
                                     }
                                 }
-                                SlabMode::Mip => {
-                                    let mut best = f32::MIN;
-                                    let mut best_off = 0.0f64;
-                                    let mut any = false;
-                                    for &off in &slab_offsets {
-                                        if let Some(val) = sample_hybrid(add3(pt, scale3(normal, off))) {
-                                            if !any || val > best {
-                                                best = val;
-                                                best_off = off;
-                                            }
-                                            any = true;
+                                SlabMode::Mip | SlabMode::MinIp => {
+                                    let is_min = slab_mode == SlabMode::MinIp;
+                                    let p_start = add3(pt, scale3(normal, -slab_half_mm));
+                                    let p_end = add3(pt, scale3(normal, slab_half_mm));
+                                    if sources.len() == 1 {
+                                        if let Some(val) =
+                                            self.sample_slab_shear_warp_lps(p_start, p_end, is_min)
+                                        {
+                                            *dst = val;
                                         }
-                                    }
-                                    if any {
-                                        // Refine along exact integer voxel planes along the dominant ray
-                                        // axis with overshoot-safe Catmull-Rom cubic reconstruction so
-                                        // thin 1–2 voxel curved ribs never dip at mid-voxel phase (x=n+0.5).
-                                        let v_orig = self.lps_to_voxel(pt);
-                                        let v_dir = sub3(self.lps_to_voxel(add3(pt, normal)), v_orig);
-                                        let axis = if v_dir[0].abs() >= v_dir[1].abs() && v_dir[0].abs() >= v_dir[2].abs() {
-                                            0
-                                        } else if v_dir[1].abs() >= v_dir[2].abs() {
-                                            1
-                                        } else {
-                                            2
-                                        };
-                                        let da = v_dir[axis];
-                                        if da.abs() > 1e-6 {
-                                            let peak_coord = v_orig[axis] + best_off * da;
-                                            let k0 = peak_coord.floor() as i64;
-                                            let mut vals = [0.0f32; 5];
-                                            let mut ok = [false; 5];
-                                            for (idx, dk) in (-2i64..=2i64).enumerate() {
-                                                let off_k = ((k0 + dk) as f64 - v_orig[axis]) / da;
-                                                if off_k >= -slab_half_mm && off_k <= slab_half_mm
-                                                    && let Some(vk) = sample_hybrid(add3(pt, scale3(normal, off_k)))
-                                                {
-                                                    vals[idx] = vk;
-                                                    ok[idx] = true;
-                                                    if vk > best {
-                                                        best = vk;
-                                                    }
-                                                }
-                                            }
-                                            // Evaluate overshoot-safe Catmull-Rom on [k0-1, k0] and [k0, k0+1].
-                                            for seg in 0..2 {
-                                                if ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3] {
-                                                    let (p0, p1, p2, p3) = (
-                                                        vals[seg],
-                                                        vals[seg + 1],
-                                                        vals[seg + 2],
-                                                        vals[seg + 3],
-                                                    );
-                                                    let hi_mid = p1.max(p2);
-                                                    let allow_hi = hi_mid + 0.25 * (hi_mid - p0.max(p3)).max(0.0);
-                                                    for &t in &[0.25f32, 0.5, 0.75] {
-                                                        let t2 = t * t;
-                                                        let t3 = t2 * t;
-                                                        let c = 0.5
-                                                            * ((2.0 * p1)
-                                                                + (-p0 + p2) * t
-                                                                + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
-                                                                + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3);
-                                                        best = best.max(c.min(allow_hi));
-                                                    }
-                                                }
+                                    } else {
+                                        let mut w_sum = 0.0f32;
+                                        let mut v_sum = 0.0f32;
+                                        for &(vol, w) in &sources {
+                                            if let Some(val) =
+                                                vol.sample_slab_shear_warp_lps(p_start, p_end, is_min)
+                                            {
+                                                v_sum += val * w;
+                                                w_sum += w;
                                             }
                                         }
-                                        *dst = best;
-                                    }
-                                }
-                                SlabMode::MinIp => {
-                                    let mut best = f32::MAX;
-                                    let mut best_off = 0.0f64;
-                                    let mut any = false;
-                                    for &off in &slab_offsets {
-                                        if let Some(val) = sample_hybrid(add3(pt, scale3(normal, off))) {
-                                            if !any || val < best {
-                                                best = val;
-                                                best_off = off;
-                                            }
-                                            any = true;
+                                        if w_sum > 0.0 {
+                                            *dst = v_sum / w_sum;
                                         }
-                                    }
-                                    if any {
-                                        let v_orig = self.lps_to_voxel(pt);
-                                        let v_dir = sub3(self.lps_to_voxel(add3(pt, normal)), v_orig);
-                                        let axis = if v_dir[0].abs() >= v_dir[1].abs() && v_dir[0].abs() >= v_dir[2].abs() {
-                                            0
-                                        } else if v_dir[1].abs() >= v_dir[2].abs() {
-                                            1
-                                        } else {
-                                            2
-                                        };
-                                        let da = v_dir[axis];
-                                        if da.abs() > 1e-6 {
-                                            let peak_coord = v_orig[axis] + best_off * da;
-                                            let k0 = peak_coord.floor() as i64;
-                                            let mut vals = [0.0f32; 5];
-                                            let mut ok = [false; 5];
-                                            for (idx, dk) in (-2i64..=2i64).enumerate() {
-                                                let off_k = ((k0 + dk) as f64 - v_orig[axis]) / da;
-                                                if off_k >= -slab_half_mm && off_k <= slab_half_mm
-                                                    && let Some(vk) = sample_hybrid(add3(pt, scale3(normal, off_k)))
-                                                {
-                                                    vals[idx] = vk;
-                                                    ok[idx] = true;
-                                                    if vk < best {
-                                                        best = vk;
-                                                    }
-                                                }
-                                            }
-                                            for seg in 0..2 {
-                                                if ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3] {
-                                                    let (p0, p1, p2, p3) = (
-                                                        vals[seg],
-                                                        vals[seg + 1],
-                                                        vals[seg + 2],
-                                                        vals[seg + 3],
-                                                    );
-                                                    let lo_mid = p1.min(p2);
-                                                    let allow_lo = lo_mid - 0.25 * (p0.min(p3) - lo_mid).max(0.0);
-                                                    for &t in &[0.25f32, 0.5, 0.75] {
-                                                        let t2 = t * t;
-                                                        let t3 = t2 * t;
-                                                        let c = 0.5
-                                                            * ((2.0 * p1)
-                                                                + (-p0 + p2) * t
-                                                                + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
-                                                                + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3);
-                                                        best = best.min(c.max(allow_lo));
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        *dst = best;
                                     }
                                 }
                                 SlabMode::Mean => {
@@ -3709,6 +3822,223 @@ mod tests {
         assert!(
             min_peak > 900.0 && (max_peak - min_peak) < 85.0,
             "expected smooth stripe-free cortical peak across 50 mm MIP, got range {min_peak:.1}..{max_peak:.1}"
+        );
+    }
+
+    #[test]
+    fn anisotropic_curved_rib_2d_mip_has_no_concentric_striping() {
+        // Realistic anisotropic chest CT (0.7 x 0.7 x 2.5 mm) with a curved hollow rib
+        // sloping across axial slices AND arching strongly in X(Y, Z).
+        let (w, h, d) = (64usize, 96usize, 28usize);
+        let (dx, dy, dz) = (0.7_f64, 0.7_f64, 2.5_f64);
+        let cy = 0.5 * (h - 1) as f64 * dy;
+        let cz = 0.5 * (d - 1) as f64 * dz;
+        let mut frames = Vec::with_capacity(d);
+        let mut slices = Vec::with_capacity(d);
+        for z in 0..d {
+            let zm = z as f64 * dz;
+            let mut pix = vec![-750.0_f32; w * h];
+            for y in 0..h {
+                let ym = y as f64 * dy;
+                let yn = (ym - cy) / (0.5 * h as f64 * dy);
+                let wall_x = 12.0 + 22.0 * (1.0 - 0.75 * yn * yn).max(0.0);
+                let rib_zc = cz + 0.30 * (ym - cy);
+                for x in 0..w {
+                    let xm = x as f64 * dx;
+                    let dz_r = (zm - rib_zc) / 6.0;
+                    let dx_r = (xm - wall_x) / 3.0;
+                    let r = (dz_r * dz_r + dx_r * dx_r).sqrt();
+                    if (0.65..=1.0).contains(&r) {
+                        pix[y * w + x] = 1000.0;
+                    } else if r < 0.65 {
+                        pix[y * w + x] = 150.0;
+                    }
+                }
+            }
+            let orig = [0.0, 0.0, zm];
+            frames.push(Arc::new(Frame {
+                width: w as u32,
+                height: h as u32,
+                pixels: Pixels::Gray(pix),
+                stored_window: Some(Window::new(300.0, 1500.0)),
+                full_window: Window::new(125.0, 1750.0),
+                bits_window: None,
+                inverts: false,
+                voi_lut_applied: false,
+                slope: 1.0,
+                spacing: Some((dx, dy)),
+                pixel_ratio: 1.0,
+                origin: Some(orig),
+                orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                is_3d_plane: true,
+                frame_of_reference_uid: Some("FOR-ANISO-RIB".to_string()),
+                slice_thickness: Some(dz),
+                slice_location: Some(zm),
+                value_unit: "HU",
+                suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
+            }));
+            slices.push(crate::dicom_index::SliceRef {
+                path: std::path::PathBuf::from(format!("aniso_rib_{z}.dcm")),
+                frame: 0,
+                instance: (z + 1) as i64,
+                position: Some(orig),
+                orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                is_3d_plane: true,
+                spacing: Some((dx, dy)),
+                slice_location: Some(zm),
+                frame_of_reference_uid: Some("FOR-ANISO-RIB".to_string()),
+            });
+        }
+        let series = Series {
+            uid: "aniso-rib-mip".into(),
+            number: 1,
+            description: "AnisoRibMIP".into(),
+            modality: "CT".into(),
+            rows: h as u32,
+            columns: w as u32,
+            slices,
+            normal: Some([0.0, 0.0, 1.0]),
+            dominant_plane: crate::dicom_index::DominantPlane::Axial,
+            frame_of_reference_uid: Some("FOR-ANISO-RIB".to_string()),
+            ..Default::default()
+        };
+        let vol = Volume3D::from_series(&series, &frames).unwrap();
+
+        // 1) Pure sagittal 50 mm MIP across the entire 2D rib face (spanning many Z slices).
+        let mut sag = MprPlane3D::sagittal(vol.center_lps);
+        sag.slab_mode = SlabMode::Mip;
+        sag.slab_thickness_mm = 50.0;
+        let mip_sag = vol.reslice_plane(&[], &sag);
+        let Pixels::Gray(ref pix_sag) = mip_sag.pixels else {
+            panic!("expected grayscale MIP");
+        };
+        let mut bone_sag: Vec<f32> = pix_sag.iter().copied().filter(|&v| v > 400.0).collect();
+        bone_sag.sort_by(|a, b| a.total_cmp(b));
+        assert!(bone_sag.len() > 200, "expected substantial rib projection");
+        let p25_sag = bone_sag[bone_sag.len() / 4];
+        let med_sag = bone_sag[bone_sag.len() / 2];
+        assert!(
+            med_sag >= 995.0 && p25_sag >= 920.0,
+            "sagittal 50 mm MIP on anisotropic curved rib should have no concentric dips: p25={p25_sag:.1}, med={med_sag:.1}"
+        );
+
+        // 2) Oblique (18 deg yaw + 10 deg pitch) 50 mm MIP across the curved rib.
+        let mut obl = MprPlane3D::sagittal(vol.center_lps);
+        let (sp, cp) = 10.0_f64.to_radians().sin_cos();
+        let n_p = normalize3(add3(scale3(obl.normal, cp), scale3(obl.v_axis, sp)));
+        let v_p = normalize3(sub3(scale3(obl.v_axis, cp), scale3(obl.normal, sp)));
+        obl.normal = n_p;
+        obl.v_axis = v_p;
+        let (sy, cy_a) = 18.0_f64.to_radians().sin_cos();
+        let n_new = normalize3(add3(scale3(obl.normal, cy_a), scale3(obl.u_axis, sy)));
+        let u_new = normalize3(sub3(scale3(obl.u_axis, cy_a), scale3(obl.normal, sy)));
+        obl.normal = n_new;
+        obl.u_axis = u_new;
+        obl.slab_mode = SlabMode::Mip;
+        obl.slab_thickness_mm = 50.0;
+        let mip_obl = vol.reslice_plane(&[], &obl);
+        let Pixels::Gray(ref pix_obl) = mip_obl.pixels else {
+            panic!("expected grayscale oblique MIP");
+        };
+        let mut bone_obl: Vec<f32> = pix_obl.iter().copied().filter(|&v| v > 400.0).collect();
+        bone_obl.sort_by(|a, b| a.total_cmp(b));
+        assert!(bone_obl.len() > 200, "expected substantial oblique rib projection");
+        let p25_obl = bone_obl[bone_obl.len() / 4];
+        let med_obl = bone_obl[bone_obl.len() / 2];
+        assert!(
+            med_obl >= 995.0 && p25_obl >= 900.0,
+            "oblique 50 mm MIP on anisotropic curved rib should have no concentric dips: p25={p25_obl:.1}, med={med_obl:.1}"
+        );
+    }
+
+    #[test]
+    fn thick_slab_minip_preserves_curved_airway_without_striping() {
+        let (w, h, d) = (48usize, 64usize, 24usize);
+        let (dx, dy, dz) = (0.7_f64, 0.7_f64, 2.5_f64);
+        let cy = 0.5 * (h - 1) as f64 * dy;
+        let cz = 0.5 * (d - 1) as f64 * dz;
+        let mut frames = Vec::with_capacity(d);
+        let mut slices = Vec::with_capacity(d);
+        for z in 0..d {
+            let zm = z as f64 * dz;
+            let mut pix = vec![40.0_f32; w * h];
+            for y in 0..h {
+                let ym = y as f64 * dy;
+                let yn = (ym - cy) / (0.5 * h as f64 * dy);
+                let air_x = 12.0 + 10.0 * (1.0 - 0.8 * yn * yn).max(0.0);
+                let air_z = cz + 0.25 * (ym - cy);
+                for x in 0..w {
+                    let xm = x as f64 * dx;
+                    let dist2 = (xm - air_x).powi(2) + (zm - air_z).powi(2);
+                    if dist2 <= 2.4 * 2.4 {
+                        pix[y * w + x] = -950.0;
+                    }
+                }
+            }
+            let orig = [0.0, 0.0, zm];
+            frames.push(Arc::new(Frame {
+                width: w as u32,
+                height: h as u32,
+                pixels: Pixels::Gray(pix),
+                stored_window: Some(Window::new(-500.0, 1500.0)),
+                full_window: Window::new(-455.0, 1000.0),
+                bits_window: None,
+                inverts: false,
+                voi_lut_applied: false,
+                slope: 1.0,
+                spacing: Some((dx, dy)),
+                pixel_ratio: 1.0,
+                origin: Some(orig),
+                orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                is_3d_plane: true,
+                frame_of_reference_uid: Some("FOR-AIRWAY".to_string()),
+                slice_thickness: Some(dz),
+                slice_location: Some(zm),
+                value_unit: "HU",
+                suv_factor: None,
+                scale_basis: crate::scale_basis::ScaleBasis::PatientPlane,
+            }));
+            slices.push(crate::dicom_index::SliceRef {
+                path: std::path::PathBuf::from(format!("airway_{z}.dcm")),
+                frame: 0,
+                instance: (z + 1) as i64,
+                position: Some(orig),
+                orientation: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                is_3d_plane: true,
+                spacing: Some((dx, dy)),
+                slice_location: Some(zm),
+                frame_of_reference_uid: Some("FOR-AIRWAY".to_string()),
+            });
+        }
+        let series = Series {
+            uid: "airway-minip".into(),
+            number: 1,
+            description: "AirwayMinIP".into(),
+            modality: "CT".into(),
+            rows: h as u32,
+            columns: w as u32,
+            slices,
+            normal: Some([0.0, 0.0, 1.0]),
+            dominant_plane: crate::dicom_index::DominantPlane::Axial,
+            frame_of_reference_uid: Some("FOR-AIRWAY".to_string()),
+            ..Default::default()
+        };
+        let vol = Volume3D::from_series(&series, &frames).unwrap();
+        let mut plane = MprPlane3D::sagittal(vol.center_lps);
+        plane.slab_mode = SlabMode::MinIp;
+        plane.slab_thickness_mm = 30.0;
+        let minip = vol.reslice_plane(&[], &plane);
+        let Pixels::Gray(ref pix) = minip.pixels else {
+            panic!("expected grayscale MinIP");
+        };
+        let mut dark: Vec<f32> = pix.iter().copied().filter(|&v| v < -300.0).collect();
+        dark.sort_by(|a, b| a.total_cmp(b));
+        assert!(dark.len() > 80, "expected substantial curved airway projection");
+        let med_dark = dark[dark.len() / 2];
+        assert!(
+            med_dark <= -940.0,
+            "30 mm MinIP on curved airway should preserve full air lumen without slice striping: med={med_dark:.1}"
         );
     }
 

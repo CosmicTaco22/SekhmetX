@@ -214,6 +214,296 @@ fn sample_trilinear_3d(vox: vec3<f32>) -> vec2<f32> {
     return vec2<f32>(mix(c0, c1, tz), 1.0);
 }
 
+fn load_vox_perm_checked(axis: i32, ka: i32, ku: i32, kv: i32) -> vec2<f32> {
+    var x: i32;
+    var y: i32;
+    var z: i32;
+    if axis == 0 {
+        x = ka;
+        y = ku;
+        z = kv;
+    } else if axis == 1 {
+        x = ku;
+        y = ka;
+        z = kv;
+    } else {
+        x = ku;
+        y = kv;
+        z = ka;
+    }
+    if x < 0 || y < 0 || z < 0 || x >= i32(u.vol_w) || y >= i32(u.vol_h) || z >= i32(u.vol_d) {
+        return vec2<f32>(0.0, 0.0);
+    }
+    return vec2<f32>(load_vox(x, y, z), 1.0);
+}
+
+fn keys65_seg_ext(q0: f32, q1: f32, q2: f32, q3: f32, best: f32, is_min: bool) -> f32 {
+    let c25 = -0.09140625 * q0 + 0.87421875 * q1 + 0.24765625 * q2 - 0.03046875 * q3;
+    let c50 = -0.08125 * (q0 + q3) + 0.58125 * (q1 + q2);
+    let c75 = -0.03046875 * q0 + 0.24765625 * q1 + 0.87421875 * q2 - 0.09140625 * q3;
+    if is_min {
+        let lo_mid = min(q1, q2);
+        let allow_lo = lo_mid - 0.20 * max(min(q0, q3) - lo_mid, 0.0);
+        return min(best, max(min(c25, min(c50, c75)), allow_lo));
+    }
+    let hi_mid = max(q1, q2);
+    let allow_hi = hi_mid + 0.20 * max(hi_mid - max(q0, q3), 0.0);
+    return max(best, min(max(c25, max(c50, c75)), allow_hi));
+}
+
+fn refine_corner_3d(
+    axis: i32,
+    kp: i32,
+    k_first: i32,
+    k_last: i32,
+    iu: i32,
+    iv: i32,
+    su: f32,
+    sv: f32,
+    cur: f32,
+    is_min: bool,
+) -> f32 {
+    if k_last - k_first < 3 {
+        return cur;
+    }
+    var q: array<f32, 5>;
+    var ok: array<bool, 5>;
+    q[2] = cur;
+    ok[2] = true;
+    for (var qi: i32 = 0; qi < 5; qi = qi + 1) {
+        if qi == 2 {
+            continue;
+        }
+        let kk = kp + (qi - 2);
+        if kk >= k_first && kk <= k_last {
+            let fk = f32(kk);
+            let s = load_vox_perm_checked(
+                axis,
+                kk,
+                iu + i32(floor(fk * su + 0.5)),
+                iv + i32(floor(fk * sv + 0.5)),
+            );
+            q[qi] = s.x;
+            ok[qi] = s.y > 0.5;
+        } else {
+            q[qi] = 0.0;
+            ok[qi] = false;
+        }
+    }
+    var out = cur;
+    if ok[0] && ok[1] && ok[2] && ok[3] {
+        out = keys65_seg_ext(q[0], q[1], q[2], q[3], out, is_min);
+    }
+    if ok[1] && ok[2] && ok[3] && ok[4] {
+        out = keys65_seg_ext(q[1], q[2], q[3], q[4], out, is_min);
+    }
+    return out;
+}
+
+// Project-before-interpolate (4-corner Global Shear-Warp + 1D Keys-0.65 peak recovery) MIP / MinIP.
+// Standard ray-marching evaluates trilinear interpolation BEFORE taking max/min, which
+// averages thin curved rib cortices (or airways) with adjacent lung/marrow across shifted
+// voxel columns and axial slices and produces severe concentric contour rings.
+// Sweeping integer planes along the dominant voxel axis on 4 globally-anchored sheared
+// lattice rays, recovering sub-voxel Gaussian peaks per corner ray, and bilinearly blending
+// AFTER max/min eliminates all concentric rings across isotropic, anisotropic, orthogonal,
+// and arbitrary oblique slabs.
+fn sample_slab_shear_warp(p_start: vec3<f32>, p_end: vec3<f32>, is_min: bool) -> f32 {
+    let diff = p_end - p_start;
+    let ad = abs(diff);
+    var axis: i32 = 2;
+    var pa_a: f32 = p_start.z;
+    var pb_a: f32 = p_end.z;
+    var pa_u: f32 = p_start.x;
+    var pb_u: f32 = p_end.x;
+    var pa_v: f32 = p_start.y;
+    var pb_v: f32 = p_end.y;
+    var dim_a: i32 = i32(u.vol_d);
+    if ad.x >= ad.y && ad.x >= ad.z {
+        axis = 0;
+        pa_a = p_start.x;
+        pb_a = p_end.x;
+        pa_u = p_start.y;
+        pb_u = p_end.y;
+        pa_v = p_start.z;
+        pb_v = p_end.z;
+        dim_a = i32(u.vol_w);
+    } else if ad.y >= ad.z {
+        axis = 1;
+        pa_a = p_start.y;
+        pb_a = p_end.y;
+        pa_u = p_start.x;
+        pb_u = p_end.x;
+        pa_v = p_start.z;
+        pb_v = p_end.z;
+        dim_a = i32(u.vol_h);
+    }
+
+    if abs(pb_a - pa_a) < 1e-5 {
+        return sample_trilinear_3d(0.5 * (p_start + p_end)).x;
+    }
+
+    if pa_a > pb_a {
+        let ta_tmp = pa_a; pa_a = pb_a; pb_a = ta_tmp;
+        let tu_tmp = pa_u; pa_u = pb_u; pb_u = tu_tmp;
+        let tv_tmp = pa_v; pa_v = pb_v; pb_v = tv_tmp;
+    }
+
+    let da = pb_a - pa_a;
+    let su = (pb_u - pa_u) / da;
+    let sv = (pb_v - pa_v) / da;
+
+    let a_lo = max(pa_a, 0.0);
+    let a_hi = min(pb_a, f32(dim_a - 1));
+    if a_hi < a_lo {
+        return u.bg_value;
+    }
+
+    // Sub-voxel ultra-thin slab: blend smoothly into trilinear endpoints.
+    if a_hi - a_lo < 0.75 {
+        let s0 = sample_trilinear_3d(p_start);
+        let sm = sample_trilinear_3d(0.5 * (p_start + p_end));
+        let s1 = sample_trilinear_3d(p_end);
+        var best: f32 = select(-1e30, 1e30, is_min);
+        var any_hit: bool = false;
+        if s0.y > 0.5 {
+            best = s0.x;
+            any_hit = true;
+        }
+        if sm.y > 0.5 {
+            best = select(select(max(best, sm.x), min(best, sm.x), is_min), sm.x, !any_hit);
+            any_hit = true;
+        }
+        if s1.y > 0.5 {
+            best = select(select(max(best, s1.x), min(best, s1.x), is_min), s1.x, !any_hit);
+            any_hit = true;
+        }
+        return select(u.bg_value, best, any_hit);
+    }
+
+    let u_zero = pa_u - pa_a * su;
+    let v_zero = pa_v - pa_a * sv;
+    let u0 = i32(floor(u_zero));
+    let v0 = i32(floor(v_zero));
+    let tu = u_zero - f32(u0);
+    let tv = v_zero - f32(v0);
+
+    let k_first = i32(ceil(a_lo));
+    let k_last = i32(floor(a_hi));
+
+    let init_val = select(-1e30, 1e30, is_min);
+    var m00: f32 = init_val;
+    var m10: f32 = init_val;
+    var m01: f32 = init_val;
+    var m11: f32 = init_val;
+    var bk00: i32 = k_first;
+    var bk10: i32 = k_first;
+    var bk01: i32 = k_first;
+    var bk11: i32 = k_first;
+    var h00: bool = false;
+    var h10: bool = false;
+    var h01: bool = false;
+    var h11: bool = false;
+
+    for (var k: i32 = k_first; k <= k_last; k = k + 1) {
+        let fk = f32(k);
+        let uu0 = u0 + i32(floor(fk * su + 0.5));
+        let vv0 = v0 + i32(floor(fk * sv + 0.5));
+
+        let c00 = load_vox_perm_checked(axis, k, uu0, vv0);
+        if c00.y > 0.5 {
+            if !h00 || select(c00.x > m00, c00.x < m00, is_min) {
+                m00 = c00.x;
+                bk00 = k;
+                h00 = true;
+            }
+        }
+        let c10 = load_vox_perm_checked(axis, k, uu0 + 1, vv0);
+        if c10.y > 0.5 {
+            if !h10 || select(c10.x > m10, c10.x < m10, is_min) {
+                m10 = c10.x;
+                bk10 = k;
+                h10 = true;
+            }
+        }
+        let c01 = load_vox_perm_checked(axis, k, uu0, vv0 + 1);
+        if c01.y > 0.5 {
+            if !h01 || select(c01.x > m01, c01.x < m01, is_min) {
+                m01 = c01.x;
+                bk01 = k;
+                h01 = true;
+            }
+        }
+        let c11 = load_vox_perm_checked(axis, k, uu0 + 1, vv0 + 1);
+        if c11.y > 0.5 {
+            if !h11 || select(c11.x > m11, c11.x < m11, is_min) {
+                m11 = c11.x;
+                bk11 = k;
+                h11 = true;
+            }
+        }
+    }
+
+    if h00 { m00 = refine_corner_3d(axis, bk00, k_first, k_last, u0,     v0,     su, sv, m00, is_min); }
+    if h10 { m10 = refine_corner_3d(axis, bk10, k_first, k_last, u0 + 1, v0,     su, sv, m10, is_min); }
+    if h01 { m01 = refine_corner_3d(axis, bk01, k_first, k_last, u0,     v0 + 1, su, sv, m01, is_min); }
+    if h11 { m11 = refine_corner_3d(axis, bk11, k_first, k_last, u0 + 1, v0 + 1, su, sv, m11, is_min); }
+
+    // Linearly interpolated slab endpoints at a_lo and a_hi keep thin->thick transitions continuous.
+    for (var ei: i32 = 0; ei < 2; ei = ei + 1) {
+        let a_end = select(a_lo, a_hi, ei == 1);
+        let ka0 = i32(floor(a_end));
+        let ka1 = min(ka0 + 1, dim_a - 1);
+        let ta = a_end - f32(ka0);
+        let uu0_0 = u0 + i32(floor(f32(ka0) * su + 0.5));
+        let vv0_0 = v0 + i32(floor(f32(ka0) * sv + 0.5));
+        let uu0_1 = u0 + i32(floor(f32(ka1) * su + 0.5));
+        let vv0_1 = v0 + i32(floor(f32(ka1) * sv + 0.5));
+
+        let e00_0 = load_vox_perm_checked(axis, ka0, uu0_0, vv0_0);
+        let e00_1 = load_vox_perm_checked(axis, ka1, uu0_1, vv0_1);
+        if e00_0.y > 0.5 && e00_1.y > 0.5 {
+            let ce = mix(e00_0.x, e00_1.x, ta);
+            m00 = select(select(max(m00, ce), min(m00, ce), is_min), ce, !h00);
+            h00 = true;
+        }
+        let e10_0 = load_vox_perm_checked(axis, ka0, uu0_0 + 1, vv0_0);
+        let e10_1 = load_vox_perm_checked(axis, ka1, uu0_1 + 1, vv0_1);
+        if e10_0.y > 0.5 && e10_1.y > 0.5 {
+            let ce = mix(e10_0.x, e10_1.x, ta);
+            m10 = select(select(max(m10, ce), min(m10, ce), is_min), ce, !h10);
+            h10 = true;
+        }
+        let e01_0 = load_vox_perm_checked(axis, ka0, uu0_0, vv0_0 + 1);
+        let e01_1 = load_vox_perm_checked(axis, ka1, uu0_1, vv0_1 + 1);
+        if e01_0.y > 0.5 && e01_1.y > 0.5 {
+            let ce = mix(e01_0.x, e01_1.x, ta);
+            m01 = select(select(max(m01, ce), min(m01, ce), is_min), ce, !h01);
+            h01 = true;
+        }
+        let e11_0 = load_vox_perm_checked(axis, ka0, uu0_0 + 1, vv0_0 + 1);
+        let e11_1 = load_vox_perm_checked(axis, ka1, uu0_1 + 1, vv0_1 + 1);
+        if e11_0.y > 0.5 && e11_1.y > 0.5 {
+            let ce = mix(e11_0.x, e11_1.x, ta);
+            m11 = select(select(max(m11, ce), min(m11, ce), is_min), ce, !h11);
+            h11 = true;
+        }
+    }
+
+    let w00 = select(0.0, (1.0 - tu) * (1.0 - tv), h00);
+    let w10 = select(0.0, tu * (1.0 - tv), h10);
+    let w01 = select(0.0, (1.0 - tu) * tv, h01);
+    let w11 = select(0.0, tu * tv, h11);
+    let wsum = w00 + w10 + w01 + w11;
+    if wsum <= 1e-6 {
+        return u.bg_value;
+    }
+    return (select(0.0, m00, h00) * w00
+        + select(0.0, m10, h10) * w10
+        + select(0.0, m01, h01) * w01
+        + select(0.0, m11, h11) * w11) / wsum;
+}
+
 @fragment
 fn fs_main(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
     let rel = (frag.xy - u.rect_min) / u.rect_size;
@@ -233,162 +523,15 @@ fn fs_main(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
     if u.slab_mode == 0u || u.slab_steps <= 1u {
         v = sample_trilinear_3d(base_vox).x;
     } else {
-        // Interleaved Gradient Noise ray jitter + integer-plane Catmull-Rom cubic peak/trough
-        // reconstruction eliminates concentric wood-grain banding AND mid-voxel trilinear dips
-        // on thin curved ribs and scapula at 50 mm and thicker extra slab stops.
-        let jitter = fract(52.9829189 * fract(dot(frag.xy, vec2<f32>(0.06711056, 0.00583715))));
-        let max_t = f32(u.slab_steps);
         let p0 = base_vox + u.vox_slab_start.xyz;
         let d = u.vox_slab_delta.xyz;
+        let p1 = p0 + f32(u.slab_steps) * d;
         if u.slab_mode == 1u {
-            var best: f32 = -1e30;
-            var best_t: f32 = 0.0;
-            var any_hit: bool = false;
-            for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
-                let t = f32(i) + jitter;
-                let s = sample_trilinear_3d(p0 + t * d);
-                if s.y > 0.5 {
-                    if !any_hit || s.x > best {
-                        best = s.x;
-                        best_t = t;
-                    }
-                    any_hit = true;
-                }
-            }
-            if any_hit {
-                // Snap 5 samples to exact integer planes along the dominant ray axis so
-                // thin 1–2 voxel cortical peaks sitting at x = n + 0.5 are reconstructed cleanly.
-                let ad = abs(d);
-                var p0_a: f32 = p0.z;
-                var d_a: f32 = d.z;
-                if ad.x >= ad.y && ad.x >= ad.z {
-                    p0_a = p0.x;
-                    d_a = d.x;
-                } else if ad.y >= ad.z {
-                    p0_a = p0.y;
-                    d_a = d.y;
-                }
-                if abs(d_a) > 1e-6 {
-                    let k0 = floor(p0_a + best_t * d_a);
-                    var vals: array<f32, 5>;
-                    var ok: array<bool, 5>;
-                    for (var idx: i32 = 0; idx < 5; idx = idx + 1) {
-                        let k = k0 + f32(idx - 2);
-                        let tk = (k - p0_a) / d_a;
-                        if tk >= 0.0 && tk <= max_t {
-                            let sk = sample_trilinear_3d(p0 + tk * d);
-                            if sk.y > 0.5 {
-                                vals[idx] = sk.x;
-                                ok[idx] = true;
-                                best = max(best, sk.x);
-                            } else {
-                                vals[idx] = 0.0;
-                                ok[idx] = false;
-                            }
-                        } else {
-                            vals[idx] = 0.0;
-                            ok[idx] = false;
-                        }
-                    }
-                    for (var seg: i32 = 0; seg < 2; seg = seg + 1) {
-                        if ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3] {
-                            let q0 = vals[seg];
-                            let q1 = vals[seg + 1];
-                            let q2 = vals[seg + 2];
-                            let q3 = vals[seg + 3];
-                            let hi_mid = max(q1, q2);
-                            let allow_hi = hi_mid + 0.25 * max(hi_mid - max(q0, q3), 0.0);
-                            for (var ti: i32 = 1; ti <= 3; ti = ti + 1) {
-                                let tt = f32(ti) * 0.25;
-                                let t2 = tt * tt;
-                                let t3 = t2 * tt;
-                                let c = 0.5 * (
-                                    (2.0 * q1)
-                                    + (-q0 + q2) * tt
-                                    + (2.0 * q0 - 5.0 * q1 + 4.0 * q2 - q3) * t2
-                                    + (-q0 + 3.0 * q1 - 3.0 * q2 + q3) * t3
-                                );
-                                best = max(best, min(c, allow_hi));
-                            }
-                        }
-                    }
-                }
-                v = best;
-            }
+            v = sample_slab_shear_warp(p0, p1, false);
         } else if u.slab_mode == 2u {
-            var best: f32 = 1e30;
-            var best_t: f32 = 0.0;
-            var any_hit: bool = false;
-            for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
-                let t = f32(i) + jitter;
-                let s = sample_trilinear_3d(p0 + t * d);
-                if s.y > 0.5 {
-                    if !any_hit || s.x < best {
-                        best = s.x;
-                        best_t = t;
-                    }
-                    any_hit = true;
-                }
-            }
-            if any_hit {
-                let ad = abs(d);
-                var p0_a: f32 = p0.z;
-                var d_a: f32 = d.z;
-                if ad.x >= ad.y && ad.x >= ad.z {
-                    p0_a = p0.x;
-                    d_a = d.x;
-                } else if ad.y >= ad.z {
-                    p0_a = p0.y;
-                    d_a = d.y;
-                }
-                if abs(d_a) > 1e-6 {
-                    let k0 = floor(p0_a + best_t * d_a);
-                    var vals: array<f32, 5>;
-                    var ok: array<bool, 5>;
-                    for (var idx: i32 = 0; idx < 5; idx = idx + 1) {
-                        let k = k0 + f32(idx - 2);
-                        let tk = (k - p0_a) / d_a;
-                        if tk >= 0.0 && tk <= max_t {
-                            let sk = sample_trilinear_3d(p0 + tk * d);
-                            if sk.y > 0.5 {
-                                vals[idx] = sk.x;
-                                ok[idx] = true;
-                                best = min(best, sk.x);
-                            } else {
-                                vals[idx] = 0.0;
-                                ok[idx] = false;
-                            }
-                        } else {
-                            vals[idx] = 0.0;
-                            ok[idx] = false;
-                        }
-                    }
-                    for (var seg: i32 = 0; seg < 2; seg = seg + 1) {
-                        if ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3] {
-                            let q0 = vals[seg];
-                            let q1 = vals[seg + 1];
-                            let q2 = vals[seg + 2];
-                            let q3 = vals[seg + 3];
-                            let lo_mid = min(q1, q2);
-                            let allow_lo = lo_mid - 0.25 * max(min(q0, q3) - lo_mid, 0.0);
-                            for (var ti: i32 = 1; ti <= 3; ti = ti + 1) {
-                                let tt = f32(ti) * 0.25;
-                                let t2 = tt * tt;
-                                let t3 = t2 * tt;
-                                let c = 0.5 * (
-                                    (2.0 * q1)
-                                    + (-q0 + q2) * tt
-                                    + (2.0 * q0 - 5.0 * q1 + 4.0 * q2 - q3) * t2
-                                    + (-q0 + 3.0 * q1 - 3.0 * q2 + q3) * t3
-                                );
-                                best = min(best, max(c, allow_lo));
-                            }
-                        }
-                    }
-                }
-                v = best;
-            }
+            v = sample_slab_shear_warp(p0, p1, true);
         } else {
+            let jitter = fract(52.9829189 * fract(dot(frag.xy, vec2<f32>(0.06711056, 0.00583715))));
             var sum: f32 = 0.0;
             var cnt: f32 = 0.0;
             for (var i: u32 = 0u; i < u.slab_steps; i = i + 1u) {
@@ -633,6 +776,290 @@ fn map_mip_color(t_in: f32) -> vec3<f32> {
     return vec3<f32>(t, t, t);
 }
 
+fn load_vr_voxel_perm_kept(
+    axis: i32,
+    ka: i32,
+    ku: i32,
+    kv: i32,
+    dims: vec3<f32>,
+    cmin: vec3<f32>,
+    cmax: vec3<f32>,
+) -> vec2<f32> {
+    var x: i32;
+    var y: i32;
+    var z: i32;
+    if (axis == 0) {
+        x = ka;
+        y = ku;
+        z = kv;
+    } else if (axis == 1) {
+        x = ku;
+        y = ka;
+        z = kv;
+    } else {
+        x = ku;
+        y = kv;
+        z = ka;
+    }
+    if (x < 0 || y < 0 || z < 0 || x >= i32(u.vol_w) || y >= i32(u.vol_h) || z >= i32(u.vol_d)) {
+        return vec2<f32>(0.0, 0.0);
+    }
+    let uvw = (vec3<f32>(f32(x), f32(y), f32(z)) + vec3<f32>(0.5)) / dims;
+    if (uvw.x < cmin.x || uvw.y < cmin.y || uvw.z < cmin.z
+        || uvw.x > cmax.x || uvw.y > cmax.y || uvw.z > cmax.z)
+    {
+        return vec2<f32>(0.0, 0.0);
+    }
+    if (!kept(uvw)) {
+        return vec2<f32>(0.0, 0.0);
+    }
+    let q = textureLoad(vol_tex, vec3<i32>(x, y, z), 0).r;
+    return vec2<f32>(f32(q) * u.voxel_scale + u.voxel_offset, 1.0);
+}
+
+fn keys65_seg_max(q0: f32, q1: f32, q2: f32, q3: f32, best: f32) -> f32 {
+    let c25 = -0.09140625 * q0 + 0.87421875 * q1 + 0.24765625 * q2 - 0.03046875 * q3;
+    let c50 = -0.08125 * (q0 + q3) + 0.58125 * (q1 + q2);
+    let c75 = -0.03046875 * q0 + 0.24765625 * q1 + 0.87421875 * q2 - 0.09140625 * q3;
+    let hi_mid = max(q1, q2);
+    let allow_hi = hi_mid + 0.20 * max(hi_mid - max(q0, q3), 0.0);
+    return max(best, min(max(c25, max(c50, c75)), allow_hi));
+}
+
+fn refine_vr_corner(
+    axis: i32,
+    kp: i32,
+    k_first: i32,
+    k_last: i32,
+    iu: i32,
+    iv: i32,
+    su: f32,
+    sv: f32,
+    cur: f32,
+    dims: vec3<f32>,
+    cmin: vec3<f32>,
+    cmax: vec3<f32>,
+) -> f32 {
+    if (k_last - k_first < 3) {
+        return cur;
+    }
+    var q: array<f32, 5>;
+    var ok: array<bool, 5>;
+    q[2] = cur;
+    ok[2] = true;
+    for (var qi: i32 = 0; qi < 5; qi = qi + 1) {
+        if (qi == 2) {
+            continue;
+        }
+        let kk = kp + (qi - 2);
+        if (kk >= k_first && kk <= k_last) {
+            let fk = f32(kk);
+            let s = load_vr_voxel_perm_kept(
+                axis,
+                kk,
+                iu + i32(floor(fk * su + 0.5)),
+                iv + i32(floor(fk * sv + 0.5)),
+                dims,
+                cmin,
+                cmax,
+            );
+            q[qi] = s.x;
+            ok[qi] = s.y > 0.5;
+        } else {
+            q[qi] = 0.0;
+            ok[qi] = false;
+        }
+    }
+    var out = cur;
+    if (ok[0] && ok[1] && ok[2] && ok[3]) {
+        out = keys65_seg_max(q[0], q[1], q[2], q[3], out);
+    }
+    if (ok[1] && ok[2] && ok[3] && ok[4]) {
+        out = keys65_seg_max(q[1], q[2], q[3], q[4], out);
+    }
+    return out;
+}
+
+// Single-pass 4-corner Global Shear-Warp 3D MIP + 1D Keys-0.65 peak recovery.
+// Eliminates concentric contour banding on curved ribs, scapula, and thin vessels at all
+// viewing angles and slice thicknesses while respecting 3D crop planes and sculpt masks.
+fn sample_vr_mip_shear_warp(
+    p_start: vec3<f32>,
+    p_end: vec3<f32>,
+    dims: vec3<f32>,
+    cmin: vec3<f32>,
+    cmax: vec3<f32>,
+) -> f32 {
+    let diff = p_end - p_start;
+    let ad = abs(diff);
+    var axis: i32 = 2;
+    var pa_a: f32 = p_start.z;
+    var pb_a: f32 = p_end.z;
+    var pa_u: f32 = p_start.x;
+    var pb_u: f32 = p_end.x;
+    var pa_v: f32 = p_start.y;
+    var pb_v: f32 = p_end.y;
+    var dim_a: i32 = i32(u.vol_d);
+    if (ad.x >= ad.y && ad.x >= ad.z) {
+        axis = 0;
+        pa_a = p_start.x;
+        pb_a = p_end.x;
+        pa_u = p_start.y;
+        pb_u = p_end.y;
+        pa_v = p_start.z;
+        pb_v = p_end.z;
+        dim_a = i32(u.vol_w);
+    } else if (ad.y >= ad.z) {
+        axis = 1;
+        pa_a = p_start.y;
+        pb_a = p_end.y;
+        pa_u = p_start.x;
+        pb_u = p_end.x;
+        pa_v = p_start.z;
+        pb_v = p_end.z;
+        dim_a = i32(u.vol_h);
+    }
+
+    if (abs(pb_a - pa_a) < 1e-5) {
+        return -1e9;
+    }
+    if (pa_a > pb_a) {
+        let ta_tmp = pa_a; pa_a = pb_a; pb_a = ta_tmp;
+        let tu_tmp = pa_u; pa_u = pb_u; pb_u = tu_tmp;
+        let tv_tmp = pa_v; pa_v = pb_v; pb_v = tv_tmp;
+    }
+
+    let da = pb_a - pa_a;
+    let su = (pb_u - pa_u) / da;
+    let sv = (pb_v - pa_v) / da;
+
+    let a_lo = max(pa_a, 0.0);
+    let a_hi = min(pb_a, f32(dim_a - 1));
+    if (a_hi < a_lo) {
+        return -1e9;
+    }
+
+    let u_zero = pa_u - pa_a * su;
+    let v_zero = pa_v - pa_a * sv;
+    let u0 = i32(floor(u_zero));
+    let v0 = i32(floor(v_zero));
+    let tu = u_zero - f32(u0);
+    let tv = v_zero - f32(v0);
+
+    let k_first = i32(ceil(a_lo));
+    let k_last = i32(floor(a_hi));
+
+    var m00: f32 = -1e30;
+    var m10: f32 = -1e30;
+    var m01: f32 = -1e30;
+    var m11: f32 = -1e30;
+    var bk00: i32 = k_first;
+    var bk10: i32 = k_first;
+    var bk01: i32 = k_first;
+    var bk11: i32 = k_first;
+    var h00: bool = false;
+    var h10: bool = false;
+    var h01: bool = false;
+    var h11: bool = false;
+
+    for (var k: i32 = k_first; k <= k_last; k = k + 1) {
+        let fk = f32(k);
+        let uu0 = u0 + i32(floor(fk * su + 0.5));
+        let vv0 = v0 + i32(floor(fk * sv + 0.5));
+
+        let c00 = load_vr_voxel_perm_kept(axis, k, uu0, vv0, dims, cmin, cmax);
+        if (c00.y > 0.5) {
+            if (!h00 || c00.x > m00) {
+                m00 = c00.x;
+                bk00 = k;
+                h00 = true;
+            }
+        }
+        let c10 = load_vr_voxel_perm_kept(axis, k, uu0 + 1, vv0, dims, cmin, cmax);
+        if (c10.y > 0.5) {
+            if (!h10 || c10.x > m10) {
+                m10 = c10.x;
+                bk10 = k;
+                h10 = true;
+            }
+        }
+        let c01 = load_vr_voxel_perm_kept(axis, k, uu0, vv0 + 1, dims, cmin, cmax);
+        if (c01.y > 0.5) {
+            if (!h01 || c01.x > m01) {
+                m01 = c01.x;
+                bk01 = k;
+                h01 = true;
+            }
+        }
+        let c11 = load_vr_voxel_perm_kept(axis, k, uu0 + 1, vv0 + 1, dims, cmin, cmax);
+        if (c11.y > 0.5) {
+            if (!h11 || c11.x > m11) {
+                m11 = c11.x;
+                bk11 = k;
+                h11 = true;
+            }
+        }
+    }
+
+    if (h00) { m00 = refine_vr_corner(axis, bk00, k_first, k_last, u0,     v0,     su, sv, m00, dims, cmin, cmax); }
+    if (h10) { m10 = refine_vr_corner(axis, bk10, k_first, k_last, u0 + 1, v0,     su, sv, m10, dims, cmin, cmax); }
+    if (h01) { m01 = refine_vr_corner(axis, bk01, k_first, k_last, u0,     v0 + 1, su, sv, m01, dims, cmin, cmax); }
+    if (h11) { m11 = refine_vr_corner(axis, bk11, k_first, k_last, u0 + 1, v0 + 1, su, sv, m11, dims, cmin, cmax); }
+
+    for (var ei: i32 = 0; ei < 2; ei = ei + 1) {
+        let a_end = select(a_lo, a_hi, ei == 1);
+        let ka0 = i32(floor(a_end));
+        let ka1 = min(ka0 + 1, dim_a - 1);
+        let ta = a_end - f32(ka0);
+        let uu0_0 = u0 + i32(floor(f32(ka0) * su + 0.5));
+        let vv0_0 = v0 + i32(floor(f32(ka0) * sv + 0.5));
+        let uu0_1 = u0 + i32(floor(f32(ka1) * su + 0.5));
+        let vv0_1 = v0 + i32(floor(f32(ka1) * sv + 0.5));
+
+        let e00_0 = load_vr_voxel_perm_kept(axis, ka0, uu0_0, vv0_0, dims, cmin, cmax);
+        let e00_1 = load_vr_voxel_perm_kept(axis, ka1, uu0_1, vv0_1, dims, cmin, cmax);
+        if (e00_0.y > 0.5 && e00_1.y > 0.5) {
+            let ce = mix(e00_0.x, e00_1.x, ta);
+            m00 = select(max(m00, ce), ce, !h00);
+            h00 = true;
+        }
+        let e10_0 = load_vr_voxel_perm_kept(axis, ka0, uu0_0 + 1, vv0_0, dims, cmin, cmax);
+        let e10_1 = load_vr_voxel_perm_kept(axis, ka1, uu0_1 + 1, vv0_1, dims, cmin, cmax);
+        if (e10_0.y > 0.5 && e10_1.y > 0.5) {
+            let ce = mix(e10_0.x, e10_1.x, ta);
+            m10 = select(max(m10, ce), ce, !h10);
+            h10 = true;
+        }
+        let e01_0 = load_vr_voxel_perm_kept(axis, ka0, uu0_0, vv0_0 + 1, dims, cmin, cmax);
+        let e01_1 = load_vr_voxel_perm_kept(axis, ka1, uu0_1, vv0_1 + 1, dims, cmin, cmax);
+        if (e01_0.y > 0.5 && e01_1.y > 0.5) {
+            let ce = mix(e01_0.x, e01_1.x, ta);
+            m01 = select(max(m01, ce), ce, !h01);
+            h01 = true;
+        }
+        let e11_0 = load_vr_voxel_perm_kept(axis, ka0, uu0_0 + 1, vv0_0 + 1, dims, cmin, cmax);
+        let e11_1 = load_vr_voxel_perm_kept(axis, ka1, uu0_1 + 1, vv0_1 + 1, dims, cmin, cmax);
+        if (e11_0.y > 0.5 && e11_1.y > 0.5) {
+            let ce = mix(e11_0.x, e11_1.x, ta);
+            m11 = select(max(m11, ce), ce, !h11);
+            h11 = true;
+        }
+    }
+
+    let w00 = select(0.0, (1.0 - tu) * (1.0 - tv), h00);
+    let w10 = select(0.0, tu * (1.0 - tv), h10);
+    let w01 = select(0.0, (1.0 - tu) * tv, h01);
+    let w11 = select(0.0, tu * tv, h11);
+    let wsum = w00 + w10 + w01 + w11;
+    if (wsum <= 1e-6) {
+        return -1e9;
+    }
+    return (select(0.0, m00, h00) * w00
+        + select(0.0, m10, h10) * w10
+        + select(0.0, m01, h01) * w01
+        + select(0.0, m11, h11) * w11) / wsum;
+}
+
 @fragment
 fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
     let ndc = (frag_pos.xy - u.rect_min) / u.rect_size;
@@ -673,85 +1100,9 @@ fn fs_main(@builtin(position) frag_pos: vec4<f32>) -> @location(0) vec4<f32> {
     let jitter = fract(52.9829189 * fract(dot(frag_pos.xy, vec2<f32>(0.06711056, 0.00583715))));
 
     if (u.vr_mip != 0u) {
-        var max_v = -1e9;
-        var best_t = t_start;
-        var any_hit = false;
-        for (var i = 0; i < steps; i = i + 1) {
-            let t = t_start + (f32(i) + jitter) * dt;
-            let p = ro + rd * t;
-            let uvw = (p + ext) * inv_two_ext;
-            if (!kept(uvw)) {
-                continue;
-            }
-            let val = sample_vol(uvw, aniso_z);
-            if (!any_hit || val > max_v) {
-                max_v = val;
-                best_t = t;
-            }
-            any_hit = true;
-        }
-        if (any_hit) {
-            // 5-plane integer-grid Catmull-Rom peak reconstruction along the dominant ray axis
-            // eliminates mid-voxel trilinear dips on curved ribs and scapula in 3D VR MIP.
-            let v_o = (ro + ext) * inv_two_ext * dims - vec3<f32>(0.5);
-            let v_d = rd * inv_two_ext * dims;
-            let av = abs(v_d);
-            var vo_a = v_o.z;
-            var vd_a = v_d.z;
-            if (av.x >= av.y && av.x >= av.z) {
-                vo_a = v_o.x;
-                vd_a = v_d.x;
-            } else if (av.y >= av.z) {
-                vo_a = v_o.y;
-                vd_a = v_d.y;
-            }
-            if (abs(vd_a) > 1e-6) {
-                let k0 = floor(vo_a + best_t * vd_a);
-                var vals: array<f32, 5>;
-                var ok: array<bool, 5>;
-                for (var idx = 0; idx < 5; idx = idx + 1) {
-                    let k = k0 + f32(idx - 2);
-                    let tk = (k - vo_a) / vd_a;
-                    if (tk >= t_start && tk <= t_end) {
-                        let uvw_k = (ro + rd * tk + ext) * inv_two_ext;
-                        if (kept(uvw_k)) {
-                            let vk = sample_vol(uvw_k, aniso_z);
-                            vals[idx] = vk;
-                            ok[idx] = true;
-                            max_v = max(max_v, vk);
-                        } else {
-                            vals[idx] = 0.0;
-                            ok[idx] = false;
-                        }
-                    } else {
-                        vals[idx] = 0.0;
-                        ok[idx] = false;
-                    }
-                }
-                for (var seg = 0; seg < 2; seg = seg + 1) {
-                    if (ok[seg] && ok[seg + 1] && ok[seg + 2] && ok[seg + 3]) {
-                        let q0 = vals[seg];
-                        let q1 = vals[seg + 1];
-                        let q2 = vals[seg + 2];
-                        let q3 = vals[seg + 3];
-                        let hi_mid = max(q1, q2);
-                        let allow_hi = hi_mid + 0.25 * max(hi_mid - max(q0, q3), 0.0);
-                        for (var ti = 1; ti <= 3; ti = ti + 1) {
-                            let tt = f32(ti) * 0.25;
-                            let t2 = tt * tt;
-                            let t3 = t2 * tt;
-                            let c = 0.5 * (
-                                (2.0 * q1)
-                                + (-q0 + q2) * tt
-                                + (2.0 * q0 - 5.0 * q1 + 4.0 * q2 - q3) * t2
-                                + (-q0 + 3.0 * q1 - 3.0 * q2 + q3) * t3
-                            );
-                            max_v = max(max_v, min(c, allow_hi));
-                        }
-                    }
-                }
-            }
-        }
+        let p_start_v = ((ro + rd * t_start) + ext) * inv_two_ext * dims - vec3<f32>(0.5);
+        let p_end_v = ((ro + rd * t_end) + ext) * inv_two_ext * dims - vec3<f32>(0.5);
+        let max_v = sample_vr_mip_shear_warp(p_start_v, p_end_v, dims, cmin, cmax);
         let norm = clamp((max_v - u.low) * u.inv_span, 0.0, 1.0);
         let col = map_mip_color(norm);
         return vec4<f32>(col, 1.0);

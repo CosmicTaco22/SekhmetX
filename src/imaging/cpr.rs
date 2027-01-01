@@ -317,10 +317,10 @@ pub fn straighten_slab(
     }
 
     let use_slab = slab_mode != SlabMode::Thin && slab_thickness_mm > spacing;
-    let slab_offsets: Vec<f64> = if use_slab {
+    let half_slab = 0.5 * slab_thickness_mm;
+    let slab_offsets: Vec<f64> = if use_slab && slab_mode == SlabMode::Mean {
         let step_mm = (spacing * 0.45).clamp(0.20, 0.75);
         let steps = ((slab_thickness_mm / step_mm).ceil() as usize + 1).clamp(3, 256);
-        let half_slab = 0.5 * slab_thickness_mm;
         (0..steps)
             .map(|k| -half_slab + (k as f64 / (steps - 1) as f64) * slab_thickness_mm)
             .collect()
@@ -337,7 +337,7 @@ pub fn straighten_slab(
             let offset = (row as f64 - half_rows as f64) * spacing;
             for (col, dst) in row_buf.iter_mut().enumerate() {
                 let base_pt = add3(path[col], scale3(normals[col], offset));
-                if slab_offsets.is_empty() {
+                if !use_slab {
                     if let Some(v) = vol.sample_lps(base_pt) {
                         *dst = v;
                     }
@@ -349,34 +349,15 @@ pub fn straighten_slab(
                                 *dst = v;
                             }
                         }
-                        SlabMode::Mip => {
-                            let mut best = f32::NEG_INFINITY;
-                            let mut any = false;
-                            for &s_off in &slab_offsets {
-                                if let Some(v) = vol.sample_lps(add3(base_pt, scale3(b, s_off))) {
-                                    if v > best {
-                                        best = v;
-                                    }
-                                    any = true;
-                                }
-                            }
-                            if any {
-                                *dst = best;
-                            }
-                        }
-                        SlabMode::MinIp => {
-                            let mut best = f32::INFINITY;
-                            let mut any = false;
-                            for &s_off in &slab_offsets {
-                                if let Some(v) = vol.sample_lps(add3(base_pt, scale3(b, s_off))) {
-                                    if v < best {
-                                        best = v;
-                                    }
-                                    any = true;
-                                }
-                            }
-                            if any {
-                                *dst = best;
+                        SlabMode::Mip | SlabMode::MinIp => {
+                            let p_start = add3(base_pt, scale3(b, -half_slab));
+                            let p_end = add3(base_pt, scale3(b, half_slab));
+                            if let Some(v) = vol.sample_slab_shear_warp_lps(
+                                p_start,
+                                p_end,
+                                slab_mode == SlabMode::MinIp,
+                            ) {
+                                *dst = v;
                             }
                         }
                         SlabMode::Mean => {
