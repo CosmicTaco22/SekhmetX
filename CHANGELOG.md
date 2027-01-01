@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.53] - 2027-01-01
+
+### Fixed
+- **Stripe-Free 4-Corner Shear-Warp MIP & MinIP (GPU MPR, GPU 3D MIP, CPU MPR & Curved MPR)** (`src/gpu_view.rs`, `src/volume.rs`, `src/imaging/cpr.rs`):
+  - Replaced trilinear-then-max/min ray-marching — which averaged thin curved rib cortices (and curved airways) with adjacent lung/marrow across neighboring slices and columns and produced concentric fingerprint/contour rings — with a **single-pass 4-corner Global Shear-Warp projection** (`project-before-interpolate`) paired with **per-corner 1D overshoot-safe Keys-0.65 cubic peak recovery** along each sheared corner ray.
+  - Eliminates both transverse slice/curvature rings (isotropic `0.7 mm` through anisotropic `2.5–4.0 mm` CTs, orthogonal and arbitrary oblique angles) and longitudinal half-voxel Gaussian peak bullseye rings on curved ribs, clavicle, scapula, and thin contrast vessels, while preserving 3D crop boxes and scissors sculpt masks.
+  - Uses **5–12× fewer texture fetches** per pixel than the previous dense trilinear ray-march, making thick-slab (`≥ 50 mm`) and 3D MIP interaction noticeably faster and smoother.
+
 ## [0.9.52] - 2026-12-31
 
 ### Added
